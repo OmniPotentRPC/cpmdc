@@ -112,6 +112,9 @@ Start Here
    * - Extrapolate orbitals across trajectory steps
      - Seed each SCF from recent step orbitals with ASPC
      - :doc:`Extrapolate orbitals between steps <howto/extrapolate-orbitals>`
+   * - Step fictitious electronic coefficients with damping
+     - Link ``libcpmdc_damp``; a session evaluation does not call it
+     - :doc:`Damped electronic dynamics <howto/damp>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -166,7 +169,9 @@ Reference at a glance
 
 :doc:`The C ABI reference <reference/c-abi>` lists every public call with
 its contract, :doc:`the plane-wave scaffold reference <reference/pwscale>`
-does the same for the opt-in scaffold, and :doc:`CPMD option mapping <reference/cpmd-options>`
+does the same for the opt-in scaffold,
+:doc:`the damped electronic dynamics reference <reference/damp>`
+does the same for that opt-in step, and :doc:`CPMD option mapping <reference/cpmd-options>`
 says which ``CPMDParams`` field or feature ID carries each line of the CPMD
 manual.
 :doc:`The CSVR reference <reference/csvr>` is the opt-in ionic thermostat.
@@ -199,6 +204,7 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    howto/mpi
    howto/wavefunction-optimiser
    howto/extrapolate-orbitals
+   howto/damp
    howto/debug-deck
    howto/check-forces
    howto/pwscale-ranks
@@ -212,6 +218,7 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    reference/c-abi
    reference/pwscale
    reference/csvr
+   reference/damp
    reference/python
    reference/gromacs
    reference/lammps

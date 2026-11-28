@@ -379,6 +379,8 @@ Source Layout
     +------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_csvr.h``, ``src/cpmdc_csvr.c``       | ``libcpmdc_csvr``, the opt-in CSVR thermostat                      |
     +------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_damp.h``, ``src/cpmdc_damp.c``       | ``libcpmdc_damp``, the opt-in damped electronic step               |
+    +------------------------------------------------------+--------------------------------------------------------------------+
     | ``src/cpmdc_params.c``                               | Cap'n Proto decode, effective config, CPMD deck rendering          |
     +------------------------------------------------------+--------------------------------------------------------------------+
     | ``src/cpmdc.c``                                      | session lifecycle, topology guard, unit conversion, result writing |

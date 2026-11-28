@@ -137,6 +137,11 @@ Overview
 	CPMDC_API int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1ae23c55812ac6c2d03fb6489951732fc3>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
 	int :ref:`cpmdc_csvr_rng_seed<doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a>`(:ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, uint64_t seed);
 	int :ref:`cpmdc_csvr_scale<doxid-cpmdc__csvr_8h_1a42dfc65805c2d749e00cc00ba8f6d1e4>`(double kinetic, int ndof, double temperature, double time_step, double time_constant, :ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, double* scale, double* work);
+	int :ref:`cpmdc_damp_coefficients<doxid-cpmdc__damp_8h_1a9fac9dcf615be9d1cce6da39e41d6f71>`(double friction, double* fccc, double* verl1, double* verl2, double* verl3);
+	int :ref:`cpmdc_damp_step<doxid-cpmdc__damp_8h_1a6710bedb07501d845bbb580d4b731f9c>`(int n, const double* c0_re, const double* c0_im, double* cm_re, double* cm_im, const double* force_re, const double* force_im, const double* ema0bg, double friction, double dt2_over_emass);
+	int :ref:`cpmdc_damp_swap<doxid-cpmdc__damp_8h_1af528337bd62118377e90d26e67bcd965>`(int n, double* c0_re, double* c0_im, double* cm_re, double* cm_im);
+	int :ref:`cpmdc_damp_grease<doxid-cpmdc__damp_8h_1a52611efee09b8271558d3e53f8437e93>`(double* friction, double grease);
+	int :ref:`cpmdc_damp_advance<doxid-cpmdc__damp_8h_1a548ffbef5db051e6958ce000465404f0>`(int n, double* c0_re, double* c0_im, double* cm_re, double* cm_im, const double* force_re, const double* force_im, const double* ema0bg, double friction, double dt2_over_emass);
 	size_t :ref:`cpmdc_feature_count<doxid-cpmdc__features_8h_1a4cf7e2f669806606c1d1293533b3d38e>`(void);
 	const :ref:`CPMDCFeatureEntry<doxid-struct_c_p_m_d_c_feature_entry>`* :ref:`cpmdc_feature_table<doxid-cpmdc__features_8h_1ae40eb0e96927dc5f3feacc20c3869315>`(void);
 	const :ref:`CPMDCFeatureEntry<doxid-struct_c_p_m_d_c_feature_entry>`* :ref:`cpmdc_feature_find<doxid-cpmdc__features_8h_1a4d2414cdfa87d867cf1ab1e708dfb4ca>`(const char* feature_id);
@@ -1204,6 +1209,66 @@ Positive velocity scale for one Bussi CSVR step, and the thermostat work.
 kinetic is the kinetic energy of the degrees being thermostatted, in any energy unit. ndof is how many of those quadratic degrees the host wants in the ensemble. temperature is k_B T in that same energy unit, not a Kelvin count. time_step and time_constant share one time unit. A time_constant of positive infinity, or a zero time_step, is NVE: the scale is 1 and the work is 0. The host multiplies each velocity component by the scale. This library does not see the velocities.
 
 On success the scale is non-negative and the work is kinetic \* (1 - scale \* scale), the energy removed from the ions. Adding the work onto the Hamiltonian is the effective energy of Bussi, Donadio, and Parrinello. Returns 0 and writes scale, work, and, when a draw was required, rng. Returns -1 for a NULL pointer, an unseeded rng, a non-positive kinetic energy, a negative temperature, a negative time step, a time constant that is not positive, a degree count below 1, or a non-finite result. A failure writes nothing and does not advance rng.
+
+.. index:: pair: function; cpmdc_damp_coefficients
+.. _doxid-cpmdc__damp_8h_1a9fac9dcf615be9d1cce6da39e41d6f71:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_damp_coefficients(double friction, double* fccc, double* verl1, double* verl2, double* verl3)
+
+Verlet weights for one friction.
+
+fccc and verl3 are 1 / (1 + friction). verl1 is 2 \* fccc. verl2 is 1 - verl1.
+
+.. index:: pair: function; cpmdc_damp_step
+.. _doxid-cpmdc__damp_8h_1a6710bedb07501d845bbb580d4b731f9c:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_damp_step(int n, const double* c0_re, const double* c0_im, double* cm_re, double* cm_im, const double* force_re, const double* force_im, const double* ema0bg, double friction, double dt2_over_emass)
+
+Write c(t+dt) into the cm arrays.
+
+c0 is c(t) and is not modified. cm enters as c(t-dt). n is the number of complex coefficients. ema0bg has n entries, or is NULL for ones. A friction of 0 is undamped Verlet.
+
+.. index:: pair: function; cpmdc_damp_swap
+.. _doxid-cpmdc__damp_8h_1af528337bd62118377e90d26e67bcd965:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_damp_swap(int n, double* c0_re, double* c0_im, double* cm_re, double* cm_im)
+
+Exchange c0 and cm.
+
+After cpmdc_damp_step, this is the dswap that leaves c0 at c(t+dt) and cm at c(t).
+
+.. index:: pair: function; cpmdc_damp_grease
+.. _doxid-cpmdc__damp_8h_1a52611efee09b8271558d3e53f8437e93:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_damp_grease(double* friction, double grease)
+
+Multiply friction by grease.
+
+cpr.f90 does this after the electronic step. grease 1 leaves a finite friction that is greater than -1 unchanged. Returns -1 and leaves \*friction unchanged when friction is null, when \*friction or grease is not finite, when \*friction is not greater than -1, or when the product \*friction \* grease is not finite or is not greater than -1. A return of 0 stores that product.
+
+.. index:: pair: function; cpmdc_damp_advance
+.. _doxid-cpmdc__damp_8h_1a548ffbef5db051e6958ce000465404f0:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_damp_advance(int n, double* c0_re, double* c0_im, double* cm_re, double* cm_im, const double* force_re, const double* force_im, const double* ema0bg, double friction, double dt2_over_emass)
+
+One electronic step, then the swap.
+
+On success c0 is c(t+dt) and cm is c(t). On failure both are unchanged.
 
 .. index:: pair: function; cpmdc_feature_count
 .. _doxid-cpmdc__features_8h_1a4cf7e2f669806606c1d1293533b3d38e:

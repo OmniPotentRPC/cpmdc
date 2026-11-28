@@ -130,6 +130,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/mpi.html">Run under mpirun</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
@@ -141,6 +142,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="c-abi.html">C ABI reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">CSVR thermostat reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="damp.html">Damped electronic dynamics</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
@@ -448,7 +450,7 @@ linked image, but wildcard entries match only symbols that are present.</p>
 <td><p>always</p></td>
 </tr>
 <tr class="row-odd"><td><p>public headers</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code></p></td>
 <td><p>always</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_restart.a</span></code></p></td>
@@ -463,31 +465,35 @@ linked image, but wildcard entries match only symbols that are present.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_csvr.h</span></code></p></td>
 <td><p>always</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_damp.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_damp.a</span></code></p></td>
+<td><p>always; not linked into <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bin/cpmdc-restart</span></code></p></td>
 <td><p>always</p></td>
 </tr>
-<tr class="row-even"><td><p>pkg-config files</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">lib/pkgconfig/cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code></p></td>
+<tr class="row-odd"><td><p>pkg-config files</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/pkgconfig/cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code></p></td>
 <td><p>always</p></td>
 </tr>
-<tr class="row-odd"><td><p>CMake package</p></td>
+<tr class="row-even"><td><p>CMake package</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lib/cmake/cpmdc/cpmdcConfig.cmake</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdcConfigVersion.cmake</span></code>, imported target <code class="docutils literal notranslate"><span class="pre">cpmdc::cpmdc</span></code></p></td>
 <td><p>always; Meson writes <code class="docutils literal notranslate"><span class="pre">cpmdcConfig.cmake</span></code> from <code class="docutils literal notranslate"><span class="pre">cmake/cpmdcConfig.cmake.in</span></code>, and the version file needs <code class="docutils literal notranslate"><span class="pre">cmake</span></code> at configure time</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bin/cpmdc-ipi-c</span></code></p></td>
 <td><p>the platform has <code class="docutils literal notranslate"><span class="pre">sys/un.h</span></code> and <code class="docutils literal notranslate"><span class="pre">with_python</span></code> is off</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdcplugin.so</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdcplugin.so</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lib/cpmdc/cpmdcplugin.so</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">with_lammps_plugin</span></code> is not disabled, <code class="docutils literal notranslate"><span class="pre">with_python</span></code> is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_gromacs.so</span></code>, <code class="docutils literal notranslate"><span class="pre">include/cpmdc/gromacs/libcp2k.h</span></code>, <code class="docutils literal notranslate"><span class="pre">lib/cpmdc/gromacs/pkgconfig/libcp2k.pc</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">with_gromacs_shim</span></code> is not disabled and <code class="docutils literal notranslate"><span class="pre">with_python</span></code> is off</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-mdi</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-mdi</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bin/cpmdc-mdi</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">with_mdi</span></code> is not disabled, the MDI library is found, <code class="docutils literal notranslate"><span class="pre">mdi.h</span></code> can be included, and <code class="docutils literal notranslate"><span class="pre">with_python</span></code> is off</p></td>
 </tr>
@@ -547,10 +553,13 @@ These suites group the tests of the default build by layer.
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">csvr</span></code></p></td>
 <td><p>finite time-constant scale, a copied generator, and the positive square root</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">packaging</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">damp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">damp-electrons</span></code>, the opt-in damped electronic step</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">packaging</span></code></p></td>
 <td><p>installed <code class="docutils literal notranslate"><span class="pre">RUNPATH</span></code>, relocatable <code class="docutils literal notranslate"><span class="pre">pkg-config</span></code> layouts, and CMake/pkg-config consumer build</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">examples</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">docs</span></code>, <code class="docutils literal notranslate"><span class="pre">examples</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">example-host-step</span></code>, runnable documentation blocks, <code class="docutils literal notranslate"><span class="pre">llms.txt</span></code> freshness, and API reference contracts</p></td>
 </tr>
 </tbody>
@@ -565,7 +574,10 @@ They launch through <code class="docutils literal notranslate"><span class="pre"
 when one is on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, and otherwise exits 77 so Meson marks the test skipped.</p>
 <p>Opt-in options add <code class="docutils literal notranslate"><span class="pre">restart-con</span></code>
 (<code class="docutils literal notranslate"><span class="pre">-Dwith_readcon=true</span></code>), <code class="docutils literal notranslate"><span class="pre">pwscale</span></code> (<code class="docutils literal notranslate"><span class="pre">-Dwith_pwscale=true</span></code>), and <code class="docutils literal notranslate"><span class="pre">opencpmd</span></code> plus
-<code class="docutils literal notranslate"><span class="pre">water</span></code> (<code class="docutils literal notranslate"><span class="pre">-Dwith_cpmd=true</span></code> with a non-empty <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code>).</p>
+<code class="docutils literal notranslate"><span class="pre">water</span></code> (<code class="docutils literal notranslate"><span class="pre">-Dwith_cpmd=true</span></code> with a non-empty <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code>).
+The default build also compiles <code class="docutils literal notranslate"><span class="pre">libcpmdc_damp.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">damp</span></code> suite.
+A session does not link that archive, so default energies and forces stay the
+same.</p>
 <p>In the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> suite, <code class="docutils literal notranslate"><span class="pre">e2e-single-point</span></code> runs <code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result</span></code> and a
 session force call on one <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>, then <code class="docutils literal notranslate"><span class="pre">cpmdc_energy_forces</span></code> on bare
 positions.

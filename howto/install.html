@@ -130,6 +130,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="mpi.html">Run under mpirun</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
@@ -141,6 +142,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/c-abi.html">C ABI reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/csvr.html">CSVR thermostat reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/damp.html">Damped electronic dynamics</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -382,7 +384,7 @@ The tests use it to check the ABI without a working evaluator.</p>
 <td><p>the C ABI from <code class="docutils literal notranslate"><span class="pre">include/cpmdc.h</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>public headers</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code></p></td>
 <td><p>declarations for hosts</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_restart.a</span></code></p></td>
@@ -401,11 +403,15 @@ The tests use it to check the ABI without a working evaluator.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">bin/cpmdc-restart</span></code></p></td>
 <td><p>command-line front end to <code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>pkg-config files</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_damp.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_damp.a</span></code></p></td>
+<td><p>damped electronic step; a session does not call it</p></td>
+</tr>
+<tr class="row-odd"><td><p>pkg-config files</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code></p></td>
 <td><p>compiler and linker flags</p></td>
 </tr>
-<tr class="row-odd"><td><p>CMake package</p></td>
+<tr class="row-even"><td><p>CMake package</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lib/cmake/cpmdc/cpmdcConfig.cmake</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdcConfigVersion.cmake</span></code></p></td>
 <td><p>imported target <code class="docutils literal notranslate"><span class="pre">cpmdc::cpmdc</span></code>; the version file accepts any release with the same major version</p></td>
 </tr>
@@ -573,9 +579,9 @@ Meson keeps a build-tree run path only on uninstalled binaries.
 After <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">install</span></code>, an installed <code class="docutils literal notranslate"><span class="pre">.so</span></code> or <code class="docutils literal notranslate"><span class="pre">.dylib</span></code> does not point at the
 build tree or at the prefix path used for that install, so the tree can be moved
 and <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code> still opens <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.</p>
-<p>The installed <code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, and <code class="docutils literal notranslate"><span class="pre">libcp2k.pc</span></code> files derive
-<code class="docutils literal notranslate"><span class="pre">prefix</span></code> and <code class="docutils literal notranslate"><span class="pre">includedir</span></code> from <code class="docutils literal notranslate"><span class="pre">${pcfiledir}</span></code>, using the relative path from the
-pkg-config directory to those locations.
+<p>The installed <code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code>, and <code class="docutils literal notranslate"><span class="pre">libcp2k.pc</span></code>
+files derive <code class="docutils literal notranslate"><span class="pre">prefix</span></code> and <code class="docutils literal notranslate"><span class="pre">includedir</span></code> from <code class="docutils literal notranslate"><span class="pre">${pcfiledir}</span></code>, using the relative
+path from the pkg-config directory to those locations.
 <code class="docutils literal notranslate"><span class="pre">-Dlibdir=.</span></code>, a nested <code class="docutils literal notranslate"><span class="pre">libdir</span></code>, a <code class="docutils literal notranslate"><span class="pre">libdir</span></code> that contains <code class="docutils literal notranslate"><span class="pre">..</span></code>, and an absolute
 <code class="docutils literal notranslate"><span class="pre">includedir</span></code> under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure

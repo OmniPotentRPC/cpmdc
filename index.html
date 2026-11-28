@@ -130,6 +130,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/mpi.html">Run under mpirun</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
@@ -141,6 +142,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/c-abi.html">C ABI reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/csvr.html">CSVR thermostat reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/damp.html">Damped electronic dynamics</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>
@@ -461,39 +463,43 @@ composition requires a new session.</p>
 <td><p>Seed each SCF from recent step orbitals with ASPC</p></td>
 <td><p><a class="reference internal" href="howto/extrapolate-orbitals.html"><span class="doc">Extrapolate orbitals between steps</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
+<tr class="row-odd"><td><p>Step fictitious electronic coefficients with damping</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_damp</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/damp.html"><span class="doc">Damped electronic dynamics</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
 <td><p>Capture the generated deck with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> and compare sections</p></td>
 <td><p><a class="reference internal" href="howto/debug-deck.html"><span class="doc">Inspect the rendered CPMD deck</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Verify forces and stress numerically</p></td>
+<tr class="row-odd"><td><p>Verify forces and stress numerically</p></td>
 <td><p>Compare analytic forces and stress against central finite differences</p></td>
 <td><p><a class="reference internal" href="howto/check-forces.html"><span class="doc">Check forces and stress by finite differences</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Benchmark MPI rank scaling for a grid</p></td>
+<tr class="row-even"><td><p>Benchmark MPI rank scaling for a grid</p></td>
 <td><p>Measure structure-factor rank scaling with the opt-in <code class="docutils literal notranslate"><span class="pre">pwscale</span></code> scaffold</p></td>
 <td><p><a class="reference internal" href="howto/pwscale-ranks.html"><span class="doc">Choose an MPI rank count</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Find out why a call failed or an energy is off</p></td>
+<tr class="row-odd"><td><p>Find out why a call failed or an energy is off</p></td>
 <td><p>Match common error strings and failure modes to their fixes</p></td>
 <td><p><a class="reference internal" href="howto/troubleshooting.html"><span class="doc">Troubleshooting</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Understand what happens inside a call</p></td>
+<tr class="row-even"><td><p>Understand what happens inside a call</p></td>
 <td><p>Layers, the in-process route, orbitals between calls</p></td>
 <td><p><a class="reference internal" href="explanation/architecture.html"><span class="doc">Architecture</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>See which instruction sets cpmdc compiles for</p></td>
+<tr class="row-odd"><td><p>See which instruction sets cpmdc compiles for</p></td>
 <td><p>The force path has no hot kernel and nothing reads <code class="docutils literal notranslate"><span class="pre">CPMDC_SIMD</span></code></p></td>
 <td><p><a class="reference internal" href="explanation/simd-paths.html"><span class="doc">SIMD paths and dispatch</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Edit these docs</p></td>
+<tr class="row-even"><td><p>Edit these docs</p></td>
 <td><p>Regenerate generated docs from <code class="docutils literal notranslate"><span class="pre">docs/orgmode</span></code> before building Sphinx</p></td>
 <td><p><a class="reference internal" href="contributing/index.html"><span class="doc">Contributing</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Ask a question or report a bug</p></td>
+<tr class="row-odd"><td><p>Ask a question or report a bug</p></td>
 <td><p>Open an issue with the version, the build options, and the failing deck</p></td>
 <td><p><a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/issues">GitHub issue tracker</a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Cite cpmdc in a paper</p></td>
+<tr class="row-even"><td><p>Cite cpmdc in a paper</p></td>
 <td><p>Use the record in <code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code>, and cite OpenCPMD for its energies</p></td>
 <td><p><a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/blob/main/CITATION.cff">CITATION.cff</a></p></td>
 </tr>
@@ -523,7 +529,9 @@ feature table, sessions, result sizing, and unit conversion.</p>
 <h2>Reference at a glance<a class="headerlink" href="#reference-at-a-glance" title="Link to this heading">¶</a></h2>
 <p><a class="reference internal" href="reference/c-abi.html"><span class="doc">The C ABI reference</span></a> lists every public call with
 its contract, <a class="reference internal" href="reference/pwscale.html"><span class="doc">the plane-wave scaffold reference</span></a>
-does the same for the opt-in scaffold, and <a class="reference internal" href="reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>
+does the same for the opt-in scaffold,
+<a class="reference internal" href="reference/damp.html"><span class="doc">the damped electronic dynamics reference</span></a>
+does the same for that opt-in step, and <a class="reference internal" href="reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>
 says which <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> field or feature ID carries each line of the CPMD
 manual.
 <a class="reference internal" href="reference/csvr.html"><span class="doc">The CSVR reference</span></a> is the opt-in ionic thermostat.
@@ -554,6 +562,7 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="howto/mpi.html">Run under mpirun</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
@@ -567,6 +576,7 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="reference/c-abi.html">C ABI reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/csvr.html">CSVR thermostat reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/damp.html">Damped electronic dynamics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>
