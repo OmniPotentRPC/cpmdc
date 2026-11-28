@@ -62,6 +62,12 @@ if not INSTALLED:
             if candidate.is_file():
                 os.environ["CPMDC_GLE_LIBRARY"] = str(candidate)
                 break
+    if not os.environ.get("CPMDC_LANGEVIN_LIBRARY"):
+        for name in ("libcpmdc_langevin.so", "libcpmdc_langevin.dylib"):
+            candidate = ROOT / "build" / name
+            if candidate.is_file():
+                os.environ["CPMDC_LANGEVIN_LIBRARY"] = str(candidate)
+                break
 elif not os.environ.get("CPMDC_GLE_LIBRARY"):
     packaged_gle = packaged_gle_library()
     if packaged_gle is not None:

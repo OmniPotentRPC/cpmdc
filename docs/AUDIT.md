@@ -478,8 +478,10 @@ The ranked documentation gaps above are closed, and the damped electronic step
 is built.
 Method work already built or still in flight stays out of this choice: the CSVR
 ionic thermostat, Nose-Hoover chains, NPT water, XL-BOMD, restart extrapolation,
-ASE charge handling, ASE calculator parity, the white-noise Langevin thermostat,
-the isotropic stochastic cell rescaling barostat, and the GROMACS QM/MM adapter.
+ASE charge handling, ASE calculator parity, the isotropic stochastic cell
+rescaling barostat, and the GROMACS QM/MM adapter.
+The white-noise ionic step is `libcpmdc_langevin`, recorded below, and is not
+this propagator.
 ASE 3.30.0 exposes Langevin, Bussi, and Nose-Hoover chain modules under
 `ase.md`, and it has no generalized Langevin module.
 i-PI, CP2K, and LAMMPS already propagate that colored noise.
@@ -493,3 +495,37 @@ A velocity-Verlet host passes half the time step, their equation (14).
 states the contract.
 The method is not in the journal list of Rohit Goswami's curriculum vitae.
 Status: built.
+
+## Ionic Langevin step
+
+The ranked documentation gaps above are closed, and the damped electronic step
+is built.
+Tutorial, contact information, citation instructions, the contribution
+statement, and the licensing statement pass.
+It does not rank integrators.
+The ionic white-noise Langevin step is the propagator ASE documents as equation
+23 of Vanden-Eijnden and Ciccotti, Chem. Phys. Lett. 429, 310-316 (2006).
+`libcpmdc_langevin` implements that step.
+It is not the generalized Langevin propagator in `libcpmdc_gle`.
+A session does not call it, so a default energy and force are unchanged.
+`friction` is the ASE inverse-time coefficient.
+LAMMPS `fix langevin` `damp` is the reciprocal of that coefficient, because its
+frictional force is `-(m/damp) v`.
+GROMACS `integrator = sd` calls `tau-t` the inverse friction constant and
+integrates with leap-frog, so the trajectory is not the same one.
+Quantum ESPRESSO CP has no Langevin keyword.
+The INPUT_CP page lists `ion_dynamics` as `none`, `sd`, `cg`, `damp`, and
+`verlet`.
+`cg` on that page minimizes the ions by conjugate gradient.
+`CPV/Doc/INPUT_CP.def` lists `ion_dynamics` as `none`, `sd`, `damp`, and
+`verlet`, and lists `cg` under `electron_dynamics`.
+Neither document lists `langevin`.
+CP2K thermostat `TYPE` defaults to `NOSE`, and the listed values are `NOSE`,
+`CSVR`, `GLE`, and `AD_LANGEVIN`.
+CP2K `ENSEMBLE LANGEVIN` takes `GAMMA` in fs^-1, from Ricci and Ciccotti.
+The CPMD 4.3 token is `CENTROIDOFF`, an optional switch that turns the centroid
+thermostat off.
+The named presets are `WHITE`, `OPTIMAL`, `CPMD`, and `SMART`.
+Only `CUSTOM` reads `GLE-A`.
+This library does not read `GLE-A`.
+CSVR remains the separate canonical velocity rescaling library.

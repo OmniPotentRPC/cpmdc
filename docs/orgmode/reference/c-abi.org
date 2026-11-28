@@ -14,6 +14,8 @@ part of this ABI; its contract is in the [[file:damp.org][damped electronic dyna
 part of this ABI; its contract is the [[file:rattle.org][RATTLE reference]].
 ~include/cpmdc_gle.h~ declares the opt-in generalized Langevin propagator, which
 is not part of this ABI; its contract is in the [[file:gle.org][generalized Langevin propagator reference]].
+~include/cpmdc_langevin.h~ declares the opt-in Langevin step, which is not part
+of this ABI; its contract is in the [[file:langevin.org][Langevin step reference]].
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.

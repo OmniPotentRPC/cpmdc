@@ -148,6 +148,14 @@ name in the README or the Org pages that no public header declares.
 Its contract is the CSVR reference (file:../reference/csvr.org).
 `include/cpmdc_rattle.h` is not on the C ABI page.
 Its contract is the RATTLE reference (file:../reference/rattle.org).
+The C ABI page (file:../reference/c-abi.org) names the GLE header
+`include/cpmdc_gle.h`.
+That page points at the generalized Langevin propagator reference (file:../reference/gle.org).
+The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the Langevin header
+`include/cpmdc_langevin.h`.
+That page points at the Langevin reference (file:../reference/langevin.org).
+The function tables are not on that page.
 `docs-examples` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 `include/`, and lists the rest in `tests/test_docs_examples.py`: blocks that
@@ -337,6 +345,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_damp.h`, `src/cpmdc_damp.c` | `libcpmdc_damp`, the opt-in damped electronic step |
 | `include/cpmdc_rattle.h`, `src/cpmdc_rattle.c` | `libcpmdc_rattle`, the opt-in RATTLE distance step |
 | `include/cpmdc_gle.h`, `src/cpmdc_gle.c` | `libcpmdc_gle`, the opt-in generalized Langevin propagator |
+| `include/cpmdc_langevin.h`, `src/cpmdc_langevin.c` | `libcpmdc_langevin`, the opt-in Langevin step |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -3752,6 +3761,9 @@ The default build installs three files for this propagator.
 `pkg-config --cflags --libs cpmdc-gle` is the compile and link line.
 Also link `libm`.
 The archive is not linked into `libcpmdc.so`.
+A `with_python` build also installs unversioned `lib/libcpmdc_gle_load.so`.
+A default build does not install that shared library.
+The white-noise ionic step is `libcpmdc_langevin`, not this propagator.
 
 # Take one free-particle step
 The extended vector is the physical momentum followed by the auxiliary momenta.
@@ -4033,10 +4045,11 @@ shares each step across the ranks.
 ## File: docs/orgmode/howto/install.org
 
 # What gets built
-A `cpmdc` build produces the shared libraries `libcpmdc.so` and `libcpmdc_csvr`,
-and a few helpers around them.
+A `cpmdc` build produces the shared libraries `libcpmdc.so`,
+`libcpmdc_csvr`, and `libcpmdc_langevin`, and a few helpers around them.
 Outside a `with_python` build, `libcpmdc_csvr` records SONAME
-`libcpmdc_csvr.so.0`.
+`libcpmdc_csvr.so.0` and `libcpmdc_langevin` records SONAME
+`libcpmdc_langevin.so.0`.
 The build has two modes, selected by the Meson option `with_cpmd`:
 
 | Mode | Option | Evaluator behind the C ABI | `cpmdc_available()` |
@@ -4057,6 +4070,8 @@ The tests use it to check the ABI without a working evaluator.
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
+| `libcpmdc_langevin` | `lib/libcpmdc_langevin.so.0` and `lib/libcpmdc_langevin.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_langevin.a` and an unversioned `lib/libcpmdc_langevin.so` | white-noise Langevin step, not called by a session |
+| `cpmdc_langevin.h` | `include/cpmdc/cpmdc_langevin.h` | declarations for that step |
 | `cpmdc-restart` | `bin/cpmdc-restart` | command-line front end to `libcpmdc_restart` |
 | `libcpmdc_damp.a` | `lib/libcpmdc_damp.a` | damped electronic step; a session does not call it |
 | `libcpmdc_rattle.a` | `lib/libcpmdc_rattle.a` | distance constraints; a session does not call them |
@@ -4071,6 +4086,9 @@ are listed with the options that build them in the build reference (file:../refe
 A `with_python` build sets no soversion, because a wheel stores no symlinks.
 `libcpmdc_csvr` keeps its own soversion, 0, so a later change of the generator
 layout can bump it without following that major.
+A `with_python` build leaves that library unversioned for the same reason.
+`libcpmdc_langevin` keeps its own soversion, 0, so a later change of the step
+can bump it without following that major.
 A `with_python` build leaves that library unversioned for the same reason.
 A `with_python` build also installs unversioned `libcpmdc_gle_load.so`.
 A default build does not install that shared library.
@@ -4204,8 +4222,8 @@ python -c "import cpmdc; print(cpmdc.find_library())"
 The second command prints the `libcpmdc` inside the installed package.
 That library is the default build: the reference evaluator, without OpenCPMD and
 without MPI, so `Session.available()` is false.
-The wheel carries `libgfortran`, `schema/Potentials.capnp`, and unversioned
-`libcpmdc_gle_load.so`.
+The wheel carries `libgfortran`, `schema/Potentials.capnp`, unversioned
+`libcpmdc_gle_load.so`, and unversioned `libcpmdc_langevin.so`.
 A periodic cell needs no other tool: the package encodes each step as
 `ForceInput` itself.
 The `capnp` command is needed only to encode a `CPMDParams` text file, and
@@ -4525,6 +4543,55 @@ reference well instead.
 With the plugin present, the pseudopotentials present for OpenCPMD, and
 `mpiexec` able to start two ranks, each run collects only its own tests and
 reports zero skips.
+
+
+## File: docs/orgmode/howto/langevin.org
+
+Use the Langevin step when a host wants white-noise ionic dynamics and wants the
+session itself left unchanged.
+This step is not the generalized Langevin propagator in `libcpmdc_gle`.
+`libcpmdc` does not call the step.
+The host evaluates forces as usual, advances positions and velocities, evaluates
+forces again, and completes the velocity update.
+
+Pass one mass per atom and arrays in xyz order.
+`friction` is an inverse time, the ASE name.
+Its reciprocal is the LAMMPS `damp` time and the GROMACS `sd` `tau-t`.
+A zero friction coefficient is velocity Verlet and does not read the normal
+samples.
+The Langevin reference (file:../reference/langevin.org) records the update
+and the comparison with ASE, LAMMPS, GROMACS, CP2K, Quantum ESPRESSO CP, and the
+CPMD manual.
+
+#include <stddef.h>
+#include <cpmdc_langevin.h>
+
+double mass = 1.0;
+double force[3] = {0.0, 0.0, 0.0};
+double x[3] = {0.0, 0.0, 0.0};
+double v[3] = {0.0, 0.0, 0.0};
+double rnd[3] = {0.0, 0.0, 0.0};
+if (cpmdc_langevin_advance(1, 0.5, 0.0, 0.0, &mass, force, x, v,
+                           NULL, NULL, rnd) != 0) {
+  return;
+}
+force[0] = -x[0];
+if (cpmdc_langevin_complete(1, 0.5, 0.0, &mass, force, v, NULL) != 0) {
+  return;
+}
+
+Here the time step is 0.5 in the host's time unit, the temperature is zero, and
+the friction is zero, so the step is velocity Verlet.
+Link the program with `-lcpmdc_langevin` and `-lm`.
+
+From Python, call `cpmdc.langevin.advance` and then `cpmdc.langevin.complete`.
+`advance` takes `temperature_K` and `friction`, the ASE names, plus `timestep`
+and `kB`.
+`complete` takes `timestep` and `friction` only.
+Use `ase.units.kB` when the forces are in ASE units.
+Use `cpmdc.langevin.HARTREE_PER_KELVIN` when they are in Hartree.
+Set `CPMDC_LANGEVIN_LIBRARY` to the shared library if it is not already on the
+search path.
 
 
 ## File: docs/orgmode/howto/mpi.org
@@ -6525,6 +6592,9 @@ The CSVR reference (file:reference/csvr.org) is the opt-in ionic thermostat.
 The RATTLE reference (file:reference/rattle.org)
 is the opt-in distance constraint.
 A session does not call it.
+The Langevin reference (file:reference/langevin.org) is the opt-in ionic
+Langevin step, not the generalized Langevin propagator.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
 .. toctree::
@@ -6560,6 +6630,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/check-forces
    howto/pwscale-ranks
    howto/csvr
+   howto/langevin
    howto/troubleshooting
 
 .. toctree::
@@ -6572,6 +6643,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/damp
    reference/rattle
    reference/gle
+   reference/langevin
    reference/python
    reference/gromacs
    reference/lammps
@@ -6704,6 +6776,8 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_damp.a` | `lib/libcpmdc_damp.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_rattle.a` | `lib/libcpmdc_rattle.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_gle.a` | `lib/libcpmdc_gle.a`. A `with_python` build also installs an unversioned `lib/libcpmdc_gle_load.so` | always; not linked into `libcpmdc` |
+| `libcpmdc_langevin` | `lib/libcpmdc_langevin.so.0` and `lib/libcpmdc_langevin.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_langevin.a` and an unversioned `lib/libcpmdc_langevin.so` | always |
+| Langevin header | `include/cpmdc/cpmdc_langevin.h` | always |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
 | pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc` | always |
 | CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported target `cpmdc::cpmdc` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
@@ -6716,6 +6790,9 @@ linked image, but wildcard entries match only symbols that are present.
 A `with_python` build sets no soversion, because a wheel stores no symlinks.
 `libcpmdc_csvr` keeps its own soversion, 0, so a later change of the generator
 layout can bump it without following that major.
+A `with_python` build leaves that library unversioned for the same reason.
+`libcpmdc_langevin` keeps its own soversion, 0, so a later change of the step
+can bump it without following that major.
 A `with_python` build leaves that library unversioned for the same reason.
 A `with_python` build also installs unversioned `libcpmdc_gle_load.so`.
 A default build does not install that shared library.
@@ -6742,6 +6819,7 @@ These suites group the tests of the default build by layer.
 | `damp` | `damp-electrons`, the opt-in damped electronic step |
 | `rattle` | `rattle-distances`, the opt-in distance constraints |
 | `gle` | `gle-propagator`, the opt-in generalized Langevin propagator |
+| `langevin` | velocity Verlet at zero friction, the published coefficients, and zero-temperature damping |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -6759,8 +6837,9 @@ Opt-in options add `restart-con`
 `water` (`-Dwith_cpmd=true` with a non-empty `cpmd_root`).
 The default build also compiles
 `libcpmdc_damp.a` and the `damp` suite, `libcpmdc_rattle.a` and the `rattle`
-suite, and `libcpmdc_gle.a` and the `gle` suite.
-A session does not link those archives, so default energies and forces stay the
+suite, `libcpmdc_gle.a` and the `gle` suite, and `libcpmdc_langevin` and the
+`langevin` suite.
+A session does not link those libraries, so default energies and forces stay the
 same.
 
 In the `e2e` suite, `e2e-single-point` runs `cpmdc_calculate_result` and a
@@ -6833,6 +6912,8 @@ part of this ABI; its contract is in the damped electronic dynamics reference (f
 part of this ABI; its contract is the RATTLE reference (file:rattle.org).
 `include/cpmdc_gle.h` declares the opt-in generalized Langevin propagator, which
 is not part of this ABI; its contract is in the generalized Langevin propagator reference (file:gle.org).
+`include/cpmdc_langevin.h` declares the opt-in Langevin step, which is not part
+of this ABI; its contract is in the Langevin step reference (file:langevin.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -10356,6 +10437,50 @@ The `fix external` driver for LAMMPS.
 | Raises | `TypeError` for a boolean or non-numeric `kinetic`, `temperature_K`, `taut`, `timestep`, or `kB`, for an `ndof` that is not an integer, or for an `rng` that is not an `Rng`. `ValueError` when `ndof` is below 1 or does not fit in a C int, `kinetic` is not finite and positive, `temperature_K` or `timestep` is negative or not finite, `taut` is not positive, `kB` is negative or not finite, or `kB` times `temperature_K` is not finite. `CPMDCError` when the shared library is missing, lacks the CSVR symbols, or the C call returns -1. |
 | Defaults | none |
 
+### `cpmdc.langevin.HARTREE_PER_KELVIN`
+
+| Item | Description |
+|--------+--------|
+| Signature | `HARTREE_PER_KELVIN = 3.166811563455608e-06` |
+| Units | Hartree per kelvin. |
+| Shape and dtype | scalar `float`. |
+| Ownership and threads | Immutable module constant, readable from any thread. |
+| Raises | none |
+| Defaults | The same value as `cpmdc.csvr.HARTREE_PER_KELVIN`. |
+
+### `cpmdc.langevin.advance`
+
+| Item | Description |
+|--------+--------|
+| Signature | `advance(positions, velocities, forces, masses, xi, eta, *, timestep, temperature_K, friction, kB)` |
+| Units | The caller picks one consistent set, for example atomic units. `temperature_K` is kelvin. `kB` converts one kelvin into the energy unit, for example Hartree. `timestep` and `1/friction` share one time unit. `xi` and `eta` are dimensionless. |
+| Shape and dtype | `positions`, `velocities`, and `forces` are float64 arrays of shape `(n, 3)`. `masses` is a float64 array of shape `(n,)`. `xi` and `eta` are float64 arrays of that shape, or `None` when `friction` is zero or `kB` times `temperature_K` is zero. Returns `rnd_vel` with shape `(n, 3)`. |
+| Ownership and threads | The caller owns every array. Positions and velocities are updated in place. The binding checks C-contiguous layout and the writable flag on the caller's arrays and does not copy them. Positions must not overlap velocities. Forces and masses must not overlap positions or velocities. When the samples are read, xi and eta must not overlap positions or velocities. Position noise is written into the positions, and the returned velocity noise is a new array. The step keeps no state. The first load of the shared library is process global. Do not race that first load from two threads. Later calls are safe on distinct buffers. |
+| Raises | `TypeError` when `positions`, `velocities`, `forces`, or `masses` is not a float64 ndarray. Those arrays are always checked. `xi` and `eta` are checked for dtype, shape, and finiteness only when they are read, which is when `friction` is not zero and `kB` times `temperature_K` is not zero. A list for `xi` or `eta` raises nothing when the samples are not read, and a list for `forces` raises `TypeError`. `TypeError` when `timestep`, `temperature_K`, `friction`, or `kB` is a boolean or not a real number. `ValueError` when a shape, an atom count, a contiguous layout, a writable flag, a sign, or a finite check fails for an array that is always checked or for a sample that is read, or when positions and velocities overlap, or when forces or masses overlap positions or velocities, or when a sample that is read overlaps positions or velocities. `CPMDCError` when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
+| Defaults | none |
+
+### `cpmdc.langevin.coefficients`
+
+| Item | Description |
+|--------+--------|
+| Signature | `coefficients(mass, *, timestep, temperature_K, friction, kB)` |
+| Units | `mass` is the caller's mass. `temperature_K` is kelvin. `kB` converts one kelvin into the energy unit, for example Hartree. `timestep` and `1/friction` share one time unit. The coefficients are in that same set. |
+| Shape and dtype | Scalar inputs. Returns five `float` values, `c1` through `c5`. |
+| Ownership and threads | Stateless pure function once the shared library is loaded. The first load is process global. Do not race that first load from two threads. |
+| Raises | `TypeError` when `mass`, `timestep`, `temperature_K`, `friction`, or `kB` is a boolean or not a real number. `ValueError` when a value is not finite, `mass` is not positive, `timestep` or `temperature_K` or `friction` or `kB` is negative, or `kB` times `temperature_K` is not finite. `CPMDCError` when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
+| Defaults | none |
+
+### `cpmdc.langevin.complete`
+
+| Item | Description |
+|--------+--------|
+| Signature | `complete(velocities, forces, masses, rnd_vel, *, timestep, friction)` |
+| Units | The caller picks one consistent set, for example atomic units. `timestep` and `1/friction` share one time unit. `rnd_vel` uses the velocity unit. |
+| Shape and dtype | `velocities` and `forces` are float64 arrays of shape `(n, 3)`. `masses` is a float64 array of shape `(n,)`. `rnd_vel` is a float64 array of shape `(n, 3)`, or `None` when `friction` is zero. Returns nothing. |
+| Ownership and threads | The caller owns every array. Velocities are updated in place. The binding checks C-contiguous layout and the writable flag on the caller's arrays and does not copy them. Forces and masses must not overlap velocities. Whenever `rnd_vel` is supplied, including when `friction` is zero, forces must not overlap the velocity noise and velocities must not overlap the velocity noise. A supplied `rnd_vel` is checked for shape, layout, and finiteness before any write, including when `friction` is zero. The noise values are not added when `friction` is zero. The C function does not read that buffer when `friction` is zero, and it accepts a non-finite value there. Python raises `ValueError` for that buffer before the call. The step keeps no state. The first load of the shared library is process global. Do not race that first load from two threads. Later calls are safe on distinct buffers. |
+| Raises | `TypeError` when an array is not a float64 ndarray, including a supplied `rnd_vel` that is a list when `friction` is zero, or when `timestep` or `friction` is a boolean or not a real number. `ValueError` when a shape, an atom count, a contiguous layout, a writable flag, a sign, or a finite check fails, including a supplied `rnd_vel` that is not finite when `friction` is zero, before any write. `ValueError` when forces or masses overlap velocities, or, whenever `rnd_vel` is supplied, including when `friction` is zero, when forces overlap the velocity noise or velocities overlap the velocity noise, before any write. `CPMDCError` when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
+| Defaults | none |
+
 # ASE properties
 
 The properties `CPMDCCalculator` implements, in ASE units.
@@ -12276,6 +12401,9 @@ It is a separate static library,
 It is not part of `libcpmdc`.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
+A `with_python` build also installs unversioned `libcpmdc_gle_load.so`.
+A default build does not install that shared library.
+The white-noise ionic step is `libcpmdc_langevin` and is not this propagator.
 The map is the exact finite-time propagator of the Markovian generalized
 Langevin equation, equation (15) of Ceriotti, Bussi, and Parrinello, J. Chem.
 Theory Comput. 6, pages 1170 to 1180 (2010), doi:10.1021/ct900563s (https://doi.org/10.1021/ct900563s).
@@ -13148,6 +13276,179 @@ Forces are per atom.
 The energy and the stress are totals.
 
 
+## File: docs/orgmode/reference/langevin.org
+
+The ionic Langevin step is declared in
+`include/cpmdc_langevin.h` and implemented in `src/cpmdc_langevin.c`.
+It is a separate library, `libcpmdc_langevin`, and it is not part of `libcpmdc`.
+It is not the generalized Langevin propagator in `libcpmdc_gle`.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The step is the quasi-symplectic propagator that the ASE Langevin integrator
+documents as equation 23 of Vanden-Eijnden and Ciccotti, Chem. Phys. Lett. 429,
+310-316 (2006), 10.1016/j.cplett.2006.07.086 (https://doi.org/10.1016/j.cplett.2006.07.086).
+That ASE note also points at equation 39 for RATTLE constraints.
+This library does not apply constraints.
+The same note discards the other propagator in that paper because it is not
+quasi-symplectic.
+`friction` is the ASE friction, an inverse time.
+A zero friction coefficient is velocity Verlet: `c1` is `dt/2` and the noise
+coefficients are zero.
+
+# Update
+The host supplies positions, velocities, forces, and one mass per atom.
+`dt` and the reciprocal of `friction` share one time unit.
+`kT` is an energy, Boltzmann's constant times the temperature, in the energy
+unit of the forces.
+`xi` and `eta` are standard normal samples, three per atom, in xyz order.
+With `sigma = sqrt(2 kT friction / mass)` for that atom,
+
+c1 = dt/2 - dt^2 friction/8
+c2 = dt friction/2 - dt^2 friction^2/8
+c3 = sqrt(dt) sigma/2 - dt^(3/2) friction sigma/8
+c5 = dt^(3/2) sigma / (2 sqrt(3))
+c4 = friction/2 c5
+rnd_vel = c3 xi - c4 eta
+rnd_pos = c5 eta
+v <- v + c1 force/mass - c2 v + rnd_vel
+x <- x + dt v + rnd_pos
+
+The host then evaluates the force at the new positions.
+The second half uses that force and the same `rnd_vel`:
+
+v <- v + c1 force/mass - c2 v + rnd_vel
+
+The phase-space factor of one component is
+`(1 - dt*friction/2 + (dt*friction)^2/8)^2`.
+The factor equals 1 when `dt*friction` is 4.
+It is greater than 1 when `dt*friction` is greater than 4.
+The map is unstable or has no normalizable stationary distribution when
+`dt*friction` is greater than or equal to 4.
+`c1` and `c2` do not depend on the mass or on `kT`.
+When `friction` is zero, or `kT` is zero, the noise terms are zero and the
+normal samples are not read.
+The library draws no random numbers and removes no center-of-mass component.
+The host owns that choice.
+Units are the caller's.
+A Hartree host can form `kT` from a kelvin temperature with the same conversion
+`cpmdc.langevin.HARTREE_PER_KELVIN` shares with the CSVR binding.
+
+# Calls
+
+| Call | Effect |
+|------+--------|
+| `cpmdc_langevin_coefficients(double dt, double kT, double friction, double mass, double *c1, double *c2, double *c3, double *c4, double *c5)` | Write the five coefficients for one mass. Returns 0, or -1 when a pointer is NULL, a value is not finite, `dt` or `kT` or `friction` is negative, `mass` is not positive, or a result is not finite. A finite `dt` whose square overflows is a non-finite result when `friction` is zero. A failure writes nothing. |
+| `cpmdc_langevin_advance(int n, double dt, double kT, double friction, const double *mass, const double *force, double *x, double *v, const double *xi, const double *eta, double *rnd_vel)` | Update `v`, then `x`, and write `rnd_vel`. `mass` has `n` entries. The other arrays have `3n` entries in xyz order. Position noise is added to `x` and is not stored apart from `x`. The written buffers are `x`, `v`, and `rnd_vel`. `x` must not overlap `v`, `rnd_vel`, `force`, `mass`, `xi`, or `eta`. `v` must not overlap `rnd_vel`, `force`, `mass`, `xi`, or `eta`. `rnd_vel` must not overlap `force`, `mass`, `xi`, or `eta`. `xi` and `eta` are those buffers only when the call reads them. A NULL sample pointer is not a buffer. A non-finite `xi` or `eta` the call does not read is accepted. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a required pointer is NULL, a sample is required and missing, a value the call reads is not finite, `dt` or `kT` or `friction` is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When `force`, `mass`, the sample buffers, and `rnd_vel` do not overlap `x`, `v`, or `rnd_vel`, a failure writes nothing. |
+| `cpmdc_langevin_complete(int n, double dt, double friction, const double *mass, const double *force, double *v, const double *rnd_vel)` | Add the second velocity half. `rnd_vel` is the buffer `cpmdc_langevin_advance` wrote. When `friction` is zero that buffer is not read. A non-finite `rnd_vel` the call does not read is accepted, and the velocity Verlet step is written. An `rnd_vel` that overlaps `v` or `force` returns -1 and leaves `v` unchanged. The written buffer is `v`. `v` must not overlap `force`, `mass`, or `rnd_vel`. `force` must not overlap `rnd_vel`. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a required pointer is NULL, a noise buffer is required and missing, a value the call reads is not finite, `dt` or `friction` is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When `force`, `mass`, and `rnd_vel` do not overlap `v`, a failure writes nothing. |
+
+The three functions have C linkage.
+The header compiles as C and as C++.
+None of them writes `cpmdc_last_error()`.
+The return code is the whole report.
+Link `libcpmdc_langevin` and `libm`.
+The installed header is `include/cpmdc/cpmdc_langevin.h`.
+Outside a
+`with_python` build the shared library records SONAME `libcpmdc_langevin.so.0`.
+A `with_python` build leaves it unversioned, as it does for `libcpmdc`.
+
+# Python
+`cpmdc.langevin.coefficients`, `cpmdc.langevin.advance`, and
+`cpmdc.langevin.complete` call this library.
+`temperature_K` and `friction` are the ASE keyword names.
+`timestep` uses the same time unit as `1/friction`.
+`kB` converts one kelvin into the energy unit.
+Positions, velocities, forces, and the normal samples are float64 arrays of
+shape `(n, 3)`.
+Masses are a float64 array of shape `(n,)`.
+`advance` updates positions and velocities in place and returns `rnd_vel`.
+`complete` updates velocities in place.
+An array must be C contiguous.
+A positions or velocities array must be writable.
+The binding does not copy the caller's arrays, so a non-contiguous array,
+including Fortran order, and a read-only output array are rejected.
+`advance` rejects an overlap between a written array and another array the call
+reads.
+The written arrays are positions, velocities, and the velocity noise it returns.
+Positions must not overlap velocities.
+Forces and masses must not overlap positions or velocities.
+When the samples are read, `xi` and `eta` must not overlap positions or
+velocities.
+A sample the call does not read may overlap positions or velocities.
+The returned noise is a new array.
+The C call also rejects that noise overlapping positions, velocities, the force,
+the masses, or a sample it reads.
+`complete` rejects a force or a mass array that overlaps velocities.
+Whenever `rnd_vel` is supplied, including when `friction` is zero, the binding
+checks that array before it writes.
+A list raises `TypeError`.
+A non-finite value raises `ValueError`.
+The C call does not apply that finite check to a `rnd_vel` it does not read.
+When `friction` is zero, a non-overlapping buffer that is not finite is accepted
+and the velocity Verlet step is written.
+Python raises `ValueError` for that buffer and leaves the velocities unchanged.
+An overlapping `rnd_vel` is rejected by the C call and raises `ValueError` from
+Python, and both leave the velocities unchanged.
+A force that overlaps that noise, or velocities that overlap that noise, raises
+`ValueError` before any write.
+When `friction` is zero the supplied noise values are not added.
+`rnd_vel` may be `None` only when `friction` is zero.
+The binding raises `TypeError`, `ValueError`, or `CPMDCError`.
+The loader tries four places, in order.
+`CPMDC_LANGEVIN_LIBRARY` is used when it names a file.
+Next is the copy shipped next to the package, under `.cpmdc.mesonpy.libs` beside
+the package directory.
+Next, `ctypes.util.find_library` is given `libcpmdc_langevin` without the `lib`
+prefix, and the name it returns is passed to `ctypes.CDLL` even when that name
+is not a file.
+Last, `build/` is a development fallback, in the working directory and at the
+repository root.
+A library that loads but lacks the three Langevin symbols raises `CPMDCError`.
+
+# Other codes
+ASE stores `kB T` as the temperature argument of this propagator and draws `xi`
+and `eta` from a standard normal generator.
+Its deprecated center-of-mass correction is not applied here.
+LAMMPS `fix langevin` takes `Tstart`, `Tstop`, `damp`, and `seed`.
+Its frictional force is `-(m/damp) v`, so `damp` is the reciprocal of
+`friction`, in time units.
+The LAMMPS force is added on top of the conservative force.
+This library uses the ASE half-step instead, so a trajectory is not the LAMMPS
+trajectory.
+GROMACS selects leap-frog stochastic dynamics with `integrator = sd`.
+For that integrator the group temperature is set with `ref-t` and the inverse
+friction constant is set with `tau-t`.
+`ref-t` is the reference temperature for coupling.
+`tau-t` is the time constant for coupling.
+That integrator is leap-frog, so a trajectory is not this one either.
+Quantum ESPRESSO CP names no Langevin keyword.
+The INPUT_CP page lists `ion_dynamics` as `none`, `sd`, `cg`, `damp`, and
+`verlet`.
+`cg` on that page minimizes the ions by conjugate gradient.
+`CPV/Doc/INPUT_CP.def` lists `ion_dynamics` as `none`, `sd`, `damp`, and
+`verlet`, and lists `cg` under `electron_dynamics`.
+Neither document lists `langevin`.
+`ion_damping` is used only when `ion_dynamics` is `damp`.
+CP2K's thermostat `TYPE` defaults to `NOSE`, and the listed values are `NOSE`,
+`CSVR`, `GLE`, and `AD_LANGEVIN`.
+CP2K `ENSEMBLE LANGEVIN` takes `GAMMA` in fs^-1, from Ricci and Ciccotti.
+`AD_LANGEVIN` is an adaptive Langevin thermostat, not this white-noise step.
+The CPMD 4.3 token is `CENTROIDOFF`, an optional switch that turns the centroid
+thermostat off.
+The named presets are `WHITE`, `OPTIMAL`, `CPMD`, and `SMART`.
+Only `CUSTOM` reads `GLE-A`.
+The optional `MOVECM` token keeps the noise component parallel to the
+center-of-mass velocity.
+`WHITE` is the manual's simple white-noise dynamics.
+The colored-noise equation of Ceriotti, Bussi, and Parrinello, J. Chem. Theory
+Comput. 6, 1170-1180 (2010), 10.1021/ct900563s (https://doi.org/10.1021/ct900563s),
+is reference 43 of that manual.
+That colored-noise propagator is `libcpmdc_gle`, not this step.
+This library does not read `GLE-A`, does not remove the center-of-mass part of
+the noise, and does not render a deck line.
+The host calls it between force evaluations.
+The session path is unchanged.
+
+
 ## File: docs/orgmode/reference/pwscale.org
 
 The plane-wave scaffold is declared in
@@ -13674,6 +13975,20 @@ The keywords are `temperature_K` and `taut`, plus `timestep` and `kB`.
 The CSVR reference (file:csvr.org) has the update, and the CSVR how-to (file:../howto/csvr.org)
 shows a call.
 A session does not call this thermostat.
+
+# Langevin step
+`cpmdc.langevin.advance` updates positions and velocities and returns the
+velocity noise.
+`cpmdc.langevin.complete` applies the second velocity half.
+`cpmdc.langevin.coefficients` returns the five step coefficients for one mass.
+`cpmdc.langevin.HARTREE_PER_KELVIN` converts one kelvin into Hartree.
+`advance` and `coefficients` take `temperature_K`, `friction`, `timestep`, and
+`kB`.
+`complete` takes `timestep` and `friction` only.
+The Langevin reference (file:langevin.org) has the update, and the Langevin how-to (file:../howto/langevin.org)
+shows a call.
+This step is not the generalized Langevin propagator in `libcpmdc_gle`.
+A session does not call this step.
 
 # Errors
 

@@ -2,10 +2,11 @@
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
 
 * What gets built
-A ~cpmdc~ build produces the shared libraries ~libcpmdc.so~ and ~libcpmdc_csvr~,
-and a few helpers around them.
+A ~cpmdc~ build produces the shared libraries ~libcpmdc.so~,
+~libcpmdc_csvr~, and ~libcpmdc_langevin~, and a few helpers around them.
 Outside a ~with_python~ build, ~libcpmdc_csvr~ records SONAME
-~libcpmdc_csvr.so.0~.
+~libcpmdc_csvr.so.0~ and ~libcpmdc_langevin~ records SONAME
+~libcpmdc_langevin.so.0~.
 The build has two modes, selected by the Meson option ~with_cpmd~:
 
 | Mode | Option | Evaluator behind the C ABI | ~cpmdc_available()~ |
@@ -26,6 +27,8 @@ The tests use it to check the ABI without a working evaluator.
 | ~libcpmdc_restart.a~ | ~lib/libcpmdc_restart.a~ | reader and writer for CPMD ~RESTART~ files |
 | ~libcpmdc_csvr~ | ~lib/libcpmdc_csvr.so.0~ and ~lib/libcpmdc_csvr.a~ for ~default_library=shared~ and for ~default_library=static~. A ~with_python~ build installs ~lib/libcpmdc_csvr.a~ and an unversioned ~lib/libcpmdc_csvr.so~ | canonical sampling thermostat, not called by a session |
 | ~cpmdc_csvr.h~ | ~include/cpmdc/cpmdc_csvr.h~ | declarations for that thermostat |
+| ~libcpmdc_langevin~ | ~lib/libcpmdc_langevin.so.0~ and ~lib/libcpmdc_langevin.a~ for ~default_library=shared~ and for ~default_library=static~. A ~with_python~ build installs ~lib/libcpmdc_langevin.a~ and an unversioned ~lib/libcpmdc_langevin.so~ | white-noise Langevin step, not called by a session |
+| ~cpmdc_langevin.h~ | ~include/cpmdc/cpmdc_langevin.h~ | declarations for that step |
 | ~cpmdc-restart~ | ~bin/cpmdc-restart~ | command-line front end to ~libcpmdc_restart~ |
 | ~libcpmdc_damp.a~ | ~lib/libcpmdc_damp.a~ | damped electronic step; a session does not call it |
 | ~libcpmdc_rattle.a~ | ~lib/libcpmdc_rattle.a~ | distance constraints; a session does not call them |
@@ -40,6 +43,9 @@ are listed with the options that build them in the [[file:../reference/build-opt
 A ~with_python~ build sets no soversion, because a wheel stores no symlinks.
 ~libcpmdc_csvr~ keeps its own soversion, 0, so a later change of the generator
 layout can bump it without following that major.
+A ~with_python~ build leaves that library unversioned for the same reason.
+~libcpmdc_langevin~ keeps its own soversion, 0, so a later change of the step
+can bump it without following that major.
 A ~with_python~ build leaves that library unversioned for the same reason.
 A ~with_python~ build also installs unversioned ~libcpmdc_gle_load.so~.
 A default build does not install that shared library.
@@ -187,8 +193,8 @@ python -c "import cpmdc; print(cpmdc.find_library())"
 The second command prints the ~libcpmdc~ inside the installed package.
 That library is the default build: the reference evaluator, without OpenCPMD and
 without MPI, so ~Session.available()~ is false.
-The wheel carries ~libgfortran~, ~schema/Potentials.capnp~, and unversioned
-~libcpmdc_gle_load.so~.
+The wheel carries ~libgfortran~, ~schema/Potentials.capnp~, unversioned
+~libcpmdc_gle_load.so~, and unversioned ~libcpmdc_langevin.so~.
 A periodic cell needs no other tool: the package encodes each step as
 ~ForceInput~ itself.
 The ~capnp~ command is needed only to encode a ~CPMDParams~ text file, and

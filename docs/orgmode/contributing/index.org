@@ -102,6 +102,14 @@ name in the README or the Org pages that no public header declares.
 Its contract is [[file:../reference/csvr.org][the CSVR reference]].
 ~include/cpmdc_rattle.h~ is not on the C ABI page.
 Its contract is [[file:../reference/rattle.org][the RATTLE reference]].
+The [[file:../reference/c-abi.org][C ABI page]] names the GLE header
+~include/cpmdc_gle.h~.
+That page points at [[file:../reference/gle.org][the generalized Langevin propagator reference]].
+The function tables are not on that page.
+The [[file:../reference/c-abi.org][C ABI page]] names the Langevin header
+~include/cpmdc_langevin.h~.
+That page points at [[file:../reference/langevin.org][the Langevin reference]].
+The function tables are not on that page.
 ~docs-examples~ classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 ~include/~, and lists the rest in ~tests/test_docs_examples.py~: blocks that
@@ -295,6 +303,7 @@ the schema field renders the accepted deck form, such as
 | ~include/cpmdc_damp.h~, ~src/cpmdc_damp.c~ | ~libcpmdc_damp~, the opt-in damped electronic step |
 | ~include/cpmdc_rattle.h~, ~src/cpmdc_rattle.c~ | ~libcpmdc_rattle~, the opt-in RATTLE distance step |
 | ~include/cpmdc_gle.h~, ~src/cpmdc_gle.c~ | ~libcpmdc_gle~, the opt-in generalized Langevin propagator |
+| ~include/cpmdc_langevin.h~, ~src/cpmdc_langevin.c~ | ~libcpmdc_langevin~, the opt-in Langevin step |
 | ~src/cpmdc_params.c~ | Cap'n Proto decode, effective config, CPMD deck rendering |
 | ~src/cpmdc.c~ | session lifecycle, topology guard, unit conversion, result writing |
 | ~src/cpmd_embed_c_api.F90~ | Fortran ~iso_c_binding~ bridge and OpenCPMD archive path |

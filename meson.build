@@ -560,6 +560,7 @@ if get_option('with_python')
     'python/cpmdc/ipi.py',
     'python/cpmdc/lammps.py',
     'python/cpmdc/csvr.py',
+    'python/cpmdc/langevin.py',
     'python/cpmdc/py.typed',
     subdir: 'cpmdc',
   )
@@ -590,6 +591,7 @@ install_headers(
   'include/cpmdc_damp.h',
   'include/cpmdc_rattle.h',
   'include/cpmdc_gle.h',
+  'include/cpmdc_langevin.h',
   subdir: 'cpmdc',
 )
 
@@ -709,6 +711,34 @@ cpmdc_gle_shared = shared_library(
   install: get_option('with_python'),
   install_rpath: '',
   kwargs: cpmdc_gle_shared_install,
+)
+# Opt-in ionic Langevin step. The session does not call it.
+# The shared library keeps its own soversion so a later change of the
+# step can bump it without following version.txt. A wheel stores no
+# symlinks, so the with_python build leaves it unversioned and tags it
+# python-runtime, which is where the loader looks beside the package.
+cpmdc_langevin_static = static_library(
+  'cpmdc_langevin',
+  'src/cpmdc_langevin.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+if get_option('with_python')
+  cpmdc_langevin_shared_install = {'install_tag': 'python-runtime'}
+else
+  cpmdc_langevin_shared_install = {'soversion': '0'}
+endif
+cpmdc_langevin_shared = shared_library(
+  'cpmdc_langevin',
+  'src/cpmdc_langevin.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+  install_rpath: '',
+  kwargs: cpmdc_langevin_shared_install,
 )
 restart_tool_sources = ['tools/cpmdc_restart.c']
 restart_tool_deps = [cpmdc_restart_dep]
@@ -1016,6 +1046,39 @@ if get_option('with_tests')
     link_with: cpmdc_csvr_static,
   )
   test('csvr', csvr_test, suite: 'csvr')
+  langevin_test = executable(
+    'test_langevin',
+    'tests/test_langevin.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    link_with: cpmdc_langevin_static,
+  )
+  test(
+    'langevin',
+    langevin_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'langevin',
+  )
+  langevin_bench_lib = static_library(
+    'cpmdc_langevin_bench',
+    'src/cpmdc_langevin.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    override_options: ['optimization=2'],
+  )
+  langevin_bench = executable(
+    'cpmdc-langevin-bench',
+    'bench/langevin_ions.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    link_with: langevin_bench_lib,
+    override_options: ['optimization=2'],
+    install: false,
+  )
   csvr_bench_lib = static_library(
     'cpmdc_csvr_bench',
     'src/cpmdc_csvr.c',
@@ -2438,6 +2501,7 @@ if get_option('with_tests')
     'CPMDC_LIBRARY': cpmdc_shared.full_path(),
     'CPMDC_CSVR_LIBRARY': cpmdc_csvr_shared.full_path(),
     'CPMDC_GLE_LIBRARY': cpmdc_gle_shared.full_path(),
+    'CPMDC_LANGEVIN_LIBRARY': cpmdc_langevin_shared.full_path(),
     'CPMDC_TEST_PARAMS': water_params_bin.full_path(),
     'CPMDC_TEST_PERIODIC_PARAMS': water_periodic_params_bin.full_path(),
   }
@@ -2445,6 +2509,7 @@ if get_option('with_tests')
     cpmdc_shared,
     cpmdc_csvr_shared,
     cpmdc_gle_shared,
+    cpmdc_langevin_shared,
     water_params_bin,
     water_periodic_params_bin,
   ]

@@ -8,6 +8,9 @@ It is a separate static library,
 It is not part of ~libcpmdc~.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
+A ~with_python~ build also installs unversioned ~libcpmdc_gle_load.so~.
+A default build does not install that shared library.
+The white-noise ionic step is ~libcpmdc_langevin~ and is not this propagator.
 The map is the exact finite-time propagator of the Markovian generalized
 Langevin equation, equation (15) of Ceriotti, Bussi, and Parrinello, J. Chem.
 Theory Comput. 6, pages 1170 to 1180 (2010), [[https://doi.org/10.1021/ct900563s][doi:10.1021/ct900563s]].

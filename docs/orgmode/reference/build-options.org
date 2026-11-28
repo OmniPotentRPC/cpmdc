@@ -56,6 +56,8 @@ linked image, but wildcard entries match only symbols that are present.
 | ~libcpmdc_damp.a~ | ~lib/libcpmdc_damp.a~ | always; not linked into ~libcpmdc~ |
 | ~libcpmdc_rattle.a~ | ~lib/libcpmdc_rattle.a~ | always; not linked into ~libcpmdc~ |
 | ~libcpmdc_gle.a~ | ~lib/libcpmdc_gle.a~. A ~with_python~ build also installs an unversioned ~lib/libcpmdc_gle_load.so~ | always; not linked into ~libcpmdc~ |
+| ~libcpmdc_langevin~ | ~lib/libcpmdc_langevin.so.0~ and ~lib/libcpmdc_langevin.a~ for ~default_library=shared~ and for ~default_library=static~. A ~with_python~ build installs ~lib/libcpmdc_langevin.a~ and an unversioned ~lib/libcpmdc_langevin.so~ | always |
+| Langevin header | ~include/cpmdc/cpmdc_langevin.h~ | always |
 | ~cpmdc-restart~ | ~bin/cpmdc-restart~ | always |
 | pkg-config files | ~lib/pkgconfig/cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~ | always |
 | CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~, imported target ~cpmdc::cpmdc~ | always; Meson writes ~cpmdcConfig.cmake~ from ~cmake/cpmdcConfig.cmake.in~, and the version file needs ~cmake~ at configure time |
@@ -68,6 +70,9 @@ linked image, but wildcard entries match only symbols that are present.
 A ~with_python~ build sets no soversion, because a wheel stores no symlinks.
 ~libcpmdc_csvr~ keeps its own soversion, 0, so a later change of the generator
 layout can bump it without following that major.
+A ~with_python~ build leaves that library unversioned for the same reason.
+~libcpmdc_langevin~ keeps its own soversion, 0, so a later change of the step
+can bump it without following that major.
 A ~with_python~ build leaves that library unversioned for the same reason.
 A ~with_python~ build also installs unversioned ~libcpmdc_gle_load.so~.
 A default build does not install that shared library.
@@ -94,6 +99,7 @@ These suites group the tests of the default build by layer.
 | ~damp~ | ~damp-electrons~, the opt-in damped electronic step |
 | ~rattle~ | ~rattle-distances~, the opt-in distance constraints |
 | ~gle~ | ~gle-propagator~, the opt-in generalized Langevin propagator |
+| ~langevin~ | velocity Verlet at zero friction, the published coefficients, and zero-temperature damping |
 | ~packaging~ | installed ~RUNPATH~, relocatable ~pkg-config~ layouts, and CMake/pkg-config consumer build |
 | ~docs~, ~examples~ | ~example-host-step~, runnable documentation blocks, ~llms.txt~ freshness, and API reference contracts |
 
@@ -111,8 +117,9 @@ Opt-in options add ~restart-con~
 ~water~ (~-Dwith_cpmd=true~ with a non-empty ~cpmd_root~).
 The default build also compiles
 ~libcpmdc_damp.a~ and the ~damp~ suite, ~libcpmdc_rattle.a~ and the ~rattle~
-suite, and ~libcpmdc_gle.a~ and the ~gle~ suite.
-A session does not link those archives, so default energies and forces stay the
+suite, ~libcpmdc_gle.a~ and the ~gle~ suite, and ~libcpmdc_langevin~ and the
+~langevin~ suite.
+A session does not link those libraries, so default energies and forces stay the
 same.
 
 In the ~e2e~ suite, ~e2e-single-point~ runs ~cpmdc_calculate_result~ and a

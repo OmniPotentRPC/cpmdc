@@ -40,6 +40,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Check forces and stress by finite differences](https://cpmdc.rgoswami.me/howto/check-forces)
 - [Time the plane-wave scaffold on ranks](https://cpmdc.rgoswami.me/howto/pwscale-ranks)
 - [Thermostat ions with CSVR](https://cpmdc.rgoswami.me/howto/csvr)
+- [Thermostat ions with Langevin](https://cpmdc.rgoswami.me/howto/langevin)
 - [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting)
 
 ## Reference
@@ -50,6 +51,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Damped electronic dynamics](https://cpmdc.rgoswami.me/reference/damp)
 - [RATTLE distance constraints](https://cpmdc.rgoswami.me/reference/rattle)
 - [Generalized Langevin propagator reference](https://cpmdc.rgoswami.me/reference/gle)
+- [Langevin step reference](https://cpmdc.rgoswami.me/reference/langevin)
 - [Python API](https://cpmdc.rgoswami.me/reference/python)
 - [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs)
 - [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps)

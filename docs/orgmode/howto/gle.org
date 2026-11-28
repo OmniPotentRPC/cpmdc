@@ -21,6 +21,9 @@ The default build installs three files for this propagator.
 ~pkg-config --cflags --libs cpmdc-gle~ is the compile and link line.
 Also link ~libm~.
 The archive is not linked into ~libcpmdc.so~.
+A ~with_python~ build also installs unversioned ~lib/libcpmdc_gle_load.so~.
+A default build does not install that shared library.
+The white-noise ionic step is ~libcpmdc_langevin~, not this propagator.
 
 * Take one free-particle step
 The extended vector is the physical momentum followed by the auxiliary momenta.

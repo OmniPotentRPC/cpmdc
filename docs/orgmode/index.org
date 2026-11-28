@@ -177,6 +177,9 @@ manual.
 [[file:reference/rattle.org][The RATTLE reference]]
 is the opt-in distance constraint.
 A session does not call it.
+[[file:reference/langevin.org][The Langevin reference]] is the opt-in ionic
+Langevin step, not the generalized Langevin propagator.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
 
 #+begin_export rst
@@ -213,6 +216,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/check-forces
    howto/pwscale-ranks
    howto/csvr
+   howto/langevin
    howto/troubleshooting
 
 .. toctree::
@@ -225,6 +229,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/damp
    reference/rattle
    reference/gle
+   reference/langevin
    reference/python
    reference/gromacs
    reference/lammps

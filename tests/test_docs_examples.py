@@ -175,6 +175,7 @@ COMPILE = {
     "howto/csvr.org:0",
     "howto/rattle.org:0",
     "howto/gle.org:0",
+    "howto/langevin.org:0",
 }
 
 # The names the fragments take from the host program around them.

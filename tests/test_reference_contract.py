@@ -36,6 +36,7 @@ PAGES = {
     "include/cpmdc_damp.h": "damp",
     "include/cpmdc_rattle.h": "rattle",
     "include/cpmdc_gle.h": "gle",
+    "include/cpmdc_langevin.h": "langevin",
 }
 # Written to stderr under CPMDC_SCF_STEPS=1; see reference/environment.org.
 LOG_TOKENS = {"cpmdc_scf_steps", "cpmdc_warm_start", "cpmdc_wfn_extrapolated"}

@@ -79,6 +79,9 @@ jobs:
             echo "== ${whl}"
             python3 -m zipfile -l "${whl}" > contents.txt
             grep -E '\.cpmdc\.mesonpy\.libs/libcpmdc\.(so|dylib)' contents.txt
+            grep -E '\.cpmdc\.mesonpy\.libs/libcpmdc_gle_load\.(so|dylib)' contents.txt
+            grep -E '\.cpmdc\.mesonpy\.libs/libcpmdc_langevin\.(so|dylib)' contents.txt
+            grep -E 'cpmdc/langevin\.py' contents.txt
             grep -E 'cpmdc/schema/Potentials\.capnp' contents.txt
             grep -E 'cpmdc/ase\.py' contents.txt
             if grep -iE 'libmpi' contents.txt; then

@@ -2662,6 +2662,50 @@ The ~fix external~ driver for LAMMPS.
 | Raises | ~TypeError~ for a boolean or non-numeric ~kinetic~, ~temperature_K~, ~taut~, ~timestep~, or ~kB~, for an ~ndof~ that is not an integer, or for an ~rng~ that is not an ~Rng~. ~ValueError~ when ~ndof~ is below 1 or does not fit in a C int, ~kinetic~ is not finite and positive, ~temperature_K~ or ~timestep~ is negative or not finite, ~taut~ is not positive, ~kB~ is negative or not finite, or ~kB~ times ~temperature_K~ is not finite. ~CPMDCError~ when the shared library is missing, lacks the CSVR symbols, or the C call returns -1. |
 | Defaults | none |
 
+*** ~cpmdc.langevin.HARTREE_PER_KELVIN~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~HARTREE_PER_KELVIN = 3.166811563455608e-06~ |
+| Units | Hartree per kelvin. |
+| Shape and dtype | scalar ~float~. |
+| Ownership and threads | Immutable module constant, readable from any thread. |
+| Raises | none |
+| Defaults | The same value as ~cpmdc.csvr.HARTREE_PER_KELVIN~. |
+
+*** ~cpmdc.langevin.advance~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~advance(positions, velocities, forces, masses, xi, eta, *, timestep, temperature_K, friction, kB)~ |
+| Units | The caller picks one consistent set, for example atomic units. ~temperature_K~ is kelvin. ~kB~ converts one kelvin into the energy unit, for example Hartree. ~timestep~ and ~1/friction~ share one time unit. ~xi~ and ~eta~ are dimensionless. |
+| Shape and dtype | ~positions~, ~velocities~, and ~forces~ are float64 arrays of shape ~(n, 3)~. ~masses~ is a float64 array of shape ~(n,)~. ~xi~ and ~eta~ are float64 arrays of that shape, or ~None~ when ~friction~ is zero or ~kB~ times ~temperature_K~ is zero. Returns ~rnd_vel~ with shape ~(n, 3)~. |
+| Ownership and threads | The caller owns every array. Positions and velocities are updated in place. The binding checks C-contiguous layout and the writable flag on the caller's arrays and does not copy them. Positions must not overlap velocities. Forces and masses must not overlap positions or velocities. When the samples are read, xi and eta must not overlap positions or velocities. Position noise is written into the positions, and the returned velocity noise is a new array. The step keeps no state. The first load of the shared library is process global. Do not race that first load from two threads. Later calls are safe on distinct buffers. |
+| Raises | ~TypeError~ when ~positions~, ~velocities~, ~forces~, or ~masses~ is not a float64 ndarray. Those arrays are always checked. ~xi~ and ~eta~ are checked for dtype, shape, and finiteness only when they are read, which is when ~friction~ is not zero and ~kB~ times ~temperature_K~ is not zero. A list for ~xi~ or ~eta~ raises nothing when the samples are not read, and a list for ~forces~ raises ~TypeError~. ~TypeError~ when ~timestep~, ~temperature_K~, ~friction~, or ~kB~ is a boolean or not a real number. ~ValueError~ when a shape, an atom count, a contiguous layout, a writable flag, a sign, or a finite check fails for an array that is always checked or for a sample that is read, or when positions and velocities overlap, or when forces or masses overlap positions or velocities, or when a sample that is read overlaps positions or velocities. ~CPMDCError~ when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
+| Defaults | none |
+
+*** ~cpmdc.langevin.coefficients~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~coefficients(mass, *, timestep, temperature_K, friction, kB)~ |
+| Units | ~mass~ is the caller's mass. ~temperature_K~ is kelvin. ~kB~ converts one kelvin into the energy unit, for example Hartree. ~timestep~ and ~1/friction~ share one time unit. The coefficients are in that same set. |
+| Shape and dtype | Scalar inputs. Returns five ~float~ values, ~c1~ through ~c5~. |
+| Ownership and threads | Stateless pure function once the shared library is loaded. The first load is process global. Do not race that first load from two threads. |
+| Raises | ~TypeError~ when ~mass~, ~timestep~, ~temperature_K~, ~friction~, or ~kB~ is a boolean or not a real number. ~ValueError~ when a value is not finite, ~mass~ is not positive, ~timestep~ or ~temperature_K~ or ~friction~ or ~kB~ is negative, or ~kB~ times ~temperature_K~ is not finite. ~CPMDCError~ when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
+| Defaults | none |
+
+*** ~cpmdc.langevin.complete~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~complete(velocities, forces, masses, rnd_vel, *, timestep, friction)~ |
+| Units | The caller picks one consistent set, for example atomic units. ~timestep~ and ~1/friction~ share one time unit. ~rnd_vel~ uses the velocity unit. |
+| Shape and dtype | ~velocities~ and ~forces~ are float64 arrays of shape ~(n, 3)~. ~masses~ is a float64 array of shape ~(n,)~. ~rnd_vel~ is a float64 array of shape ~(n, 3)~, or ~None~ when ~friction~ is zero. Returns nothing. |
+| Ownership and threads | The caller owns every array. Velocities are updated in place. The binding checks C-contiguous layout and the writable flag on the caller's arrays and does not copy them. Forces and masses must not overlap velocities. Whenever ~rnd_vel~ is supplied, including when ~friction~ is zero, forces must not overlap the velocity noise and velocities must not overlap the velocity noise. A supplied ~rnd_vel~ is checked for shape, layout, and finiteness before any write, including when ~friction~ is zero. The noise values are not added when ~friction~ is zero. The C function does not read that buffer when ~friction~ is zero, and it accepts a non-finite value there. Python raises ~ValueError~ for that buffer before the call. The step keeps no state. The first load of the shared library is process global. Do not race that first load from two threads. Later calls are safe on distinct buffers. |
+| Raises | ~TypeError~ when an array is not a float64 ndarray, including a supplied ~rnd_vel~ that is a list when ~friction~ is zero, or when ~timestep~ or ~friction~ is a boolean or not a real number. ~ValueError~ when a shape, an atom count, a contiguous layout, a writable flag, a sign, or a finite check fails, including a supplied ~rnd_vel~ that is not finite when ~friction~ is zero, before any write. ~ValueError~ when forces or masses overlap velocities, or, whenever ~rnd_vel~ is supplied, including when ~friction~ is zero, when forces overlap the velocity noise or velocities overlap the velocity noise, before any write. ~CPMDCError~ when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
+| Defaults | none |
+
 * ASE properties
 
 The properties ~CPMDCCalculator~ implements, in ASE units.

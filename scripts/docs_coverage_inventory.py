@@ -22,6 +22,7 @@ DOC_PAGES = {
     "damp": ROOT / "docs/orgmode/reference/damp.org",
     "rattle": ROOT / "docs/orgmode/reference/rattle.org",
     "gle": ROOT / "docs/orgmode/reference/gle.org",
+    "langevin": ROOT / "docs/orgmode/reference/langevin.org",
 }
 
 
@@ -52,6 +53,10 @@ def load_headers() -> set[str]:
     if gle.is_file():
         text = re.sub(r"/\*.*?\*/", " ", gle.read_text(encoding="utf-8"), flags=re.S)
         names |= set(re.findall(r"\b(cpmdc_gle_\w+)\s*\(", text))
+    langevin = ROOT / "include/cpmdc_langevin.h"
+    if langevin.is_file():
+        text = re.sub(r"/\*.*?\*/", " ", langevin.read_text(encoding="utf-8"), flags=re.S)
+        names |= set(re.findall(r"\b(cpmdc_langevin_\w+)\s*\(", text))
     return names
 
 
@@ -99,6 +104,7 @@ def report() -> dict[str, object]:
         + DOC_PAGES["damp"].read_text(encoding="utf-8")
         + DOC_PAGES["rattle"].read_text(encoding="utf-8")
         + DOC_PAGES["gle"].read_text(encoding="utf-8")
+        + DOC_PAGES["langevin"].read_text(encoding="utf-8")
     )
     py_docs = (
         DOC_PAGES["python"].read_text(encoding="utf-8")
