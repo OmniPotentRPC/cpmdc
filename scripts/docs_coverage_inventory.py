@@ -20,6 +20,7 @@ DOC_PAGES = {
     "pwscale": ROOT / "docs/orgmode/reference/pwscale.org",
     "csvr": ROOT / "docs/orgmode/reference/csvr.org",
     "damp": ROOT / "docs/orgmode/reference/damp.org",
+    "rattle": ROOT / "docs/orgmode/reference/rattle.org",
 }
 
 
@@ -42,6 +43,10 @@ def load_headers() -> set[str]:
     if damp.is_file():
         text = re.sub(r"/\*.*?\*/", " ", damp.read_text(encoding="utf-8"), flags=re.S)
         names |= set(re.findall(r"\b(cpmdc_damp_\w+)\s*\(", text))
+    rattle = ROOT / "include/cpmdc_rattle.h"
+    if rattle.is_file():
+        text = re.sub(r"/\*.*?\*/", " ", rattle.read_text(encoding="utf-8"), flags=re.S)
+        names |= set(re.findall(r"\b(cpmdc_rattle_\w+)\s*\(", text))
     return names
 
 
@@ -87,6 +92,7 @@ def report() -> dict[str, object]:
         + DOC_PAGES["pwscale"].read_text(encoding="utf-8")
         + DOC_PAGES["csvr"].read_text(encoding="utf-8")
         + DOC_PAGES["damp"].read_text(encoding="utf-8")
+        + DOC_PAGES["rattle"].read_text(encoding="utf-8")
     )
     py_docs = (
         DOC_PAGES["python"].read_text(encoding="utf-8")

@@ -454,3 +454,20 @@ Friction 0 is the undamped Verlet update.
 `docs/orgmode/howto/damp.org` says when to call the step, and `docs/orgmode/reference/damp.org`
 states the contract.
 Status: built.
+
+## RATTLE distance constraints
+
+Damped electronic dynamics is built.
+Thermostats and the isotropic cell rescaling barostat are in flight and are left
+out of this choice.
+The host-driven ionic step still has no distance constraint.
+CPMD, CP2K, Quantum ESPRESSO, i-PI, ASE, LAMMPS, and GROMACS all constrain
+distances when the integrator moves the ions.
+This change builds that step as `libcpmdc_rattle`.
+A session evaluation does not call it, so default energies and forces stay the
+same.
+The update is Andersen's RATTLE iteration for velocity Verlet.
+The `&CPMD` keyword `RATTLE` is orthogonalization and is not read.
+`docs/orgmode/howto/rattle.org` says when to call the step, and `docs/orgmode/reference/rattle.org`
+states the contract.
+Status: built.

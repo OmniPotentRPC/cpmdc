@@ -10,6 +10,8 @@ part of this ABI; its contract is in the [[file:pwscale.org][plane-wave scaffold
 this ABI; its contract is in the [[file:csvr.org][CSVR thermostat reference]].
 ~include/cpmdc_damp.h~ declares the opt-in damped electronic step, which is not
 part of this ABI; its contract is in the [[file:damp.org][damped electronic dynamics reference]].
+~include/cpmdc_rattle.h~ declares the opt-in RATTLE distance step, which is not
+part of this ABI; its contract is the [[file:rattle.org][RATTLE reference]].
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.

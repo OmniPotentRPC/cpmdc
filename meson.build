@@ -588,6 +588,7 @@ install_headers(
   'include/cpmdc_restart.h',
   'include/cpmdc_csvr.h',
   'include/cpmdc_damp.h',
+  'include/cpmdc_rattle.h',
   subdir: 'cpmdc',
 )
 
@@ -644,12 +645,34 @@ cpmdc_damp_dep = declare_dependency(
   include_directories: inc,
   dependencies: [math_dep],
 )
+# Opt-in RATTLE distance constraints. A session does not call them.
+cpmdc_rattle_lib = static_library(
+  'cpmdc_rattle',
+  'src/cpmdc_rattle.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: [math_dep],
+  install: true,
+)
+cpmdc_rattle_dep = declare_dependency(
+  link_with: cpmdc_rattle_lib,
+  include_directories: inc,
+  dependencies: [math_dep],
+)
 damp_bench = executable(
   'cpmdc-damp-bench',
   'bench/damp_electrons.c',
   include_directories: inc,
   c_args: common_c_args,
   dependencies: [cpmdc_damp_dep],
+  install: false,
+)
+rattle_bench = executable(
+  'cpmdc-rattle-bench',
+  'bench/rattle_step.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: [cpmdc_rattle_dep],
   install: false,
 )
 restart_tool_sources = ['tools/cpmdc_restart.c']
@@ -881,6 +904,11 @@ foreach pc_spec : [
     'Opt-in damped electronic dynamics',
   ],
   [
+    'cpmdc-rattle',
+    'cpmdc_rattle',
+    'Opt-in RATTLE distance constraints',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -986,6 +1014,20 @@ if get_option('with_tests')
     args: [cpmdc_shared.full_path()],
     depends: cpmdc_shared,
     suite: ['damp'],
+  )
+  rattle_test = executable(
+    'test_rattle',
+    'tests/test_rattle.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_rattle_dep],
+  )
+  test(
+    'rattle-distances',
+    rattle_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: ['rattle'],
   )
   warm_selector_source = custom_target(
     'warm-selector-source',

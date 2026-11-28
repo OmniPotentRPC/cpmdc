@@ -1,0 +1,109 @@
+#+TITLE: RATTLE distance constraints
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+The RATTLE step is declared in
+~include/cpmdc_rattle.h~ and implemented in ~src/cpmdc_rattle.c~.
+It is a separate static library,
+~libcpmdc_rattle~, installed as ~lib/libcpmdc_rattle.a~ with ~cpmdc-rattle.pc~.
+It is not part of the C ABI of ~libcpmdc~.
+See the [[file:c-abi.org][C ABI reference]].
+A session evaluation does not call it, and ~libcpmdc~ does not export its
+symbols.
+The [[file:../howto/rattle.org][how-to]] shows when a host calls it.
+Both functions have C linkage, and the header compiles as C and as C++.
+Neither writes ~cpmdc_last_error()~.
+The return code is the whole report.
+A return of 0 writes every output.
+A return of -1 writes nothing.
+
+* Source of the update
+The update is the distance-constraint form of RATTLE.
+Andersen, J. Comput. Phys. 52, 24 (1983), [[https://doi.org/10.1016/0021-9991(83)90014-1][doi:10.1016/0021-9991(83)90014-1]],
+gives the iteration in Appendix C. The coordinate half is the SHAKE iteration of
+Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), [[https://doi.org/10.1016/0021-9991(77)90098-5][doi:10.1016/0021-9991(77)90098-5]],
+applied to the velocity-Verlet half step.
+Each constraint fixes the distance between one pair of atoms.
+Angle constraints, coupled matrix solves, and water-specific analytic solvers
+are not in this library.
+CP2K writes separate SHAKE and RATTLE multipliers for a velocity-Verlet step
+(see the CP2K constrained-dynamics page).
+LAMMPS ~fix rattle~ applies both halves.
+ASE ~FixBondLengths~ is the same coordinate correction, mass-weighted.
+GROMACS calls the velocity half RATTLE when the integrator is velocity Verlet,
+and uses LINCS or SHAKE for the coordinates.
+Quantum ESPRESSO ~cp.x~ selects SHAKE when the ~CONSTRAINTS~ card is present.
+i-PI accepts a distance constraint and solves it with its own projector.
+The CPMD manual puts a fixed distance under ~&ATOMS~ ~CONSTRAINTS~,
+~FIX STRUCTURE~, ~DIST~.
+That block is deck text.
+This library does not read it.
+The ~&CPMD~ keyword ~RATTLE~ is a different control: it sets the iteration limit
+and tolerance of iterative orthogonalization.
+This library does not read that keyword either.
+
+* Calls
+| Call | Effect |
+|------+--------|
+| ~int cpmdc_rattle_positions(int n_atoms, const double *mass, const double *x_prev, double *x, double *v, const int32_t *atom_i, const int32_t *atom_j, const double *distance, int n_bonds, double dt, double tolerance, int max_iter, int *iterations)~ | move ~x~ onto the distances and add the same displacement, divided by ~dt~, to ~v~ |
+| ~int cpmdc_rattle_velocities(int n_atoms, const double *mass, const double *x, double *v, const int32_t *atom_i, const int32_t *atom_j, int n_bonds, double tolerance, int max_iter, int *iterations)~ | remove the relative velocity along each current separation; ~x~ is not modified |
+
+* Conventions
+| Topic | Rule |
+|-------+------|
+| ~n_atoms~ | number of atoms; at least 2 when ~n_bonds~ is positive |
+| ~n_bonds~ | number of distance constraints; 0 returns 0 and does not read or write the arrays |
+| layout | atom-major ~x, y, z~, the same order as ~positions_bohr~ in the [[file:c-abi.org][C ABI reference]] |
+| indices | 0-based; CPMD ~DIST~ numbers atoms from 1, so the host subtracts 1 |
+| ~mass~ | positive finite mass of each atom, in the host's mass unit |
+| ~x_prev~ | constrained positions at the start of the step; not modified |
+| ~x~ | unconstrained positions on entry to ~cpmdc_rattle_positions~; constrained positions on success |
+| ~v~ | half-step velocity on entry to ~cpmdc_rattle_positions~; full-step velocity on entry to ~cpmdc_rattle_velocities~ |
+| ~distance~ | target length of each pair, in the same length unit as the positions |
+| ~dt~ | time step, finite and positive, in the same time unit as the velocities |
+| position ~tolerance~ | largest allowed absolute error of a squared length, length squared |
+| velocity ~tolerance~ | largest allowed absolute value of a separation dotted with the relative velocity, length squared over time |
+| ~max_iter~ | largest number of passes over the bond list; at least 1 |
+| ~iterations~ | optional; on success, the number of passes, or 0 when every bond was already inside tolerance; untouched on failure |
+| units | the host picks one consistent system; the calls do not convert |
+| ownership | the caller owns every array; no call keeps a pointer |
+| state | no call keeps process state |
+| threads and MPI | a call uses only its arguments; it does not lock or communicate |
+| failure | both calls return -1 and write nothing, including ~iterations~, when a pointer they need is missing, a count is negative, ~tolerance~ is not finite or is negative, ~max_iter~ is below 1, a mass is not finite and positive, a coordinate or velocity is not finite, an index is out of range or the two atoms of a bond are the same, a pass cannot form a finite multiplier, allocation fails, or the list is still outside tolerance after ~max_iter~ passes. ~cpmdc_rattle_positions~ also returns -1 when ~dt~ is not finite and positive or a distance is not finite and positive. ~cpmdc_rattle_velocities~ also returns -1 when a separation that still needs a correction has zero length |
+| ~CPMDC_ABI_VERSION~ | unchanged; these symbols are not in ~libcpmdc~ |
+
+One bond in ~cpmdc_rattle_positions~, with ~rij~ taken from ~x_prev~ and ~s~
+taken from the current trial ~x~, is the linearized Appendix C step.
+~mu~ is ~1/mass[i] + 1/mass[j]~.
+
+#+begin_example
+err = dot(s, s) - distance * distance
+g = err / (2 * dt * mu * dot(s, rij))
+x[i] -= dt * g * rij / mass[i]
+v[i] -= g * rij / mass[i]
+x[j] += dt * g * rij / mass[j]
+v[j] += g * rij / mass[j]
+#+end_example
+
+The pass repeats that correction for every bond that is still outside
+~tolerance~, then checks the whole list.
+A bond whose separation is orthogonal to ~rij~ has a zero denominator.
+That call returns -1 and leaves the caller's arrays unchanged.
+Coupled bonds are updated one after another inside the pass.
+The coordinate correction changes the half-step velocity by the displacement
+divided by ~dt~, which is the ~g~ term of Appendix C.
+
+One bond in ~cpmdc_rattle_velocities~ uses the current separation as ~rij~.
+Appendix C divides by the squared target distance.
+After the coordinate constraint holds, that target square equals
+~dot(rij, rij)~, and the divisor below is that square, so one isolated bond
+loses its radial relative velocity in a single pass.
+
+#+begin_example
+err = dot(rij, v[i] - v[j])
+k = err / (mu * dot(rij, rij))
+v[i] -= k * rij / mass[i]
+v[j] += k * rij / mass[j]
+#+end_example
+
+A failed call does not commit a partial pass.
+~n_bonds~ of 0 is the switch that leaves a trajectory unconstrained.

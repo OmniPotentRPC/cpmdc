@@ -87,6 +87,7 @@ result-buffer, unit-conversion, and reference evaluator tests.
 | `include/cpmdc_restart.h` | C reader and writer for a CPMD `RESTART` file |
 | `include/cpmdc_csvr.h` | opt-in CSVR thermostat, not part of `libcpmdc` |
 | `include/cpmdc_damp.h` | opt-in damped electronic step, not part of `libcpmdc` |
+| `include/cpmdc_rattle.h` | opt-in RATTLE distance constraints, not part of `libcpmdc` |
 | `tools/cpmdc_restart.c` | `cpmdc-restart` command for coordinates, velocities, and cell |
 | `tools/cpmdc_fd_check.c` | `cpmdc-fd-check` finite-difference check of session forces and stress |
 | `tools/lammps/` | `cpmdcplugin.so`, the LAMMPS plugin with `pair_style cpmdc` |
@@ -264,6 +265,7 @@ Read the docs in this order:
   [choose the wavefunction optimiser](docs/orgmode/howto/wavefunction-optimiser.org),
   [extrapolate the orbitals](docs/orgmode/howto/extrapolate-orbitals.org),
   [step fictitious orbitals with damping](docs/orgmode/howto/damp.org),
+  [constrain distances with RATTLE](docs/orgmode/howto/rattle.org),
   [debug a deck](docs/orgmode/howto/debug-deck.org),
   [check forces and stress](docs/orgmode/howto/check-forces.org),
   [time the plane-wave scaffold](docs/orgmode/howto/pwscale-ranks.org),
@@ -273,6 +275,7 @@ Read the docs in this order:
   [plane-wave scaffold](docs/orgmode/reference/pwscale.org),
   [CSVR thermostat](docs/orgmode/reference/csvr.org),
   [damped electronic dynamics](docs/orgmode/reference/damp.org),
+  [RATTLE distance constraints](docs/orgmode/reference/rattle.org),
   [Python API](docs/orgmode/reference/python.org),
   [GROMACS interface](docs/orgmode/reference/gromacs.org),
   [LAMMPS interface](docs/orgmode/reference/lammps.org),

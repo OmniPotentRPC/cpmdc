@@ -101,6 +101,10 @@
                      electrons of an element; found through ~CPMDC_PSEUDO_DIR~.
 
 * R
+- RATTLE :: Andersen's velocity-Verlet form of a distance constraint.
+            ~libcpmdc_rattle~ applies it when a host calls it.
+            The ~&CPMD~ keyword of the same name sets orthogonalization and is
+            not this step.
 - Reference evaluator :: The deterministic function the default build evaluates
                          instead of CPMD.
 - ~RESTART.1~ :: CPMD's binary restart file with orbitals, coordinates, and
