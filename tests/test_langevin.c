@@ -1,3 +1,5 @@
+/* C11 hides MAP_ANONYMOUS unless this is defined before any system header. */
+#define _DEFAULT_SOURCE
 #include "cpmdc_langevin.h"
 
 #include <limits.h>
