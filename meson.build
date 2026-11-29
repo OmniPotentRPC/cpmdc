@@ -592,6 +592,7 @@ install_headers(
   'include/cpmdc_rattle.h',
   'include/cpmdc_gle.h',
   'include/cpmdc_langevin.h',
+  'include/cpmdc_fire.h',
   subdir: 'cpmdc',
 )
 
@@ -739,6 +740,20 @@ cpmdc_langevin_shared = shared_library(
   install: true,
   install_rpath: '',
   kwargs: cpmdc_langevin_shared_install,
+)
+# Opt-in FIRE ionic relaxation. A session does not call it.
+cpmdc_fire_lib = static_library(
+  'cpmdc_fire',
+  'src/cpmdc_fire.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+cpmdc_fire_dep = declare_dependency(
+  link_with: cpmdc_fire_lib,
+  include_directories: inc,
+  dependencies: math_dep,
 )
 restart_tool_sources = ['tools/cpmdc_restart.c']
 restart_tool_deps = [cpmdc_restart_dep]
@@ -979,6 +994,11 @@ foreach pc_spec : [
     'Opt-in generalized Langevin propagator',
   ],
   [
+    'cpmdc-fire',
+    'cpmdc_fire',
+    'Opt-in FIRE ionic relaxation',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -992,6 +1012,9 @@ foreach pc_spec : [
   pc_conf.set('LIB', pc_spec[1])
   pc_conf.set('DESCRIPTION', pc_spec[2])
   pc_conf.set('VERSION', meson.project_version())
+  # libcpmdc_fire.a is the only installed form. pkg-config --libs prints
+  # Libs and omits Libs.private, so -lm is on Libs for that archive.
+  pc_conf.set('LIBS_EXTRA', pc_spec[0] == 'cpmdc-fire' ? ' -lm' : '')
   configure_file(
     input: 'cmake/cpmdc.pc.in',
     output: pc_spec[0] + '.pc',
@@ -1060,6 +1083,20 @@ if get_option('with_tests')
     args: [cpmdc_shared.full_path()],
     depends: cpmdc_shared,
     suite: 'langevin',
+  )
+  fire_test = executable(
+    'test_fire',
+    'tests/test_fire.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_fire_dep],
+  )
+  test(
+    'fire-ions',
+    fire_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'fire',
   )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',

@@ -16,6 +16,8 @@ part of this ABI; its contract is the [[file:rattle.org][RATTLE reference]].
 is not part of this ABI; its contract is in the [[file:gle.org][generalized Langevin propagator reference]].
 ~include/cpmdc_langevin.h~ declares the opt-in Langevin step, which is not part
 of this ABI; its contract is in the [[file:langevin.org][Langevin step reference]].
+~include/cpmdc_fire.h~ declares the opt-in FIRE relaxation, which is not part of
+this ABI; its contract is in the [[file:fire.org][FIRE reference]].
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.

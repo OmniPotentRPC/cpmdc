@@ -9,7 +9,8 @@ original prefix. `cpmdc-ipi-c` runs with the toolchain library path only,
 not the prefix on `LD_LIBRARY_PATH`.
 
 Legs:
-- pkg-config: cc + `pkg-config --cflags --libs cpmdc` and `cpmdc-restart`
+- pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`, and
+  `cpmdc-fire`. The fire line is the whole compile and link line.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
   without the prefix on LD_LIBRARY_PATH
@@ -64,6 +65,39 @@ int main(void) {
     return 1;
   }
   printf("installed-restart-consumer ok\n");
+  return 0;
+}
+"""
+
+CONSUMER_FIRE_C = r"""
+#include <cpmdc_fire.h>
+
+#include <stdio.h>
+
+static int near(double got, double want) {
+  double err = got - want;
+  if (err < 0.0) {
+    err = -err;
+  }
+  return err <= 1e-12;
+}
+
+int main(void) {
+  const double mass = 2.0;
+  double force[3] = {-1.0, 0.0, 0.0};
+  double x[3] = {1.0, 2.0, 3.0};
+  double v[3] = {-0.2, 0.3, 0.0};
+  if (cpmdc_fire_integrate(1, &mass, force, x, v, 0.1, 0.25, 0.2) != 0) {
+    fprintf(stderr, "fire integrate failed\n");
+    return 1;
+  }
+  if (!near(v[0], -0.28512812094883316) || !near(v[1], 0.22499999999999998) ||
+      !near(v[2], 0.0) || !near(x[0], 0.97148718790511668) ||
+      !near(x[1], 2.0225) || !near(x[2], 3.0)) {
+    fprintf(stderr, "unexpected fire step\n");
+    return 1;
+  }
+  printf("installed-fire-consumer ok\n");
   return 0;
 }
 """
@@ -341,6 +375,22 @@ def check_prefix(
     restart_bin = restart_dir / "consumer"
     run([cc, restart_dir / "main.c", "-o", restart_bin] + restart_flags)
     run([restart_bin])
+
+    fire_dir = work_dir / "fire-consumer"
+    fire_dir.mkdir()
+    (fire_dir / "main.c").write_text(CONSUMER_FIRE_C, encoding="utf-8")
+    fire_flags = subprocess.run(
+        [pkg_config, *extra_pc_args, "--cflags", "--libs", "cpmdc-fire"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    ).stdout.split()
+    if "-lm" not in fire_flags:
+        raise SystemExit(f"cpmdc-fire pkg-config line has no -lm: {fire_flags}")
+    fire_bin = fire_dir / "consumer"
+    run([cc, fire_dir / "main.c", "-o", fire_bin] + fire_flags)
+    run([fire_bin])
 
     ipi_client = prefix / "bin" / "cpmdc-ipi-c"
     if os.name == "posix" and not ipi_client.is_file():

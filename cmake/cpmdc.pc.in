@@ -5,5 +5,5 @@ prefix=@PREFIX@
 Name: @NAME@
 Description: @DESCRIPTION@
 Version: @VERSION@
-Libs: -L${libdir} -l@LIB@
+Libs: -L${libdir} -l@LIB@@LIBS_EXTRA@
 Cflags: -I${includedir}/cpmdc

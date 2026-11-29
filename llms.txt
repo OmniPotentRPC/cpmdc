@@ -41,6 +41,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Time the plane-wave scaffold on ranks](https://cpmdc.rgoswami.me/howto/pwscale-ranks)
 - [Thermostat ions with CSVR](https://cpmdc.rgoswami.me/howto/csvr)
 - [Thermostat ions with Langevin](https://cpmdc.rgoswami.me/howto/langevin)
+- [Relax ions with FIRE](https://cpmdc.rgoswami.me/howto/fire)
 - [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting)
 
 ## Reference
@@ -52,6 +53,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [RATTLE distance constraints](https://cpmdc.rgoswami.me/reference/rattle)
 - [Generalized Langevin propagator reference](https://cpmdc.rgoswami.me/reference/gle)
 - [Langevin step reference](https://cpmdc.rgoswami.me/reference/langevin)
+- [FIRE relaxation](https://cpmdc.rgoswami.me/reference/fire)
 - [Python API](https://cpmdc.rgoswami.me/reference/python)
 - [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs)
 - [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps)

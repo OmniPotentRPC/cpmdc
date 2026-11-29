@@ -90,6 +90,7 @@ result-buffer, unit-conversion, and reference evaluator tests.
 | `include/cpmdc_rattle.h` | opt-in RATTLE distance constraints, not part of `libcpmdc` |
 | `include/cpmdc_gle.h` | opt-in generalized Langevin propagator, not part of `libcpmdc` |
 | `include/cpmdc_langevin.h` | opt-in Langevin step, not part of `libcpmdc` |
+| `include/cpmdc_fire.h` | opt-in FIRE relaxation, not part of `libcpmdc` |
 | `tools/cpmdc_restart.c` | `cpmdc-restart` command for coordinates, velocities, and cell |
 | `tools/cpmdc_fd_check.c` | `cpmdc-fd-check` finite-difference check of session forces and stress |
 | `tools/lammps/` | `cpmdcplugin.so`, the LAMMPS plugin with `pair_style cpmdc` |
@@ -274,6 +275,7 @@ Read the docs in this order:
   [time the plane-wave scaffold](docs/orgmode/howto/pwscale-ranks.org),
   [thermostat ions with CSVR](docs/orgmode/howto/csvr.org),
   [thermostat ions with Langevin](docs/orgmode/howto/langevin.org),
+  [relax ions with FIRE](docs/orgmode/howto/fire.org),
   [troubleshooting](docs/orgmode/howto/troubleshooting.org)
 - Reference: [C ABI](docs/orgmode/reference/c-abi.org),
   [plane-wave scaffold](docs/orgmode/reference/pwscale.org),
@@ -282,6 +284,7 @@ Read the docs in this order:
   [RATTLE distance constraints](docs/orgmode/reference/rattle.org),
   [generalized Langevin propagator](docs/orgmode/reference/gle.org),
   [Langevin step](docs/orgmode/reference/langevin.org),
+  [FIRE relaxation](docs/orgmode/reference/fire.org),
   [Python API](docs/orgmode/reference/python.org),
   [GROMACS interface](docs/orgmode/reference/gromacs.org),
   [LAMMPS interface](docs/orgmode/reference/lammps.org),

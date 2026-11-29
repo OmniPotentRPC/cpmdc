@@ -17,6 +17,7 @@ cpmdc connects to rgpot.
 | `include/cpmdc_rattle.h` | Opt-in RATTLE distance constraints, not part of `libcpmdc` |
 | `include/cpmdc_gle.h` | Opt-in generalized Langevin propagator (`libcpmdc_gle`), not part of `libcpmdc` |
 | `include/cpmdc_langevin.h` | Opt-in Langevin step for ionic velocities, not part of `libcpmdc` |
+| `include/cpmdc_fire.h` | Opt-in FIRE relaxation for ionic positions, not part of `libcpmdc` |
 | `schema/Potentials.capnp` | Wire schema: `CPMDParams`, `ForceInput`, `PotentialResult` |
 | `schema/inventory/cpmd_features.json` | Feature inventory mirrored in `src/cpmdc_features.c` |
 | `src/cpmdc.c` | Sessions, topology guard, unit conversion, result encoding |

@@ -49,6 +49,10 @@
 - File route :: Running ~cpmd.x~ once per force call and exchanging decks and
                 output files through the file system; the alternative to
                 embedding.
+- FIRE :: Fast inertial relaxation engine.
+          The opt-in step in ~libcpmdc_fire~ mixes the velocity toward the force
+          and limits the displacement.
+          A session does not call it.
 - ~fion~ :: OpenCPMD's array of ionic forces, ~coor%fion~, read by ~cpmdc~ after
             each SCF.
 - ~ForceInput~ :: The message holding one geometry: positions, atomic numbers,

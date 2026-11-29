@@ -529,3 +529,43 @@ The named presets are `WHITE`, `OPTIMAL`, `CPMD`, and `SMART`.
 Only `CUSTOM` reads `GLE-A`.
 This library does not read `GLE-A`.
 CSVR remains the separate canonical velocity rescaling library.
+
+## Ionic FIRE relaxation
+
+The ranked documentation gaps above are closed, and the ionic Langevin step is
+built.
+This change does not repeat NPT water, XL-BOMD, or the cell rescaling path.
+A search of `schema/inventory/cpmd_features.json` finds `OPTIMIZE GEOMETRY` and
+finds no `FIRE` token.
+Quantum ESPRESSO CP lists `ion_dynamics` as `none`, `sd`, `damp`, and `verlet`.
+CP2K `MOTION/GEO_OPT` `OPTIMIZER` accepts `BFGS`, `LBFGS`, `CG`, `FIRE`, and
+`FIRE2`, and the default is `BFGS`.
+`MOTION/CELL_OPT` `OPTIMIZER` accepts the same values, and the default is
+`BFGS`.
+`MOTION/SHELL_OPT` `OPTIMIZER` and the dimer `ROT_OPT` `OPTIMIZER` accept
+`BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.
+`MOTION/BAND` `OPT_TYPE` accepts `MD`, `DIIS`, `FIRE`, and `FIRE2`, and the
+default is `DIIS`.
+ASE FIRE2, with `use_abc` false, is the semi-implicit Euler step.
+Its defaults are `dt` 0.1, `maxstep` 0.2, `dtmax` 1.0, `dtmin` 2e-3, `Nmin` 20,
+`finc` 1.1, `fdec` 0.5, `astart` 0.25, and `fa` 0.99.
+LAMMPS `min_style fire` publishes integrator `eulerimplicit`, `tmax` 10.0,
+`tmin` 0.02, `delaystep` 20, `dtgrow` 1.1, `dtshrink` 0.5, `alpha0` 0.25, and
+`alphashrink` 0.99.
+The GROMACS mdp options page documents `integrator=steep` and `cg`, and a search
+of that page for fire has count 0.
+The i-PI core features page has the same count, 0.
+Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
+(2006) 170201, doi:10.1103/PhysRevLett.97.170201, introduced FIRE.
+Guénolé, Nöhring, Vaid, Houllé, Xie, Prakash, and Bitzek, Computational
+Materials Science 175 (2020), 109584, doi:10.1016/j.commatsci.2020.109584,
+assess FIRE 2.0.
+The half-step correction moves by 0.5 times the updated time step.
+A search of Rohit Goswami's curriculum vitae for FIRE has count 0.
+The same text names the nudged elastic band and d-SEAMS, which are not this
+relaxation step.
+`libcpmdc_fire` implements the ASE step.
+A session does not call it, so a default energy and force are unchanged.
+`docs/orgmode/howto/fire.org` says when to call it, and `docs/orgmode/reference/fire.org`
+states the contract.
+Status: built.

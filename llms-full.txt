@@ -156,6 +156,10 @@ The C ABI page (file:../reference/c-abi.org) names the Langevin header
 `include/cpmdc_langevin.h`.
 That page points at the Langevin reference (file:../reference/langevin.org).
 The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the FIRE header
+`include/cpmdc_fire.h`.
+That page points at the FIRE reference (file:../reference/fire.org).
+The function tables are not on that page.
 `docs-examples` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 `include/`, and lists the rest in `tests/test_docs_examples.py`: blocks that
@@ -346,6 +350,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_rattle.h`, `src/cpmdc_rattle.c` | `libcpmdc_rattle`, the opt-in RATTLE distance step |
 | `include/cpmdc_gle.h`, `src/cpmdc_gle.c` | `libcpmdc_gle`, the opt-in generalized Langevin propagator |
 | `include/cpmdc_langevin.h`, `src/cpmdc_langevin.c` | `libcpmdc_langevin`, the opt-in Langevin step |
+| `include/cpmdc_fire.h`, `src/cpmdc_fire.c` | `libcpmdc_fire`, the opt-in FIRE relaxation |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -3739,6 +3744,68 @@ The energy and forces are those of a converged SCF, so only the number of
 iterations changes.
 
 
+## File: docs/orgmode/howto/fire.org
+
+Use the FIRE step when a host wants ionic relaxation and wants the session
+itself left unchanged.
+The step follows ASE FIRE2 with `use_abc` left false.
+That is the semi-implicit Euler form of FIRE 2.0.
+`libcpmdc` does not call the step.
+The host evaluates forces, calls `cpmdc_fire_control`, evaluates forces again
+when that call reports a moved coordinate, and then calls
+`cpmdc_fire_integrate`.
+
+Pass one mass per atom and arrays in xyz order.
+`dt` is a time.
+`max_step` is a length, the same unit as the positions.
+The force is the Cartesian force, mass times length over time squared, and it
+points toward decreasing energy.
+`alpha`, `f_inc`, `f_dec`, and `f_alpha` are dimensionless.
+The FIRE reference (file:../reference/fire.org) records the update and the
+comparison with ASE, LAMMPS, CP2K, Quantum ESPRESSO CP, GROMACS, and i-PI.
+
+# Link the library
+The default build installs three files for this step.
+
+| File | Installed as |
+|------+--------------|
+| `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` |
+| `cpmdc_fire.h` | `include/cpmdc/cpmdc_fire.h` |
+| `cpmdc-fire.pc` | `lib/pkgconfig/cpmdc-fire.pc` |
+
+`pkg-config --cflags --libs cpmdc-fire` is the compile and link line.
+The archive is not linked into `libcpmdc.so`.
+
+#include <cpmdc_fire.h>
+
+double mass = 1.0;
+double force[3] = {-1.0, 0.0, 0.0};
+double x[3] = {1.0, 0.0, 0.0};
+double v[3] = {0.0, 0.0, 0.0};
+double dt = 0.1;
+double alpha = 0.25;
+int n_pos = 0;
+int primed = 0;
+int refresh = 0;
+if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25,
+                       1.1, 0.5, 0.99, 20, &n_pos, &primed, &refresh) != 0) {
+  return;
+}
+if (refresh != 0) {
+  force[0] = -x[0];
+}
+if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, alpha, 0.2) != 0) {
+  return;
+}
+
+The time step starts at 0.1, the displacement limit is 0.2, and the minimum time
+step is 0.002.
+Those are the ASE FIRE2 defaults `dt`, `maxstep`, and `dtmin`.
+The initial mixing weight is 0.25, `Nmin` is 20, `finc` is 1.1, `fdec` is 0.5,
+and `fa` is 0.99.
+The mass is 1, which is the mass ASE uses for this step.
+
+
 ## File: docs/orgmode/howto/gle.org
 
 # Goal
@@ -4066,7 +4133,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -4076,7 +4143,9 @@ The tests use it to check the ABI without a working evaluator.
 | `libcpmdc_damp.a` | `lib/libcpmdc_damp.a` | damped electronic step; a session does not call it |
 | `libcpmdc_rattle.a` | `lib/libcpmdc_rattle.a` | distance constraints; a session does not call them |
 | `libcpmdc_gle.a` | `lib/libcpmdc_gle.a`. A `with_python` build also installs an unversioned `lib/libcpmdc_gle_load.so` | generalized Langevin propagator; a session does not call it |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc` | compiler and linker flags |
+| `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` | FIRE relaxation; a session does not call it |
+| `cpmdc_fire.h` | `include/cpmdc/cpmdc_fire.h` | declarations for that step |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc` | compiler and linker flags |
 | CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported target `cpmdc::cpmdc`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
@@ -4203,8 +4272,9 @@ build tree or at the prefix path used for that install, so the tree can be moved
 and `libcpmdc_gromacs` still opens `libcpmdc`.
 
 The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
-and `libcp2k.pc` files derive `prefix` and `includedir` from `${pcfiledir}`,
-using the relative path from the pkg-config directory to those locations.
+`cpmdc-fire.pc`, and `libcp2k.pc` files derive `prefix` and `includedir` from
+`${pcfiledir}`, using the relative path from the pkg-config directory to those
+locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6533,6 +6603,9 @@ composition requires a new session.
    * - Thermostat momenta with colored noise
      - Link ``libcpmdc_gle``; a session evaluation does not call it
      - :doc:`Generalized Langevin propagator <howto/gle>`
+   * - Relax ions with FIRE
+     - Link ``libcpmdc_fire``; a session evaluation does not call it
+     - :doc:`Relax ions with FIRE <howto/fire>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -6595,6 +6668,8 @@ A session does not call it.
 The Langevin reference (file:reference/langevin.org) is the opt-in ionic
 Langevin step, not the generalized Langevin propagator.
 A session does not call it.
+The FIRE reference (file:reference/fire.org) is the opt-in ionic relaxation.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
 .. toctree::
@@ -6631,6 +6706,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/pwscale-ranks
    howto/csvr
    howto/langevin
+   howto/fire
    howto/troubleshooting
 
 .. toctree::
@@ -6644,6 +6720,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/rattle
    reference/gle
    reference/langevin
+   reference/fire
    reference/python
    reference/gromacs
    reference/lammps
@@ -6769,7 +6846,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
@@ -6778,8 +6855,9 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_gle.a` | `lib/libcpmdc_gle.a`. A `with_python` build also installs an unversioned `lib/libcpmdc_gle_load.so` | always; not linked into `libcpmdc` |
 | `libcpmdc_langevin` | `lib/libcpmdc_langevin.so.0` and `lib/libcpmdc_langevin.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_langevin.a` and an unversioned `lib/libcpmdc_langevin.so` | always |
 | Langevin header | `include/cpmdc/cpmdc_langevin.h` | always |
+| `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc` | always |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc` | always |
 | CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported target `cpmdc::cpmdc` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
@@ -6820,6 +6898,7 @@ These suites group the tests of the default build by layer.
 | `rattle` | `rattle-distances`, the opt-in distance constraints |
 | `gle` | `gle-propagator`, the opt-in generalized Langevin propagator |
 | `langevin` | velocity Verlet at zero friction, the published coefficients, and zero-temperature damping |
+| `fire` | `fire-ions`, the opt-in FIRE relaxation |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -6837,8 +6916,8 @@ Opt-in options add `restart-con`
 `water` (`-Dwith_cpmd=true` with a non-empty `cpmd_root`).
 The default build also compiles
 `libcpmdc_damp.a` and the `damp` suite, `libcpmdc_rattle.a` and the `rattle`
-suite, `libcpmdc_gle.a` and the `gle` suite, and `libcpmdc_langevin` and the
-`langevin` suite.
+suite, `libcpmdc_gle.a` and the `gle` suite, `libcpmdc_langevin` and the
+`langevin` suite, and `libcpmdc_fire.a` and the `fire` suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
@@ -6914,6 +6993,8 @@ part of this ABI; its contract is the RATTLE reference (file:rattle.org).
 is not part of this ABI; its contract is in the generalized Langevin propagator reference (file:gle.org).
 `include/cpmdc_langevin.h` declares the opt-in Langevin step, which is not part
 of this ABI; its contract is in the Langevin step reference (file:langevin.org).
+`include/cpmdc_fire.h` declares the opt-in FIRE relaxation, which is not part of
+this ABI; its contract is in the FIRE reference (file:fire.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -12392,6 +12473,110 @@ inventory file, and the option docs in one change; the contributing guide (file:
 lists the files and the focused test command.
 
 
+## File: docs/orgmode/reference/fire.org
+
+The FIRE step is declared in
+`include/cpmdc_fire.h` and implemented in `src/cpmdc_fire.c`.
+It is a separate static library,
+`libcpmdc_fire`, installed as `lib/libcpmdc_fire.a` with `cpmdc-fire.pc`.
+It is not part of the C ABI of `libcpmdc` (see the C ABI reference (file:c-abi.org)).
+A session evaluation does not call it, and `libcpmdc` does not export its
+symbols.
+The how-to (file:../howto/fire.org) shows when a host calls it.
+Both functions have C linkage, and the header compiles as C and as C++.
+Neither writes `cpmdc_last_error()`.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+# Source of the update
+The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
+`use_abc` is false.
+Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
+(2006) 170201, doi:10.1103/PhysRevLett.97.170201 (https://doi.org/10.1103/PhysRevLett.97.170201),
+introduced FIRE.
+Guénolé, Nöhring, Vaid, Houllé, Xie, Prakash, and Bitzek, Computational
+Materials Science 175 (2020), 109584, doi:10.1016/j.commatsci.2020.109584 (https://doi.org/10.1016/j.commatsci.2020.109584),
+assess that integrator and the half-step correction.
+The ASE defaults copied by the how-to are `dt` 0.1, `maxstep` 0.2, `dtmax` 1.0,
+`dtmin` 2e-3, `Nmin` 20, `finc` 1.1, `fdec` 0.5, `astart` 0.25, and `fa` 0.99.
+ASE stores the velocity as absent on the first step.
+Pass a zero velocity and `primed` 0 for that call.
+ASE then treats a positive power as `P > 0`.
+A zero power takes the same branch as a negative power.
+The delay comparison is a strict greater-than against `Nmin`.
+The half step subtracts 0.5 times the updated `dt` times `v` from `x`, then sets
+`v` to 0.
+The Euler update and the mix run after that, and the mix uses the velocity norm
+from after the Euler update.
+The displacement limit scales the whole displacement, not each Cartesian
+component, and it does not scale `v`.
+The library does not compute the force.
+
+# Units
+The caller picks one consistent system.
+`x` and `max_step` share a length.
+`v` is length over time.
+`dt`, `dt_max`, and `dt_min` are times.
+`mass` is a mass.
+`force` is mass times length over time squared, the Cartesian force
+`F = -dE/dx`.
+`alpha`, `alpha_start`, `f_inc`, `f_dec`, and `f_alpha` are dimensionless.
+`n_delay` and `n_pos` count steps.
+`refresh` is 0 or 1.
+`primed` is 0 or 1.
+ASE FIRE2 uses a mass of 1, so `F / m` there is `F`.
+Pass that mass to reproduce the ASE step.
+
+# Calls
+| Call | Effect |
+|------+--------|
+| `int cpmdc_fire_control(int n, const double *force, double *x, double *v, double *dt, double dt_max, double dt_min, double *alpha, double alpha_start, double f_inc, double f_dec, double f_alpha, int n_delay, int *n_pos, int *primed, int *refresh)` | Apply the power test. `n` is the atom count. `force`, `x`, and `v` have `3n` entries in xyz order. `primed` 0 stores 1 in `primed` and 0 in `refresh` and does not change `x`, `v`, `dt`, `alpha`, or `n_pos`. `primed` 1 forms `P` as the dot product of `force` and `v`. When `P` is positive, `n_pos` increases by one, and when the new count is greater than `n_delay`, `dt` becomes the smaller of `dt * f_inc` and `dt_max` and `alpha` is multiplied by `f_alpha`. A non-finite product `dt * f_inc` is replaced by `dt_max`. When `P` is not positive, `n_pos` becomes 0, `dt` becomes the larger of `dt * f_dec` and `dt_min`, `alpha` becomes `alpha_start`, `x` loses `0.5 * dt * v` using that updated `dt`, and `v` becomes 0. `refresh` is 1 when a coordinate changes and 0 otherwise. `x` must not overlap `v` or `force`. `v` must not overlap `force`. The scalar outputs must not overlap those arrays or each other. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, a value is not finite, a coefficient is outside the range in the Ranges section, `dt_max` is below `dt_min`, the buffers overlap, or a result is not a positive finite time step. A failure writes nothing. |
+| `int cpmdc_fire_integrate(int n, const double *mass, const double *force, double *x, double *v, double dt, double alpha, double max_step)` | Advance one Euler step and limit the displacement. `mass` has `n` positive entries. `force`, `x`, and `v` have `3n` entries in xyz order. The call adds `dt * force / mass` to `v`, then replaces `v` with `(1 - alpha) * v + alpha * (norm of v) * force / (norm of force)`, using that updated `v`. A zero force leaves the second term out, so `v` stays finite. The displacement is `dt * v`. When its Euclidean norm is greater than `max_step`, the displacement is scaled to that length and `v` is left unchanged. `x` gains the displacement. `x` must not overlap `v`, `force`, or `mass`. `v` must not overlap `force` or `mass`. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, a value is not finite, `dt` or `max_step` is not positive, `alpha` is outside 0 to 1, a mass is not positive, the buffers overlap, or a result is not finite. A failure writes nothing. |
+
+# Ranges
+`dt`, `dt_max`, and `max_step` must be positive and finite.
+`dt_min` must be finite and at least 0, and `dt_max` must be at least `dt_min`.
+`alpha` and `alpha_start` must lie in the closed interval from 0 to 1.
+`f_inc` must be finite and at least 1.
+`f_dec` and `f_alpha` must lie in the open-closed interval from 0 to 1.
+`n_delay` and `n_pos` must be at least 0.
+`primed` must be 0 or 1.
+`n` must be at least 1 and at most `INT_MAX / 3`.
+
+# What this step does not copy
+LAMMPS `min_style fire` stores the maximum time step as `tmax` times the initial
+`dt`.
+The published table default `tmax` is 10.0, `tmin` is 0.02, `delaystep` is 20,
+`dtgrow` is 1.1, `dtshrink` is 0.5, `alpha0` is 0.25, and `alphashrink` is 0.99,
+with integrator `eulerimplicit`.
+This call takes `dt_max` as an absolute time, the ASE quantity, whose default is
+1.0.
+LAMMPS mixes with the velocity norm from before the Euler update.
+This call uses the norm after that update.
+LAMMPS limits the largest Cartesian component of a trial displacement.
+This call limits the Euclidean norm of the whole displacement.
+LAMMPS drops the force-direction term when the squared force norm is at most
+1e-20.
+This call drops that term only when the squared force norm is 0.
+The ABC mix is not implemented.
+CP2K `MOTION/GEO_OPT` `OPTIMIZER` accepts `BFGS`, `LBFGS`, `CG`, `FIRE`, and
+`FIRE2`, and the default is `BFGS`.
+`MOTION/CELL_OPT` `OPTIMIZER` accepts the same values, and the default is
+`BFGS`.
+`MOTION/SHELL_OPT` `OPTIMIZER` and the dimer `ROT_OPT` `OPTIMIZER` accept
+`BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.
+`MOTION/BAND` `OPT_TYPE` accepts `MD`, `DIIS`, `FIRE`, and `FIRE2`, and the
+default is `DIIS`.
+Quantum ESPRESSO CP lists `ion_dynamics` as `none`, `sd`, `damp`, and `verlet`.
+The GROMACS mdp options page documents `integrator=steep` and `cg` and does not
+contain the word fire.
+The i-PI core features page does not contain the word fire.
+A host can still apply this step to forces that any of those codes returns.
+The CPMD catalog names `OPTIMIZE GEOMETRY` and does not name this step.
+Rendering that deck line does not call `libcpmdc_fire`.
+
+
 ## File: docs/orgmode/reference/gle.org
 
 The generalized Langevin propagator is declared in
@@ -12583,6 +12768,10 @@ become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
 - File route :: Running `cpmd.x` once per force call and exchanging decks and
                 output files through the file system; the alternative to
                 embedding.
+- FIRE :: Fast inertial relaxation engine.
+          The opt-in step in `libcpmdc_fire` mixes the velocity toward the force
+          and limits the displacement.
+          A session does not call it.
 - `fion` :: OpenCPMD's array of ionic forces, `coor%fion`, read by `cpmdc` after
             each SCF.
 - `ForceInput` :: The message holding one geometry: positions, atomic numbers,
