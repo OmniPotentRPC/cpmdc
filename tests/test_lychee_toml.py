@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that .lychee.toml exclude patterns match doi.org URLs."""
+"""Check .lychee.toml excludes doi.org and accepts every HTTP 503."""
 
 from __future__ import annotations
 
@@ -45,6 +45,24 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+
+    expected_accept = ["200..=299", "429", "503"]
+    accept = data.get("accept")
+    if accept != expected_accept:
+        print(
+            f"{config_path}: accept is {accept!r}, expected {expected_accept!r}",
+            file=sys.stderr,
+        )
+        return 1
+
+    for key in ("max_retries", "retry_wait_time"):
+        value = data.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            print(
+                f"{config_path}: {key} must be a positive integer, got {value!r}",
+                file=sys.stderr,
+            )
+            return 1
 
     return 0
 
