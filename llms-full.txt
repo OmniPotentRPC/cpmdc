@@ -3749,7 +3749,17 @@ iterations changes.
 Use the FIRE step when a host wants ionic relaxation and wants the session
 itself left unchanged.
 The step follows ASE FIRE2 with `use_abc` left false.
-When the squared force norm is 0, this step drops the direction term.
+When every force component is 0, this step drops the direction term.
+The zero test reads those components and does not form a sum of squares.
+A zero force keeps (1 - alpha) times the updated velocity, including when the
+velocity norm overflows.
+When the force norm is not finite and the updated velocity is zero, the call
+stores zeros in the velocity.
+When the force is nonzero and both norms are finite, the product path divides by
+the product of the largest absolute entry and the root.
+Otherwise the scaled path divides by the largest absolute entry and then by the
+root.
+Every step the base accepted is unchanged.
 ASE divides by the force norm.
 The FIRE reference (file:../reference/fire.org) states that guard.
 That is the semi-implicit Euler form of FIRE 2.0.
@@ -12499,13 +12509,23 @@ A return of -1 writes nothing.
 
 # Source of the update
 The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
-`use_abc` is false, except when the squared force norm is 0.
+`use_abc` is false, except when every force component is 0.
 This call drops the direction term in that case, so the velocity stays finite.
+The zero test reads the components and does not form a sum of squares.
 ASE divides by the force norm.
 The `cpmdc_fire_integrate` row of the call table states that guard.
 The mix and the displacement norm scale each vector by its largest absolute
 entry before squaring, so a large velocity and a small force stay finite when
 the raw squares would overflow.
+A zero force keeps (1 - alpha) times the updated velocity, including when the
+velocity norm overflows.
+When the force norm is not finite and the updated velocity is zero, the call
+stores zeros in the velocity.
+When the force is nonzero and both norms are finite, the product path divides by
+the product of the largest absolute entry and the root.
+Otherwise the scaled path divides by the largest absolute entry and then by the
+root.
+Every step the base accepted is unchanged.
 Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
 (2006) 170201, doi:10.1103/PhysRevLett.97.170201 (https://doi.org/10.1103/PhysRevLett.97.170201),
 introduced FIRE.
@@ -12546,7 +12566,7 @@ Pass that mass to reproduce the ASE step.
 | Call | Effect |
 |------+--------|
 | `int cpmdc_fire_control(int n, const double *force, double *x, double *v, double *dt, double dt_max, double dt_min, double *alpha, double alpha_start, double f_inc, double f_dec, double f_alpha, int n_delay, int *n_pos, int *primed, int *refresh)` | Apply the power test. `n` is the atom count. `force`, `x`, and `v` have `3n` entries in xyz order. `primed` 0 stores 1 in `primed` and 0 in `refresh` and does not change `x`, `v`, `dt`, `alpha`, or `n_pos`. `primed` 1 forms `P` as the dot product of `force` and `v`. When `P` is positive, `n_pos` increases by one, and when the new count is greater than `n_delay`, `dt` becomes the smaller of `dt * f_inc` and `dt_max` and `alpha` is multiplied by `f_alpha`. A non-finite product `dt * f_inc` is replaced by `dt_max`. When `P` is not positive, `n_pos` becomes 0, `dt` becomes the larger of `dt * f_dec` and `dt_min`, `alpha` becomes `alpha_start`, `x` loses `0.5 * dt * v` using that updated `dt`, and `v` becomes 0. `refresh` is 1 when a coordinate changes and 0 otherwise. `x` must not overlap `v` or `force`. `v` must not overlap `force`. The scalar outputs must not overlap those arrays or each other. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, a value is not finite, a coefficient is outside the range in the Ranges section, `dt_max` is below `dt_min`, the buffers overlap, or a result is not a positive finite time step. A failure writes nothing. |
-| `int cpmdc_fire_integrate(int n, const double *mass, const double *force, double *x, double *v, double dt, double alpha, double max_step)` | Advance one Euler step and limit the displacement. `mass` has `n` positive entries. `force`, `x`, and `v` have `3n` entries in xyz order. The call adds `dt * force / mass` to `v`, then replaces `v` with `(1 - alpha) * v + alpha * (norm of v) * force / (norm of force)`, using that updated `v`. A zero force leaves the second term out, so `v` stays finite. The displacement is `dt * v`. When its Euclidean norm is greater than `max_step`, the displacement is scaled to that length and `v` is left unchanged. `x` gains the displacement. `x` must not overlap `v`, `force`, or `mass`. `v` must not overlap `force` or `mass`. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, a value is not finite, `dt` or `max_step` is not positive, `alpha` is outside 0 to 1, a mass is not positive, the buffers overlap, or a result is not finite. A failure writes nothing. |
+| `int cpmdc_fire_integrate(int n, const double *mass, const double *force, double *x, double *v, double dt, double alpha, double max_step)` | Advance one Euler step and limit the displacement. `mass` has `n` positive entries. `force`, `x`, and `v` have `3n` entries in xyz order. The call adds `dt * force / mass` to `v`, then replaces `v` with `(1 - alpha) * v + alpha * (norm of v) * force / (norm of force)`, using that updated `v`. A zero force, read from the components before either norm is formed, leaves the second term out, so `v` stays finite. A zero force keeps (1 - alpha) times the updated velocity, including when the velocity norm overflows. When the force norm is not finite and the updated velocity is zero, the call stores zeros in the velocity. When the force is nonzero and both norms are finite, the product path divides by the product of the largest absolute component and the root. Otherwise the scaled path divides by the largest absolute component and then by the root. Every step the base accepted is unchanged. The displacement is `dt * v`. When its Euclidean norm is greater than `max_step`, the displacement is scaled to that length and `v` is left unchanged. `x` gains the displacement. `x` must not overlap `v`, `force`, or `mass`. `v` must not overlap `force` or `mass`. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, a value is not finite, `dt` or `max_step` is not positive, `alpha` is outside 0 to 1, a mass is not positive, the buffers overlap, or a result is not finite. A failure writes nothing. |
 
 # Ranges
 `dt`, `dt_max`, and `max_step` must be positive and finite.
@@ -12572,7 +12592,7 @@ LAMMPS limits the largest Cartesian component of a trial displacement.
 This call limits the Euclidean norm of the whole displacement.
 LAMMPS drops the force-direction term when the squared force norm is at most
 1e-20.
-This call drops that term only when the squared force norm is 0.
+This call drops that term only when every force component is 0.
 The ABC mix is not implemented.
 The CP2K 2026.2 release manual, fetched on 2026-11-29, lists `MOTION/GEO_OPT`
 `OPTIMIZER` as `BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.

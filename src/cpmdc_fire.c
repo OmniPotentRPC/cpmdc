@@ -264,7 +264,7 @@ int cpmdc_fire_integrate(int n, const double *mass, const double *force, double 
     return status;
 }
 
-static int l2_norm(int count, const double *values, double *norm) {
+static int scaled_sumsq(int count, const double *values, double *scale, double *sumsq) {
     double peak = 0.0;
     for (int i = 0; i < count; ++i) {
         const double mag = fabs(values[i]);
@@ -275,8 +275,9 @@ static int l2_norm(int count, const double *values, double *norm) {
             peak = mag;
         }
     }
+    *scale = peak;
     if (peak == 0.0) {
-        *norm = 0.0;
+        *sumsq = 0.0;
         return 0;
     }
     double sum = 0.0;
@@ -284,23 +285,16 @@ static int l2_norm(int count, const double *values, double *norm) {
         const double scaled = values[i] / peak;
         sum += scaled * scaled;
     }
-    if (!isfinite(sum)) {
+    if (!isfinite(sum) || !(sum > 0.0)) {
         return -1;
     }
-    const double root = sqrt(sum);
-    const double result = peak * root;
-    if (!isfinite(root) || !isfinite(result)) {
-        return -1;
-    }
-    *norm = result;
+    *sumsq = sum;
     return 0;
 }
 
 static int integrate_velocity(int n3, const double *mass, const double *force, double *x,
                               double *v, double *vm, double dt, double alpha,
                               double max_step) {
-    double vnorm = 0.0;
-    double fnorm = 0.0;
     const double keep = 1.0 - alpha;
     for (int i = 0; i < n3; ++i) {
         const double accel = force[i] / mass[i / 3];
@@ -312,26 +306,62 @@ static int integrate_velocity(int n3, const double *mass, const double *force, d
             return -1;
         }
     }
-    if (l2_norm(n3, vm, &vnorm) != 0 || l2_norm(n3, force, &fnorm) != 0) {
+    double fscale = 0.0;
+    double fsum = 0.0;
+    double vscale = 0.0;
+    double vsum = 0.0;
+    if (scaled_sumsq(n3, force, &fscale, &fsum) != 0 ||
+        scaled_sumsq(n3, vm, &vscale, &vsum) != 0) {
         return -1;
     }
-    const double coeff = fnorm == 0.0 ? 0.0 : alpha * vnorm;
-    if (!isfinite(coeff)) {
-        return -1;
-    }
-    for (int i = 0; i < n3; ++i) {
-        double mixed = keep * vm[i];
-        if (fnorm != 0.0) {
-            const double unit = force[i] / fnorm;
-            if (!isfinite(unit)) {
+    if (fscale == 0.0) {
+        for (int i = 0; i < n3; ++i) {
+            const double mixed = keep * vm[i];
+            if (!isfinite(mixed)) {
                 return -1;
             }
-            mixed += coeff * unit;
+            vm[i] = mixed;
         }
-        if (!isfinite(mixed)) {
+    } else {
+        const double froot = sqrt(fsum);
+        const double vroot = sqrt(vsum);
+        const double fnorm = fscale * froot;
+        const double vnorm = vscale * vroot;
+        if (!isfinite(froot) || !(froot > 0.0) || !isfinite(vroot)) {
             return -1;
         }
-        vm[i] = mixed;
+        if (isfinite(fnorm) && isfinite(vnorm)) {
+            const double coeff = alpha * vnorm;
+            if (!isfinite(coeff)) {
+                return -1;
+            }
+            for (int i = 0; i < n3; ++i) {
+                double mixed = keep * vm[i];
+                const double unit = force[i] / fnorm;
+                if (!isfinite(unit)) {
+                    return -1;
+                }
+                mixed += coeff * unit;
+                if (!isfinite(mixed)) {
+                    return -1;
+                }
+                vm[i] = mixed;
+            }
+        } else if (vscale == 0.0) {
+            for (int i = 0; i < n3; ++i) {
+                vm[i] = 0.0;
+            }
+        } else {
+            for (int i = 0; i < n3; ++i) {
+                const double unit = (force[i] / fscale) / froot;
+                const double inner = keep * (vm[i] / vscale) + (alpha * vroot) * unit;
+                const double mixed = vscale * inner;
+                if (!isfinite(unit) || !isfinite(inner) || !isfinite(mixed)) {
+                    return -1;
+                }
+                vm[i] = mixed;
+            }
+        }
     }
     double peak = 0.0;
     for (int i = 0; i < n3; ++i) {

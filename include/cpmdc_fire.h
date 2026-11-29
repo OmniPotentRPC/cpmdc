@@ -43,12 +43,21 @@ int cpmdc_fire_control(int n, const double *force, double *x, double *v,
  * the same unit as x. The call forms v as v plus dt times force over
  * mass, then mixes that updated velocity toward the force:
  * (1 - alpha) times v plus alpha times the force direction times the
- * norm of v. A zero force leaves the second term out, so the velocity
- * stays finite. The displacement is dt times that mixed velocity. When
- * its Euclidean norm is greater than max_step, the displacement is scaled
- * to that length and the velocity is left unchanged. x gains the
- * displacement. x must not overlap v, force, or mass. v must not overlap
- * force or mass. Returns 0, or -1 when an argument is unusable, n is
+ * norm of v. A zero force, read from the components before either norm
+ * is formed, leaves the second term out, so the velocity stays finite.
+ * A zero force keeps (1 - alpha) times the updated velocity, including
+ * when the velocity norm overflows. When the force norm is not finite
+ * and the updated velocity is zero, the call stores zeros in the
+ * velocity. When the force is nonzero and both norms are finite, the
+ * product path divides by the product of the largest absolute component
+ * and the root. Otherwise the scaled path divides by the largest
+ * absolute component and then by the root. Every step the base accepted
+ * is unchanged. The displacement
+ * is dt times that mixed velocity. When its Euclidean norm is greater
+ * than max_step, the displacement is scaled to that length and the
+ * velocity is left unchanged. x gains the displacement. x must not
+ * overlap v, force, or mass. v must not overlap force or mass.
+ * Returns 0, or -1 when an argument is unusable, n is
  * below 1 or greater than INT_MAX/3, those buffers overlap, or a result
  * is not finite. A failure writes nothing.
  */

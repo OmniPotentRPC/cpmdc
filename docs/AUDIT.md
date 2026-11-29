@@ -580,7 +580,7 @@ A search of Rohit Goswami's curriculum vitae for FIRE has count 0.
 The same text names the nudged elastic band and d-SEAMS, which are not this
 relaxation step.
 `libcpmdc_fire` follows ASE FIRE2 with `use_abc` false, except that a zero
-squared force drops the direction term.
+force, read from the components, drops the direction term.
 ASE divides by the force norm.
 A session does not call it, so a default energy and force are unchanged.
 `docs/orgmode/howto/fire.org` says when to call it, and `docs/orgmode/reference/fire.org`

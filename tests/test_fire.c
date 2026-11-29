@@ -1,5 +1,6 @@
 #include "cpmdc_fire.h"
 
+#include <float.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -554,6 +555,183 @@ static int clipped_overflow_cases(void) {
     return 0;
 }
 
+static int huge_force_direction(void) {
+    const double mass = 1.0;
+    const double big = DBL_MAX;
+    const double dt = 0.1;
+    const double alpha = 0.25;
+    const double max_step = 0.2;
+    double force[3] = {big, big, big};
+    double x[3] = {1.0, 2.0, 3.0};
+    double v[3] = {0.0, 0.0, 0.0};
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, alpha, max_step) != 0) {
+        return fail("huge force");
+    }
+    const double velocity = dt * big;
+    const double step = max_step / sqrt(3.0);
+    if (v[0] != velocity || v[1] != velocity || v[2] != velocity) {
+        fprintf(stderr, "fire: huge force v %.17g %.17g %.17g\n", v[0], v[1], v[2]);
+        return fail("huge force velocity");
+    }
+    if (x[0] != 1.0 + step || x[1] != 2.0 + step || x[2] != 3.0 + step) {
+        fprintf(stderr, "fire: huge force x %.17g %.17g %.17g\n", x[0], x[1], x[2]);
+        return fail("huge force position");
+    }
+    double zero[3] = {0.0, 0.0, 0.0};
+    double wide[3] = {big, big, big};
+    double origin[3] = {1.0, 2.0, 3.0};
+    if (cpmdc_fire_integrate(1, &mass, zero, origin, wide, dt, alpha, max_step) != 0) {
+        return fail("huge zero force");
+    }
+    const double kept = (1.0 - alpha) * big;
+    if (wide[0] != kept || wide[1] != kept || wide[2] != kept) {
+        fprintf(stderr, "fire: huge zero v %.17g\n", wide[0]);
+        return fail("huge zero velocity");
+    }
+    if (origin[0] != 1.0 + step || origin[1] != 2.0 + step || origin[2] != 3.0 + step) {
+        fprintf(stderr, "fire: huge zero x %.17g %.17g %.17g\n", origin[0], origin[1], origin[2]);
+        return fail("huge zero position");
+    }
+    const double large = 1e200;
+    double both[3] = {large, large, large};
+    double flat[3] = {0.0, 0.0, 0.0};
+    double place[3] = {0.0, 0.0, 0.0};
+    if (cpmdc_fire_integrate(1, &mass, both, place, flat, dt, alpha, max_step) != 0) {
+        return fail("large finite force");
+    }
+    const double fscale = large;
+    const double froot = sqrt(3.0);
+    const double fnorm = fscale * froot;
+    const double vm = dt * large;
+    const double vnorm = vm * froot;
+    const double keep = 1.0 - alpha;
+    const double mixed = keep * vm + (alpha * vnorm) * (large / fnorm);
+    const double dr = dt * mixed;
+    const double clip_peak = fabs(dr);
+    const double clip_root = sqrt(3.0);
+    const double clipped = (max_step / clip_root) * (dr / clip_peak);
+    const double expect_v[3] = {mixed, mixed, mixed};
+    const double expect_x[3] = {clipped, clipped, clipped};
+    if (memcmp(flat, expect_v, sizeof expect_v) != 0 ||
+        memcmp(place, expect_x, sizeof expect_x) != 0) {
+        fprintf(stderr, "fire: large finite v %.17g x %.17g\n", flat[0], place[0]);
+        return fail("large finite values");
+    }
+    return 0;
+}
+
+static int velocity_only_overflow(void) {
+    const double mass = 1.0;
+    const double dt = 0.1;
+    const double alpha = 0.25;
+    const double max_step = 0.2;
+    const double speed = 0.8 * DBL_MAX;
+    double force[3] = {1.0, 0.0, 0.0};
+    double x[3] = {0.0, 0.0, 0.0};
+    double v[3] = {speed, speed, 0.0};
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, alpha, max_step) != 0) {
+        return fail("velocity overflow");
+    }
+    double vm[3] = {speed + dt * force[0] / mass, speed, 0.0};
+    const double fscale = 1.0;
+    const double froot = 1.0;
+    const double fnorm = fscale * froot;
+    double vscale = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        const double mag = fabs(vm[i]);
+        if (mag > vscale) {
+            vscale = mag;
+        }
+    }
+    double vsum = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        const double scaled = vm[i] / vscale;
+        vsum += scaled * scaled;
+    }
+    const double vroot = sqrt(vsum);
+    if (!isfinite(fnorm) || isfinite(vscale * vroot)) {
+        return fail("velocity overflow branch");
+    }
+    const double keep = 1.0 - alpha;
+    double mixed[3];
+    double peak = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        const double unit = (force[i] / fscale) / froot;
+        const double inner = keep * (vm[i] / vscale) + (alpha * vroot) * unit;
+        mixed[i] = vscale * inner;
+        const double mag = fabs(dt * mixed[i]);
+        if (mag > peak) {
+            peak = mag;
+        }
+    }
+    double sum = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        const double scaled = (dt * mixed[i]) / peak;
+        sum += scaled * scaled;
+    }
+    const double root = sqrt(sum);
+    double expect_x[3];
+    for (int i = 0; i < 3; ++i) {
+        const double dr = dt * mixed[i];
+        expect_x[i] = (max_step / root) * (dr / peak);
+    }
+    if (memcmp(v, mixed, sizeof mixed) != 0 || memcmp(x, expect_x, sizeof expect_x) != 0) {
+        fprintf(stderr, "fire: velocity overflow v %.17g %.17g %.17g x %.17g %.17g %.17g\n", v[0],
+                v[1], v[2], x[0], x[1], x[2]);
+        return fail("velocity overflow values");
+    }
+    return 0;
+}
+
+static int zero_force_huge_velocity(void) {
+    const double mass = 1.0;
+    const double dt = 1e-20;
+    const double alpha = 0.25;
+    const double max_step = 1e300;
+    double force[3] = {0.0, 0.0, 0.0};
+    double x[3] = {0.0, 0.0, 0.0};
+    double v[3] = {DBL_MAX, DBL_MAX, DBL_MAX};
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, alpha, max_step) != 0) {
+        return fail("zero force huge velocity");
+    }
+    const double mixed = (1.0 - alpha) * DBL_MAX;
+    if (isfinite(mixed * sqrt(3.0))) {
+        return fail("zero force huge velocity norm");
+    }
+    const double expect_v[3] = {mixed, mixed, mixed};
+    const double step = dt * mixed;
+    const double expect_x[3] = {step, step, step};
+    if (memcmp(v, expect_v, sizeof expect_v) != 0 || memcmp(x, expect_x, sizeof expect_x) != 0) {
+        fprintf(stderr, "fire: zero force huge v %.17g x %.17g\n", v[0], x[0]);
+        return fail("zero force huge velocity values");
+    }
+    return 0;
+}
+
+static int cancel_to_zero_velocity(void) {
+    const double mass = 1.0;
+    const double dt = 1.0;
+    const double alpha = 0.5;
+    const double max_step = 1.0;
+    double force[3] = {DBL_MAX, DBL_MAX, 0.0};
+    double x[3] = {4.0, 5.0, 6.0};
+    double v[3] = {-DBL_MAX, -DBL_MAX, 0.0};
+    const double expect_x[3] = {4.0, 5.0, 6.0};
+    const double expect_v[3] = {0.0, 0.0, 0.0};
+    if (isfinite(DBL_MAX * sqrt(2.0))) {
+        return fail("cancel force norm");
+    }
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, alpha, max_step) != 0) {
+        return fail("cancel to zero velocity");
+    }
+    if (memcmp(v, expect_v, sizeof expect_v) != 0 || memcmp(x, expect_x, sizeof expect_x) != 0) {
+        fprintf(stderr, "fire: cancel v %.17g %.17g %.17g x %.17g %.17g %.17g\n", v[0], v[1], v[2],
+                x[0], x[1], x[2]);
+        return fail("cancel to zero velocity values");
+    }
+    return 0;
+}
+
 static int zero_power(void) {
     double force[3] = {0.0, 1.0, 0.0};
     double x[3] = {1.0, 2.0, 3.0};
@@ -580,7 +758,9 @@ int main(int argc, char **argv) {
     if (mixed_step() || half_step() || cap_dt_max() || floor_dt_min() || zero_force() ||
         clip_displacement() || delay_then_grow() || first_call() || two_masses() || harmonic() ||
         rejected() || zero_power() || large_velocity_small_force() ||
-        clipped_overflow_cases() || library_has_no_symbol(argv[1])) {
+        clipped_overflow_cases() || huge_force_direction() || velocity_only_overflow() ||
+        zero_force_huge_velocity() || cancel_to_zero_velocity() ||
+        library_has_no_symbol(argv[1])) {
         return 1;
     }
     return 0;
