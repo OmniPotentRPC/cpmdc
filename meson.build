@@ -1014,7 +1014,12 @@ foreach pc_spec : [
   pc_conf.set('VERSION', meson.project_version())
   # libcpmdc_fire.a is the only installed form. pkg-config --libs prints
   # Libs and omits Libs.private, so -lm is on Libs for that archive.
-  pc_conf.set('LIBS_EXTRA', pc_spec[0] == 'cpmdc-fire' ? ' -lm' : '')
+  # MSVC has no libm. The CMake target skips m on the same compilers.
+  fire_math = ''
+  if pc_spec[0] == 'cpmdc-fire' and cc.get_argument_syntax() != 'msvc'
+    fire_math = ' -lm'
+  endif
+  pc_conf.set('LIBS_EXTRA', fire_math)
   configure_file(
     input: 'cmake/cpmdc.pc.in',
     output: pc_spec[0] + '.pc',

@@ -4,6 +4,9 @@
 Use the FIRE step when a host wants ionic relaxation and wants the session
 itself left unchanged.
 The step follows ASE FIRE2 with ~use_abc~ left false.
+When the squared force norm is 0, this step drops the direction term.
+ASE divides by the force norm.
+The [[file:../reference/fire.org][FIRE reference]] states that guard.
 That is the semi-implicit Euler form of FIRE 2.0.
 ~libcpmdc~ does not call the step.
 The host evaluates forces, calls ~cpmdc_fire_control~, evaluates forces again
@@ -29,6 +32,10 @@ The default build installs three files for this step.
 | ~cpmdc-fire.pc~ | ~lib/pkgconfig/cpmdc-fire.pc~ |
 
 ~pkg-config --cflags --libs cpmdc-fire~ is the compile and link line.
+That line names the math library ~m~ when the compiler is not MSVC.
+The same install exports the CMake imported target ~cpmdc::fire~.
+That target is the static archive, and its link interface names ~m~ on the same
+compilers.
 The archive is not linked into ~libcpmdc.so~.
 
 #+begin_src c

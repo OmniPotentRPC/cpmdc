@@ -46,22 +46,26 @@ static int library_has_no_symbol(const char *path) {
         return fail("short read");
     }
     bytes[size] = '\0';
-    const char *needle = "cpmdc_fire_control";
-    const size_t nlen = strlen(needle);
-    int found = 0;
-    if (got >= nlen) {
-        for (size_t i = 0; i + nlen <= got; ++i) {
-            if (memcmp(bytes + i, needle, nlen) == 0) {
-                found = 1;
-                break;
+    const char *needles[2] = {"cpmdc_fire_control", "cpmdc_fire_integrate"};
+    for (int n = 0; n < 2; ++n) {
+        const char *needle = needles[n];
+        const size_t nlen = strlen(needle);
+        int found = 0;
+        if (got >= nlen) {
+            for (size_t i = 0; i + nlen <= got; ++i) {
+                if (memcmp(bytes + i, needle, nlen) == 0) {
+                    found = 1;
+                    break;
+                }
             }
         }
+        if (found) {
+            free(bytes);
+            return fail("libcpmdc exports the FIRE step");
+        }
+        printf("fire_stat absent %s\n", needle);
     }
     free(bytes);
-    if (found) {
-        return fail("libcpmdc exports the FIRE step");
-    }
-    printf("fire_stat absent %s\n", needle);
     return 0;
 }
 
@@ -390,6 +394,163 @@ static int rejected(void) {
                            &n_pos, &primed, &refresh) != -1) {
         return fail("reject null");
     }
+    force[0] = 1.0;
+    memcpy(x, x0, sizeof x);
+    memcpy(v, v0, sizeof v);
+    dt = 0.1;
+    alpha = 0.25;
+    n_pos = 1;
+    primed = 1;
+    refresh = 7;
+    x[0] = nan("");
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        !isnan(x[0]) || x[1] != x0[1] || x[2] != x0[2] || !same_doubles(v, v0, 3) ||
+        dt != 0.1 || alpha != 0.25 || n_pos != 1 || primed != 1 || refresh != 7) {
+        return fail("reject nan position");
+    }
+    x[0] = x0[0];
+    v[0] = nan("");
+    primed = 0;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        !same_doubles(x, x0, 3) || !isnan(v[0]) || v[1] != v0[1] || v[2] != v0[2] ||
+        dt != 0.1 || alpha != 0.25 || n_pos != 1 || primed != 0 || refresh != 7) {
+        return fail("reject nan velocity");
+    }
+    v[0] = v0[0];
+    primed = 1;
+    dt = 0.0;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        dt != 0.0 || alpha != 0.25 || n_pos != 1 || primed != 1 || refresh != 7 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject dt zero");
+    }
+    dt = -0.1;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        dt != -0.1 || alpha != 0.25 || n_pos != 1 || primed != 1 || refresh != 7 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject dt negative");
+    }
+    dt = 0.1;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, nan(""), &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        dt != 0.1 || alpha != 0.25 || n_pos != 1 || primed != 1 || refresh != 7 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject nan dt_min");
+    }
+    memcpy(x, x0, sizeof x);
+    memcpy(v, v0, sizeof v);
+    dt = 0.0;
+    primed = 0;
+    refresh = 7;
+    alpha = 0.25;
+    n_pos = 1;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        dt != 0.0 || primed != 0 || refresh != 7 || alpha != 0.25 || n_pos != 1 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject dt zero unprimed");
+    }
+    force[0] = -1.0;
+    dt = -0.1;
+    primed = 1;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25, 1.1, 0.5, 0.99, 20,
+                           &n_pos, &primed, &refresh) != -1 ||
+        dt != -0.1 || primed != 1 || refresh != 7 || !same_doubles(x, x0, 3) ||
+        !same_doubles(v, v0, 3)) {
+        return fail("reject dt negative power");
+    }
+    force[0] = 1.0;
+    memcpy(x, x0, sizeof x);
+    memcpy(v, v0, sizeof v);
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, nan(""), 0.25, 0.2) != -1 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject integrate dt");
+    }
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, 0.1, nan(""), 0.2) != -1 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject integrate alpha");
+    }
+    const double bad_mass = nan("");
+    if (cpmdc_fire_integrate(1, &bad_mass, force, x, v, 0.1, 0.25, 0.2) != -1 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject integrate mass");
+    }
+    force[0] = nan("");
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, 0.1, 0.25, 0.2) != -1 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject integrate force");
+    }
+    force[0] = 1.0;
+    x[0] = nan("");
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, 0.1, 0.25, 0.2) != -1 ||
+        !isnan(x[0]) || x[1] != x0[1] || x[2] != x0[2] || !same_doubles(v, v0, 3)) {
+        return fail("reject integrate position");
+    }
+    return 0;
+}
+
+static int large_velocity_small_force(void) {
+    const double mass = 1.0;
+    double force[3] = {1e-10, 0.0, 0.0};
+    double x[3] = {0.0, 0.0, 0.0};
+    double v[3] = {1e150, 0.0, 0.0};
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, 0.1, 0.25, 0.2) != 0) {
+        return fail("large velocity");
+    }
+    if (!isfinite(v[0]) || !isfinite(x[0]) || v[1] != 0.0 || v[2] != 0.0 || x[1] != 0.0) {
+        return fail("large velocity finite");
+    }
+    if (!(fabs(v[0] - 1e150) / 1e150 <= 1e-12) || !near(x[0], 0.2)) {
+        fprintf(stderr, "fire: large velocity v %.17g x %.17g\n", v[0], x[0]);
+        return fail("large velocity values");
+    }
+    return 0;
+}
+
+static int clipped_overflow_step(const double velocity[3], double dt) {
+    const double mass = 1.0;
+    const double max_step = 0.2;
+    double force[3] = {1e-10, 0.0, 0.0};
+    double x[3] = {0.0, 0.0, 0.0};
+    double v[3] = {velocity[0], velocity[1], velocity[2]};
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, 0.25, max_step) != 0) {
+        fprintf(stderr, "fire: clip v %.17g %.17g %.17g dt %.17g\n", velocity[0], velocity[1],
+                velocity[2], dt);
+        return fail("clip overflow");
+    }
+    const double moved = sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+    if (moved != max_step || !isfinite(v[0]) || !isfinite(v[1]) || !isfinite(v[2])) {
+        fprintf(stderr, "fire: moved %.17g v %.17g %.17g %.17g\n", moved, v[0], v[1], v[2]);
+        return fail("clip overflow step");
+    }
+    return 0;
+}
+
+static int clipped_overflow_cases(void) {
+    const double along[3] = {1.4e155, 0.0, 0.0};
+    const double wider[3] = {1e160, 0.0, 0.0};
+    const double huge[3] = {1e200, 0.0, 0.0};
+    const double spread[3] = {1e160, 7.0, 8.0};
+    const double long_dt[3] = {2e154, 0.0, 0.0};
+    if (clipped_overflow_step(along, 0.1) || clipped_overflow_step(wider, 0.1) ||
+        clipped_overflow_step(huge, 0.1) || clipped_overflow_step(spread, 0.1) ||
+        clipped_overflow_step(long_dt, 1.0)) {
+        return 1;
+    }
+    const double mass = 1.0;
+    double force[3] = {1e-10, 0.0, 0.0};
+    double x[3] = {1.0, 2.0, 3.0};
+    double v[3] = {1e308, 0.0, 0.0};
+    const double x0[3] = {1.0, 2.0, 3.0};
+    const double v0[3] = {1e308, 0.0, 0.0};
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, 10.0, 0.25, 0.2) != -1 ||
+        !same_doubles(x, x0, 3) || !same_doubles(v, v0, 3)) {
+        return fail("reject infinite displacement");
+    }
     return 0;
 }
 
@@ -418,7 +579,8 @@ int main(int argc, char **argv) {
     }
     if (mixed_step() || half_step() || cap_dt_max() || floor_dt_min() || zero_force() ||
         clip_displacement() || delay_then_grow() || first_call() || two_masses() || harmonic() ||
-        rejected() || zero_power() || library_has_no_symbol(argv[1])) {
+        rejected() || zero_power() || large_velocity_small_force() ||
+        clipped_overflow_cases() || library_has_no_symbol(argv[1])) {
         return 1;
     }
     return 0;

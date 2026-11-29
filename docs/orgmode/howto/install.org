@@ -36,7 +36,7 @@ The tests use it to check the ABI without a working evaluator.
 | ~libcpmdc_fire.a~ | ~lib/libcpmdc_fire.a~ | FIRE relaxation; a session does not call it |
 | ~cpmdc_fire.h~ | ~include/cpmdc/cpmdc_fire.h~ | declarations for that step |
 | pkg-config files | ~cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~, ~cpmdc-fire.pc~ | compiler and linker flags |
-| CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~ | imported target ~cpmdc::cpmdc~; the version file accepts any release with the same major version |
+| CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~ | imported targets ~cpmdc::cpmdc~ and ~cpmdc::fire~; the version file accepts any release with the same major version |
 
 The optional tools (~cpmdc-ipi-c~, the LAMMPS plugin, and ~libcpmdc_gromacs~)
 are listed with the options that build them in the [[file:../reference/build-options.org][build reference]].

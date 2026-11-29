@@ -10,11 +10,14 @@ not the prefix on `LD_LIBRARY_PATH`.
 
 Legs:
 - pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`, and
-  `cpmdc-fire`. The fire line is the whole compile and link line.
+  `cpmdc-fire`. The fire line is the whole compile and link line. It names
+  libm when the compiler is not MSVC.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
   without the prefix on LD_LIBRARY_PATH
-- CMake: `find_package(cpmdc CONFIG REQUIRED)` when cmake is available
+- CMake: `find_package(cpmdc CONFIG REQUIRED)` when cmake is available.
+  One consumer links `cpmdc::cpmdc`. Another links the static fire archive
+  through `cpmdc::fire` and runs.
 
 The nested `meson setup` runs with CC and FC set to the compilers the outer
 build was configured with (`--cc`, `--fc`), so a compiler launcher in the
@@ -128,6 +131,14 @@ project(consumer C)
 find_package(cpmdc CONFIG REQUIRED)
 add_executable(consumer main.c)
 target_link_libraries(consumer PRIVATE cpmdc::cpmdc)
+"""
+
+CONSUMER_CMAKE_FIRE = """
+cmake_minimum_required(VERSION 3.24)
+project(fire_consumer C)
+find_package(cpmdc CONFIG REQUIRED)
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE cpmdc::fire)
 """
 
 
@@ -312,6 +323,19 @@ def lib_dirs(prefix: Path):
     return found
 
 
+def compiler_links_libm(cc: str) -> bool:
+    """Return whether this driver's link line names libm.
+
+    Meson omits ``-lm`` when the argument syntax is ``msvc``, and the
+    CMake package skips ``m`` when ``MSVC`` is set. ``cl`` and
+    ``clang-cl`` are those drivers.
+    """
+    name = Path(cc).name.lower()
+    if name.endswith(".exe"):
+        name = name[:-4]
+    return name not in {"cl", "clang-cl"}
+
+
 def check_prefix(
     prefix: Path,
     work_dir: Path,
@@ -386,7 +410,7 @@ def check_prefix(
         text=True,
         env=env,
     ).stdout.split()
-    if "-lm" not in fire_flags:
+    if compiler_links_libm(cc) and "-lm" not in fire_flags:
         raise SystemExit(f"cpmdc-fire pkg-config line has no -lm: {fire_flags}")
     fire_bin = fire_dir / "consumer"
     run([cc, fire_dir / "main.c", "-o", fire_bin] + fire_flags)
@@ -461,6 +485,41 @@ def check_prefix(
     )
     run([cmake, "--build", cmake_build])
     run([cmake_build / "consumer"], env=run_env)
+
+    fire_cmake_dir = work_dir / "cmake-fire-consumer"
+    fire_cmake_dir.mkdir()
+    (fire_cmake_dir / "main.c").write_text(CONSUMER_FIRE_C, encoding="utf-8")
+    (fire_cmake_dir / "CMakeLists.txt").write_text(
+        CONSUMER_CMAKE_FIRE, encoding="utf-8"
+    )
+    fire_cmake_build = fire_cmake_dir / "build"
+    run(
+        [
+            cmake,
+            "-S",
+            fire_cmake_dir,
+            "-B",
+            fire_cmake_build,
+            f"-DCMAKE_PREFIX_PATH={prefix}",
+            f"-Dcpmdc_DIR={config_files[0].parent}",
+            f"-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_EXE_LINKER_FLAGS=" + " ".join(extra_link),
+        ]
+    )
+    run([cmake, "--build", fire_cmake_build])
+    link_files = list(fire_cmake_build.rglob("link.txt"))
+    if not link_files:
+        raise SystemExit("cmake fire consumer produced no link.txt")
+    link_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace") for path in link_files
+    )
+    if "cpmdc_fire" not in link_text:
+        raise SystemExit(
+            f"cmake fire link line misses the fire archive: {link_text}"
+        )
+    if compiler_links_libm(cc) and "-lm" not in link_text.split():
+        raise SystemExit(f"cmake fire link line misses -lm: {link_text}")
+    run([fire_cmake_build / "consumer"], env=run_env)
 
 
 def main() -> int:

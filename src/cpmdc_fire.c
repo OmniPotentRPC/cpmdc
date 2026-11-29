@@ -264,16 +264,44 @@ int cpmdc_fire_integrate(int n, const double *mass, const double *force, double 
     return status;
 }
 
+static int l2_norm(int count, const double *values, double *norm) {
+    double peak = 0.0;
+    for (int i = 0; i < count; ++i) {
+        const double mag = fabs(values[i]);
+        if (!isfinite(mag)) {
+            return -1;
+        }
+        if (mag > peak) {
+            peak = mag;
+        }
+    }
+    if (peak == 0.0) {
+        *norm = 0.0;
+        return 0;
+    }
+    double sum = 0.0;
+    for (int i = 0; i < count; ++i) {
+        const double scaled = values[i] / peak;
+        sum += scaled * scaled;
+    }
+    if (!isfinite(sum)) {
+        return -1;
+    }
+    const double root = sqrt(sum);
+    const double result = peak * root;
+    if (!isfinite(root) || !isfinite(result)) {
+        return -1;
+    }
+    *norm = result;
+    return 0;
+}
+
 static int integrate_velocity(int n3, const double *mass, const double *force, double *x,
                               double *v, double *vm, double dt, double alpha,
                               double max_step) {
-    double vnorm2 = 0.0;
-    double fnorm2 = 0.0;
-    double scale = 0.0;
-    double drnorm2 = 0.0;
-    double factor = 1.0;
+    double vnorm = 0.0;
+    double fnorm = 0.0;
     const double keep = 1.0 - alpha;
-    const double limit2 = max_step * max_step;
     for (int i = 0; i < n3; ++i) {
         const double accel = force[i] / mass[i / 3];
         if (!isfinite(accel)) {
@@ -284,53 +312,62 @@ static int integrate_velocity(int n3, const double *mass, const double *force, d
             return -1;
         }
     }
-    for (int i = 0; i < n3; ++i) {
-        vnorm2 += vm[i] * vm[i];
-        fnorm2 += force[i] * force[i];
-    }
-    if (!isfinite(vnorm2) || !isfinite(fnorm2)) {
+    if (l2_norm(n3, vm, &vnorm) != 0 || l2_norm(n3, force, &fnorm) != 0) {
         return -1;
     }
-    if (fnorm2 != 0.0) {
-        scale = alpha * sqrt(vnorm2 / fnorm2);
-        if (!isfinite(scale)) {
-            return -1;
-        }
+    const double coeff = fnorm == 0.0 ? 0.0 : alpha * vnorm;
+    if (!isfinite(coeff)) {
+        return -1;
     }
     for (int i = 0; i < n3; ++i) {
-        vm[i] = keep * vm[i] + scale * force[i];
-        if (!isfinite(vm[i])) {
+        double mixed = keep * vm[i];
+        if (fnorm != 0.0) {
+            const double unit = force[i] / fnorm;
+            if (!isfinite(unit)) {
+                return -1;
+            }
+            mixed += coeff * unit;
+        }
+        if (!isfinite(mixed)) {
             return -1;
         }
+        vm[i] = mixed;
     }
+    double peak = 0.0;
     for (int i = 0; i < n3; ++i) {
         const double dr = dt * vm[i];
         if (!isfinite(dr)) {
             return -1;
         }
-        drnorm2 += dr * dr;
-    }
-    if (!isfinite(drnorm2)) {
-        return -1;
-    }
-    if (drnorm2 > limit2) {
-        const double norm = sqrt(drnorm2);
-        if (!isfinite(norm) || !(norm > 0.0)) {
-            return -1;
+        const double mag = fabs(dr);
+        if (mag > peak) {
+            peak = mag;
         }
-        factor = max_step / norm;
-        if (!isfinite(factor)) {
+    }
+    int clip = 0;
+    double root = 1.0;
+    if (peak > 0.0) {
+        double sum = 0.0;
+        for (int i = 0; i < n3; ++i) {
+            const double scaled = (dt * vm[i]) / peak;
+            sum += scaled * scaled;
+        }
+        root = sqrt(sum);
+        if (peak > max_step / root) {
+            clip = 1;
+        }
+    }
+    for (int i = 0; i < n3; ++i) {
+        const double dr = dt * vm[i];
+        const double step = clip ? (max_step / root) * (dr / peak) : dr;
+        if (!isfinite(x[i] + step)) {
             return -1;
         }
     }
     for (int i = 0; i < n3; ++i) {
-        const double x_new = x[i] + factor * dt * vm[i];
-        if (!isfinite(x_new)) {
-            return -1;
-        }
-    }
-    for (int i = 0; i < n3; ++i) {
-        x[i] = x[i] + factor * dt * vm[i];
+        const double dr = dt * vm[i];
+        const double step = clip ? (max_step / root) * (dr / peak) : dr;
+        x[i] = x[i] + step;
         v[i] = vm[i];
     }
     return 0;

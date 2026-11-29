@@ -3749,6 +3749,9 @@ iterations changes.
 Use the FIRE step when a host wants ionic relaxation and wants the session
 itself left unchanged.
 The step follows ASE FIRE2 with `use_abc` left false.
+When the squared force norm is 0, this step drops the direction term.
+ASE divides by the force norm.
+The FIRE reference (file:../reference/fire.org) states that guard.
 That is the semi-implicit Euler form of FIRE 2.0.
 `libcpmdc` does not call the step.
 The host evaluates forces, calls `cpmdc_fire_control`, evaluates forces again
@@ -3774,6 +3777,10 @@ The default build installs three files for this step.
 | `cpmdc-fire.pc` | `lib/pkgconfig/cpmdc-fire.pc` |
 
 `pkg-config --cflags --libs cpmdc-fire` is the compile and link line.
+That line names the math library `m` when the compiler is not MSVC.
+The same install exports the CMake imported target `cpmdc::fire`.
+That target is the static archive, and its link interface names `m` on the same
+compilers.
 The archive is not linked into `libcpmdc.so`.
 
 #include <cpmdc_fire.h>
@@ -4146,7 +4153,7 @@ The tests use it to check the ABI without a working evaluator.
 | `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` | FIRE relaxation; a session does not call it |
 | `cpmdc_fire.h` | `include/cpmdc/cpmdc_fire.h` | declarations for that step |
 | pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc` | compiler and linker flags |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported target `cpmdc::cpmdc`; the version file accepts any release with the same major version |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc` and `cpmdc::fire`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
 are listed with the options that build them in the build reference (file:../reference/build-options.org).
@@ -6858,7 +6865,7 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
 | pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc` | always |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported target `cpmdc::cpmdc` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc` and `cpmdc::fire` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | `libcpmdc_gromacs` | `lib/libcpmdc_gromacs.so`, `include/cpmdc/gromacs/libcp2k.h`, `lib/cpmdc/gromacs/pkgconfig/libcp2k.pc` | `with_gromacs_shim` is not disabled and `with_python` is off |
@@ -12479,6 +12486,7 @@ The FIRE step is declared in
 `include/cpmdc_fire.h` and implemented in `src/cpmdc_fire.c`.
 It is a separate static library,
 `libcpmdc_fire`, installed as `lib/libcpmdc_fire.a` with `cpmdc-fire.pc`.
+The CMake package exports that archive as `cpmdc::fire`.
 It is not part of the C ABI of `libcpmdc` (see the C ABI reference (file:c-abi.org)).
 A session evaluation does not call it, and `libcpmdc` does not export its
 symbols.
@@ -12491,7 +12499,13 @@ A return of -1 writes nothing.
 
 # Source of the update
 The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
-`use_abc` is false.
+`use_abc` is false, except when the squared force norm is 0.
+This call drops the direction term in that case, so the velocity stays finite.
+ASE divides by the force norm.
+The `cpmdc_fire_integrate` row of the call table states that guard.
+The mix and the displacement norm scale each vector by its largest absolute
+entry before squaring, so a large velocity and a small force stay finite when
+the raw squares would overflow.
 Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
 (2006) 170201, doi:10.1103/PhysRevLett.97.170201 (https://doi.org/10.1103/PhysRevLett.97.170201),
 introduced FIRE.
@@ -12560,15 +12574,28 @@ LAMMPS drops the force-direction term when the squared force norm is at most
 1e-20.
 This call drops that term only when the squared force norm is 0.
 The ABC mix is not implemented.
-CP2K `MOTION/GEO_OPT` `OPTIMIZER` accepts `BFGS`, `LBFGS`, `CG`, `FIRE`, and
-`FIRE2`, and the default is `BFGS`.
-`MOTION/CELL_OPT` `OPTIMIZER` accepts the same values, and the default is
-`BFGS`.
+The CP2K 2026.2 release manual, fetched on 2026-11-29, lists `MOTION/GEO_OPT`
+`OPTIMIZER` as `BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.
+The CP2K development manual, fetched on 2026-11-29, adds `FIRE` and `FIRE2` to
+that keyword, and the default stays `BFGS`.
+`MOTION/CELL_OPT` `OPTIMIZER` has the same values and the same default in both
+manuals.
 `MOTION/SHELL_OPT` `OPTIMIZER` and the dimer `ROT_OPT` `OPTIMIZER` accept
-`BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.
-`MOTION/BAND` `OPT_TYPE` accepts `MD`, `DIIS`, `FIRE`, and `FIRE2`, and the
-default is `DIIS`.
-Quantum ESPRESSO CP lists `ion_dynamics` as `none`, `sd`, `damp`, and `verlet`.
+`BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`, in both manuals.
+The 2026.2 manual lists `MOTION/BAND/OPTIMIZE_BAND/OPT_TYPE` as `MD` and `DIIS`,
+and the default is `DIIS`.
+The development manual adds `FIRE` and `FIRE2` to that keyword, and the default
+stays `DIIS`.
+The development manual pages show a build time of Sun, 29 Nov 2026 01:04:07
++0000.
+The 2026.2 manual pages are dated 2026-07-15.
+The published Quantum ESPRESSO 7.5
+INPUT_CP page for `cp.x`, namelist `&IONS`, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
+`cg` on that page minimizes the ions by conjugate gradient.
+The `qe-7.5` tag of `CPV/Doc/INPUT_CP.def` lists the same five values.
+The `develop` branch of that file, fetched on 2026-11-29, lists
+`ion_dynamics` as `none`, `sd`, `damp`, and `verlet`, and lists `cg` under `electron_dynamics`.
 The GROMACS mdp options page documents `integrator=steep` and `cg` and does not
 contain the word fire.
 The i-PI core features page does not contain the word fire.
@@ -13610,12 +13637,14 @@ friction constant is set with `tau-t`.
 `tau-t` is the time constant for coupling.
 That integrator is leap-frog, so a trajectory is not this one either.
 Quantum ESPRESSO CP names no Langevin keyword.
-The INPUT_CP page lists `ion_dynamics` as `none`, `sd`, `cg`, `damp`, and
-`verlet`.
+The published Quantum ESPRESSO 7.5
+INPUT_CP page for `cp.x`, namelist `&IONS`, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
 `cg` on that page minimizes the ions by conjugate gradient.
-`CPV/Doc/INPUT_CP.def` lists `ion_dynamics` as `none`, `sd`, `damp`, and
-`verlet`, and lists `cg` under `electron_dynamics`.
-Neither document lists `langevin`.
+The `qe-7.5` tag of `CPV/Doc/INPUT_CP.def` lists the same five values.
+The `develop` branch of that file, fetched on 2026-11-29, lists
+`ion_dynamics` as `none`, `sd`, `damp`, and `verlet`, and lists `cg` under `electron_dynamics`.
+The page, the `qe-7.5` tag, and the `develop` branch do not list `langevin`.
 `ion_damping` is used only when `ion_dynamics` is `damp`.
 CP2K's thermostat `TYPE` defaults to `NOSE`, and the listed values are `NOSE`,
 `CSVR`, `GLE`, and `AD_LANGEVIN`.

@@ -148,12 +148,14 @@ friction constant is set with ~tau-t~.
 ~tau-t~ is the time constant for coupling.
 That integrator is leap-frog, so a trajectory is not this one either.
 Quantum ESPRESSO CP names no Langevin keyword.
-The INPUT_CP page lists ~ion_dynamics~ as ~none~, ~sd~, ~cg~, ~damp~, and
-~verlet~.
+The published Quantum ESPRESSO 7.5
+INPUT_CP page for ~cp.x~, namelist ~&IONS~, fetched on 2026-11-29, lists ~ion_dynamics~
+as ~none~, ~sd~, ~cg~, ~damp~, and ~verlet~.
 ~cg~ on that page minimizes the ions by conjugate gradient.
-~CPV/Doc/INPUT_CP.def~ lists ~ion_dynamics~ as ~none~, ~sd~, ~damp~, and
-~verlet~, and lists ~cg~ under ~electron_dynamics~.
-Neither document lists ~langevin~.
+The ~qe-7.5~ tag of ~CPV/Doc/INPUT_CP.def~ lists the same five values.
+The ~develop~ branch of that file, fetched on 2026-11-29, lists
+~ion_dynamics~ as ~none~, ~sd~, ~damp~, and ~verlet~, and lists ~cg~ under ~electron_dynamics~.
+The page, the ~qe-7.5~ tag, and the ~develop~ branch do not list ~langevin~.
 ~ion_damping~ is used only when ~ion_dynamics~ is ~damp~.
 CP2K's thermostat ~TYPE~ defaults to ~NOSE~, and the listed values are ~NOSE~,
 ~CSVR~, ~GLE~, and ~AD_LANGEVIN~.

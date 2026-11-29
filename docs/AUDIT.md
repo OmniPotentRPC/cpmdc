@@ -514,12 +514,14 @@ frictional force is `-(m/damp) v`.
 GROMACS `integrator = sd` calls `tau-t` the inverse friction constant and
 integrates with leap-frog, so the trajectory is not the same one.
 Quantum ESPRESSO CP has no Langevin keyword.
-The INPUT_CP page lists `ion_dynamics` as `none`, `sd`, `cg`, `damp`, and
-`verlet`.
+The published Quantum ESPRESSO 7.5
+INPUT_CP page for `cp.x`, namelist `&IONS`, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
 `cg` on that page minimizes the ions by conjugate gradient.
-`CPV/Doc/INPUT_CP.def` lists `ion_dynamics` as `none`, `sd`, `damp`, and
-`verlet`, and lists `cg` under `electron_dynamics`.
-Neither document lists `langevin`.
+The `qe-7.5` tag of `CPV/Doc/INPUT_CP.def` lists the same five values.
+The `develop` branch of that file, fetched on 2026-11-29, lists
+`ion_dynamics` as `none`, `sd`, `damp`, and `verlet`, and lists `cg` under `electron_dynamics`.
+The page, the `qe-7.5` tag, and the `develop` branch do not list `langevin`.
 CP2K thermostat `TYPE` defaults to `NOSE`, and the listed values are `NOSE`,
 `CSVR`, `GLE`, and `AD_LANGEVIN`.
 CP2K `ENSEMBLE LANGEVIN` takes `GAMMA` in fs^-1, from Ricci and Ciccotti.
@@ -537,15 +539,28 @@ built.
 This change does not repeat NPT water, XL-BOMD, or the cell rescaling path.
 A search of `schema/inventory/cpmd_features.json` finds `OPTIMIZE GEOMETRY` and
 finds no `FIRE` token.
-Quantum ESPRESSO CP lists `ion_dynamics` as `none`, `sd`, `damp`, and `verlet`.
-CP2K `MOTION/GEO_OPT` `OPTIMIZER` accepts `BFGS`, `LBFGS`, `CG`, `FIRE`, and
-`FIRE2`, and the default is `BFGS`.
-`MOTION/CELL_OPT` `OPTIMIZER` accepts the same values, and the default is
-`BFGS`.
+The published Quantum ESPRESSO 7.5
+INPUT_CP page for `cp.x`, namelist `&IONS`, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
+`cg` on that page minimizes the ions by conjugate gradient.
+The `qe-7.5` tag of `CPV/Doc/INPUT_CP.def` lists the same five values.
+The `develop` branch of that file, fetched on 2026-11-29, lists
+`ion_dynamics` as `none`, `sd`, `damp`, and `verlet`, and lists `cg` under `electron_dynamics`.
+The CP2K 2026.2 release manual, fetched on 2026-11-29, lists `MOTION/GEO_OPT`
+`OPTIMIZER` as `BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.
+The CP2K development manual, fetched on 2026-11-29, adds `FIRE` and `FIRE2` to
+that keyword, and the default stays `BFGS`.
+`MOTION/CELL_OPT` `OPTIMIZER` has the same values and the same default in both
+manuals.
 `MOTION/SHELL_OPT` `OPTIMIZER` and the dimer `ROT_OPT` `OPTIMIZER` accept
-`BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`.
-`MOTION/BAND` `OPT_TYPE` accepts `MD`, `DIIS`, `FIRE`, and `FIRE2`, and the
-default is `DIIS`.
+`BFGS`, `LBFGS`, and `CG`, and the default is `BFGS`, in both manuals.
+The 2026.2 manual lists `MOTION/BAND/OPTIMIZE_BAND/OPT_TYPE` as `MD` and `DIIS`,
+and the default is `DIIS`.
+The development manual adds `FIRE` and `FIRE2` to that keyword, and the default
+stays `DIIS`.
+The development manual pages show a build time of Sun, 29 Nov 2026 01:04:07
++0000.
+The 2026.2 manual pages are dated 2026-07-15.
 ASE FIRE2, with `use_abc` false, is the semi-implicit Euler step.
 Its defaults are `dt` 0.1, `maxstep` 0.2, `dtmax` 1.0, `dtmin` 2e-3, `Nmin` 20,
 `finc` 1.1, `fdec` 0.5, `astart` 0.25, and `fa` 0.99.
@@ -564,7 +579,9 @@ The half-step correction moves by 0.5 times the updated time step.
 A search of Rohit Goswami's curriculum vitae for FIRE has count 0.
 The same text names the nudged elastic band and d-SEAMS, which are not this
 relaxation step.
-`libcpmdc_fire` implements the ASE step.
+`libcpmdc_fire` follows ASE FIRE2 with `use_abc` false, except that a zero
+squared force drops the direction term.
+ASE divides by the force norm.
 A session does not call it, so a default energy and force are unchanged.
 `docs/orgmode/howto/fire.org` says when to call it, and `docs/orgmode/reference/fire.org`
 states the contract.

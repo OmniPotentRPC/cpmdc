@@ -5,6 +5,7 @@ The FIRE step is declared in
 ~include/cpmdc_fire.h~ and implemented in ~src/cpmdc_fire.c~.
 It is a separate static library,
 ~libcpmdc_fire~, installed as ~lib/libcpmdc_fire.a~ with ~cpmdc-fire.pc~.
+The CMake package exports that archive as ~cpmdc::fire~.
 It is not part of the C ABI of ~libcpmdc~ (see the [[file:c-abi.org][C ABI reference]]).
 A session evaluation does not call it, and ~libcpmdc~ does not export its
 symbols.
@@ -17,7 +18,13 @@ A return of -1 writes nothing.
 
 * Source of the update
 The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
-~use_abc~ is false.
+~use_abc~ is false, except when the squared force norm is 0.
+This call drops the direction term in that case, so the velocity stays finite.
+ASE divides by the force norm.
+The ~cpmdc_fire_integrate~ row of the call table states that guard.
+The mix and the displacement norm scale each vector by its largest absolute
+entry before squaring, so a large velocity and a small force stay finite when
+the raw squares would overflow.
 Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
 (2006) 170201, [[https://doi.org/10.1103/PhysRevLett.97.170201][doi:10.1103/PhysRevLett.97.170201]],
 introduced FIRE.
@@ -86,15 +93,28 @@ LAMMPS drops the force-direction term when the squared force norm is at most
 1e-20.
 This call drops that term only when the squared force norm is 0.
 The ABC mix is not implemented.
-CP2K ~MOTION/GEO_OPT~ ~OPTIMIZER~ accepts ~BFGS~, ~LBFGS~, ~CG~, ~FIRE~, and
-~FIRE2~, and the default is ~BFGS~.
-~MOTION/CELL_OPT~ ~OPTIMIZER~ accepts the same values, and the default is
-~BFGS~.
+The CP2K 2026.2 release manual, fetched on 2026-11-29, lists ~MOTION/GEO_OPT~
+~OPTIMIZER~ as ~BFGS~, ~LBFGS~, and ~CG~, and the default is ~BFGS~.
+The CP2K development manual, fetched on 2026-11-29, adds ~FIRE~ and ~FIRE2~ to
+that keyword, and the default stays ~BFGS~.
+~MOTION/CELL_OPT~ ~OPTIMIZER~ has the same values and the same default in both
+manuals.
 ~MOTION/SHELL_OPT~ ~OPTIMIZER~ and the dimer ~ROT_OPT~ ~OPTIMIZER~ accept
-~BFGS~, ~LBFGS~, and ~CG~, and the default is ~BFGS~.
-~MOTION/BAND~ ~OPT_TYPE~ accepts ~MD~, ~DIIS~, ~FIRE~, and ~FIRE2~, and the
-default is ~DIIS~.
-Quantum ESPRESSO CP lists ~ion_dynamics~ as ~none~, ~sd~, ~damp~, and ~verlet~.
+~BFGS~, ~LBFGS~, and ~CG~, and the default is ~BFGS~, in both manuals.
+The 2026.2 manual lists ~MOTION/BAND/OPTIMIZE_BAND/OPT_TYPE~ as ~MD~ and ~DIIS~,
+and the default is ~DIIS~.
+The development manual adds ~FIRE~ and ~FIRE2~ to that keyword, and the default
+stays ~DIIS~.
+The development manual pages show a build time of Sun, 29 Nov 2026 01:04:07
++0000.
+The 2026.2 manual pages are dated 2026-07-15.
+The published Quantum ESPRESSO 7.5
+INPUT_CP page for ~cp.x~, namelist ~&IONS~, fetched on 2026-11-29, lists ~ion_dynamics~
+as ~none~, ~sd~, ~cg~, ~damp~, and ~verlet~.
+~cg~ on that page minimizes the ions by conjugate gradient.
+The ~qe-7.5~ tag of ~CPV/Doc/INPUT_CP.def~ lists the same five values.
+The ~develop~ branch of that file, fetched on 2026-11-29, lists
+~ion_dynamics~ as ~none~, ~sd~, ~damp~, and ~verlet~, and lists ~cg~ under ~electron_dynamics~.
 The GROMACS mdp options page documents ~integrator=steep~ and ~cg~ and does not
 contain the word fire.
 The i-PI core features page does not contain the word fire.
