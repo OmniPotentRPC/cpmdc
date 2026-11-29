@@ -8,6 +8,12 @@
 - BLYP :: Becke exchange with Lee, Yang, and Parr correlation, a generalized
           gradient density functional; the default ~functional~ of ~CPMDParams~.
 
+* B
+- BFGS :: Broyden, Fletcher, Goldfarb, and Shanno.
+          The opt-in step in ~libcpmdc_bfgs~ updates a full Hessian and takes
+          one inverse-curvature step.
+          A session does not call it.
+
 * C
 - Calculator :: A group of MPI ranks that runs one CPMD calculation with its own
                 communicator and orbitals.

@@ -43,6 +43,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Thermostat ions with Langevin](https://cpmdc.rgoswami.me/howto/langevin)
 - [Relax ions with FIRE](https://cpmdc.rgoswami.me/howto/fire)
 - [L-BFGS ionic step](https://cpmdc.rgoswami.me/howto/lbfgs)
+- [Relax ions with BFGS](https://cpmdc.rgoswami.me/howto/bfgs)
 - [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting)
 
 ## Reference
@@ -56,6 +57,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Langevin step reference](https://cpmdc.rgoswami.me/reference/langevin)
 - [FIRE relaxation](https://cpmdc.rgoswami.me/reference/fire)
 - [L-BFGS ionic step](https://cpmdc.rgoswami.me/reference/lbfgs)
+- [BFGS relaxation](https://cpmdc.rgoswami.me/reference/bfgs)
 - [Python API](https://cpmdc.rgoswami.me/reference/python)
 - [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs)
 - [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps)

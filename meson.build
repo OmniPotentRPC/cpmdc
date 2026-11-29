@@ -594,6 +594,7 @@ install_headers(
   'include/cpmdc_langevin.h',
   'include/cpmdc_fire.h',
   'include/cpmdc_lbfgs.h',
+  'include/cpmdc_bfgs.h',
   subdir: 'cpmdc',
 )
 
@@ -767,6 +768,20 @@ cpmdc_lbfgs_lib = static_library(
 )
 cpmdc_lbfgs_dep = declare_dependency(
   link_with: cpmdc_lbfgs_lib,
+  include_directories: inc,
+  dependencies: math_dep,
+)
+# Opt-in full-matrix BFGS ionic step. A session does not call it.
+cpmdc_bfgs_lib = static_library(
+  'cpmdc_bfgs',
+  'src/cpmdc_bfgs.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+cpmdc_bfgs_dep = declare_dependency(
+  link_with: cpmdc_bfgs_lib,
   include_directories: inc,
   dependencies: math_dep,
 )
@@ -1019,6 +1034,11 @@ foreach pc_spec : [
     'Opt-in L-BFGS ionic step',
   ],
   [
+    'cpmdc-bfgs',
+    'cpmdc_bfgs',
+    'Opt-in BFGS ionic relaxation',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -1032,13 +1052,15 @@ foreach pc_spec : [
   pc_conf.set('LIB', pc_spec[1])
   pc_conf.set('DESCRIPTION', pc_spec[2])
   pc_conf.set('VERSION', meson.project_version())
-  # libcpmdc_fire.a and libcpmdc_lbfgs.a are static archives. pkg-config
-  # --libs prints Libs and omits Libs.private, so -lm is on Libs for them.
-  # MSVC has no libm. The CMake targets skip m on the same compilers.
+  # libcpmdc_fire.a, libcpmdc_lbfgs.a, and libcpmdc_bfgs.a are static
+  # archives. pkg-config --libs prints Libs and omits Libs.private, so
+  # -lm is on Libs for them. MSVC has no libm. The CMake targets skip m
+  # on the same compilers.
   fire_math = ''
   if (
     pc_spec[0] == 'cpmdc-fire'
     or pc_spec[0] == 'cpmdc-lbfgs'
+    or pc_spec[0] == 'cpmdc-bfgs'
   ) and cc.get_argument_syntax() != 'msvc'
     fire_math = ' -lm'
   endif
@@ -1139,6 +1161,20 @@ if get_option('with_tests')
     args: [cpmdc_shared.full_path()],
     depends: cpmdc_shared,
     suite: 'lbfgs',
+  )
+  bfgs_test = executable(
+    'test_bfgs',
+    'tests/test_bfgs.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_bfgs_dep],
+  )
+  test(
+    'bfgs-ions',
+    bfgs_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'bfgs',
   )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',

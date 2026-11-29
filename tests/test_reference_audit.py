@@ -53,6 +53,7 @@ SKIPPED_HEADERS = {
     "cpmdc_langevin.h",
     "cpmdc_fire.h",
     "cpmdc_lbfgs.h",
+    "cpmdc_bfgs.h",
 }
 
 C_FUNCTION_ROWS = (

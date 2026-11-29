@@ -20,6 +20,8 @@ of this ABI; its contract is in the [[file:langevin.org][Langevin step reference
 this ABI; its contract is in the [[file:fire.org][FIRE reference]].
 ~include/cpmdc_lbfgs.h~ declares the opt-in L-BFGS step, which is not part of
 this ABI; its contract is in the [[file:lbfgs.org][L-BFGS reference]].
+~include/cpmdc_bfgs.h~ declares the opt-in BFGS relaxation, which is not part of
+this ABI; its contract is in the [[file:bfgs.org][BFGS reference]].
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.

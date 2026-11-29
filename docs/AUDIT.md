@@ -609,3 +609,55 @@ A session does not call it, so a default energy and force are unchanged.
 `docs/orgmode/howto/lbfgs.org` says when to call it, and `docs/orgmode/reference/lbfgs.org`
 states the contract.
 Status: built.
+
+## Ionic BFGS relaxation
+
+The ranked method sections above are built, including the limited-memory step.
+This change does not repeat NPT water, XL-BOMD, or cell rescaling.
+A search of the deck renderer finds a `BFGS` line and an `LBFGS` line.
+Rendering either line does not call this library.
+`libcpmdc_bfgs` is a separate static archive.
+A session does not call it, so a default energy and force are unchanged.
+ASE 3.30.0 `BFGS` stores the initial Hessian as `alpha` times the identity.
+The default `alpha` is 70 and the default `maxstep` is 0.2.
+The rank-two update is skipped when the largest absolute component of the
+displacement is strictly below 1e-7.
+The step is -V((V^T g)/|omega|) and scales the whole step when the largest
+per-atom length is at least `maxstep`.
+The CP2K trunk `MOTION/GEO_OPT` page, fetched on 2026-11-29, defaults
+`OPTIMIZER` to `BFGS`.
+The values are `BFGS`, `LBFGS`, `CG`, `FIRE`, and `FIRE2`.
+That page says `BFGS` diagonalizes a full Hessian and suits small systems.
+The `BFGS` subsection fetched the same day defaults `METHOD` to `INVERSE`.
+`INVERSE` updates the inverse and does not diagonalize.
+`DIRECT` updates the Hessian.
+`TRUST_RADIUS` defaults to 2.50000000E-001 angstrom.
+`USE_MODEL_HESSIAN` defaults to true.
+This library follows the ASE diagonalization step, not that inverse update.
+The Quantum ESPRESSO INPUT_CP page, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
+A search of that page for bfgs has count 0.
+The INPUT_PW page fetched the same day defaults `ion_dynamics` to `bfgs` for
+`calculation` `relax`, and that algorithm uses a trust radius.
+The LAMMPS `min_style` page, fetched on 2026-11-29, lists `cg`, `hftn`, `sd`,
+`quickmin`, `fire`, `spin`, `spin/cg`, and `spin/lbfgs`.
+The default is `cg`.
+That page has no `bfgs` style.
+The GROMACS 2026.4 energy minimization page lists steepest descent, conjugate
+gradients, and l-bfgs.
+It says the original BFGS memory grows with the square of the particle count, so
+GROMACS uses L-BFGS.
+The i-PI input tags, fetched on 2026-11-29, list optimizer `mode` as `sd`, `cg`,
+`bfgs`, `bfgstrm`, `lbfgs`, and `damped_bfgs`, and the default is `lbfgs`.
+The `bfgs` value there is an inverse Hessian, and `bfgstrm` carries a trust
+radius.
+The i-PI 3.0 article lists steepest descent, conjugate gradient, L-BFGS, and
+trust radius BFGS.
+Rohit Goswami, AIP Advances 15, 085210 (2025), doi:10.1063/5.0283639,
+arXiv:2505.13621, compares conjugate gradient with L-BFGS for dimer rotation on
+500 molecular systems.
+The University of Iceland IRIS record, fetched on 2026-11-29, is that paper.
+The comparison is not this ionic step.
+`docs/orgmode/howto/bfgs.org` says when to call the step, and `docs/orgmode/reference/bfgs.org`
+states the contract.
+Status: built.

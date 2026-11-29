@@ -18,6 +18,11 @@ find_library(CPMDC_LBFGS_LIBRARY
   PATHS "${CPMDC_LIBDIR}"
   NO_DEFAULT_PATH
 )
+find_library(CPMDC_BFGS_LIBRARY
+  NAMES cpmdc_bfgs
+  PATHS "${CPMDC_LIBDIR}"
+  NO_DEFAULT_PATH
+)
 if(NOT CPMDC_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc not found under ${CPMDC_LIBDIR}")
@@ -31,6 +36,11 @@ endif()
 if(NOT CPMDC_LBFGS_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_lbfgs not found under ${CPMDC_LIBDIR}")
+  return()
+endif()
+if(NOT CPMDC_BFGS_LIBRARY)
+  set(cpmdc_FOUND FALSE)
+  set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_bfgs not found under ${CPMDC_LIBDIR}")
   return()
 endif()
 
@@ -61,6 +71,17 @@ if(NOT TARGET cpmdc::lbfgs)
   )
   if(NOT MSVC)
     set_property(TARGET cpmdc::lbfgs PROPERTY INTERFACE_LINK_LIBRARIES m)
+  endif()
+endif()
+
+if(NOT TARGET cpmdc::bfgs)
+  add_library(cpmdc::bfgs STATIC IMPORTED)
+  set_target_properties(cpmdc::bfgs PROPERTIES
+    IMPORTED_LOCATION "${CPMDC_BFGS_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
+  )
+  if(NOT MSVC)
+    set_property(TARGET cpmdc::bfgs PROPERTY INTERFACE_LINK_LIBRARIES m)
   endif()
 endif()
 

@@ -39,6 +39,7 @@ PAGES = {
     "include/cpmdc_langevin.h": "langevin",
     "include/cpmdc_fire.h": "fire",
     "include/cpmdc_lbfgs.h": "lbfgs",
+    "include/cpmdc_bfgs.h": "bfgs",
 }
 # Written to stderr under CPMDC_SCF_STEPS=1; see reference/environment.org.
 LOG_TOKENS = {"cpmdc_scf_steps", "cpmdc_warm_start", "cpmdc_wfn_extrapolated"}

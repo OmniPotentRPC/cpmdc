@@ -164,6 +164,10 @@ The C ABI page (file:../reference/c-abi.org) names the L-BFGS header
 `include/cpmdc_lbfgs.h`.
 That page points at the L-BFGS reference (file:../reference/lbfgs.org).
 The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the BFGS header
+`include/cpmdc_bfgs.h`.
+That page points at the BFGS reference (file:../reference/bfgs.org).
+The function tables are not on that page.
 `docs-examples` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 `include/`, and lists the rest in `tests/test_docs_examples.py`: blocks that
@@ -356,6 +360,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_langevin.h`, `src/cpmdc_langevin.c` | `libcpmdc_langevin`, the opt-in Langevin step |
 | `include/cpmdc_fire.h`, `src/cpmdc_fire.c` | `libcpmdc_fire`, the opt-in FIRE relaxation |
 | `include/cpmdc_lbfgs.h`, `src/cpmdc_lbfgs.c` | `libcpmdc_lbfgs`, the opt-in L-BFGS ionic step |
+| `include/cpmdc_bfgs.h`, `src/cpmdc_bfgs.c` | `libcpmdc_bfgs`, the opt-in BFGS relaxation |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -2842,6 +2847,62 @@ infinite result refused, and a new session opened after a change of composition
 even when the previous attempt to open one failed.
 
 
+## File: docs/orgmode/howto/bfgs.org
+
+Use the BFGS step when a host wants ionic relaxation and wants the session
+itself left unchanged.
+The step follows ASE BFGS.
+The limited-memory step stays in `libcpmdc_lbfgs`, and this call does not use
+it.
+`libcpmdc` does not call the step.
+The host evaluates forces and calls `cpmdc_bfgs_step`.
+The BFGS reference (file:../reference/bfgs.org) states the update, the units,
+and the comparison with ASE, CP2K, Quantum ESPRESSO, LAMMPS, GROMACS, and i-PI.
+
+Pass arrays in xyz order.
+`alpha` is a curvature, energy over length squared.
+`max_step` is a length, the same unit as the positions.
+The force is the Cartesian force, energy over length, and it points toward
+decreasing energy.
+ASE 3.30.0 stores the initial Hessian as `alpha` times the identity.
+The ASE default `alpha` is 70 and the ASE default `maxstep` is 0.2.
+Those values are an energy per length squared and a length when positions are
+Angstrom and forces are eV per Angstrom.
+This call takes the caller's `alpha` and `max_step`.
+
+# Link the library
+The default build installs three files for this step.
+
+| File | Installed as |
+|------+--------------|
+| `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` |
+| `cpmdc_bfgs.h` | `include/cpmdc/cpmdc_bfgs.h` |
+| `cpmdc-bfgs.pc` | `lib/pkgconfig/cpmdc-bfgs.pc` |
+
+`pkg-config --cflags --libs cpmdc-bfgs` is the compile and link line.
+That line names the math library `m` when the compiler is not MSVC.
+The same install exports the CMake imported target `cpmdc::bfgs`.
+That target is the static archive, and its link interface names `m` on the same
+compilers.
+The archive is not linked into `libcpmdc.so`.
+
+#include <cpmdc_bfgs.h>
+
+double x[3] = {1.0, 0.0, 0.0};
+double force[3] = {-1.0, 0.0, 0.0};
+double hessian[9];
+double x_prev[3];
+double force_prev[3];
+int ready = 0;
+if (cpmdc_bfgs_step(1, x, force, hessian, x_prev, force_prev, &ready,
+                    70.0, 0.2) != 0) {
+  return;
+}
+
+`ready` starts at 0, so the first call writes 70 on the Hessian diagonal.
+The displacement limit is 0.2, the ASE default `maxstep`.
+
+
 ## File: docs/orgmode/howto/check-forces.org
 
 # Goal
@@ -4155,7 +4216,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -4169,8 +4230,10 @@ The tests use it to check the ABI without a working evaluator.
 | `cpmdc_fire.h` | `include/cpmdc/cpmdc_fire.h` | declarations for that step |
 | `libcpmdc_lbfgs.a` | `lib/libcpmdc_lbfgs.a` | L-BFGS ionic step; a session does not call it |
 | `cpmdc_lbfgs.h` | `include/cpmdc/cpmdc_lbfgs.h` | declarations for that step |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc` | compiler and linker flags |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, and `cpmdc::lbfgs`; the version file accepts any release with the same major version |
+| `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` | BFGS relaxation; a session does not call it |
+| `cpmdc_bfgs.h` | `include/cpmdc/cpmdc_bfgs.h` | declarations for that step |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc` | compiler and linker flags |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, and `cpmdc::bfgs`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
 are listed with the options that build them in the build reference (file:../reference/build-options.org).
@@ -4296,9 +4359,9 @@ build tree or at the prefix path used for that install, so the tree can be moved
 and `libcpmdc_gromacs` still opens `libcpmdc`.
 
 The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
-`cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, and `libcp2k.pc` files derive `prefix` and
-`includedir` from `${pcfiledir}`, using the relative path from the pkg-config
-directory to those locations.
+`cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, and `libcp2k.pc` files
+derive `prefix` and `includedir` from `${pcfiledir}`, using the relative path
+from the pkg-config directory to those locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6710,6 +6773,9 @@ composition requires a new session.
    * - Step ions with limited-memory BFGS
      - Link ``libcpmdc_lbfgs``; a session evaluation does not call it
      - :doc:`Step ions with L-BFGS <howto/lbfgs>`
+   * - Relax ions with BFGS
+     - Link ``libcpmdc_bfgs``; a session evaluation does not call it
+     - :doc:`Relax ions with BFGS <howto/bfgs>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -6776,6 +6842,9 @@ The FIRE reference (file:reference/fire.org) is the opt-in ionic relaxation.
 A session does not call it.
 The L-BFGS reference (file:reference/lbfgs.org) is the opt-in ionic step.
 A session does not call it.
+The BFGS reference (file:reference/bfgs.org) is the opt-in full-matrix ionic
+step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
 .. toctree::
@@ -6814,6 +6883,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/langevin
    howto/fire
    howto/lbfgs
+   howto/bfgs
    howto/troubleshooting
 
 .. toctree::
@@ -6829,6 +6899,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/langevin
    reference/fire
    reference/lbfgs
+   reference/bfgs
    reference/python
    reference/gromacs
    reference/lammps
@@ -6904,6 +6975,122 @@ The full terms are in LICENSE (https://github.com/OmniPotentRPC/cpmdc/blob/main/
 at the root of the repository.
 
 
+## File: docs/orgmode/reference/bfgs.org
+
+The BFGS step is declared in
+`include/cpmdc_bfgs.h` and implemented in `src/cpmdc_bfgs.c`.
+It is a separate static library,
+`libcpmdc_bfgs`, installed as `lib/libcpmdc_bfgs.a` with `cpmdc-bfgs.pc`.
+The CMake package exports that archive as `cpmdc::bfgs`.
+It is not part of the C ABI of `libcpmdc` (see the C ABI reference (file:c-abi.org)).
+A session evaluation does not call it, and `libcpmdc` does not export its
+symbol.
+The limited-memory step stays in `libcpmdc_lbfgs`.
+The how-to (file:../howto/bfgs.org) shows when a host calls it.
+The function has C linkage, and the header compiles as C and as C++.
+It does not write `cpmdc_last_error()`.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+# Source of the update
+The update is the ASE 3.30.0 BFGS step.
+The gradient is the negative of the Cartesian force.
+On the first call, `ready` is 0 and the Hessian is `alpha` times the identity.
+ASE builds that matrix in `BFGS.initialize`.
+A later call forms `s` as the change of position and `y` as the change of
+gradient, which is the previous force minus the current force.
+`a` is the dot product of `s` and `y`.
+`dg` is the Hessian times `s`, and `b` is the dot product of `s` and `dg`.
+The Hessian gains the outer product of `y` with itself over `a`, and loses the
+outer product of `dg` with itself over `b`.
+ASE skips that rank-two term when the largest absolute component of `s` is
+strictly below 1e-7.
+This call uses the same test.
+The step is `-V((V^T g)/|omega|)`.
+`V` holds the eigenvectors, `omega` the eigenvalues, and `g` the gradient.
+ASE takes the absolute value in `BFGSMethod.compute_step`.
+The whole step is then scaled when the largest per-atom Euclidean length is
+greater than or equal to `max_step`, so that length becomes `max_step`.
+ASE `BFGS.determine_step` uses that comparison and scales every atom together.
+The per-atom truncation of `oldBFGS` is not this step.
+An equal off-diagonal pair is left bit for bit.
+An unequal pair is replaced by its average before the update and the solve.
+NumPy 2.5.5 `linalg.eigh` defaults to the lower triangle.
+A symmetric Hessian matches that solve.
+A zero `a`, a zero `b`, a zero absolute eigenvalue, or a diagonalization that
+does not converge returns -1 and writes nothing.
+The library does not compute the force.
+
+# Units
+The caller picks one consistent system.
+`x`, `x_prev`, and `max_step` share a length.
+`force` and `force_prev` are energy over length, the Cartesian force
+`F = -dE/dx`.
+`hessian` is energy over length squared, stored row-major with one row per
+coordinate.
+`alpha` uses that curvature.
+ASE uses 70 for `alpha` and 0.2 for `maxstep` when positions are Angstrom and
+forces are eV per Angstrom.
+`ready` is 0 or 1.
+`n` counts atoms.
+
+# Calls
+| Call | Effect |
+|------+--------|
+| `int cpmdc_bfgs_step(int n, double *x, const double *force, double *hessian, double *x_prev, double *force_prev, int *ready, double alpha, double max_step)` | Take one BFGS step. `n` is the atom count. `x`, `force`, `x_prev`, and `force_prev` have `3n` entries in xyz order. `hessian` has `3n` by `3n` entries in row-major order. `ready` 0 writes `alpha` on the diagonal and 0 elsewhere, and does not read `hessian`, `x_prev`, or `force_prev`. `ready` 1 replaces an unequal off-diagonal pair by its average and leaves an equal pair unchanged, then adds the rank-two correction unless the largest absolute component of `x` minus `x_prev` is strictly below 1e-7. The gradient is the negative of `force`. With `s` the position change and `y` the previous force minus the current force, `a` is `s` dot `y`, `dg` is the Hessian times `s`, and `b` is `s` dot `dg`. The correction adds the outer product of `y` over `a` and subtracts the outer product of `dg` over `b`. The step is `-V((V^T g)/|omega|)`. `V` holds the eigenvectors, `omega` the eigenvalues, and `g` the gradient. When the largest per-atom Euclidean norm of that step is greater than or equal to `max_step`, the whole step is scaled so that norm equals `max_step`. `x` gains the step. `x_prev` and `force_prev` then store the position and the force from the start of the call, and `ready` becomes 1. `x` must not overlap `force`, `hessian`, `x_prev`, or `force_prev`. `force` must not overlap `hessian`, `x_prev`, or `force_prev`. `hessian` must not overlap `x_prev` or `force_prev`. `x_prev` must not overlap `force_prev`. `ready` must not overlap those buffers. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, the buffers overlap, a value is not finite, `alpha` or `max_step` is not positive, `ready` is not 0 or 1, `a` or `b` is zero or not finite, an absolute eigenvalue is zero, the eigensolve does not converge, or a result is not finite. A failure writes nothing. |
+
+# Ranges
+`alpha` and `max_step` must be positive and finite.
+`ready` must be 0 or 1.
+`n` must be at least 1 and at most `INT_MAX / 3`.
+Every position, force, and, when `ready` is 1, every Hessian entry must be
+finite.
+
+# What this step does not copy
+The CP2K trunk manual, fetched on 2026-11-29, lists `MOTION/GEO_OPT` `OPTIMIZER`
+as `BFGS`, `LBFGS`, `CG`, `FIRE`, and `FIRE2`, and the default is `BFGS`.
+That page says `BFGS` diagonalizes a full Hessian and suits small systems.
+The `BFGS` subsection fetched the same day defaults `METHOD` to `INVERSE`.
+`INVERSE` updates the inverse and does not diagonalize.
+`DIRECT` updates the Hessian.
+`TRUST_RADIUS` defaults to 2.50000000E-001 angstrom.
+`USE_MODEL_HESSIAN` defaults to true.
+This call stores the Hessian, diagonalizes it, and caps the longest atomic step.
+It does not build a model Hessian, update an inverse, or apply a trust radius.
+The published Quantum ESPRESSO
+INPUT_CP page, fetched on 2026-11-29, lists `ion_dynamics` as `none`, `sd`,
+`cg`, `damp`, and `verlet`.
+A search of that page for bfgs has count 0.
+The INPUT_PW page fetched the same day defaults `ion_dynamics` to `bfgs` when
+`calculation` is `relax`, and that algorithm uses a trust radius.
+It also lists `damp` and `fire`.
+That trust-radius step is not this call.
+The LAMMPS `min_style` page, fetched on 2026-11-29, lists `cg`, `hftn`, `sd`,
+`quickmin`, `fire`, `spin`, `spin/cg`, and `spin/lbfgs`, and the default is
+`cg`.
+That page has no `bfgs` style.
+The GROMACS 2026.4 energy minimization page lists steepest descent, conjugate
+gradients, and l-bfgs.
+It says the original BFGS memory grows with the square of the particle count, so
+GROMACS uses L-BFGS.
+This call is the full-matrix step, and a session does not link it.
+The i-PI input tags, fetched on 2026-11-29, list optimizer `mode` as `sd`, `cg`,
+`bfgs`, `bfgstrm`, `lbfgs`, and `damped_bfgs`, and the default is `lbfgs`.
+The `bfgs` value there is an inverse Hessian.
+`bfgstrm` carries a trust radius.
+The i-PI 3.0 article lists steepest descent, conjugate gradient, L-BFGS, and
+trust radius BFGS.
+Those are not this ASE step.
+Rohit Goswami, AIP Advances 15, 085210 (2025), doi:10.1063/5.0283639 (https://doi.org/10.1063/5.0283639), arXiv:2505.13621 (https://arxiv.org/abs/2505.13621),
+compares conjugate gradient with L-BFGS for dimer rotation on 500 molecular
+systems.
+The University of Iceland IRIS record, fetched on 2026-11-29, is that paper.
+The comparison is not this ionic step.
+The CPMD deck can render a `BFGS` line and an `LBFGS` line.
+Rendering either line does not call `libcpmdc_bfgs`.
+
+
 ## File: docs/orgmode/reference/build-options.org
 
 # Meson options
@@ -6954,7 +7141,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
@@ -6965,9 +7152,10 @@ linked image, but wildcard entries match only symbols that are present.
 | Langevin header | `include/cpmdc/cpmdc_langevin.h` | always |
 | `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_lbfgs.a` | `lib/libcpmdc_lbfgs.a` | always; not linked into `libcpmdc` |
+| `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc` | always |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, and `cpmdc::lbfgs` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc` | always |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, and `cpmdc::bfgs` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | `libcpmdc_gromacs` | `lib/libcpmdc_gromacs.so`, `include/cpmdc/gromacs/libcp2k.h`, `lib/cpmdc/gromacs/pkgconfig/libcp2k.pc` | `with_gromacs_shim` is not disabled and `with_python` is off |
@@ -7009,6 +7197,7 @@ These suites group the tests of the default build by layer.
 | `langevin` | velocity Verlet at zero friction, the published coefficients, and zero-temperature damping |
 | `fire` | `fire-ions`, the opt-in FIRE relaxation |
 | `lbfgs` | `lbfgs-ions`, the opt-in L-BFGS ionic step |
+| `bfgs` | `bfgs-ions`, the opt-in BFGS relaxation |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -7027,8 +7216,8 @@ Opt-in options add `restart-con`
 The default build also compiles
 `libcpmdc_damp.a` and the `damp` suite, `libcpmdc_rattle.a` and the `rattle`
 suite, `libcpmdc_gle.a` and the `gle` suite, `libcpmdc_langevin` and the
-`langevin` suite, `libcpmdc_fire.a` and the `fire` suite, and `libcpmdc_lbfgs.a`
-and the `lbfgs` suite.
+`langevin` suite, `libcpmdc_fire.a` and the `fire` suite, `libcpmdc_lbfgs.a` and
+the `lbfgs` suite, and `libcpmdc_bfgs.a` and the `bfgs` suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
@@ -7108,6 +7297,8 @@ of this ABI; its contract is in the Langevin step reference (file:langevin.org).
 this ABI; its contract is in the FIRE reference (file:fire.org).
 `include/cpmdc_lbfgs.h` declares the opt-in L-BFGS step, which is not part of
 this ABI; its contract is in the L-BFGS reference (file:lbfgs.org).
+`include/cpmdc_bfgs.h` declares the opt-in BFGS relaxation, which is not part of
+this ABI; its contract is in the BFGS reference (file:bfgs.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -12869,6 +13060,12 @@ become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
          `CPMDC_ABI_VERSION` and `cpmdc_abi_version()` number its generations.
 - BLYP :: Becke exchange with Lee, Yang, and Parr correlation, a generalized
           gradient density functional; the default `functional` of `CPMDParams`.
+
+# B
+- BFGS :: Broyden, Fletcher, Goldfarb, and Shanno.
+          The opt-in step in `libcpmdc_bfgs` updates a full Hessian and takes
+          one inverse-curvature step.
+          A session does not call it.
 
 # C
 - Calculator :: A group of MPI ranks that runs one CPMD calculation with its own
