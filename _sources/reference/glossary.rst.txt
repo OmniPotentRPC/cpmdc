@@ -86,6 +86,12 @@ File route
     output files through the file system; the alternative to
     embedding.
 
+FIRE
+    Fast inertial relaxation engine.
+    The opt-in step in ``libcpmdc_fire`` mixes the velocity toward the force
+    and limits the displacement.
+    A session does not call it.
+
 ``fion``
     OpenCPMD's array of ionic forces, ``coor%fion``, read by ``cpmdc`` after
     each SCF.

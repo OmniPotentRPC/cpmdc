@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>FIRE relaxation - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Python API" href="python.html" /><link rel="prev" title="Langevin step reference" href="langevin.html" />
+      <link rel="canonical" href="https://cpmdc.rgoswami.me/reference/fire.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://cpmdc.rgoswami.me/reference/fire.html"/>
+  <meta property="og:title" content="FIRE relaxation"/>
+    <meta name="twitter:card" content="summary"/>
+  <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../_static/favicons/android-chrome-512x512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../_static/favicons/apple-touch-icon.png">
+<link rel="shortcut icon" href="../_static/favicons/favicon.ico">
+<link rel="manifest" href="../_static/favicons/site.webmanifest">
+<!-- Antics analytics (TurtleTech) -->
+<script defer src="https://antics-api.turtletech.us/antics.js"></script>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/icon.svg" alt="cpmdc" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/icon.svg" alt="cpmdc" height="28" loading="lazy" />
+      <strong>cpmdc</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-1" aria-controls="nav-children-1">
+            <span>Ecosystem</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-1" aria-labelledby="nav-trigger-1"><li><a href="https://eondocs.org">
+                <span>eOn</span>
+                <small>Saddle point finding on potential energy surfaces</small>
+              </a></li><li><a href="https://rgpot.rgoswami.me">
+                <span>rgpot</span>
+                <small>Potential-energy library and Cap'n Proto RPC server</small>
+              </a></li><li><a href="https://omnipotentrpc.github.io/rgmin">
+                <span>rgmin</span>
+                <small>Local minimization over eindir objectives</small>
+              </a></li><li><a href="https://omnipotentrpc.github.io/rgsaddle">
+                <span>rgsaddle</span>
+                <small>Band and minimum-mode saddle mechanics over rgmin</small>
+              </a></li><li><a href="https://rgpycrumbs.rgoswami.me">
+                <span>rgpycrumbs</span>
+                <small>Pure-Python computational library and CLI for chemical physics</small>
+              </a></li><li><a href="https://lode-org.github.io/minimage">
+                <span>minimage</span>
+                <small>Minimum-image convention on a general parallelepiped</small>
+              </a></li><li><a href="https://docs.rs/linkcell">
+                <span>linkcell</span>
+                <small>Periodic linked-cell k-nearest neighbour search</small>
+              </a></li><li><a href="https://lode-org.github.io/readcon-core">
+                <span>readcon</span>
+                <small>Reference implementation of versioned CON checkpoints</small>
+              </a></li><li><a href="https://lode-org.github.io/readcon-db">
+                <span>readcon-db</span>
+                <small>Mmap-backed CON campaign corpus store</small>
+              </a></li><li><a href="https://github.com/lode-org/readcon-ops">
+                <span>readcon-ops</span>
+                <small>Comparisons and rigid alignment of coordinate frames</small>
+              </a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Tutorials</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/first-energy.html">First energy and forces through the C API</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/ase-energy.html">An energy and forces from ASE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/eon-rgpot.html">Minimise a structure from eOn through rgpot</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">How-To Guides</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/install.html">Install and build</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/quickstart.html">Build and test cpmdc</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/opencpmd-archive.html">Build the OpenCPMD archive for embedding</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/write-cpmdparams.html">Write a CPMDParams message</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/embedding.html">Embedding cpmdc</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/python.html">Call cpmdc from Python</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/ase.html">Use cpmdc as an ASE calculator</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/constant-cutoff.html">Relax a cell at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/socket-drivers.html">Drive cpmdc over the i-PI socket protocol</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lammps.html">Run LAMMPS on cpmdc forces</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gromacs.html">Run GROMACS on cpmdc forces</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/mpi.html">Run under mpirun</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/damp.html">Step fictitious orbitals with damping</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="c-abi.html">C ABI reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="pwscale.html">Plane-wave scaffold reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">CSVR thermostat reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="damp.html">Damped electronic dynamics</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">RATTLE distance constraints</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Generalized Langevin propagator reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">FIRE relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="python.html">Python API</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="environment.html">Environment variables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="build-options.html">Build options, artifacts, and Pixi tasks</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cpmdparams-schema.html">CPMDParams schema fields</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cpmd-options.html">CPMD option mapping</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="feature-inventory.html">Feature inventory</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="surface-map.html">Public C surface map</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="contracts.html">API contracts</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="glossary.html">Glossary</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCDipole.html">struct CPMDCDipole</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCEnergyComponents.html">struct CPMDCEnergyComponents</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCFeatureEntry.html">struct CPMDCFeatureEntry</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCMDTrajectoryRow.html">struct CPMDCMDTrajectoryRow</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCMethodInfo.html">struct CPMDCMethodInfo</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCMultiStateEnergies.html">struct CPMDCMultiStateEnergies</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCPropertySnapshot.html">struct CPMDCPropertySnapshot</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCRankSpread.html">struct CPMDCRankSpread</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCResult.html">struct CPMDCResult</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCStressTensor.html">struct CPMDCStressTensor</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_pwscale_problem.html">struct cpmdc_pwscale_problem</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_pwscale_stats.html">struct cpmdc_pwscale_stats</a><ul class="simple">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Explanation</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/architecture.html">Architecture</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/routes.html">File, in-process, RPC, and protocol routes</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/wavefunction-state.html">Wavefunction state between calls</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/mpi-model.html">The MPI model</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/isolated-cells.html">Atoms in an isolated cell</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/md-engines.html">cpmdc inside MD engines</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/constant-cutoff-npt.html">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/opencpmd-patches.html">How the OpenCPMD patches work</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/simd-paths.html">SIMD paths and dispatch</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Contributing</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../contributing/index.html">Contributing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../contributing/developer/release.html">Release</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Project</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../changelog.html">Changelog</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#source-of-the-update">Source of the update</a></li>
+<li><a class="reference internal" href="#units">Units</a></li>
+<li><a class="reference internal" href="#calls">Calls</a></li>
+<li><a class="reference internal" href="#ranges">Ranges</a></li>
+<li><a class="reference internal" href="#what-this-step-does-not-copy">What this step does not copy</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
+  data-type="github" data-user="OmniPotentRPC" data-repo="cpmdc">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>cpmdc</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/OmniPotentRPC/cpmdc/blob/main/docs/source/reference/fire.rst">Edit this page</a>
+</div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">cpmdc</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">FIRE relaxation</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://cpmdc.rgoswami.me/_sources/reference/fire.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://cpmdc.rgoswami.me/_sources/reference/fire.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://cpmdc.rgoswami.me/_sources/reference/fire.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//cpmdc.rgoswami.me/_sources/reference/fire.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//cpmdc.rgoswami.me/_sources/reference/fire.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue dark-code" role="main">
+          <section id="fire-relaxation">
+<h1>FIRE relaxation<a class="headerlink" href="#fire-relaxation" title="Link to this heading">¶</a></h1>
+<p>The FIRE step is declared in
+<code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_fire.c</span></code>.
+It is a separate static library,
+<code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code>, installed as <code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_fire.a</span></code> with <code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code>.
+The CMake package exports that archive as <code class="docutils literal notranslate"><span class="pre">cpmdc::fire</span></code>.
+It is not part of the C ABI of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> (see the <a class="reference internal" href="c-abi.html"><span class="doc">C ABI reference</span></a>).
+A session evaluation does not call it, and <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> does not export its
+symbols.
+The <a class="reference internal" href="../howto/fire.html"><span class="doc">how-to</span></a> shows when a host calls it.
+Both functions have C linkage, and the header compiles as C and as C++.
+Neither writes <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code>.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.</p>
+<section id="source-of-the-update">
+<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">¶</a></h2>
+<p>The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
+<code class="docutils literal notranslate"><span class="pre">use_abc</span></code> is false, except when the squared force norm is 0.
+This call drops the direction term in that case, so the velocity stays finite.
+ASE divides by the force norm.
+The <code class="docutils literal notranslate"><span class="pre">cpmdc_fire_integrate</span></code> row of the call table states that guard.
+The mix and the displacement norm scale each vector by its largest absolute
+entry before squaring, so a large velocity and a small force stay finite when
+the raw squares would overflow.
+Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
+(2006) 170201, <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.97.170201">doi:10.1103/PhysRevLett.97.170201</a>,
+introduced FIRE.
+Guénolé, Nöhring, Vaid, Houllé, Xie, Prakash, and Bitzek, Computational
+Materials Science 175 (2020), 109584, <a class="reference external" href="https://doi.org/10.1016/j.commatsci.2020.109584">doi:10.1016/j.commatsci.2020.109584</a>,
+assess that integrator and the half-step correction.
+The ASE defaults copied by the how-to are <code class="docutils literal notranslate"><span class="pre">dt</span></code> 0.1, <code class="docutils literal notranslate"><span class="pre">maxstep</span></code> 0.2, <code class="docutils literal notranslate"><span class="pre">dtmax</span></code> 1.0,
+<code class="docutils literal notranslate"><span class="pre">dtmin</span></code> 2e-3, <code class="docutils literal notranslate"><span class="pre">Nmin</span></code> 20, <code class="docutils literal notranslate"><span class="pre">finc</span></code> 1.1, <code class="docutils literal notranslate"><span class="pre">fdec</span></code> 0.5, <code class="docutils literal notranslate"><span class="pre">astart</span></code> 0.25, and <code class="docutils literal notranslate"><span class="pre">fa</span></code> 0.99.
+ASE stores the velocity as absent on the first step.
+Pass a zero velocity and <code class="docutils literal notranslate"><span class="pre">primed</span></code> 0 for that call.
+ASE then treats a positive power as <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>.
+A zero power takes the same branch as a negative power.
+The delay comparison is a strict greater-than against <code class="docutils literal notranslate"><span class="pre">Nmin</span></code>.
+The half step subtracts 0.5 times the updated <code class="docutils literal notranslate"><span class="pre">dt</span></code> times <code class="docutils literal notranslate"><span class="pre">v</span></code> from <code class="docutils literal notranslate"><span class="pre">x</span></code>, then sets
+<code class="docutils literal notranslate"><span class="pre">v</span></code> to 0.
+The Euler update and the mix run after that, and the mix uses the velocity norm
+from after the Euler update.
+The displacement limit scales the whole displacement, not each Cartesian
+component, and it does not scale <code class="docutils literal notranslate"><span class="pre">v</span></code>.
+The library does not compute the force.</p>
+</section>
+<section id="units">
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h2>
+<p>The caller picks one consistent system.
+<code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> share a length.
+<code class="docutils literal notranslate"><span class="pre">v</span></code> is length over time.
+<code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>, and <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> are times.
+<code class="docutils literal notranslate"><span class="pre">mass</span></code> is a mass.
+<code class="docutils literal notranslate"><span class="pre">force</span></code> is mass times length over time squared, the Cartesian force
+<code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">=</span> <span class="pre">-dE/dx</span></code>.
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha_start</span></code>, <code class="docutils literal notranslate"><span class="pre">f_inc</span></code>, <code class="docutils literal notranslate"><span class="pre">f_dec</span></code>, and <code class="docutils literal notranslate"><span class="pre">f_alpha</span></code> are dimensionless.
+<code class="docutils literal notranslate"><span class="pre">n_delay</span></code> and <code class="docutils literal notranslate"><span class="pre">n_pos</span></code> count steps.
+<code class="docutils literal notranslate"><span class="pre">refresh</span></code> is 0 or 1.
+<code class="docutils literal notranslate"><span class="pre">primed</span></code> is 0 or 1.
+ASE FIRE2 uses a mass of 1, so <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">/</span> <span class="pre">m</span></code> there is <code class="docutils literal notranslate"><span class="pre">F</span></code>.
+Pass that mass to reproduce the ASE step.</p>
+</section>
+<section id="calls">
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Call</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_fire_control(int</span> <span class="pre">n,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*force,</span> <span class="pre">double</span> <span class="pre">*x,</span> <span class="pre">double</span> <span class="pre">*v,</span> <span class="pre">double</span> <span class="pre">*dt,</span> <span class="pre">double</span> <span class="pre">dt_max,</span> <span class="pre">double</span> <span class="pre">dt_min,</span> <span class="pre">double</span> <span class="pre">*alpha,</span> <span class="pre">double</span> <span class="pre">alpha_start,</span> <span class="pre">double</span> <span class="pre">f_inc,</span> <span class="pre">double</span> <span class="pre">f_dec,</span> <span class="pre">double</span> <span class="pre">f_alpha,</span> <span class="pre">int</span> <span class="pre">n_delay,</span> <span class="pre">int</span> <span class="pre">*n_pos,</span> <span class="pre">int</span> <span class="pre">*primed,</span> <span class="pre">int</span> <span class="pre">*refresh)</span></code></p></td>
+<td><p>Apply the power test. <code class="docutils literal notranslate"><span class="pre">n</span></code> is the atom count. <code class="docutils literal notranslate"><span class="pre">force</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>, and <code class="docutils literal notranslate"><span class="pre">v</span></code> have <code class="docutils literal notranslate"><span class="pre">3n</span></code> entries in xyz order. <code class="docutils literal notranslate"><span class="pre">primed</span></code> 0 stores 1 in <code class="docutils literal notranslate"><span class="pre">primed</span></code> and 0 in <code class="docutils literal notranslate"><span class="pre">refresh</span></code> and does not change <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, or <code class="docutils literal notranslate"><span class="pre">n_pos</span></code>. <code class="docutils literal notranslate"><span class="pre">primed</span></code> 1 forms <code class="docutils literal notranslate"><span class="pre">P</span></code> as the dot product of <code class="docutils literal notranslate"><span class="pre">force</span></code> and <code class="docutils literal notranslate"><span class="pre">v</span></code>. When <code class="docutils literal notranslate"><span class="pre">P</span></code> is positive, <code class="docutils literal notranslate"><span class="pre">n_pos</span></code> increases by one, and when the new count is greater than <code class="docutils literal notranslate"><span class="pre">n_delay</span></code>, <code class="docutils literal notranslate"><span class="pre">dt</span></code> becomes the smaller of <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">f_inc</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha</span></code> is multiplied by <code class="docutils literal notranslate"><span class="pre">f_alpha</span></code>. A non-finite product <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">f_inc</span></code> is replaced by <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>. When <code class="docutils literal notranslate"><span class="pre">P</span></code> is not positive, <code class="docutils literal notranslate"><span class="pre">n_pos</span></code> becomes 0, <code class="docutils literal notranslate"><span class="pre">dt</span></code> becomes the larger of <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">f_dec</span></code> and <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha</span></code> becomes <code class="docutils literal notranslate"><span class="pre">alpha_start</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code> loses <code class="docutils literal notranslate"><span class="pre">0.5</span> <span class="pre">*</span> <span class="pre">dt</span> <span class="pre">*</span> <span class="pre">v</span></code> using that updated <code class="docutils literal notranslate"><span class="pre">dt</span></code>, and <code class="docutils literal notranslate"><span class="pre">v</span></code> becomes 0. <code class="docutils literal notranslate"><span class="pre">refresh</span></code> is 1 when a coordinate changes and 0 otherwise. <code class="docutils literal notranslate"><span class="pre">x</span></code> must not overlap <code class="docutils literal notranslate"><span class="pre">v</span></code> or <code class="docutils literal notranslate"><span class="pre">force</span></code>. <code class="docutils literal notranslate"><span class="pre">v</span></code> must not overlap <code class="docutils literal notranslate"><span class="pre">force</span></code>. The scalar outputs must not overlap those arrays or each other. Returns 0, or -1 when <code class="docutils literal notranslate"><span class="pre">n</span></code> is below 1, <code class="docutils literal notranslate"><span class="pre">n</span></code> is greater than <code class="docutils literal notranslate"><span class="pre">INT_MAX</span> <span class="pre">/</span> <span class="pre">3</span></code>, a pointer is NULL, a value is not finite, a coefficient is outside the range in the Ranges section, <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> is below <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>, the buffers overlap, or a result is not a positive finite time step. A failure writes nothing.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_fire_integrate(int</span> <span class="pre">n,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*mass,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*force,</span> <span class="pre">double</span> <span class="pre">*x,</span> <span class="pre">double</span> <span class="pre">*v,</span> <span class="pre">double</span> <span class="pre">dt,</span> <span class="pre">double</span> <span class="pre">alpha,</span> <span class="pre">double</span> <span class="pre">max_step)</span></code></p></td>
+<td><p>Advance one Euler step and limit the displacement. <code class="docutils literal notranslate"><span class="pre">mass</span></code> has <code class="docutils literal notranslate"><span class="pre">n</span></code> positive entries. <code class="docutils literal notranslate"><span class="pre">force</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>, and <code class="docutils literal notranslate"><span class="pre">v</span></code> have <code class="docutils literal notranslate"><span class="pre">3n</span></code> entries in xyz order. The call adds <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">force</span> <span class="pre">/</span> <span class="pre">mass</span></code> to <code class="docutils literal notranslate"><span class="pre">v</span></code>, then replaces <code class="docutils literal notranslate"><span class="pre">v</span></code> with <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">-</span> <span class="pre">alpha)</span> <span class="pre">*</span> <span class="pre">v</span> <span class="pre">+</span> <span class="pre">alpha</span> <span class="pre">*</span> <span class="pre">(norm</span> <span class="pre">of</span> <span class="pre">v)</span> <span class="pre">*</span> <span class="pre">force</span> <span class="pre">/</span> <span class="pre">(norm</span> <span class="pre">of</span> <span class="pre">force)</span></code>, using that updated <code class="docutils literal notranslate"><span class="pre">v</span></code>. A zero force leaves the second term out, so <code class="docutils literal notranslate"><span class="pre">v</span></code> stays finite. The displacement is <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">*</span> <span class="pre">v</span></code>. When its Euclidean norm is greater than <code class="docutils literal notranslate"><span class="pre">max_step</span></code>, the displacement is scaled to that length and <code class="docutils literal notranslate"><span class="pre">v</span></code> is left unchanged. <code class="docutils literal notranslate"><span class="pre">x</span></code> gains the displacement. <code class="docutils literal notranslate"><span class="pre">x</span></code> must not overlap <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">force</span></code>, or <code class="docutils literal notranslate"><span class="pre">mass</span></code>. <code class="docutils literal notranslate"><span class="pre">v</span></code> must not overlap <code class="docutils literal notranslate"><span class="pre">force</span></code> or <code class="docutils literal notranslate"><span class="pre">mass</span></code>. Returns 0, or -1 when <code class="docutils literal notranslate"><span class="pre">n</span></code> is below 1, <code class="docutils literal notranslate"><span class="pre">n</span></code> is greater than <code class="docutils literal notranslate"><span class="pre">INT_MAX</span> <span class="pre">/</span> <span class="pre">3</span></code>, a pointer is NULL, a value is not finite, <code class="docutils literal notranslate"><span class="pre">dt</span></code> or <code class="docutils literal notranslate"><span class="pre">max_step</span></code> is not positive, <code class="docutils literal notranslate"><span class="pre">alpha</span></code> is outside 0 to 1, a mass is not positive, the buffers overlap, or a result is not finite. A failure writes nothing.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="ranges">
+<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> must be positive and finite.
+<code class="docutils literal notranslate"><span class="pre">dt_min</span></code> must be finite and at least 0, and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> must be at least <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>.
+<code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha_start</span></code> must lie in the closed interval from 0 to 1.
+<code class="docutils literal notranslate"><span class="pre">f_inc</span></code> must be finite and at least 1.
+<code class="docutils literal notranslate"><span class="pre">f_dec</span></code> and <code class="docutils literal notranslate"><span class="pre">f_alpha</span></code> must lie in the open-closed interval from 0 to 1.
+<code class="docutils literal notranslate"><span class="pre">n_delay</span></code> and <code class="docutils literal notranslate"><span class="pre">n_pos</span></code> must be at least 0.
+<code class="docutils literal notranslate"><span class="pre">primed</span></code> must be 0 or 1.
+<code class="docutils literal notranslate"><span class="pre">n</span></code> must be at least 1 and at most <code class="docutils literal notranslate"><span class="pre">INT_MAX</span> <span class="pre">/</span> <span class="pre">3</span></code>.</p>
+</section>
+<section id="what-this-step-does-not-copy">
+<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">¶</a></h2>
+<p>LAMMPS <code class="docutils literal notranslate"><span class="pre">min_style</span> <span class="pre">fire</span></code> stores the maximum time step as <code class="docutils literal notranslate"><span class="pre">tmax</span></code> times the initial
+<code class="docutils literal notranslate"><span class="pre">dt</span></code>.
+The published table default <code class="docutils literal notranslate"><span class="pre">tmax</span></code> is 10.0, <code class="docutils literal notranslate"><span class="pre">tmin</span></code> is 0.02, <code class="docutils literal notranslate"><span class="pre">delaystep</span></code> is 20,
+<code class="docutils literal notranslate"><span class="pre">dtgrow</span></code> is 1.1, <code class="docutils literal notranslate"><span class="pre">dtshrink</span></code> is 0.5, <code class="docutils literal notranslate"><span class="pre">alpha0</span></code> is 0.25, and <code class="docutils literal notranslate"><span class="pre">alphashrink</span></code> is 0.99,
+with integrator <code class="docutils literal notranslate"><span class="pre">eulerimplicit</span></code>.
+This call takes <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> as an absolute time, the ASE quantity, whose default is
+1.0.
+LAMMPS mixes with the velocity norm from before the Euler update.
+This call uses the norm after that update.
+LAMMPS limits the largest Cartesian component of a trial displacement.
+This call limits the Euclidean norm of the whole displacement.
+LAMMPS drops the force-direction term when the squared force norm is at most
+1e-20.
+This call drops that term only when the squared force norm is 0.
+The ABC mix is not implemented.
+The CP2K 2026.2 release manual, fetched on 2026-11-29, lists <code class="docutils literal notranslate"><span class="pre">MOTION/GEO_OPT</span></code>
+<code class="docutils literal notranslate"><span class="pre">OPTIMIZER</span></code> as <code class="docutils literal notranslate"><span class="pre">BFGS</span></code>, <code class="docutils literal notranslate"><span class="pre">LBFGS</span></code>, and <code class="docutils literal notranslate"><span class="pre">CG</span></code>, and the default is <code class="docutils literal notranslate"><span class="pre">BFGS</span></code>.
+The CP2K development manual, fetched on 2026-11-29, adds <code class="docutils literal notranslate"><span class="pre">FIRE</span></code> and <code class="docutils literal notranslate"><span class="pre">FIRE2</span></code> to
+that keyword, and the default stays <code class="docutils literal notranslate"><span class="pre">BFGS</span></code>.
+<code class="docutils literal notranslate"><span class="pre">MOTION/CELL_OPT</span></code> <code class="docutils literal notranslate"><span class="pre">OPTIMIZER</span></code> has the same values and the same default in both
+manuals.
+<code class="docutils literal notranslate"><span class="pre">MOTION/SHELL_OPT</span></code> <code class="docutils literal notranslate"><span class="pre">OPTIMIZER</span></code> and the dimer <code class="docutils literal notranslate"><span class="pre">ROT_OPT</span></code> <code class="docutils literal notranslate"><span class="pre">OPTIMIZER</span></code> accept
+<code class="docutils literal notranslate"><span class="pre">BFGS</span></code>, <code class="docutils literal notranslate"><span class="pre">LBFGS</span></code>, and <code class="docutils literal notranslate"><span class="pre">CG</span></code>, and the default is <code class="docutils literal notranslate"><span class="pre">BFGS</span></code>, in both manuals.
+The 2026.2 manual lists <code class="docutils literal notranslate"><span class="pre">MOTION/BAND/OPTIMIZE_BAND/OPT_TYPE</span></code> as <code class="docutils literal notranslate"><span class="pre">MD</span></code> and <code class="docutils literal notranslate"><span class="pre">DIIS</span></code>,
+and the default is <code class="docutils literal notranslate"><span class="pre">DIIS</span></code>.
+The development manual adds <code class="docutils literal notranslate"><span class="pre">FIRE</span></code> and <code class="docutils literal notranslate"><span class="pre">FIRE2</span></code> to that keyword, and the default
+stays <code class="docutils literal notranslate"><span class="pre">DIIS</span></code>.
+The development manual pages show a build time of Sun, 29 Nov 2026 01:04:07
++0000.
+The 2026.2 manual pages are dated 2026-07-15.
+The published Quantum ESPRESSO 7.5
+INPUT<sub>CP</sub>  page for <code class="docutils literal notranslate"><span class="pre">cp.x</span></code>, namelist <code class="docutils literal notranslate"><span class="pre">&amp;IONS</span></code>, fetched on 2026-11-29, lists <code class="docutils literal notranslate"><span class="pre">ion_dynamics</span></code>
+as <code class="docutils literal notranslate"><span class="pre">none</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">cg</span></code>, <code class="docutils literal notranslate"><span class="pre">damp</span></code>, and <code class="docutils literal notranslate"><span class="pre">verlet</span></code>.
+<code class="docutils literal notranslate"><span class="pre">cg</span></code> on that page minimizes the ions by conjugate gradient.
+The <code class="docutils literal notranslate"><span class="pre">qe-7.5</span></code> tag of <code class="docutils literal notranslate"><span class="pre">CPV/Doc/INPUT_CP.def</span></code> lists the same five values.
+The <code class="docutils literal notranslate"><span class="pre">develop</span></code> branch of that file, fetched on 2026-11-29, lists
+<code class="docutils literal notranslate"><span class="pre">ion_dynamics</span></code> as <code class="docutils literal notranslate"><span class="pre">none</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">damp</span></code>, and <code class="docutils literal notranslate"><span class="pre">verlet</span></code>, and lists <code class="docutils literal notranslate"><span class="pre">cg</span></code> under <code class="docutils literal notranslate"><span class="pre">electron_dynamics</span></code>.
+The GROMACS mdp options page documents <code class="docutils literal notranslate"><span class="pre">integrator=steep</span></code> and <code class="docutils literal notranslate"><span class="pre">cg</span></code> and does not
+contain the word fire.
+The i-PI core features page does not contain the word fire.
+A host can still apply this step to forces that any of those codes returns.
+The CPMD catalog names <code class="docutils literal notranslate"><span class="pre">OPTIMIZE</span> <span class="pre">GEOMETRY</span></code> and does not name this step.
+Rendering that deck line does not call <code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code>.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="langevin.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Langevin step reference</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="python.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Python API</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--sy-c-text-weak);
+        font-size: 0.9em;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 1rem;
+          align-items: center;
+        "
+      >
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M7,20H4V4h3V20z M14,20h-3V12h3V20z M21,20h-3V8h3V20z" />
+          </svg>
+          <span
+            >Analytics by
+            <a
+              href="https://antics.turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >antics</a
+            ></span
+          >
+        </span>
+
+        
+        <span style="display: inline-flex; align-items: center; gap: 0.3em">
+          <span>provided by</span>
+          <span style="display: inline-flex; align-items: center; gap: 0.3em">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1.4em" height="1.4em" viewBox="0 0 64 64" aria-hidden="true"><g fill-rule="evenodd"><ellipse cx="32" cy="11" fill="#80D25B" rx="7" ry="9"/><path fill="#80D25B" d="M20.3,46c0,0-3.2,9.9.3,13.8c3.5,3.9 6.1,3.4 6.1-6C26.8,44.3 20.3,46 20.3,46Z"/><path fill="#80D25B" d="M38.3,46c0,0-3.2,9.9.4,13.8c3.5,3.9 6.1,3.4 6.1-6C44.8,44.3 38.3,46 38.3,46Z" transform="matrix(-1 0 0 1 81.8 0)"/><path fill="#80D25B" d="M20.6,21.2c0,0-6.7-5.8-10.5-5.2C6.2,16.7 6,22.2 6,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L20.6,21.2Z"/><path fill="#80D25B" d="M57.6,21.2c0,0-6.6-5.8-10.5-5.2C43.2,16.7 43,22.2 43,24c0,1.8 1.8,13.3 3.8,12.5c2-0.8 4-8.5 4-8.5c1.9,2.3 4.8,2.5 4.8,2.5L57.6,21.2Z" transform="matrix(-1 0 0 1 100.623 0)"/><path fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32,53C40.8,53 48,44.5 48,34C48,23.5 46.7,17 32,17C17.3,17 16,23.5 16,34C16,44.5 23.2,53 32,53Z"/><polygon fill="#BD7575" stroke="#595959" stroke-linecap="round" stroke-width="2" points="32 22 38.9 26 38.9 34 32 38 25.1 34 25.1 26"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M30,8C28.9,8 28,8.9 28,10"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M36,8C34.9,8 34,8.9 34,10" transform="matrix(-1 0 0 1 70 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M32.1,38.2L32.1,52.4M32,21.7L32,17M25.2,26L17.7,23.1M25.1,34.2L16.8,38.9"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M46.2,26L38.7,23.1" transform="matrix(-1 0 0 1 84.951 0)"/><path stroke="#595959" stroke-linecap="round" stroke-width="2" d="M47.1,34.2L38.8,38.9" transform="matrix(-1 0 0 1 85.891 0)"/></g></svg>
+            <a
+              href="https://turtletech.us/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: inherit; text-decoration: underline"
+              >TurtleTech ehf</a
+            >
+          </span>
+        </span>
+      </div>
+    </div>
+
+    
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026-present, cpmdc developers</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div> <div class="sy-foot-socials">
+<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+  <iconify-icon icon="simple-icons:github"></iconify-icon>
+</a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=486e5634"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/target-highlight.js?v=df7d332b"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

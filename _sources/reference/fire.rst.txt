@@ -1,0 +1,140 @@
+===============
+FIRE relaxation
+===============
+
+
+The FIRE step is declared in
+``include/cpmdc_fire.h`` and implemented in ``src/cpmdc_fire.c``.
+It is a separate static library,
+``libcpmdc_fire``, installed as ``lib/libcpmdc_fire.a`` with ``cpmdc-fire.pc``.
+The CMake package exports that archive as ``cpmdc::fire``.
+It is not part of the C ABI of ``libcpmdc`` (see the :doc:`C ABI reference <c-abi>`).
+A session evaluation does not call it, and ``libcpmdc`` does not export its
+symbols.
+The :doc:`how-to <../howto/fire>` shows when a host calls it.
+Both functions have C linkage, and the header compiles as C and as C++.
+Neither writes ``cpmdc_last_error()``.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+Source of the update
+--------------------
+
+The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
+``use_abc`` is false, except when the squared force norm is 0.
+This call drops the direction term in that case, so the velocity stays finite.
+ASE divides by the force norm.
+The ``cpmdc_fire_integrate`` row of the call table states that guard.
+The mix and the displacement norm scale each vector by its largest absolute
+entry before squaring, so a large velocity and a small force stay finite when
+the raw squares would overflow.
+Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
+(2006) 170201, `doi:10.1103/PhysRevLett.97.170201 <https://doi.org/10.1103/PhysRevLett.97.170201>`_,
+introduced FIRE.
+Guénolé, Nöhring, Vaid, Houllé, Xie, Prakash, and Bitzek, Computational
+Materials Science 175 (2020), 109584, `doi:10.1016/j.commatsci.2020.109584 <https://doi.org/10.1016/j.commatsci.2020.109584>`_,
+assess that integrator and the half-step correction.
+The ASE defaults copied by the how-to are ``dt`` 0.1, ``maxstep`` 0.2, ``dtmax`` 1.0,
+``dtmin`` 2e-3, ``Nmin`` 20, ``finc`` 1.1, ``fdec`` 0.5, ``astart`` 0.25, and ``fa`` 0.99.
+ASE stores the velocity as absent on the first step.
+Pass a zero velocity and ``primed`` 0 for that call.
+ASE then treats a positive power as ``P > 0``.
+A zero power takes the same branch as a negative power.
+The delay comparison is a strict greater-than against ``Nmin``.
+The half step subtracts 0.5 times the updated ``dt`` times ``v`` from ``x``, then sets
+``v`` to 0.
+The Euler update and the mix run after that, and the mix uses the velocity norm
+from after the Euler update.
+The displacement limit scales the whole displacement, not each Cartesian
+component, and it does not scale ``v``.
+The library does not compute the force.
+
+Units
+-----
+
+The caller picks one consistent system.
+``x`` and ``max_step`` share a length.
+``v`` is length over time.
+``dt``, ``dt_max``, and ``dt_min`` are times.
+``mass`` is a mass.
+``force`` is mass times length over time squared, the Cartesian force
+``F = -dE/dx``.
+``alpha``, ``alpha_start``, ``f_inc``, ``f_dec``, and ``f_alpha`` are dimensionless.
+``n_delay`` and ``n_pos`` count steps.
+``refresh`` is 0 or 1.
+``primed`` is 0 or 1.
+ASE FIRE2 uses a mass of 1, so ``F / m`` there is ``F``.
+Pass that mass to reproduce the ASE step.
+
+Calls
+-----
+
+.. table::
+
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | Call                                                                                                                                                                                                                                                      | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+    +===========================================================================================================================================================================================================================================================+=====================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+    | ``int cpmdc_fire_control(int n, const double *force, double *x, double *v, double *dt, double dt_max, double dt_min, double *alpha, double alpha_start, double f_inc, double f_dec, double f_alpha, int n_delay, int *n_pos, int *primed, int *refresh)`` | Apply the power test. ``n`` is the atom count. ``force``, ``x``, and ``v`` have ``3n`` entries in xyz order. ``primed`` 0 stores 1 in ``primed`` and 0 in ``refresh`` and does not change ``x``, ``v``, ``dt``, ``alpha``, or ``n_pos``. ``primed`` 1 forms ``P`` as the dot product of ``force`` and ``v``. When ``P`` is positive, ``n_pos`` increases by one, and when the new count is greater than ``n_delay``, ``dt`` becomes the smaller of ``dt * f_inc`` and ``dt_max`` and ``alpha`` is multiplied by ``f_alpha``. A non-finite product ``dt * f_inc`` is replaced by ``dt_max``. When ``P`` is not positive, ``n_pos`` becomes 0, ``dt`` becomes the larger of ``dt * f_dec`` and ``dt_min``, ``alpha`` becomes ``alpha_start``, ``x`` loses ``0.5 * dt * v`` using that updated ``dt``, and ``v`` becomes 0. ``refresh`` is 1 when a coordinate changes and 0 otherwise. ``x`` must not overlap ``v`` or ``force``. ``v`` must not overlap ``force``. The scalar outputs must not overlap those arrays or each other. Returns 0, or -1 when ``n`` is below 1, ``n`` is greater than ``INT_MAX / 3``, a pointer is NULL, a value is not finite, a coefficient is outside the range in the Ranges section, ``dt_max`` is below ``dt_min``, the buffers overlap, or a result is not a positive finite time step. A failure writes nothing. |
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``int cpmdc_fire_integrate(int n, const double *mass, const double *force, double *x, double *v, double dt, double alpha, double max_step)``                                                                                                              | Advance one Euler step and limit the displacement. ``mass`` has ``n`` positive entries. ``force``, ``x``, and ``v`` have ``3n`` entries in xyz order. The call adds ``dt * force / mass`` to ``v``, then replaces ``v`` with ``(1 - alpha) * v + alpha * (norm of v) * force / (norm of force)``, using that updated ``v``. A zero force leaves the second term out, so ``v`` stays finite. The displacement is ``dt * v``. When its Euclidean norm is greater than ``max_step``, the displacement is scaled to that length and ``v`` is left unchanged. ``x`` gains the displacement. ``x`` must not overlap ``v``, ``force``, or ``mass``. ``v`` must not overlap ``force`` or ``mass``. Returns 0, or -1 when ``n`` is below 1, ``n`` is greater than ``INT_MAX / 3``, a pointer is NULL, a value is not finite, ``dt`` or ``max_step`` is not positive, ``alpha`` is outside 0 to 1, a mass is not positive, the buffers overlap, or a result is not finite. A failure writes nothing.                                                                                                                                                                                                                                                                                                                                                          |
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Ranges
+------
+
+``dt``, ``dt_max``, and ``max_step`` must be positive and finite.
+``dt_min`` must be finite and at least 0, and ``dt_max`` must be at least ``dt_min``.
+``alpha`` and ``alpha_start`` must lie in the closed interval from 0 to 1.
+``f_inc`` must be finite and at least 1.
+``f_dec`` and ``f_alpha`` must lie in the open-closed interval from 0 to 1.
+``n_delay`` and ``n_pos`` must be at least 0.
+``primed`` must be 0 or 1.
+``n`` must be at least 1 and at most ``INT_MAX / 3``.
+
+What this step does not copy
+----------------------------
+
+LAMMPS ``min_style fire`` stores the maximum time step as ``tmax`` times the initial
+``dt``.
+The published table default ``tmax`` is 10.0, ``tmin`` is 0.02, ``delaystep`` is 20,
+``dtgrow`` is 1.1, ``dtshrink`` is 0.5, ``alpha0`` is 0.25, and ``alphashrink`` is 0.99,
+with integrator ``eulerimplicit``.
+This call takes ``dt_max`` as an absolute time, the ASE quantity, whose default is
+1.0.
+LAMMPS mixes with the velocity norm from before the Euler update.
+This call uses the norm after that update.
+LAMMPS limits the largest Cartesian component of a trial displacement.
+This call limits the Euclidean norm of the whole displacement.
+LAMMPS drops the force-direction term when the squared force norm is at most
+1e-20.
+This call drops that term only when the squared force norm is 0.
+The ABC mix is not implemented.
+The CP2K 2026.2 release manual, fetched on 2026-11-29, lists ``MOTION/GEO_OPT``
+``OPTIMIZER`` as ``BFGS``, ``LBFGS``, and ``CG``, and the default is ``BFGS``.
+The CP2K development manual, fetched on 2026-11-29, adds ``FIRE`` and ``FIRE2`` to
+that keyword, and the default stays ``BFGS``.
+``MOTION/CELL_OPT`` ``OPTIMIZER`` has the same values and the same default in both
+manuals.
+``MOTION/SHELL_OPT`` ``OPTIMIZER`` and the dimer ``ROT_OPT`` ``OPTIMIZER`` accept
+``BFGS``, ``LBFGS``, and ``CG``, and the default is ``BFGS``, in both manuals.
+The 2026.2 manual lists ``MOTION/BAND/OPTIMIZE_BAND/OPT_TYPE`` as ``MD`` and ``DIIS``,
+and the default is ``DIIS``.
+The development manual adds ``FIRE`` and ``FIRE2`` to that keyword, and the default
+stays ``DIIS``.
+The development manual pages show a build time of Sun, 29 Nov 2026 01:04:07
++0000.
+The 2026.2 manual pages are dated 2026-07-15.
+The published Quantum ESPRESSO 7.5
+INPUT\ :sub:`CP`  page for ``cp.x``, namelist ``&IONS``, fetched on 2026-11-29, lists ``ion_dynamics``
+as ``none``, ``sd``, ``cg``, ``damp``, and ``verlet``.
+``cg`` on that page minimizes the ions by conjugate gradient.
+The ``qe-7.5`` tag of ``CPV/Doc/INPUT_CP.def`` lists the same five values.
+The ``develop`` branch of that file, fetched on 2026-11-29, lists
+``ion_dynamics`` as ``none``, ``sd``, ``damp``, and ``verlet``, and lists ``cg`` under ``electron_dynamics``.
+The GROMACS mdp options page documents ``integrator=steep`` and ``cg`` and does not
+contain the word fire.
+The i-PI core features page does not contain the word fire.
+A host can still apply this step to forces that any of those codes returns.
+The CPMD catalog names ``OPTIMIZE GEOMETRY`` and does not name this step.
+Rendering that deck line does not call ``libcpmdc_fire``.

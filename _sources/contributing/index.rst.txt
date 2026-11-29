@@ -143,6 +143,10 @@ The :doc:`C ABI page <../reference/c-abi>` names the Langevin header
 ``include/cpmdc_langevin.h``.
 That page points at :doc:`the Langevin reference <../reference/langevin>`.
 The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the FIRE header
+``include/cpmdc_fire.h``.
+That page points at :doc:`the FIRE reference <../reference/fire>`.
+The function tables are not on that page.
 ``docs-examples`` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 ``include/``, and lists the rest in ``tests/test_docs_examples.py``: blocks that
@@ -396,6 +400,8 @@ Source Layout
     | ``include/cpmdc_gle.h``, ``src/cpmdc_gle.c``           | ``libcpmdc_gle``, the opt-in generalized Langevin propagator       |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_langevin.h``, ``src/cpmdc_langevin.c`` | ``libcpmdc_langevin``, the opt-in Langevin step                    |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_fire.h``, ``src/cpmdc_fire.c``         | ``libcpmdc_fire``, the opt-in FIRE relaxation                      |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``src/cpmdc_params.c``                                 | Cap'n Proto decode, effective config, CPMD deck rendering          |
     +--------------------------------------------------------+--------------------------------------------------------------------+

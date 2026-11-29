@@ -1,0 +1,80 @@
+====================
+Relax ions with FIRE
+====================
+
+
+Use the FIRE step when a host wants ionic relaxation and wants the session
+itself left unchanged.
+The step follows ASE FIRE2 with ``use_abc`` left false.
+When the squared force norm is 0, this step drops the direction term.
+ASE divides by the force norm.
+The :doc:`FIRE reference <../reference/fire>` states that guard.
+That is the semi-implicit Euler form of FIRE 2.0.
+``libcpmdc`` does not call the step.
+The host evaluates forces, calls ``cpmdc_fire_control``, evaluates forces again
+when that call reports a moved coordinate, and then calls
+``cpmdc_fire_integrate``.
+
+Pass one mass per atom and arrays in xyz order.
+``dt`` is a time.
+``max_step`` is a length, the same unit as the positions.
+The force is the Cartesian force, mass times length over time squared, and it
+points toward decreasing energy.
+``alpha``, ``f_inc``, ``f_dec``, and ``f_alpha`` are dimensionless.
+The :doc:`FIRE reference <../reference/fire>` records the update and the
+comparison with ASE, LAMMPS, CP2K, Quantum ESPRESSO CP, GROMACS, and i-PI.
+
+Link the library
+----------------
+
+The default build installs three files for this step.
+
+.. table::
+
+    +---------------------+---------------------------------+
+    | File                | Installed as                    |
+    +=====================+=================================+
+    | ``libcpmdc_fire.a`` | ``lib/libcpmdc_fire.a``         |
+    +---------------------+---------------------------------+
+    | ``cpmdc_fire.h``    | ``include/cpmdc/cpmdc_fire.h``  |
+    +---------------------+---------------------------------+
+    | ``cpmdc-fire.pc``   | ``lib/pkgconfig/cpmdc-fire.pc`` |
+    +---------------------+---------------------------------+
+
+``pkg-config --cflags --libs cpmdc-fire`` is the compile and link line.
+That line names the math library ``m`` when the compiler is not MSVC.
+The same install exports the CMake imported target ``cpmdc::fire``.
+That target is the static archive, and its link interface names ``m`` on the same
+compilers.
+The archive is not linked into ``libcpmdc.so``.
+
+.. code:: c
+
+    #include <cpmdc_fire.h>
+
+    double mass = 1.0;
+    double force[3] = {-1.0, 0.0, 0.0};
+    double x[3] = {1.0, 0.0, 0.0};
+    double v[3] = {0.0, 0.0, 0.0};
+    double dt = 0.1;
+    double alpha = 0.25;
+    int n_pos = 0;
+    int primed = 0;
+    int refresh = 0;
+    if (cpmdc_fire_control(1, force, x, v, &dt, 1.0, 0.002, &alpha, 0.25,
+                           1.1, 0.5, 0.99, 20, &n_pos, &primed, &refresh) != 0) {
+      return;
+    }
+    if (refresh != 0) {
+      force[0] = -x[0];
+    }
+    if (cpmdc_fire_integrate(1, &mass, force, x, v, dt, alpha, 0.2) != 0) {
+      return;
+    }
+
+The time step starts at 0.1, the displacement limit is 0.2, and the minimum time
+step is 0.002.
+Those are the ASE FIRE2 defaults ``dt``, ``maxstep``, and ``dtmin``.
+The initial mixing weight is 0.25, ``Nmin`` is 20, ``finc`` is 1.1, ``fdec`` is 0.5,
+and ``fa`` is 0.99.
+The mass is 1, which is the mass ASE uses for this step.

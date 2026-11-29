@@ -138,6 +138,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -149,6 +150,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -507,6 +509,10 @@ The <a class="reference internal" href="../reference/c-abi.html"><span class="do
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_langevin.h</span></code>.
 That page points at <a class="reference internal" href="../reference/langevin.html"><span class="doc">the Langevin reference</span></a>.
 The function tables are not on that page.
+The <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI page</span></a> names the FIRE header
+<code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>.
+That page points at <a class="reference internal" href="../reference/fire.html"><span class="doc">the FIRE reference</span></a>.
+The function tables are not on that page.
 <code class="docutils literal notranslate"><span class="pre">docs-examples</span></code> classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 <code class="docutils literal notranslate"><span class="pre">include/</span></code>, and lists the rest in <code class="docutils literal notranslate"><span class="pre">tests/test_docs_examples.py</span></code>: blocks that
@@ -774,16 +780,19 @@ the schema field renders the accepted deck form, such as
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_langevin.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_langevin.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_langevin</span></code>, the opt-in Langevin step</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_params.c</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_fire.c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code>, the opt-in FIRE relaxation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_params.c</span></code></p></td>
 <td><p>Cap’n Proto decode, effective config, CPMD deck rendering</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc.c</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc.c</span></code></p></td>
 <td><p>session lifecycle, topology guard, unit conversion, result writing</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmd_embed_c_api.F90</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmd_embed_c_api.F90</span></code></p></td>
 <td><p>Fortran <code class="docutils literal notranslate"><span class="pre">iso_c_binding</span></code> bridge and OpenCPMD archive path</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code></p></td>
 <td><p>encoded fixtures and C/cmocka contract tests</p></td>
 </tr>
 </tbody>

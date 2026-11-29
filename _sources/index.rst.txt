@@ -121,6 +121,9 @@ Start Here
    * - Thermostat momenta with colored noise
      - Link ``libcpmdc_gle``; a session evaluation does not call it
      - :doc:`Generalized Langevin propagator <howto/gle>`
+   * - Relax ions with FIRE
+     - Link ``libcpmdc_fire``; a session evaluation does not call it
+     - :doc:`Relax ions with FIRE <howto/fire>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -189,6 +192,8 @@ A session does not call it.
 :doc:`The Langevin reference <reference/langevin>` is the opt-in ionic
 Langevin step, not the generalized Langevin propagator.
 A session does not call it.
+:doc:`The FIRE reference <reference/fire>` is the opt-in ionic relaxation.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
 
 .. toctree::
@@ -225,6 +230,7 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    howto/pwscale-ranks
    howto/csvr
    howto/langevin
+   howto/fire
    howto/troubleshooting
 
 .. toctree::
@@ -238,6 +244,7 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    reference/rattle
    reference/gle
    reference/langevin
+   reference/fire
    reference/python
    reference/gromacs
    reference/lammps

@@ -138,6 +138,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -149,6 +150,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
@@ -425,6 +427,11 @@ Looked up with <code class="docutils literal notranslate"><span class="pre">cpmd
 <dt>File route</dt><dd><p>Running <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> once per force call and exchanging decks and
 output files through the file system; the alternative to
 embedding.</p>
+</dd>
+<dt>FIRE</dt><dd><p>Fast inertial relaxation engine.
+The opt-in step in <code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code> mixes the velocity toward the force
+and limits the displacement.
+A session does not call it.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">fion</span></code></dt><dd><p>OpenCPMD’s array of ionic forces, <code class="docutils literal notranslate"><span class="pre">coor%fion</span></code>, read by <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> after
 each SCF.</p>
