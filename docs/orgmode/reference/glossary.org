@@ -75,6 +75,12 @@
                             ~*file~ line, or ~kleinmanBylander = true~ in
                             ~CPMDAtomsPseudopotential~.
 
+* L
+- L-BFGS :: Limited-memory BFGS.
+            ~libcpmdc_lbfgs~ takes one downhill step from the stored pairs when
+            a host calls it.
+            A session does not call it.
+
 * M
 - ~memfd~ :: An anonymous in-memory file.
              ~cpmdc~ writes the composed deck to one and passes CPMD its

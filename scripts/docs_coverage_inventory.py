@@ -24,6 +24,7 @@ DOC_PAGES = {
     "gle": ROOT / "docs/orgmode/reference/gle.org",
     "langevin": ROOT / "docs/orgmode/reference/langevin.org",
     "fire": ROOT / "docs/orgmode/reference/fire.org",
+    "lbfgs": ROOT / "docs/orgmode/reference/lbfgs.org",
 }
 
 
@@ -62,6 +63,10 @@ def load_headers() -> set[str]:
     if fire.is_file():
         text = re.sub(r"/\*.*?\*/", " ", fire.read_text(encoding="utf-8"), flags=re.S)
         names |= set(re.findall(r"\b(cpmdc_fire_\w+)\s*\(", text))
+    lbfgs = ROOT / "include/cpmdc_lbfgs.h"
+    if lbfgs.is_file():
+        text = re.sub(r"/\*.*?\*/", " ", lbfgs.read_text(encoding="utf-8"), flags=re.S)
+        names |= set(re.findall(r"\b(cpmdc_lbfgs_\w+)\s*\(", text))
     return names
 
 
@@ -111,6 +116,7 @@ def report() -> dict[str, object]:
         + DOC_PAGES["gle"].read_text(encoding="utf-8")
         + DOC_PAGES["langevin"].read_text(encoding="utf-8")
         + DOC_PAGES["fire"].read_text(encoding="utf-8")
+        + DOC_PAGES["lbfgs"].read_text(encoding="utf-8")
     )
     py_docs = (
         DOC_PAGES["python"].read_text(encoding="utf-8")

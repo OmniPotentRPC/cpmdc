@@ -586,3 +586,26 @@ A session does not call it, so a default energy and force are unchanged.
 `docs/orgmode/howto/fire.org` says when to call it, and `docs/orgmode/reference/fire.org`
 states the contract.
 Status: built.
+
+## Limited-memory BFGS
+
+The ranked method sections above are built.
+The open method pieces still in flight are an NPT water benchmark and XL-BOMD.
+Neither is this step.
+Goswami, ACS Physical Chemistry Au, published online May 20, 2026,
+doi:10.1021/acsphyschemau.6c00038, uses L-BFGS for local minimization.
+Equations (4) and (5) of that review are the pair, the inverse inner product,
+and the scale from the newest pair.
+The same review's reference 48 is Liu and Nocedal, Mathematical Programming 45
+(1989), 503 to 528, doi:10.1007/BF01589116.
+Goswami, Gunde, and Jónsson, Frontiers in Chemistry, May 29, 2026,
+doi:10.3389/fchem.2026.1807063, use that update for dimer translation.
+The CP2K trunk GEO_OPT manual, fetched in this work, sets OPTIMIZER default BFGS
+and lists LBFGS as limited-memory BFGS for large systems.
+The GROMACS current mdp options page names integrator `l-bfgs` as the low-memory
+Broyden-Fletcher-Goldfarb-Shanno minimizer.
+`libcpmdc_lbfgs` takes one such step when the host calls it.
+A session does not call it, so a default energy and force are unchanged.
+`docs/orgmode/howto/lbfgs.org` says when to call it, and `docs/orgmode/reference/lbfgs.org`
+states the contract.
+Status: built.

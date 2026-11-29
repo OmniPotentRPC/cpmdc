@@ -9,15 +9,16 @@ original prefix. `cpmdc-ipi-c` runs with the toolchain library path only,
 not the prefix on `LD_LIBRARY_PATH`.
 
 Legs:
-- pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`, and
-  `cpmdc-fire`. The fire line is the whole compile and link line. It names
-  libm when the compiler is not MSVC.
+- pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`,
+  `cpmdc-fire`, and `cpmdc-lbfgs`. The fire and lbfgs lines are the whole
+  compile and link line. Each names libm when the compiler is not MSVC.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
   without the prefix on LD_LIBRARY_PATH
 - CMake: `find_package(cpmdc CONFIG REQUIRED)` when cmake is available.
   One consumer links `cpmdc::cpmdc`. Another links the static fire archive
-  through `cpmdc::fire` and runs.
+  through `cpmdc::fire` and runs. A third links the static L-BFGS archive
+  through `cpmdc::lbfgs` and runs.
 
 The nested `meson setup` runs with CC and FC set to the compilers the outer
 build was configured with (`--cc`, `--fc`), so a compiler launcher in the
@@ -105,6 +106,36 @@ int main(void) {
 }
 """
 
+CONSUMER_LBFGS_C = r"""
+#include <cpmdc_lbfgs.h>
+
+#include <stdio.h>
+
+int main(void) {
+  double force[3] = {-1.0, 0.0, 0.0};
+  double x[3] = {1.0, 0.0, 0.0};
+  double s[3] = {0.0, 0.0, 0.0};
+  double y[3] = {0.0, 0.0, 0.0};
+  double rho[1] = {0.0};
+  double x_prev[3] = {0.0, 0.0, 0.0};
+  double g_prev[3] = {0.0, 0.0, 0.0};
+  int stored = 0;
+  int have_prev = 0;
+  if (cpmdc_lbfgs_step(1, 1, force, x, s, y, rho, &stored, x_prev, g_prev,
+                       &have_prev, 10.0, 1.0) != 0) {
+    fprintf(stderr, "lbfgs step failed\n");
+    return 1;
+  }
+  if (x[0] != 0.0 || x[1] != 0.0 || x[2] != 0.0 || have_prev != 1 ||
+      stored != 0) {
+    fprintf(stderr, "unexpected lbfgs step\n");
+    return 1;
+  }
+  printf("installed-lbfgs-consumer ok\n");
+  return 0;
+}
+"""
+
 CONSUMER_CP2K_C = r"""
 #include "libcp2k.h"
 
@@ -139,6 +170,14 @@ project(fire_consumer C)
 find_package(cpmdc CONFIG REQUIRED)
 add_executable(consumer main.c)
 target_link_libraries(consumer PRIVATE cpmdc::fire)
+"""
+
+CONSUMER_CMAKE_LBFGS = """
+cmake_minimum_required(VERSION 3.24)
+project(lbfgs_consumer C)
+find_package(cpmdc CONFIG REQUIRED)
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE cpmdc::lbfgs)
 """
 
 
@@ -416,6 +455,22 @@ def check_prefix(
     run([cc, fire_dir / "main.c", "-o", fire_bin] + fire_flags)
     run([fire_bin])
 
+    lbfgs_dir = work_dir / "lbfgs-consumer"
+    lbfgs_dir.mkdir()
+    (lbfgs_dir / "main.c").write_text(CONSUMER_LBFGS_C, encoding="utf-8")
+    lbfgs_flags = subprocess.run(
+        [pkg_config, *extra_pc_args, "--cflags", "--libs", "cpmdc-lbfgs"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    ).stdout.split()
+    if compiler_links_libm(cc) and "-lm" not in lbfgs_flags:
+        raise SystemExit(f"cpmdc-lbfgs pkg-config line has no -lm: {lbfgs_flags}")
+    lbfgs_bin = lbfgs_dir / "consumer"
+    run([cc, lbfgs_dir / "main.c", "-o", lbfgs_bin] + lbfgs_flags)
+    run([lbfgs_bin])
+
     ipi_client = prefix / "bin" / "cpmdc-ipi-c"
     if os.name == "posix" and not ipi_client.is_file():
         raise SystemExit(f"cpmdc-ipi-c not installed under {prefix}")
@@ -520,6 +575,42 @@ def check_prefix(
     if compiler_links_libm(cc) and "-lm" not in link_text.split():
         raise SystemExit(f"cmake fire link line misses -lm: {link_text}")
     run([fire_cmake_build / "consumer"], env=run_env)
+
+    lbfgs_cmake_dir = work_dir / "cmake-lbfgs-consumer"
+    lbfgs_cmake_dir.mkdir()
+    (lbfgs_cmake_dir / "main.c").write_text(CONSUMER_LBFGS_C, encoding="utf-8")
+    (lbfgs_cmake_dir / "CMakeLists.txt").write_text(
+        CONSUMER_CMAKE_LBFGS, encoding="utf-8"
+    )
+    lbfgs_cmake_build = lbfgs_cmake_dir / "build"
+    run(
+        [
+            cmake,
+            "-S",
+            lbfgs_cmake_dir,
+            "-B",
+            lbfgs_cmake_build,
+            f"-DCMAKE_PREFIX_PATH={prefix}",
+            f"-Dcpmdc_DIR={config_files[0].parent}",
+            f"-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_EXE_LINKER_FLAGS=" + " ".join(extra_link),
+        ]
+    )
+    run([cmake, "--build", lbfgs_cmake_build])
+    lbfgs_link_files = list(lbfgs_cmake_build.rglob("link.txt"))
+    if not lbfgs_link_files:
+        raise SystemExit("cmake lbfgs consumer produced no link.txt")
+    lbfgs_link_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace")
+        for path in lbfgs_link_files
+    )
+    if "cpmdc_lbfgs" not in lbfgs_link_text:
+        raise SystemExit(
+            f"cmake lbfgs link line misses the lbfgs archive: {lbfgs_link_text}"
+        )
+    if compiler_links_libm(cc) and "-lm" not in lbfgs_link_text.split():
+        raise SystemExit(f"cmake lbfgs link line misses -lm: {lbfgs_link_text}")
+    run([lbfgs_cmake_build / "consumer"], env=run_env)
 
 
 def main() -> int:
