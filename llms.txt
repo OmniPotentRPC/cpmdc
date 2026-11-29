@@ -44,6 +44,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Relax ions with FIRE](https://cpmdc.rgoswami.me/howto/fire)
 - [L-BFGS ionic step](https://cpmdc.rgoswami.me/howto/lbfgs)
 - [Relax ions with BFGS](https://cpmdc.rgoswami.me/howto/bfgs)
+- [Step ions with conjugate gradient](https://cpmdc.rgoswami.me/howto/cg)
 - [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting)
 
 ## Reference
@@ -58,6 +59,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [FIRE relaxation](https://cpmdc.rgoswami.me/reference/fire)
 - [L-BFGS ionic step](https://cpmdc.rgoswami.me/reference/lbfgs)
 - [BFGS relaxation](https://cpmdc.rgoswami.me/reference/bfgs)
+- [Conjugate gradient ionic step](https://cpmdc.rgoswami.me/reference/cg)
 - [Python API](https://cpmdc.rgoswami.me/reference/python)
 - [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs)
 - [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps)

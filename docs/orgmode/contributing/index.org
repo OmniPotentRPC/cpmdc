@@ -122,6 +122,10 @@ The [[file:../reference/c-abi.org][C ABI page]] names the BFGS header
 ~include/cpmdc_bfgs.h~.
 That page points at [[file:../reference/bfgs.org][the BFGS reference]].
 The function tables are not on that page.
+The [[file:../reference/c-abi.org][C ABI page]] names the conjugate gradient
+header ~include/cpmdc_cg.h~.
+That page points at [[file:../reference/cg.org][the conjugate gradient reference]].
+The function tables are not on that page.
 ~docs-examples~ classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 ~include/~, and lists the rest in ~tests/test_docs_examples.py~: blocks that
@@ -319,6 +323,7 @@ the schema field renders the accepted deck form, such as
 | ~include/cpmdc_fire.h~, ~src/cpmdc_fire.c~ | ~libcpmdc_fire~, the opt-in FIRE relaxation |
 | ~include/cpmdc_lbfgs.h~, ~src/cpmdc_lbfgs.c~ | ~libcpmdc_lbfgs~, the opt-in L-BFGS ionic step |
 | ~include/cpmdc_bfgs.h~, ~src/cpmdc_bfgs.c~ | ~libcpmdc_bfgs~, the opt-in BFGS relaxation |
+| ~include/cpmdc_cg.h~, ~src/cpmdc_cg.c~ | ~libcpmdc_cg~, the opt-in conjugate gradient step |
 | ~src/cpmdc_params.c~ | Cap'n Proto decode, effective config, CPMD deck rendering |
 | ~src/cpmdc.c~ | session lifecycle, topology guard, unit conversion, result writing |
 | ~src/cpmd_embed_c_api.F90~ | Fortran ~iso_c_binding~ bridge and OpenCPMD archive path |

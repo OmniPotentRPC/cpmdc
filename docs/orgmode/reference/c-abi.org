@@ -22,6 +22,8 @@ this ABI; its contract is in the [[file:fire.org][FIRE reference]].
 this ABI; its contract is in the [[file:lbfgs.org][L-BFGS reference]].
 ~include/cpmdc_bfgs.h~ declares the opt-in BFGS relaxation, which is not part of
 this ABI; its contract is in the [[file:bfgs.org][BFGS reference]].
+~include/cpmdc_cg.h~ declares the opt-in conjugate gradient step, which is not
+part of this ABI; its contract is in the [[file:cg.org][conjugate gradient reference]].
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.

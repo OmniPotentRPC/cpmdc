@@ -93,6 +93,7 @@ result-buffer, unit-conversion, and reference evaluator tests.
 | `include/cpmdc_fire.h` | opt-in FIRE relaxation, not part of `libcpmdc` |
 | `include/cpmdc_lbfgs.h` | opt-in L-BFGS ionic step, not part of `libcpmdc` |
 | `include/cpmdc_bfgs.h` | opt-in BFGS relaxation, not part of `libcpmdc` |
+| `include/cpmdc_cg.h` | opt-in conjugate gradient ionic step, not part of `libcpmdc` |
 | `tools/cpmdc_restart.c` | `cpmdc-restart` command for coordinates, velocities, and cell |
 | `tools/cpmdc_fd_check.c` | `cpmdc-fd-check` finite-difference check of session forces and stress |
 | `tools/lammps/` | `cpmdcplugin.so`, the LAMMPS plugin with `pair_style cpmdc` |
@@ -280,6 +281,7 @@ Read the docs in this order:
   [relax ions with FIRE](docs/orgmode/howto/fire.org),
   [step ions with L-BFGS](docs/orgmode/howto/lbfgs.org),
   [relax ions with BFGS](docs/orgmode/howto/bfgs.org),
+  [step ions with conjugate gradient](docs/orgmode/howto/cg.org),
   [troubleshooting](docs/orgmode/howto/troubleshooting.org)
 - Reference: [C ABI](docs/orgmode/reference/c-abi.org),
   [plane-wave scaffold](docs/orgmode/reference/pwscale.org),
@@ -291,6 +293,7 @@ Read the docs in this order:
   [FIRE relaxation](docs/orgmode/reference/fire.org),
   [L-BFGS ionic step](docs/orgmode/reference/lbfgs.org),
   [BFGS relaxation](docs/orgmode/reference/bfgs.org),
+  [conjugate gradient ionic step](docs/orgmode/reference/cg.org),
   [Python API](docs/orgmode/reference/python.org),
   [GROMACS interface](docs/orgmode/reference/gromacs.org),
   [LAMMPS interface](docs/orgmode/reference/lammps.org),

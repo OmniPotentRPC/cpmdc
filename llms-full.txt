@@ -168,6 +168,10 @@ The C ABI page (file:../reference/c-abi.org) names the BFGS header
 `include/cpmdc_bfgs.h`.
 That page points at the BFGS reference (file:../reference/bfgs.org).
 The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the conjugate gradient
+header `include/cpmdc_cg.h`.
+That page points at the conjugate gradient reference (file:../reference/cg.org).
+The function tables are not on that page.
 `docs-examples` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 `include/`, and lists the rest in `tests/test_docs_examples.py`: blocks that
@@ -361,6 +365,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_fire.h`, `src/cpmdc_fire.c` | `libcpmdc_fire`, the opt-in FIRE relaxation |
 | `include/cpmdc_lbfgs.h`, `src/cpmdc_lbfgs.c` | `libcpmdc_lbfgs`, the opt-in L-BFGS ionic step |
 | `include/cpmdc_bfgs.h`, `src/cpmdc_bfgs.c` | `libcpmdc_bfgs`, the opt-in BFGS relaxation |
+| `include/cpmdc_cg.h`, `src/cpmdc_cg.c` | `libcpmdc_cg`, the opt-in conjugate gradient step |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -2903,6 +2908,69 @@ if (cpmdc_bfgs_step(1, x, force, hessian, x_prev, force_prev, &ready,
 The displacement limit is 0.2, the ASE default `maxstep`.
 
 
+## File: docs/orgmode/howto/cg.org
+
+Use the conjugate gradient step when a host wants an ionic search direction and
+wants the session itself left unchanged.
+The direction is Polak-Ribiere+.
+The limited-memory step stays in
+`libcpmdc_lbfgs`, and the full-matrix step stays in `libcpmdc_bfgs`.
+This call does not use either archive.
+`libcpmdc` does not call the step.
+The host evaluates forces and calls `cpmdc_cg_step`.
+The conjugate gradient reference (file:../reference/cg.org) states the
+update, the units, and where other minimizers differ.
+SciPy 1.11.4 `_minimize_cg` sets
+`beta_k` to `max(0, yk dot gfkp1 / deltak)`, with `yk` the gradient change, `gfkp1` the new gradient, and `deltak` the old gradient dotted with itself, and sets the next direction to `-gfkp1 + beta_k * pk`.
+ASE 3.30.0 `SciPyFminCG` calls `fmin_cg`, and SciPy 1.11.4 `fmin_cg` calls
+`_minimize_cg`.
+LAMMPS `src/min_cg.cpp`, read on 2026-11-30, sets `beta` to
+`max(0, (dotall[0] - dotall[1]) / gg)`, may then set `beta` to zero on a fixed
+iteration count, and forms the direction as the force plus `beta` times the old
+direction.
+That file can then replace the direction when it is not downhill.
+
+Pass arrays in xyz order.
+`alpha` is a curvature, energy over length squared.
+`max_step` is a length, the same unit as the positions.
+The force is the Cartesian force, energy over length, and it points toward
+decreasing energy.
+The uncapped displacement divides the search direction by `alpha`.
+This call takes the caller's `alpha` and `max_step`.
+
+# Link the library
+The default build installs three files for this step.
+
+| File | Installed as |
+|------+--------------|
+| `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` |
+| `cpmdc_cg.h` | `include/cpmdc/cpmdc_cg.h` |
+| `cpmdc-cg.pc` | `lib/pkgconfig/cpmdc-cg.pc` |
+
+`pkg-config --cflags --libs cpmdc-cg` is the compile and link line.
+That line names the math library `m` when the compiler is not MSVC.
+The same install exports the CMake imported target `cpmdc::cg`.
+That target is the static archive, and its link interface names `m` on the same
+compilers.
+The archive is not linked into `libcpmdc.so`.
+
+#include <cpmdc_cg.h>
+
+double x[3] = {1.0, -0.5, 0.25};
+double force[3] = {-2.0, 1.0, -0.5};
+double direction[3];
+double force_prev[3];
+int ready = 0;
+if (cpmdc_cg_step(1, x, force, direction, force_prev, &ready,
+                  2.0, 10.0) != 0) {
+  return;
+}
+
+`ready` starts at 0, so the first call sets the direction from the force.
+The curvature is 2, so that force reaches the origin of this harmonic example
+before the displacement limit.
+
+
 ## File: docs/orgmode/howto/check-forces.org
 
 # Goal
@@ -4216,7 +4284,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -4232,8 +4300,10 @@ The tests use it to check the ABI without a working evaluator.
 | `cpmdc_lbfgs.h` | `include/cpmdc/cpmdc_lbfgs.h` | declarations for that step |
 | `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` | BFGS relaxation; a session does not call it |
 | `cpmdc_bfgs.h` | `include/cpmdc/cpmdc_bfgs.h` | declarations for that step |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc` | compiler and linker flags |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, and `cpmdc::bfgs`; the version file accepts any release with the same major version |
+| `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` | conjugate gradient step; a session does not call it |
+| `cpmdc_cg.h` | `include/cpmdc/cpmdc_cg.h` | declarations for that step |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc` | compiler and linker flags |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, and `cpmdc::cg`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
 are listed with the options that build them in the build reference (file:../reference/build-options.org).
@@ -4359,9 +4429,9 @@ build tree or at the prefix path used for that install, so the tree can be moved
 and `libcpmdc_gromacs` still opens `libcpmdc`.
 
 The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
-`cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, and `libcp2k.pc` files
-derive `prefix` and `includedir` from `${pcfiledir}`, using the relative path
-from the pkg-config directory to those locations.
+`cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, and
+`libcp2k.pc` files derive `prefix` and `includedir` from `${pcfiledir}`, using
+the relative path from the pkg-config directory to those locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6776,6 +6846,9 @@ composition requires a new session.
    * - Relax ions with BFGS
      - Link ``libcpmdc_bfgs``; a session evaluation does not call it
      - :doc:`Relax ions with BFGS <howto/bfgs>`
+   * - Step ions with conjugate gradient
+     - Link ``libcpmdc_cg``; a session evaluation does not call it
+     - :doc:`Step ions with conjugate gradient <howto/cg>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -6845,6 +6918,9 @@ A session does not call it.
 The BFGS reference (file:reference/bfgs.org) is the opt-in full-matrix ionic
 step.
 A session does not call it.
+The conjugate gradient reference (file:reference/cg.org) is the opt-in
+Polak-Ribiere+ ionic step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
 .. toctree::
@@ -6884,6 +6960,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/fire
    howto/lbfgs
    howto/bfgs
+   howto/cg
    howto/troubleshooting
 
 .. toctree::
@@ -6900,6 +6977,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/fire
    reference/lbfgs
    reference/bfgs
+   reference/cg
    reference/python
    reference/gromacs
    reference/lammps
@@ -7141,7 +7219,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
@@ -7153,9 +7231,10 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_fire.a` | `lib/libcpmdc_fire.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_lbfgs.a` | `lib/libcpmdc_lbfgs.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` | always; not linked into `libcpmdc` |
+| `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc` | always |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, and `cpmdc::bfgs` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc` | always |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, and `cpmdc::cg` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | `libcpmdc_gromacs` | `lib/libcpmdc_gromacs.so`, `include/cpmdc/gromacs/libcp2k.h`, `lib/cpmdc/gromacs/pkgconfig/libcp2k.pc` | `with_gromacs_shim` is not disabled and `with_python` is off |
@@ -7198,6 +7277,7 @@ These suites group the tests of the default build by layer.
 | `fire` | `fire-ions`, the opt-in FIRE relaxation |
 | `lbfgs` | `lbfgs-ions`, the opt-in L-BFGS ionic step |
 | `bfgs` | `bfgs-ions`, the opt-in BFGS relaxation |
+| `cg` | `cg-ions`, the opt-in conjugate gradient ionic step |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -7217,7 +7297,8 @@ The default build also compiles
 `libcpmdc_damp.a` and the `damp` suite, `libcpmdc_rattle.a` and the `rattle`
 suite, `libcpmdc_gle.a` and the `gle` suite, `libcpmdc_langevin` and the
 `langevin` suite, `libcpmdc_fire.a` and the `fire` suite, `libcpmdc_lbfgs.a` and
-the `lbfgs` suite, and `libcpmdc_bfgs.a` and the `bfgs` suite.
+the `lbfgs` suite, `libcpmdc_bfgs.a` and the `bfgs` suite, and `libcpmdc_cg.a`
+and the `cg` suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
@@ -7299,6 +7380,8 @@ this ABI; its contract is in the FIRE reference (file:fire.org).
 this ABI; its contract is in the L-BFGS reference (file:lbfgs.org).
 `include/cpmdc_bfgs.h` declares the opt-in BFGS relaxation, which is not part of
 this ABI; its contract is in the BFGS reference (file:bfgs.org).
+`include/cpmdc_cg.h` declares the opt-in conjugate gradient step, which is not
+part of this ABI; its contract is in the conjugate gradient reference (file:cg.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -8157,6 +8240,116 @@ The `cpmdc-restart` command exposes `info`, `positions`, `velocities`,
 `patch-positions`, and `patch-velocities`, with `--angstrom` for Angstrom input
 and output (Angstrom per atomic unit of time for velocities), and, in a
 `-Dwith_readcon=true` build, `export-con` and `import-con`.
+
+
+## File: docs/orgmode/reference/cg.org
+
+The conjugate gradient step is declared in
+`include/cpmdc_cg.h` and implemented in `src/cpmdc_cg.c`.
+It is a separate static library, `libcpmdc_cg`, installed as `lib/libcpmdc_cg.a`
+with `cpmdc-cg.pc`.
+The CMake package exports that archive as `cpmdc::cg`.
+It is not part of the C ABI of `libcpmdc` (see the C ABI reference (file:c-abi.org)).
+A session evaluation does not call it, and `libcpmdc` does not export its
+symbol.
+The limited-memory step stays in `libcpmdc_lbfgs`.
+The full-matrix step stays in `libcpmdc_bfgs`.
+The how-to (file:../howto/cg.org) shows when a host calls it.
+The function has C linkage, and the header compiles as C and as C++.
+It does not write `cpmdc_last_error()`.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+# Source of the update
+The direction is the Polak-Ribiere+ update.
+The gradient is the negative of the Cartesian force.
+On the first call, `ready` is 0 and the search direction is the force.
+A later call forms the quotient of (force minus the previous force) dotted with
+the force, over the previous force dotted with itself.
+SciPy `1.11.4` `_minimize_cg` writes that quotient as
+`max(0, yk dot gfkp1 / deltak)`, with `yk` the gradient change and `gfkp1` the
+new gradient.
+The installed `polak_ribiere_powell_step` then sets the next direction to the
+negative gradient plus that factor times the old direction.
+This call uses the same quotient and the same direction.
+A negative quotient is replaced by zero.
+A zero denominator restarts, and the direction becomes the force.
+The uncapped displacement divides the new direction by `alpha`.
+When the largest per-atom Euclidean length is greater than or equal to
+`max_step`, the whole displacement is scaled so that length becomes `max_step`.
+The stored direction stays the uncapped search direction.
+ASE `3.30.0` `SciPyFminCG` calls `scipy.optimize.fmin_cg` and does not export a
+`ConjugateGradient` class from `ase.optimize`.
+That `fmin_cg` path line-searches.
+This call does not.
+The library does not compute the force.
+
+# Units
+The caller picks one consistent system.
+`x` and `max_step` share a length.
+`force` and `force_prev` are energy over length, the Cartesian force
+`F = -dE/dx`.
+`direction` has those force units.
+`alpha` is energy over length squared, so dividing the direction by `alpha`
+yields a length.
+ASE's SciPy optimizer signature defaults `alpha` to 70.0 and stores it as `H0`.
+This call does not apply that default.
+`ready` is 0 or 1.
+`n` counts atoms.
+
+# Calls
+| Call | Effect |
+|------+--------|
+| `int cpmdc_cg_step(int n, double *x, const double *force, double *direction, double *force_prev, int *ready, double alpha, double max_step)` | Take one Polak-Ribiere+ step. `n` is the atom count. `x`, `force`, `direction`, and `force_prev` have `3n` entries in xyz order. `ready` 0 sets `direction` to `force` and does not read `direction` or `force_prev`. `ready` 1 forms the quotient of (`force` minus `force_prev`) dotted with `force` over `force_prev` dotted with itself. A zero denominator restarts from `force`. A negative quotient is replaced by zero. A positive quotient scales the stored direction, and the new direction is `force` plus that product. The uncapped displacement divides the new direction by `alpha`. When the largest per-atom Euclidean norm of that displacement is greater than or equal to `max_step`, the whole displacement is scaled so that norm equals `max_step`. `x` gains the displacement. `direction` then stores the uncapped search direction, `force_prev` stores the force from this call, and `ready` becomes 1. `x` must not overlap `force`, `direction`, or `force_prev`. `force` must not overlap `direction` or `force_prev`. `direction` must not overlap `force_prev`. `ready` must not overlap those buffers. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, the buffers overlap, a position or a force is not finite, `ready` is 1 and a direction entry or a previous force is not finite, `alpha` or `max_step` is not positive or is not finite, `ready` is not 0 or 1, a dot product or a quotient is not finite, or a result is not finite. A failure writes nothing. |
+
+# Ranges
+`alpha` and `max_step` must be positive and finite.
+`ready` must be 0 or 1.
+`n` must be at least 1 and at most `INT_MAX / 3`.
+Every position and force must be finite.
+When `ready` is 1, every direction entry and every previous force must be
+finite.
+
+# What this step does not copy
+ASE `3.30.0` lists `MDMin`, `FIRE`, `FIRE2`, `LBFGS`, `LBFGSLineSearch`,
+`BFGSLineSearch`, `BFGS`, `GoodOldQuasiNewton`, `QuasiNewton`, `GPMin`, `RFO`,
+`CellAwareBFGS`, `ODE12r`, and `RestartError` in `ase.optimize.__all__`.
+`ConjugateGradient` is absent there.
+`SciPyFminCG` is the Polak-Ribiere algorithm and calls `fmin_cg`.
+The line search inside `fmin_cg` is not this call.
+The LAMMPS `min_style` page, fetched on 2026-11-29, says style `cg` is the
+Polak-Ribiere conjugate gradient.
+Its default block is `min_style cg`.
+That minimizer line-searches.
+This call does not.
+The i-PI `CGOptimizer` class, fetched on 2026-11-29, is Polak-Ribiere.
+It normalizes the direction and calls a Brent line search.
+This call keeps the unnormalized direction and does not line-search.
+The CP2K trunk `MOTION/GEO_OPT` page, fetched on 2026-11-29, defaults
+`OPTIMIZER` to `BFGS`.
+The values are `BFGS`, `LBFGS`, `CG`, `FIRE`, and `FIRE2`.
+That page describes `CG` as conjugate gradients with a line search.
+This call is the direction update without that line search.
+The Quantum ESPRESSO INPUT_CP page, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
+`cg` on that page minimizes the ions by conjugate gradient.
+A search of that page for bfgs has count 0.
+A search of that page for langevin has count 0.
+The GROMACS energy minimization page, fetched on 2026-11-29, says conjugate
+gradient is slower than steepest descent early and more efficient near the
+minimum.
+It gives the steepest-descent displacement and says the conjugate gradient
+parameters match that method.
+It does not print a Polak-Ribiere quotient.
+Rohit Goswami, AIP Advances 15, 085210 (2025), doi:10.1063/5.0283639 (https://doi.org/10.1063/5.0283639), arXiv:2505.13621 (https://arxiv.org/abs/2505.13621),
+compares conjugate gradient with L-BFGS as dimer rotation optimizers on 500
+molecular systems.
+The abstract says CG offers higher overall robustness than L-BFGS in that set.
+The comparison is the dimer rotator, not this ionic step.
+The CPMD deck can render conjugate-gradient lines for the wavefunction
+optimiser.
+Rendering those lines does not call `libcpmdc_cg`.
 
 
 ## File: docs/orgmode/reference/contracts.org
@@ -13074,6 +13267,10 @@ become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
 - Cap'n Proto :: The serialization format of every message `cpmdc` reads or
                  writes.
                  `capnp encode` turns a text message into the binary form.
+- CG :: Conjugate gradient.
+        The opt-in step in `libcpmdc_cg` takes one Polak-Ribiere+ direction from
+        the Cartesian force.
+        A session does not call it.
 - Cold call :: An evaluation that runs CPMD's full setup and starts the SCF
                without stored orbitals: the first call of the process, or a call
                that changes the functional, deck, cutoff, charge, multiplicity,

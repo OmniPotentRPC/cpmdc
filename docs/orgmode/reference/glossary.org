@@ -21,6 +21,10 @@
 - Cap'n Proto :: The serialization format of every message ~cpmdc~ reads or
                  writes.
                  ~capnp encode~ turns a text message into the binary form.
+- CG :: Conjugate gradient.
+        The opt-in step in ~libcpmdc_cg~ takes one Polak-Ribiere+ direction from
+        the Cartesian force.
+        A session does not call it.
 - Cold call :: An evaluation that runs CPMD's full setup and starts the SCF
                without stored orbitals: the first call of the process, or a call
                that changes the functional, deck, cutoff, charge, multiplicity,

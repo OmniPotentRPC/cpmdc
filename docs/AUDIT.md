@@ -661,3 +661,52 @@ The comparison is not this ionic step.
 `docs/orgmode/howto/bfgs.org` says when to call the step, and `docs/orgmode/reference/bfgs.org`
 states the contract.
 Status: built.
+
+## Ionic conjugate gradient
+
+The ranked method sections above are built, including the full-matrix BFGS step.
+This change does not repeat NPT water, XL-BOMD, or cell rescaling.
+Open pull requests on develop are the NPT water benchmark and XL-BOMD.
+Neither is this step.
+ASE 3.30.0 `ase.optimize.__all__` lists `MDMin`, `FIRE`, `FIRE2`, `LBFGS`,
+`LBFGSLineSearch`, `BFGSLineSearch`, `BFGS`, `GoodOldQuasiNewton`,
+`QuasiNewton`, `GPMin`, `RFO`, `CellAwareBFGS`, `ODE12r`, and `RestartError`.
+`ConjugateGradient` is absent.
+`SciPyFminCG` documents a Polak-Ribiere algorithm and calls
+`scipy.optimize.fmin_cg`.
+`pixi.lock` records SciPy 1.18.0 and 1.18.1.
+The default pixi environment on linux-64 installs SciPy 1.18.1 for Python 3.14.
+Printing `scipy.__version__` from that environment produced 1.18.1.
+SciPy 1.11.4
+`scipy/optimize/_optimize.py` and the installed 1.18.1 copy of that file both set `deltak` to `gfk` dotted with itself, `yk` to `gfkp1 - gfk`, `beta_k`
+to `max(0, yk dot gfkp1 / deltak)`, and the next direction to
+`-gfkp1 + beta_k * pk`.
+That `fmin_cg` path line-searches.
+The ASE SciPy optimizer signature defaults `alpha` to 70.0 and stores it as
+`H0`.
+The LAMMPS
+`min_style` page, fetched on 2026-11-29, says style `cg` is the Polak-Ribiere conjugate gradient, and the default block is `min_style cg`.
+The i-PI `CGOptimizer`, fetched on 2026-11-29, is Polak-Ribiere and then calls a
+Brent line search.
+The CP2K trunk `MOTION/GEO_OPT` page, fetched on 2026-11-29, defaults
+`OPTIMIZER` to `BFGS`.
+The values are `BFGS`, `LBFGS`, `CG`, `FIRE`, and `FIRE2`.
+`CG` there is conjugate gradients with a line search.
+The Quantum ESPRESSO INPUT_CP page, fetched on 2026-11-29, lists `ion_dynamics`
+as `none`, `sd`, `cg`, `damp`, and `verlet`.
+A search of that page for bfgs has count 0.
+A search of that page for langevin has count 0.
+The GROMACS energy minimization page, fetched on 2026-11-29, says conjugate
+gradient is slower than steepest descent early and more efficient near the
+minimum, and that its parameters match steepest descent.
+It does not print a Polak-Ribiere quotient.
+Rohit Goswami, AIP Advances 15, 085210 (2025), doi:10.1063/5.0283639,
+arXiv:2505.13621, compares conjugate gradient with L-BFGS for dimer rotation on
+500 molecular systems.
+The abstract says CG offers higher overall robustness than L-BFGS in that set.
+The comparison is the dimer rotator, not this ionic step.
+`libcpmdc_cg` takes one Polak-Ribiere+ step when the host calls it.
+A session does not call it, so a default energy and force are unchanged.
+`docs/orgmode/howto/cg.org` says when to call the step, and `docs/orgmode/reference/cg.org`
+states the contract.
+Status: built.

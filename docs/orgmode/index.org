@@ -124,6 +124,9 @@ composition requires a new session.
    * - Relax ions with BFGS
      - Link ``libcpmdc_bfgs``; a session evaluation does not call it
      - :doc:`Relax ions with BFGS <howto/bfgs>`
+   * - Step ions with conjugate gradient
+     - Link ``libcpmdc_cg``; a session evaluation does not call it
+     - :doc:`Step ions with conjugate gradient <howto/cg>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -196,6 +199,9 @@ A session does not call it.
 [[file:reference/bfgs.org][The BFGS reference]] is the opt-in full-matrix ionic
 step.
 A session does not call it.
+[[file:reference/cg.org][The conjugate gradient reference]] is the opt-in
+Polak-Ribiere+ ionic step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
 
 #+begin_export rst
@@ -236,6 +242,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/fire
    howto/lbfgs
    howto/bfgs
+   howto/cg
    howto/troubleshooting
 
 .. toctree::
@@ -252,6 +259,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/fire
    reference/lbfgs
    reference/bfgs
+   reference/cg
    reference/python
    reference/gromacs
    reference/lammps

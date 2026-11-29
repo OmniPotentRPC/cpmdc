@@ -1,0 +1,64 @@
+#+TITLE: Step ions with conjugate gradient
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+Use the conjugate gradient step when a host wants an ionic search direction and
+wants the session itself left unchanged.
+The direction is Polak-Ribiere+.
+The limited-memory step stays in
+~libcpmdc_lbfgs~, and the full-matrix step stays in ~libcpmdc_bfgs~.
+This call does not use either archive.
+~libcpmdc~ does not call the step.
+The host evaluates forces and calls ~cpmdc_cg_step~.
+The [[file:../reference/cg.org][conjugate gradient reference]] states the
+update, the units, and where other minimizers differ.
+SciPy 1.11.4 ~_minimize_cg~ sets
+~beta_k~ to ~max(0, yk dot gfkp1 / deltak)~, with ~yk~ the gradient change, ~gfkp1~ the new gradient, and ~deltak~ the old gradient dotted with itself, and sets the next direction to ~-gfkp1 + beta_k * pk~.
+ASE 3.30.0 ~SciPyFminCG~ calls ~fmin_cg~, and SciPy 1.11.4 ~fmin_cg~ calls
+~_minimize_cg~.
+LAMMPS ~src/min_cg.cpp~, read on 2026-11-30, sets ~beta~ to
+~max(0, (dotall[0] - dotall[1]) / gg)~, may then set ~beta~ to zero on a fixed
+iteration count, and forms the direction as the force plus ~beta~ times the old
+direction.
+That file can then replace the direction when it is not downhill.
+
+Pass arrays in xyz order.
+~alpha~ is a curvature, energy over length squared.
+~max_step~ is a length, the same unit as the positions.
+The force is the Cartesian force, energy over length, and it points toward
+decreasing energy.
+The uncapped displacement divides the search direction by ~alpha~.
+This call takes the caller's ~alpha~ and ~max_step~.
+
+* Link the library
+The default build installs three files for this step.
+
+| File | Installed as |
+|------+--------------|
+| ~libcpmdc_cg.a~ | ~lib/libcpmdc_cg.a~ |
+| ~cpmdc_cg.h~ | ~include/cpmdc/cpmdc_cg.h~ |
+| ~cpmdc-cg.pc~ | ~lib/pkgconfig/cpmdc-cg.pc~ |
+
+~pkg-config --cflags --libs cpmdc-cg~ is the compile and link line.
+That line names the math library ~m~ when the compiler is not MSVC.
+The same install exports the CMake imported target ~cpmdc::cg~.
+That target is the static archive, and its link interface names ~m~ on the same
+compilers.
+The archive is not linked into ~libcpmdc.so~.
+
+#+begin_src c
+#include <cpmdc_cg.h>
+
+double x[3] = {1.0, -0.5, 0.25};
+double force[3] = {-2.0, 1.0, -0.5};
+double direction[3];
+double force_prev[3];
+int ready = 0;
+if (cpmdc_cg_step(1, x, force, direction, force_prev, &ready,
+                  2.0, 10.0) != 0) {
+  return;
+}
+#+end_src
+
+~ready~ starts at 0, so the first call sets the direction from the force.
+The curvature is 2, so that force reaches the origin of this harmonic example
+before the displacement limit.

@@ -54,6 +54,7 @@ SKIPPED_HEADERS = {
     "cpmdc_fire.h",
     "cpmdc_lbfgs.h",
     "cpmdc_bfgs.h",
+    "cpmdc_cg.h",
 }
 
 C_FUNCTION_ROWS = (

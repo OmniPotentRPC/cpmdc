@@ -23,7 +23,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | ~libcpmdc.so~ | ~lib/libcpmdc.so.MAJOR~, or an unversioned ~lib/libcpmdc.so~ when ~with_python~ is on | the C ABI from ~include/cpmdc.h~ |
-| public headers | ~include/cpmdc/cpmdc.h~, ~cpmdc_features.h~, ~cpmdc_export.h~, ~cpmdc_restart.h~, ~cpmdc_damp.h~, ~cpmdc_rattle.h~, ~cpmdc_gle.h~, ~cpmdc_fire.h~, ~cpmdc_lbfgs.h~, ~cpmdc_bfgs.h~ | declarations for hosts |
+| public headers | ~include/cpmdc/cpmdc.h~, ~cpmdc_features.h~, ~cpmdc_export.h~, ~cpmdc_restart.h~, ~cpmdc_damp.h~, ~cpmdc_rattle.h~, ~cpmdc_gle.h~, ~cpmdc_fire.h~, ~cpmdc_lbfgs.h~, ~cpmdc_bfgs.h~, ~cpmdc_cg.h~ | declarations for hosts |
 | ~libcpmdc_restart.a~ | ~lib/libcpmdc_restart.a~ | reader and writer for CPMD ~RESTART~ files |
 | ~libcpmdc_csvr~ | ~lib/libcpmdc_csvr.so.0~ and ~lib/libcpmdc_csvr.a~ for ~default_library=shared~ and for ~default_library=static~. A ~with_python~ build installs ~lib/libcpmdc_csvr.a~ and an unversioned ~lib/libcpmdc_csvr.so~ | canonical sampling thermostat, not called by a session |
 | ~cpmdc_csvr.h~ | ~include/cpmdc/cpmdc_csvr.h~ | declarations for that thermostat |
@@ -39,8 +39,10 @@ The tests use it to check the ABI without a working evaluator.
 | ~cpmdc_lbfgs.h~ | ~include/cpmdc/cpmdc_lbfgs.h~ | declarations for that step |
 | ~libcpmdc_bfgs.a~ | ~lib/libcpmdc_bfgs.a~ | BFGS relaxation; a session does not call it |
 | ~cpmdc_bfgs.h~ | ~include/cpmdc/cpmdc_bfgs.h~ | declarations for that step |
-| pkg-config files | ~cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~, ~cpmdc-fire.pc~, ~cpmdc-lbfgs.pc~, ~cpmdc-bfgs.pc~ | compiler and linker flags |
-| CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~ | imported targets ~cpmdc::cpmdc~, ~cpmdc::fire~, ~cpmdc::lbfgs~, and ~cpmdc::bfgs~; the version file accepts any release with the same major version |
+| ~libcpmdc_cg.a~ | ~lib/libcpmdc_cg.a~ | conjugate gradient step; a session does not call it |
+| ~cpmdc_cg.h~ | ~include/cpmdc/cpmdc_cg.h~ | declarations for that step |
+| pkg-config files | ~cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~, ~cpmdc-fire.pc~, ~cpmdc-lbfgs.pc~, ~cpmdc-bfgs.pc~, ~cpmdc-cg.pc~ | compiler and linker flags |
+| CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~ | imported targets ~cpmdc::cpmdc~, ~cpmdc::fire~, ~cpmdc::lbfgs~, ~cpmdc::bfgs~, and ~cpmdc::cg~; the version file accepts any release with the same major version |
 
 The optional tools (~cpmdc-ipi-c~, the LAMMPS plugin, and ~libcpmdc_gromacs~)
 are listed with the options that build them in the [[file:../reference/build-options.org][build reference]].
@@ -178,9 +180,9 @@ build tree or at the prefix path used for that install, so the tree can be moved
 and ~libcpmdc_gromacs~ still opens ~libcpmdc~.
 
 The installed ~cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-gle.pc~,
-~cpmdc-fire.pc~, ~cpmdc-lbfgs.pc~, ~cpmdc-bfgs.pc~, and ~libcp2k.pc~ files
-derive ~prefix~ and ~includedir~ from ~${pcfiledir}~, using the relative path
-from the pkg-config directory to those locations.
+~cpmdc-fire.pc~, ~cpmdc-lbfgs.pc~, ~cpmdc-bfgs.pc~, ~cpmdc-cg.pc~, and
+~libcp2k.pc~ files derive ~prefix~ and ~includedir~ from ~${pcfiledir}~, using
+the relative path from the pkg-config directory to those locations.
 ~-Dlibdir=.~, a nested ~libdir~, a ~libdir~ that contains ~..~, and an absolute
 ~includedir~ under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
