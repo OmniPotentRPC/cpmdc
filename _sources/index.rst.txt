@@ -115,6 +115,12 @@ Start Here
    * - Step fictitious electronic coefficients with damping
      - Link ``libcpmdc_damp``; a session evaluation does not call it
      - :doc:`Damped electronic dynamics <howto/damp>`
+   * - Constrain distances between atoms
+     - Link ``libcpmdc_rattle``; a session evaluation does not call it
+     - :doc:`Constrain distances with RATTLE <howto/rattle>`
+   * - Thermostat momenta with colored noise
+     - Link ``libcpmdc_gle``; a session evaluation does not call it
+     - :doc:`Generalized Langevin propagator <howto/gle>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -171,10 +177,17 @@ Reference at a glance
 its contract, :doc:`the plane-wave scaffold reference <reference/pwscale>`
 does the same for the opt-in scaffold,
 :doc:`the damped electronic dynamics reference <reference/damp>`
-does the same for that opt-in step, and :doc:`CPMD option mapping <reference/cpmd-options>`
+does the same for that opt-in step,
+:doc:`the generalized Langevin propagator reference <reference/gle>`
+does the same for that opt-in propagator, and :doc:`CPMD option mapping <reference/cpmd-options>`
 says which ``CPMDParams`` field or feature ID carries each line of the CPMD
 manual.
 :doc:`The CSVR reference <reference/csvr>` is the opt-in ionic thermostat.
+:doc:`The RATTLE reference <reference/rattle>`
+is the opt-in distance constraint.
+A session does not call it.
+:doc:`The Langevin reference <reference/langevin>` is the opt-in ionic
+Langevin step, not the generalized Langevin propagator.
 A session does not call it.
 An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
 
@@ -205,10 +218,13 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    howto/wavefunction-optimiser
    howto/extrapolate-orbitals
    howto/damp
+   howto/rattle
+   howto/gle
    howto/debug-deck
    howto/check-forces
    howto/pwscale-ranks
    howto/csvr
+   howto/langevin
    howto/troubleshooting
 
 .. toctree::
@@ -219,6 +235,9 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    reference/pwscale
    reference/csvr
    reference/damp
+   reference/rattle
+   reference/gle
+   reference/langevin
    reference/python
    reference/gromacs
    reference/lammps

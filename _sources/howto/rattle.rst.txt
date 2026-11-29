@@ -1,0 +1,87 @@
+===============================
+Constrain distances with RATTLE
+===============================
+
+
+
+Goal
+----
+
+Hold selected pairs of atoms at fixed distances while the host integrates the
+ions with velocity Verlet.
+Use it for any list of pairs.
+A session evaluation does not call the step.
+Default energies and forces stay the ones that evaluation already returns.
+The engine applies a ``DIST`` line only when CPMD itself advances the ions.
+A host that moves the ions between force calls has to apply the constraint.
+
+Link the library
+----------------
+
+The default build installs three files for this step.
+
+.. table::
+
+    +-----------------------+-----------------------------------+
+    | File                  | Installed as                      |
+    +=======================+===================================+
+    | ``libcpmdc_rattle.a`` | ``lib/libcpmdc_rattle.a``         |
+    +-----------------------+-----------------------------------+
+    | ``cpmdc_rattle.h``    | ``include/cpmdc/cpmdc_rattle.h``  |
+    +-----------------------+-----------------------------------+
+    | ``cpmdc-rattle.pc``   | ``lib/pkgconfig/cpmdc-rattle.pc`` |
+    +-----------------------+-----------------------------------+
+
+``pkg-config --cflags --libs cpmdc-rattle`` is the compile and link line.
+The archive is not linked into ``libcpmdc.so``.
+The ``&CPMD`` keyword ``RATTLE`` is still only rendered deck text, and it sets the
+orthogonalization limit, not these distances.
+The ``&ATOMS`` ``CONSTRAINTS`` ``DIST`` lines are deck text as well.
+This library does not read either of them.
+
+Take one step
+-------------
+
+Keep the positions from the start of the step.
+Advance the velocity by half a step of the force, then advance the positions by
+a full step of that velocity.
+Pass those three arrays to ``cpmdc_rattle_positions``, with the masses, the pairs,
+the target distances, the time step, and the tolerances.
+Evaluate the forces at the returned positions.
+Advance the velocity by the second half step of the new force.
+Pass the constrained positions and that velocity to ``cpmdc_rattle_velocities``
+with the same pairs.
+Indices are 0-based.
+Positions, distances, velocities, masses, and the time step stay in one unit
+system: Angstrom with the position arguments of
+``cpmdc_session_energy_forces``, or Bohr with ``cpmdc_session_calculate_au``.
+The position tolerance is an absolute error on the squared length.
+The velocity tolerance is an absolute error on the separation dotted with the
+relative velocity.
+A list of no bonds returns success and does not touch the arrays.
+A rejected call leaves every buffer it was given unchanged.
+The :doc:`reference <../reference/rattle>` lists every argument.
+
+.. code:: c
+
+    #include <cpmdc_rattle.h>
+    #include <stdint.h>
+
+    int32_t atom_i = 0;
+    int32_t atom_j = 1;
+    double mass[2] = {1.0, 1.0};
+    double x_prev[6] = {0.0, 0.0, 0.0, 1.0, 0.0, 0.0};
+    double x[6] = {0.0, 0.0, 0.0, 1.1, 0.0, 0.0};
+    double v[6] = {0.0, 0.0, 0.0, 0.1, 0.0, 0.0};
+    double distance = 1.0;
+    int iterations = 0;
+    if (cpmdc_rattle_positions(2, mass, x_prev, x, v, &atom_i,
+                               &atom_j, &distance, 1, 1.0, 1.0e-12,
+                               50, &iterations) != 0) {
+      return;
+    }
+
+The fragment uses one length unit for the coordinates and the distance, and the
+same time unit for the time step and the velocity.
+Link the program with ``-lcpmdc_rattle`` and ``-lm``.
+The ``rattle`` suite runs ``rattle-distances``.

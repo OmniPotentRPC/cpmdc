@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Python API - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="GROMACS interface reference" href="gromacs.html" /><link rel="prev" title="Damped electronic dynamics" href="damp.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Python API - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="GROMACS interface reference" href="gromacs.html" /><link rel="prev" title="Langevin step reference" href="langevin.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/reference/python.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -131,10 +131,13 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/damp.html">Step fictitious orbitals with damping</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -143,6 +146,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">CSVR thermostat reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="damp.html">Damped electronic dynamics</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">RATTLE distance constraints</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Generalized Langevin propagator reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
@@ -240,6 +246,7 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#names">Names</a></li>
 <li><a class="reference internal" href="#csvr-thermostat">CSVR thermostat</a></li>
+<li><a class="reference internal" href="#langevin-step">Langevin step</a></li>
 <li><a class="reference internal" href="#errors">Errors</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
@@ -632,6 +639,21 @@ The keywords are <code class="docutils literal notranslate"><span class="pre">te
 shows a call.
 A session does not call this thermostat.</p>
 </section>
+<section id="langevin-step">
+<h2>Langevin step<a class="headerlink" href="#langevin-step" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.advance</span></code> updates positions and velocities and returns the
+velocity noise.
+<code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.complete</span></code> applies the second velocity half.
+<code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.coefficients</span></code> returns the five step coefficients for one mass.
+<code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.HARTREE_PER_KELVIN</span></code> converts one kelvin into Hartree.
+<code class="docutils literal notranslate"><span class="pre">advance</span></code> and <code class="docutils literal notranslate"><span class="pre">coefficients</span></code> take <code class="docutils literal notranslate"><span class="pre">temperature_K</span></code>, <code class="docutils literal notranslate"><span class="pre">friction</span></code>, <code class="docutils literal notranslate"><span class="pre">timestep</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">kB</span></code>.
+<code class="docutils literal notranslate"><span class="pre">complete</span></code> takes <code class="docutils literal notranslate"><span class="pre">timestep</span></code> and <code class="docutils literal notranslate"><span class="pre">friction</span></code> only.
+<a class="reference internal" href="langevin.html"><span class="doc">The Langevin reference</span></a> has the update, and <a class="reference internal" href="../howto/langevin.html"><span class="doc">the Langevin how-to</span></a>
+shows a call.
+This step is not the generalized Langevin propagator in <code class="docutils literal notranslate"><span class="pre">libcpmdc_gle</span></code>.
+A session does not call this step.</p>
+</section>
 <section id="errors">
 <h2>Errors<a class="headerlink" href="#errors" title="Link to this heading">¶</a></h2>
 <div class="table-wrapper docutils container">
@@ -720,10 +742,10 @@ A session does not call this thermostat.</p>
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="damp.html">
+    <a href="langevin.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">Damped electronic dynamics</div></div>
+        <span>Previous</span><div class="title">Langevin step reference</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="gromacs.html">

@@ -131,10 +131,13 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/damp.html">Step fictitious orbitals with damping</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/csvr.html">Thermostat ions with CSVR</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -143,6 +146,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/csvr.html">CSVR thermostat reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/damp.html">Damped electronic dynamics</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/rattle.html">RATTLE distance constraints</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/gle.html">Generalized Langevin propagator reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>
@@ -467,6 +473,14 @@ composition requires a new session.</p>
 <td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_damp</span></code>; a session evaluation does not call it</p></td>
 <td><p><a class="reference internal" href="howto/damp.html"><span class="doc">Damped electronic dynamics</span></a></p></td>
 </tr>
+<tr class="row-even"><td><p>Constrain distances between atoms</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_rattle</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/rattle.html"><span class="doc">Constrain distances with RATTLE</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Thermostat momenta with colored noise</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_gle</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/gle.html"><span class="doc">Generalized Langevin propagator</span></a></p></td>
+</tr>
 <tr class="row-even"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
 <td><p>Capture the generated deck with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> and compare sections</p></td>
 <td><p><a class="reference internal" href="howto/debug-deck.html"><span class="doc">Inspect the rendered CPMD deck</span></a></p></td>
@@ -531,10 +545,17 @@ feature table, sessions, result sizing, and unit conversion.</p>
 its contract, <a class="reference internal" href="reference/pwscale.html"><span class="doc">the plane-wave scaffold reference</span></a>
 does the same for the opt-in scaffold,
 <a class="reference internal" href="reference/damp.html"><span class="doc">the damped electronic dynamics reference</span></a>
-does the same for that opt-in step, and <a class="reference internal" href="reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>
+does the same for that opt-in step,
+<a class="reference internal" href="reference/gle.html"><span class="doc">the generalized Langevin propagator reference</span></a>
+does the same for that opt-in propagator, and <a class="reference internal" href="reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>
 says which <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> field or feature ID carries each line of the CPMD
 manual.
 <a class="reference internal" href="reference/csvr.html"><span class="doc">The CSVR reference</span></a> is the opt-in ionic thermostat.
+<a class="reference internal" href="reference/rattle.html"><span class="doc">The RATTLE reference</span></a>
+is the opt-in distance constraint.
+A session does not call it.
+<a class="reference internal" href="reference/langevin.html"><span class="doc">The Langevin reference</span></a> is the opt-in ionic
+Langevin step, not the generalized Langevin propagator.
 A session does not call it.
 An OpenCPMD archive build links the same C ABI against <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code>.</p>
 <div class="toctree-wrapper compound">
@@ -563,10 +584,13 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/damp.html">Step fictitious orbitals with damping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/csvr.html">Thermostat ions with CSVR</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 </div>
@@ -577,6 +601,9 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="reference/pwscale.html">Plane-wave scaffold reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/csvr.html">CSVR thermostat reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/damp.html">Damped electronic dynamics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/rattle.html">RATTLE distance constraints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/gle.html">Generalized Langevin propagator reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>

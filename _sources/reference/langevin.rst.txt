@@ -1,0 +1,191 @@
+=======================
+Langevin step reference
+=======================
+
+
+The ionic Langevin step is declared in
+``include/cpmdc_langevin.h`` and implemented in ``src/cpmdc_langevin.c``.
+It is a separate library, ``libcpmdc_langevin``, and it is not part of ``libcpmdc``.
+It is not the generalized Langevin propagator in ``libcpmdc_gle``.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The step is the quasi-symplectic propagator that the ASE Langevin integrator
+documents as equation 23 of Vanden-Eijnden and Ciccotti, Chem. Phys. Lett. 429,
+310-316 (2006), `10.1016/j.cplett.2006.07.086 <https://doi.org/10.1016/j.cplett.2006.07.086>`_.
+That ASE note also points at equation 39 for RATTLE constraints.
+This library does not apply constraints.
+The same note discards the other propagator in that paper because it is not
+quasi-symplectic.
+``friction`` is the ASE friction, an inverse time.
+A zero friction coefficient is velocity Verlet: ``c1`` is ``dt/2`` and the noise
+coefficients are zero.
+
+Update
+------
+
+The host supplies positions, velocities, forces, and one mass per atom.
+``dt`` and the reciprocal of ``friction`` share one time unit.
+``kT`` is an energy, Boltzmann's constant times the temperature, in the energy
+unit of the forces.
+``xi`` and ``eta`` are standard normal samples, three per atom, in xyz order.
+With ``sigma = sqrt(2 kT friction / mass)`` for that atom,
+
+::
+
+    c1 = dt/2 - dt^2 friction/8
+    c2 = dt friction/2 - dt^2 friction^2/8
+    c3 = sqrt(dt) sigma/2 - dt^(3/2) friction sigma/8
+    c5 = dt^(3/2) sigma / (2 sqrt(3))
+    c4 = friction/2 c5
+    rnd_vel = c3 xi - c4 eta
+    rnd_pos = c5 eta
+    v <- v + c1 force/mass - c2 v + rnd_vel
+    x <- x + dt v + rnd_pos
+
+The host then evaluates the force at the new positions.
+The second half uses that force and the same ``rnd_vel``:
+
+::
+
+    v <- v + c1 force/mass - c2 v + rnd_vel
+
+The phase-space factor of one component is
+``(1 - dt*friction/2 + (dt*friction)^2/8)^2``.
+The factor equals 1 when ``dt*friction`` is 4.
+It is greater than 1 when ``dt*friction`` is greater than 4.
+The map is unstable or has no normalizable stationary distribution when
+``dt*friction`` is greater than or equal to 4.
+``c1`` and ``c2`` do not depend on the mass or on ``kT``.
+When ``friction`` is zero, or ``kT`` is zero, the noise terms are zero and the
+normal samples are not read.
+The library draws no random numbers and removes no center-of-mass component.
+The host owns that choice.
+Units are the caller's.
+A Hartree host can form ``kT`` from a kelvin temperature with the same conversion
+``cpmdc.langevin.HARTREE_PER_KELVIN`` shares with the CSVR binding.
+
+Calls
+-----
+
+.. table::
+
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | Call                                                                                                                                                                                          | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+    +===============================================================================================================================================================================================+=======================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+    | ``cpmdc_langevin_coefficients(double dt, double kT, double friction, double mass, double *c1, double *c2, double *c3, double *c4, double *c5)``                                               | Write the five coefficients for one mass. Returns 0, or -1 when a pointer is NULL, a value is not finite, ``dt`` or ``kT`` or ``friction`` is negative, ``mass`` is not positive, or a result is not finite. A finite ``dt`` whose square overflows is a non-finite result when ``friction`` is zero. A failure writes nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``cpmdc_langevin_advance(int n, double dt, double kT, double friction, const double *mass, const double *force, double *x, double *v, const double *xi, const double *eta, double *rnd_vel)`` | Update ``v``, then ``x``, and write ``rnd_vel``. ``mass`` has ``n`` entries. The other arrays have ``3n`` entries in xyz order. Position noise is added to ``x`` and is not stored apart from ``x``. The written buffers are ``x``, ``v``, and ``rnd_vel``. ``x`` must not overlap ``v``, ``rnd_vel``, ``force``, ``mass``, ``xi``, or ``eta``. ``v`` must not overlap ``rnd_vel``, ``force``, ``mass``, ``xi``, or ``eta``. ``rnd_vel`` must not overlap ``force``, ``mass``, ``xi``, or ``eta``. ``xi`` and ``eta`` are those buffers only when the call reads them. A NULL sample pointer is not a buffer. A non-finite ``xi`` or ``eta`` the call does not read is accepted. Returns 0, or -1 when ``n`` is below 1, ``n`` is greater than ``INT_MAX / 3``, a required pointer is NULL, a sample is required and missing, a value the call reads is not finite, ``dt`` or ``kT`` or ``friction`` is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When ``force``, ``mass``, the sample buffers, and ``rnd_vel`` do not overlap ``x``, ``v``, or ``rnd_vel``, a failure writes nothing. |
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``cpmdc_langevin_complete(int n, double dt, double friction, const double *mass, const double *force, double *v, const double *rnd_vel)``                                                     | Add the second velocity half. ``rnd_vel`` is the buffer ``cpmdc_langevin_advance`` wrote. When ``friction`` is zero that buffer is not read. A non-finite ``rnd_vel`` the call does not read is accepted, and the velocity Verlet step is written. An ``rnd_vel`` that overlaps ``v`` or ``force`` returns -1 and leaves ``v`` unchanged. The written buffer is ``v``. ``v`` must not overlap ``force``, ``mass``, or ``rnd_vel``. ``force`` must not overlap ``rnd_vel``. Returns 0, or -1 when ``n`` is below 1, ``n`` is greater than ``INT_MAX / 3``, a required pointer is NULL, a noise buffer is required and missing, a value the call reads is not finite, ``dt`` or ``friction`` is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When ``force``, ``mass``, and ``rnd_vel`` do not overlap ``v``, a failure writes nothing.                                                                                                                                                                                                                                                      |
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+The three functions have C linkage.
+The header compiles as C and as C++.
+None of them writes ``cpmdc_last_error()``.
+The return code is the whole report.
+Link ``libcpmdc_langevin`` and ``libm``.
+The installed header is ``include/cpmdc/cpmdc_langevin.h``.
+Outside a
+``with_python`` build the shared library records SONAME ``libcpmdc_langevin.so.0``.
+A ``with_python`` build leaves it unversioned, as it does for ``libcpmdc``.
+
+Python
+------
+
+``cpmdc.langevin.coefficients``, ``cpmdc.langevin.advance``, and
+``cpmdc.langevin.complete`` call this library.
+``temperature_K`` and ``friction`` are the ASE keyword names.
+``timestep`` uses the same time unit as ``1/friction``.
+``kB`` converts one kelvin into the energy unit.
+Positions, velocities, forces, and the normal samples are float64 arrays of
+shape ``(n, 3)``.
+Masses are a float64 array of shape ``(n,)``.
+``advance`` updates positions and velocities in place and returns ``rnd_vel``.
+``complete`` updates velocities in place.
+An array must be C contiguous.
+A positions or velocities array must be writable.
+The binding does not copy the caller's arrays, so a non-contiguous array,
+including Fortran order, and a read-only output array are rejected.
+``advance`` rejects an overlap between a written array and another array the call
+reads.
+The written arrays are positions, velocities, and the velocity noise it returns.
+Positions must not overlap velocities.
+Forces and masses must not overlap positions or velocities.
+When the samples are read, ``xi`` and ``eta`` must not overlap positions or
+velocities.
+A sample the call does not read may overlap positions or velocities.
+The returned noise is a new array.
+The C call also rejects that noise overlapping positions, velocities, the force,
+the masses, or a sample it reads.
+``complete`` rejects a force or a mass array that overlaps velocities.
+Whenever ``rnd_vel`` is supplied, including when ``friction`` is zero, the binding
+checks that array before it writes.
+A list raises ``TypeError``.
+A non-finite value raises ``ValueError``.
+The C call does not apply that finite check to a ``rnd_vel`` it does not read.
+When ``friction`` is zero, a non-overlapping buffer that is not finite is accepted
+and the velocity Verlet step is written.
+Python raises ``ValueError`` for that buffer and leaves the velocities unchanged.
+An overlapping ``rnd_vel`` is rejected by the C call and raises ``ValueError`` from
+Python, and both leave the velocities unchanged.
+A force that overlaps that noise, or velocities that overlap that noise, raises
+``ValueError`` before any write.
+When ``friction`` is zero the supplied noise values are not added.
+``rnd_vel`` may be ``None`` only when ``friction`` is zero.
+The binding raises ``TypeError``, ``ValueError``, or ``CPMDCError``.
+The loader tries four places, in order.
+``CPMDC_LANGEVIN_LIBRARY`` is used when it names a file.
+Next is the copy shipped next to the package, under ``.cpmdc.mesonpy.libs`` beside
+the package directory.
+Next, ``ctypes.util.find_library`` is given ``libcpmdc_langevin`` without the ``lib``
+prefix, and the name it returns is passed to ``ctypes.CDLL`` even when that name
+is not a file.
+Last, ``build/`` is a development fallback, in the working directory and at the
+repository root.
+A library that loads but lacks the three Langevin symbols raises ``CPMDCError``.
+
+Other codes
+-----------
+
+ASE stores ``kB T`` as the temperature argument of this propagator and draws ``xi``
+and ``eta`` from a standard normal generator.
+Its deprecated center-of-mass correction is not applied here.
+LAMMPS ``fix langevin`` takes ``Tstart``, ``Tstop``, ``damp``, and ``seed``.
+Its frictional force is ``-(m/damp) v``, so ``damp`` is the reciprocal of
+``friction``, in time units.
+The LAMMPS force is added on top of the conservative force.
+This library uses the ASE half-step instead, so a trajectory is not the LAMMPS
+trajectory.
+GROMACS selects leap-frog stochastic dynamics with ``integrator = sd``.
+For that integrator the group temperature is set with ``ref-t`` and the inverse
+friction constant is set with ``tau-t``.
+``ref-t`` is the reference temperature for coupling.
+``tau-t`` is the time constant for coupling.
+That integrator is leap-frog, so a trajectory is not this one either.
+Quantum ESPRESSO CP names no Langevin keyword.
+The INPUT\ :sub:`CP`  page lists ``ion_dynamics`` as ``none``, ``sd``, ``cg``, ``damp``, and
+``verlet``.
+``cg`` on that page minimizes the ions by conjugate gradient.
+``CPV/Doc/INPUT_CP.def`` lists ``ion_dynamics`` as ``none``, ``sd``, ``damp``, and
+``verlet``, and lists ``cg`` under ``electron_dynamics``.
+Neither document lists ``langevin``.
+``ion_damping`` is used only when ``ion_dynamics`` is ``damp``.
+CP2K's thermostat ``TYPE`` defaults to ``NOSE``, and the listed values are ``NOSE``,
+``CSVR``, ``GLE``, and ``AD_LANGEVIN``.
+CP2K ``ENSEMBLE LANGEVIN`` takes ``GAMMA`` in fs\ :sup:`-1`\, from Ricci and Ciccotti.
+``AD_LANGEVIN`` is an adaptive Langevin thermostat, not this white-noise step.
+The CPMD 4.3 token is ``CENTROIDOFF``, an optional switch that turns the centroid
+thermostat off.
+The named presets are ``WHITE``, ``OPTIMAL``, ``CPMD``, and ``SMART``.
+Only ``CUSTOM`` reads ``GLE-A``.
+The optional ``MOVECM`` token keeps the noise component parallel to the
+center-of-mass velocity.
+``WHITE`` is the manual's simple white-noise dynamics.
+The colored-noise equation of Ceriotti, Bussi, and Parrinello, J. Chem. Theory
+Comput. 6, 1170-1180 (2010), `10.1021/ct900563s <https://doi.org/10.1021/ct900563s>`_,
+is reference 43 of that manual.
+That colored-noise propagator is ``libcpmdc_gle``, not this step.
+This library does not read ``GLE-A``, does not remove the center-of-mass part of
+the noise, and does not render a deck line.
+The host calls it between force evaluations.
+The session path is unchanged.

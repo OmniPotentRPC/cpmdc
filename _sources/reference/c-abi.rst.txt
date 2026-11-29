@@ -12,6 +12,12 @@ part of this ABI; its contract is in the :doc:`plane-wave scaffold reference <pw
 this ABI; its contract is in the :doc:`CSVR thermostat reference <csvr>`.
 ``include/cpmdc_damp.h`` declares the opt-in damped electronic step, which is not
 part of this ABI; its contract is in the :doc:`damped electronic dynamics reference <damp>`.
+``include/cpmdc_rattle.h`` declares the opt-in RATTLE distance step, which is not
+part of this ABI; its contract is the :doc:`RATTLE reference <rattle>`.
+``include/cpmdc_gle.h`` declares the opt-in generalized Langevin propagator, which
+is not part of this ABI; its contract is in the :doc:`generalized Langevin propagator reference <gle>`.
+``include/cpmdc_langevin.h`` declares the opt-in Langevin step, which is not part
+of this ABI; its contract is in the :doc:`Langevin step reference <langevin>`.
 Installed headers live under ``include/cpmdc/``; include them as
 ``#include <cpmdc.h>`` with the flags of ``pkg-config --cflags cpmdc``.
 Every function has C linkage, and the header compiles as C and as C++.

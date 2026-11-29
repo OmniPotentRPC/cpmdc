@@ -223,6 +223,22 @@ The keywords are ``temperature_K`` and ``taut``, plus ``timestep`` and ``kB``.
 shows a call.
 A session does not call this thermostat.
 
+Langevin step
+-------------
+
+``cpmdc.langevin.advance`` updates positions and velocities and returns the
+velocity noise.
+``cpmdc.langevin.complete`` applies the second velocity half.
+``cpmdc.langevin.coefficients`` returns the five step coefficients for one mass.
+``cpmdc.langevin.HARTREE_PER_KELVIN`` converts one kelvin into Hartree.
+``advance`` and ``coefficients`` take ``temperature_K``, ``friction``, ``timestep``, and
+``kB``.
+``complete`` takes ``timestep`` and ``friction`` only.
+:doc:`The Langevin reference <langevin>` has the update, and :doc:`the Langevin how-to <../howto/langevin>`
+shows a call.
+This step is not the generalized Langevin propagator in ``libcpmdc_gle``.
+A session does not call this step.
+
 Errors
 ------
 

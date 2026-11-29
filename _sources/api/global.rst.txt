@@ -145,6 +145,11 @@ Overview
 	size_t :ref:`cpmdc_feature_count<doxid-cpmdc__features_8h_1a4cf7e2f669806606c1d1293533b3d38e>`(void);
 	const :ref:`CPMDCFeatureEntry<doxid-struct_c_p_m_d_c_feature_entry>`* :ref:`cpmdc_feature_table<doxid-cpmdc__features_8h_1ae40eb0e96927dc5f3feacc20c3869315>`(void);
 	const :ref:`CPMDCFeatureEntry<doxid-struct_c_p_m_d_c_feature_entry>`* :ref:`cpmdc_feature_find<doxid-cpmdc__features_8h_1a4d2414cdfa87d867cf1ab1e708dfb4ca>`(const char* feature_id);
+	int :ref:`cpmdc_gle_propagator<doxid-cpmdc__gle_8h_1aefd1cc84bfe5addffa468c9395f32cc6>`(int n, const double* a, const double* covariance, double dt, double* drift, double* diffuse);
+	int :ref:`cpmdc_gle_apply<doxid-cpmdc__gle_8h_1a062235ea6807f1f9c66e5aea8cb631b6>`(int n, const double* drift, const double* diffuse, int ndof, double* momentum, const double* noise, double* work);
+	int :ref:`cpmdc_langevin_coefficients<doxid-cpmdc__langevin_8h_1a198fb725592bc684497ca4899ea59495>`(double dt, double kT, double friction, double mass, double* c1, double* c2, double* c3, double* c4, double* c5);
+	int :ref:`cpmdc_langevin_advance<doxid-cpmdc__langevin_8h_1af5aa28fcc92b0542bca96b11e1a69f37>`(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* xi, const double* eta, double* rnd_vel);
+	int :ref:`cpmdc_langevin_complete<doxid-cpmdc__langevin_8h_1a59b66eec234d1c2ec282642c4361caa9>`(int n, double dt, double friction, const double* mass, const double* force, double* v, const double* rnd_vel);
 	void :ref:`cpmdc_pwscale_fill_geometry<doxid-cpmdc__pwscale_8h_1aeeedb48279f3808b778dbaa73e0c794d>`(const :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`* prob, double* positions_bohr, int* atomic_numbers);
 	int :ref:`cpmdc_pwscale_within<doxid-cpmdc__pwscale_8h_1a0ec43d7c5364ec724ad18c808e8bac1b>`(double got, double ref);
 	int :ref:`cpmdc_pwscale_sample_check<doxid-cpmdc__pwscale_8h_1af1f7a704c5b99826efc35782bf1e7cea>`(double got_energy, const double* got_forces, double ref_energy, const double* ref_forces, int n3, long long g_got, long long g_ref, long long a_got, long long a_ref, double* max_abs_dE, double* max_abs_dF, int* counts_match);
@@ -156,6 +161,8 @@ Overview
 	int :ref:`cpmdc_pwscale_cuda_compiled<doxid-cpmdc__pwscale_8h_1a03639510eaf220a29c52f381bd66a0ae>`(void);
 	int :ref:`cpmdc_pwscale_cuda_device<doxid-cpmdc__pwscale_8h_1a80f63f377b2a8860147d0aa4c912ed60>`(char* name, int namelen);
 	int :ref:`cpmdc_pwscale_eval_cuda<doxid-cpmdc__pwscale_8h_1a8a4db6541981b362149742707e0d17a1>`(const :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, :ref:`cpmdc_pwscale_stats<doxid-structcpmdc__pwscale__stats>`* stats);
+	int :ref:`cpmdc_rattle_positions<doxid-cpmdc__rattle_8h_1a8a85a38ae01f4b2c7d46f1ed87f04f51>`(int n_atoms, const double* mass, const double* x_prev, double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, const double* distance, int n_bonds, double dt, double tolerance, int max_iter, int* iterations);
+	int :ref:`cpmdc_rattle_velocities<doxid-cpmdc__rattle_8h_1a0324d9be565bab7cd020c6b9df5b0e1a>`(int n_atoms, const double* mass, const double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, int n_bonds, double tolerance, int max_iter, int* iterations);
 	:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* :ref:`cpmdc_restart_read_mem<doxid-cpmdc__restart_8h_1a1e19d95497523fab56a8a925479e35c3>`(const void* bytes, size_t nbytes, char* err, size_t err_cap);
 	:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* :ref:`cpmdc_restart_read_path<doxid-cpmdc__restart_8h_1ae60da20180f864c01b0333094886aff5>`(const char* path, char* err, size_t err_cap);
 	void :ref:`cpmdc_restart_free<doxid-cpmdc__restart_8h_1adaff751bb4bc4ef2d948d3e8bcc71466>`(:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file);
@@ -181,6 +188,7 @@ Overview
 
 	#define :ref:`CPMDC_ABI_VERSION<doxid-cpmdc_8h_1a3e1546a10c3fe2b968f3bfaffd048056>`
 	#define :target:`CPMDC_API<doxid-cpmdc__export_8h_1a0b5fe6242ec8d4974c5abbdf4caa844d>`
+	#define :ref:`CPMDC_GLE_MAX<doxid-cpmdc__gle_8h_1ae231a4b78c82c9ae7accc3eb1b8d35f1>`
 	#define :ref:`CPMDC_PWSCALE_DIST_ATOMS<doxid-cpmdc__pwscale_8h_1ab9a65264d36a4e01979135f1141ead89>`
 	#define :ref:`CPMDC_PWSCALE_DIST_PW<doxid-cpmdc__pwscale_8h_1a13fa481866d4a87b2d01c4782b84edea>`
 	#define :ref:`CPMDC_PWSCALE_ERR_ARG<doxid-cpmdc__pwscale_8h_1ac82f2f7b0f274823edcf64321259fba5>`
@@ -1308,6 +1316,66 @@ Find one feature by stable ID.
 
 Pointer to the matching table entry, or ``NULL`` when the feature ID is not present.
 
+.. index:: pair: function; cpmdc_gle_propagator
+.. _doxid-cpmdc__gle_8h_1aefd1cc84bfe5addffa468c9395f32cc6:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_gle_propagator(int n, const double* a, const double* covariance, double dt, double* drift, double* diffuse)
+
+Drift and symmetric noise factor for one time step.
+
+a and covariance are n by n. On success drift and diffuse are n by n. Those two outputs must not overlap. dt is in the inverse unit of a. dt 0 stores an identity drift and a zero noise factor when the symmetric part of covariance is positive semidefinite under the scale rule above.
+
+.. index:: pair: function; cpmdc_gle_apply
+.. _doxid-cpmdc__gle_8h_1a062235ea6807f1f9c66e5aea8cb631b6:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_gle_apply(int n, const double* drift, const double* diffuse, int ndof, double* momentum, const double* noise, double* work)
+
+Apply one free-particle step to ndof extended momenta.
+
+momentum and noise hold ndof contiguous vectors of length n. momentum[dof \* n] is the mass-scaled physical momentum. On success each vector is drift \* p + diffuse \* noise. work, when not null, receives the sum over degrees of 0.5 \* (p_old^2 - p_new^2) for that physical entry, which is the kinetic energy removed from mass-scaled momenta. Add it to the conserved energy. The sum is formed even when work is null. A finite sum updates the momenta, and a null work pointer then skips the store. A sum that is not finite returns -1 and writes nothing, whether or not work is null. A work pointer that overlaps momentum returns -1 and writes nothing. ndof greater than SIZE_MAX divided by the product of n and the size of a double returns -1 before any write.
+
+.. index:: pair: function; cpmdc_langevin_coefficients
+.. _doxid-cpmdc__langevin_8h_1a198fb725592bc684497ca4899ea59495:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_langevin_coefficients(double dt, double kT, double friction, double mass, double* c1, double* c2, double* c3, double* c4, double* c5)
+
+Coefficients of one white-noise Langevin step.
+
+dt and the reciprocal of friction share one time unit. kT is an energy. friction is an inverse time. mass is a mass. A zero friction, or a zero kT, yields a noiseless step: c1 is dt/2 when friction is zero, and c3, c4, and c5 are zero. Returns 0 and writes the five coefficients. Returns -1 when a pointer is NULL, a value is not finite, dt or kT or friction is negative, mass is not positive, or a result is not finite. A finite dt whose square overflows is a non-finite result when friction is zero. A failure writes nothing.
+
+.. index:: pair: function; cpmdc_langevin_advance
+.. _doxid-cpmdc__langevin_8h_1af5aa28fcc92b0542bca96b11e1a69f37:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_langevin_advance(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* xi, const double* eta, double* rnd_vel)
+
+First half of one white-noise Langevin step.
+
+n is the atom count. mass has n entries. force, x, v, and rnd_vel have 3n entries in xyz order, one atom at a time. xi and eta are standard normal samples in that same order. The call updates v, then x, and writes rnd_vel for cpmdc_langevin_complete. Position noise is added to x and is not stored in its own buffer. When friction is zero or kT is zero the noise is zero and xi and eta are not read. The written buffers are x, v, and rnd_vel. x must not overlap v, rnd_vel, force, mass, xi, or eta. v must not overlap rnd_vel, force, mass, xi, or eta. rnd_vel must not overlap force, mass, xi, or eta. xi and eta are those buffers only when the call reads them. A NULL sample pointer is not a buffer. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When force, mass, xi, eta, and rnd_vel do not overlap x, v, or rnd_vel, a failure writes nothing.
+
+.. index:: pair: function; cpmdc_langevin_complete
+.. _doxid-cpmdc__langevin_8h_1a59b66eec234d1c2ec282642c4361caa9:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_langevin_complete(int n, double dt, double friction, const double* mass, const double* force, double* v, const double* rnd_vel)
+
+Second velocity half of one white-noise Langevin step.
+
+force is the force at the positions cpmdc_langevin_advance wrote. rnd_vel is the noise buffer that call wrote. The same dt and friction select the same c1 and c2. When friction is zero, rnd_vel is not read. A non-finite rnd_vel the call does not read is accepted. The written buffer is v. v must not overlap force, mass, or rnd_vel. force must not overlap rnd_vel. Returns 0 and updates v. Returns -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When force, mass, and rnd_vel do not overlap v, a failure writes nothing.
+
 .. index:: pair: function; cpmdc_pwscale_fill_geometry
 .. _doxid-cpmdc__pwscale_8h_1aeeedb48279f3808b778dbaa73e0c794d:
 
@@ -1435,6 +1503,34 @@ Returns 1 when a device exists.
 Evaluate the scaffold on the CUDA device.
 
 Total seconds include host-to-device, device-to-host, and synchronization. A missing build or a missing device is an error and writes no timing.
+
+.. index:: pair: function; cpmdc_rattle_positions
+.. _doxid-cpmdc__rattle_8h_1a8a85a38ae01f4b2c7d46f1ed87f04f51:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_rattle_positions(int n_atoms, const double* mass, const double* x_prev, double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, const double* distance, int n_bonds, double dt, double tolerance, int max_iter, int* iterations)
+
+Move positions onto the distance constraints and correct the half-step velocity by the same displacement over dt.
+
+n_atoms is the number of atoms. mass has n_atoms entries. x_prev and x and v each have 3 \* n_atoms doubles, atom-major x, y, z. x_prev is the constrained geometry at the start of the step and is not modified. x and v enter as the unconstrained velocity-Verlet half step and, on success, satisfy the distances. atom_i and atom_j and distance each have n_bonds entries. Indices are 0-based. dt is the time step. tolerance is the largest allowed absolute error of a squared distance. max_iter is the largest number of passes over the bond list.
+
+n_bonds of 0 returns 0, writes nothing, and does not read the arrays. iterations may be NULL. On success a non-NULL iterations receives the number of passes, or 0 when every bond was already inside tolerance. Returns -1 for a missing pointer, a negative count, a time step that is not finite and positive, a tolerance that is not finite and non-negative, max_iter below 1, a non-finite or non-positive mass, a non-finite coordinate, an index that is out of range or repeated, a distance that is not finite and positive, a pass that cannot form a finite multiplier, an allocation failure, or a list that is still outside tolerance after max_iter passes.
+
+.. index:: pair: function; cpmdc_rattle_velocities
+.. _doxid-cpmdc__rattle_8h_1a0324d9be565bab7cd020c6b9df5b0e1a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_rattle_velocities(int n_atoms, const double* mass, const double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, int n_bonds, double tolerance, int max_iter, int* iterations)
+
+Remove the relative velocity along each constrained separation.
+
+x is the constrained geometry and is not modified. v is updated in place. The arguments that also belong to cpmdc_rattle_positions have the same meaning. tolerance is the largest allowed absolute value of the separation dotted with the relative velocity. There is no time step: the projection does not depend on one.
+
+n_bonds of 0 returns 0 and writes nothing. On success a non-NULL iterations receives the number of passes, or 0 when every bond was already inside tolerance. Returns -1 for a missing pointer, a negative count, a tolerance that is not finite and non-negative, max_iter below 1, a non-finite or non-positive mass, a non-finite coordinate or velocity, an index that is out of range or repeated, a separation of zero length that still needs a correction, a non-finite multiplier, an allocation failure, or a list that is still outside tolerance after max_iter passes.
 
 .. index:: pair: function; cpmdc_restart_read_mem
 .. _doxid-cpmdc__restart_8h_1a1e19d95497523fab56a8a925479e35c3:
@@ -2249,6 +2345,16 @@ Macros
 Numeric ABI generation of this header.
 
 Matches the shared-library soversion and :ref:`cpmdc_abi_version() <doxid-cpmdc_8h_1aee86a30f2a724b354f33828938bf859c>`; bumps only on an incompatible ABI change.
+
+.. index:: pair: define; CPMDC_GLE_MAX
+.. _doxid-cpmdc__gle_8h_1ae231a4b78c82c9ae7accc3eb1b8d35f1:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	#define CPMDC_GLE_MAX
+
+Largest extended dimension, counting the physical momentum.
 
 .. index:: pair: define; CPMDC_PWSCALE_DIST_ATOMS
 .. _doxid-cpmdc__pwscale_8h_1ab9a65264d36a4e01979135f1141ead89:

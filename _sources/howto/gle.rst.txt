@@ -1,0 +1,79 @@
+=========================================================
+Thermostat momenta with a generalized Langevin propagator
+=========================================================
+
+
+
+Goal
+----
+
+Advance mass-scaled momenta with the exact free-particle propagator of the
+Markovian generalized Langevin equation.
+Use it when the host integrates the force and wants colored noise on the
+momenta.
+A session evaluation does not call the propagator.
+Default energies and forces stay the ones that evaluation already returns.
+
+Link the library
+----------------
+
+The default build installs three files for this propagator.
+
+.. table::
+
+    +--------------------+--------------------------------+
+    | File               | Installed as                   |
+    +====================+================================+
+    | ``libcpmdc_gle.a`` | ``lib/libcpmdc_gle.a``         |
+    +--------------------+--------------------------------+
+    | ``cpmdc_gle.h``    | ``include/cpmdc/cpmdc_gle.h``  |
+    +--------------------+--------------------------------+
+    | ``cpmdc-gle.pc``   | ``lib/pkgconfig/cpmdc-gle.pc`` |
+    +--------------------+--------------------------------+
+
+``pkg-config --cflags --libs cpmdc-gle`` is the compile and link line.
+Also link ``libm``.
+The archive is not linked into ``libcpmdc.so``.
+A ``with_python`` build also installs unversioned ``lib/libcpmdc_gle_load.so``.
+A default build does not install that shared library.
+The white-noise ionic step is ``libcpmdc_langevin``, not this propagator.
+
+Take one free-particle step
+---------------------------
+
+The extended vector is the physical momentum followed by the auxiliary momenta.
+Its first entry is the physical momentum divided by the square root of the mass,
+so that one half of its square is the kinetic energy.
+The library does not divide by a mass, does not multiply by Boltzmann's
+constant, and does not move coordinates.
+In atomic units that constant is 1, so a covariance stored as a temperature is
+the covariance of those mass-scaled momenta.
+``a`` and ``covariance`` are row-major matrices with the same dimension.
+``dt`` uses the reciprocal of the time unit of ``a``.
+A velocity-Verlet split passes ``dt/2`` on each half step.
+That split is equation (14) of Ceriotti, Bussi, and Parrinello, J. Chem. Theory
+Comput. 6, pages 1170 to 1180 (2010), `doi:10.1021/ct900563s <https://doi.org/10.1021/ct900563s>`_.
+The host supplies one standard normal sample per extended entry.
+
+.. code:: c
+
+    #include <cpmdc_gle.h>
+
+    double a = 1.0;
+    double covariance = 1.0;
+    double drift = 0.0;
+    double diffuse = 0.0;
+    double momentum = 0.0;
+    double noise = 0.0;
+    if (cpmdc_gle_propagator(1, &a, &covariance, 1.0, &drift, &diffuse) != 0) {
+      return;
+    }
+    if (cpmdc_gle_apply(1, &drift, &diffuse, 1, &momentum, &noise, NULL) != 0) {
+      return;
+    }
+
+Here ``a``, ``covariance``, and the time step are all 1.
+The drift factor is ``exp(-1)`` and the noise factor is the square root of
+``1 - exp(-2)``.
+A rejected call leaves the buffers it was given unchanged.
+The :doc:`reference <../reference/gle>` lists every argument.

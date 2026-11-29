@@ -176,6 +176,12 @@ Pseudopotential
 R
 -
 
+RATTLE
+    Andersen's velocity-Verlet form of a distance constraint.
+    ``libcpmdc_rattle`` applies it when a host calls it.
+    The ``&CPMD`` keyword of the same name sets orthogonalization and is
+    not this step.
+
 Reference evaluator
     The deterministic function the default build evaluates
     instead of CPMD.

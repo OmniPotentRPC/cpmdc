@@ -1,0 +1,52 @@
+=============================
+Thermostat ions with Langevin
+=============================
+
+
+Use the Langevin step when a host wants white-noise ionic dynamics and wants the
+session itself left unchanged.
+This step is not the generalized Langevin propagator in ``libcpmdc_gle``.
+``libcpmdc`` does not call the step.
+The host evaluates forces as usual, advances positions and velocities, evaluates
+forces again, and completes the velocity update.
+
+Pass one mass per atom and arrays in xyz order.
+``friction`` is an inverse time, the ASE name.
+Its reciprocal is the LAMMPS ``damp`` time and the GROMACS ``sd`` ``tau-t``.
+A zero friction coefficient is velocity Verlet and does not read the normal
+samples.
+The :doc:`Langevin reference <../reference/langevin>` records the update
+and the comparison with ASE, LAMMPS, GROMACS, CP2K, Quantum ESPRESSO CP, and the
+CPMD manual.
+
+.. code:: c
+
+    #include <stddef.h>
+    #include <cpmdc_langevin.h>
+
+    double mass = 1.0;
+    double force[3] = {0.0, 0.0, 0.0};
+    double x[3] = {0.0, 0.0, 0.0};
+    double v[3] = {0.0, 0.0, 0.0};
+    double rnd[3] = {0.0, 0.0, 0.0};
+    if (cpmdc_langevin_advance(1, 0.5, 0.0, 0.0, &mass, force, x, v,
+                               NULL, NULL, rnd) != 0) {
+      return;
+    }
+    force[0] = -x[0];
+    if (cpmdc_langevin_complete(1, 0.5, 0.0, &mass, force, v, NULL) != 0) {
+      return;
+    }
+
+Here the time step is 0.5 in the host's time unit, the temperature is zero, and
+the friction is zero, so the step is velocity Verlet.
+Link the program with ``-lcpmdc_langevin`` and ``-lm``.
+
+From Python, call ``cpmdc.langevin.advance`` and then ``cpmdc.langevin.complete``.
+``advance`` takes ``temperature_K`` and ``friction``, the ASE names, plus ``timestep``
+and ``kB``.
+``complete`` takes ``timestep`` and ``friction`` only.
+Use ``ase.units.kB`` when the forces are in ASE units.
+Use ``cpmdc.langevin.HARTREE_PER_KELVIN`` when they are in Hartree.
+Set ``CPMDC_LANGEVIN_LIBRARY`` to the shared library if it is not already on the
+search path.
