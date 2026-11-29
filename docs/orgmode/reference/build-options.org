@@ -55,7 +55,7 @@ linked image, but wildcard entries match only symbols that are present.
 | CSVR header | ~include/cpmdc/cpmdc_csvr.h~ | always |
 | ~libcpmdc_damp.a~ | ~lib/libcpmdc_damp.a~ | always; not linked into ~libcpmdc~ |
 | ~libcpmdc_rattle.a~ | ~lib/libcpmdc_rattle.a~ | always; not linked into ~libcpmdc~ |
-| ~libcpmdc_gle.a~ | ~lib/libcpmdc_gle.a~ | always; not linked into ~libcpmdc~ |
+| ~libcpmdc_gle.a~ | ~lib/libcpmdc_gle.a~. A ~with_python~ build also installs an unversioned ~lib/libcpmdc_gle_load.so~ | always; not linked into ~libcpmdc~ |
 | ~cpmdc-restart~ | ~bin/cpmdc-restart~ | always |
 | pkg-config files | ~lib/pkgconfig/cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~ | always |
 | CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~, imported target ~cpmdc::cpmdc~ | always; Meson writes ~cpmdcConfig.cmake~ from ~cmake/cpmdcConfig.cmake.in~, and the version file needs ~cmake~ at configure time |
@@ -69,6 +69,8 @@ A ~with_python~ build sets no soversion, because a wheel stores no symlinks.
 ~libcpmdc_csvr~ keeps its own soversion, 0, so a later change of the generator
 layout can bump it without following that major.
 A ~with_python~ build leaves that library unversioned for the same reason.
+A ~with_python~ build also installs unversioned ~libcpmdc_gle_load.so~.
+A default build does not install that shared library.
 The stub archive ~libcpmdc_stub.a~ is built for the tests and not installed.
 
 * Meson test suites

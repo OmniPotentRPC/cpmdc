@@ -23,6 +23,25 @@ import blas_probe
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLED = os.environ.get("CPMDC_TEST_INSTALLED") == "1"
 
+_GLE_SHARED_NAMES = ("libcpmdc_gle_load.so", "libcpmdc_gle_load.dylib")
+
+
+def packaged_gle_library() -> Path | None:
+    """Return the GLE loader a wheel installed beside the package."""
+    import importlib.util
+
+    spec = importlib.util.find_spec("cpmdc")
+    origin = None if spec is None else spec.origin
+    if not origin:
+        return None
+    libs = Path(origin).resolve().parent.parent / ".cpmdc.mesonpy.libs"
+    for name in _GLE_SHARED_NAMES:
+        candidate = libs / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 if not INSTALLED:
     sys.path.insert(0, str(ROOT / "python"))
     if not os.environ.get("CPMDC_LIBRARY"):
@@ -38,11 +57,15 @@ if not INSTALLED:
                 os.environ["CPMDC_CSVR_LIBRARY"] = str(candidate)
                 break
     if not os.environ.get("CPMDC_GLE_LIBRARY"):
-        for name in ("libcpmdc_gle_load.so", "libcpmdc_gle_load.dylib"):
+        for name in _GLE_SHARED_NAMES:
             candidate = ROOT / "build" / name
             if candidate.is_file():
                 os.environ["CPMDC_GLE_LIBRARY"] = str(candidate)
                 break
+elif not os.environ.get("CPMDC_GLE_LIBRARY"):
+    packaged_gle = packaged_gle_library()
+    if packaged_gle is not None:
+        os.environ["CPMDC_GLE_LIBRARY"] = str(packaged_gle)
 
 WATER = [
     [0.0, 0.0, 0.1173],

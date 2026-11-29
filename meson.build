@@ -690,15 +690,25 @@ cpmdc_gle_dep = declare_dependency(
   include_directories: inc,
   dependencies: [math_dep],
 )
-# The installed product stays the static archive. This copy exists so the
-# Python tests can load the same propagator.
+# The default prefix product stays the static archive. This copy exists
+# so Python tests can load the same propagator. A wheel stores no
+# symlinks, so a with_python build leaves the copy unversioned and tags
+# it python-runtime. meson-python then places it in .cpmdc.mesonpy.libs
+# beside the package, which is where the installed tests look.
+if get_option('with_python')
+  cpmdc_gle_shared_install = {'install_tag': 'python-runtime'}
+else
+  cpmdc_gle_shared_install = {}
+endif
 cpmdc_gle_shared = shared_library(
   'cpmdc_gle_load',
   'src/cpmdc_gle.c',
   include_directories: inc,
   c_args: common_c_args,
   dependencies: [math_dep],
-  install: false,
+  install: get_option('with_python'),
+  install_rpath: '',
+  kwargs: cpmdc_gle_shared_install,
 )
 restart_tool_sources = ['tools/cpmdc_restart.c']
 restart_tool_deps = [cpmdc_restart_dep]

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import ctypes
 from pathlib import Path
 
 import pytest
 from ase import Atoms
-from conftest import INSTALLED, ROOT, WATER
+from conftest import INSTALLED, ROOT, WATER, packaged_gle_library
 
 import cpmdc
 
@@ -22,6 +23,16 @@ def clear_lookup_overrides(monkeypatch):
         "CPMDC_SCHEMA",
     ):
         monkeypatch.delenv(name, raising=False)
+
+
+def test_wheel_carries_gle_loader():
+    path = packaged_gle_library()
+    assert path is not None
+    package = Path(cpmdc.__file__).resolve().parent
+    assert path.resolve().parent == package.parent / ".cpmdc.mesonpy.libs"
+    loaded = ctypes.CDLL(str(path))
+    assert hasattr(loaded, "cpmdc_gle_propagator")
+    assert hasattr(loaded, "cpmdc_gle_apply")
 
 
 def test_package_comes_from_site_packages():

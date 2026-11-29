@@ -10,11 +10,20 @@ from pathlib import Path
 
 def _library() -> ctypes.CDLL:
     named = os.environ.get("CPMDC_GLE_LIBRARY")
-    if not named:
-        raise AssertionError("CPMDC_GLE_LIBRARY is unset")
-    path = Path(named)
-    if not path.is_file():
-        raise AssertionError(f"CPMDC_GLE_LIBRARY is not a file: {path}")
+    if named:
+        path = Path(named)
+        if not path.is_file():
+            raise AssertionError(f"CPMDC_GLE_LIBRARY is not a file: {path}")
+    else:
+        from conftest import packaged_gle_library
+
+        found = packaged_gle_library()
+        if found is None:
+            raise AssertionError(
+                "CPMDC_GLE_LIBRARY is unset and libcpmdc_gle_load is not "
+                "installed beside the package"
+            )
+        path = found
     lib = ctypes.CDLL(str(path))
     fn = lib.cpmdc_gle_propagator
     fn.argtypes = [
