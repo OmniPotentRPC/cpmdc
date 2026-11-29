@@ -124,6 +124,12 @@ Start Here
    * - Relax ions with FIRE
      - Link ``libcpmdc_fire``; a session evaluation does not call it
      - :doc:`Relax ions with FIRE <howto/fire>`
+   * - Step ions with limited-memory BFGS
+     - Link ``libcpmdc_lbfgs``; a session evaluation does not call it
+     - :doc:`Step ions with L-BFGS <howto/lbfgs>`
+   * - Relax ions with BFGS
+     - Link ``libcpmdc_bfgs``; a session evaluation does not call it
+     - :doc:`Relax ions with BFGS <howto/bfgs>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -194,6 +200,11 @@ Langevin step, not the generalized Langevin propagator.
 A session does not call it.
 :doc:`The FIRE reference <reference/fire>` is the opt-in ionic relaxation.
 A session does not call it.
+:doc:`The L-BFGS reference <reference/lbfgs>` is the opt-in ionic step.
+A session does not call it.
+:doc:`The BFGS reference <reference/bfgs>` is the opt-in full-matrix ionic
+step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
 
 .. toctree::
@@ -231,6 +242,8 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    howto/csvr
    howto/langevin
    howto/fire
+   howto/lbfgs
+   howto/bfgs
    howto/troubleshooting
 
 .. toctree::
@@ -245,6 +258,8 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    reference/gle
    reference/langevin
    reference/fire
+   reference/lbfgs
+   reference/bfgs
    reference/python
    reference/gromacs
    reference/lammps

@@ -1,0 +1,113 @@
+=================
+L-BFGS ionic step
+=================
+
+
+This page is the contract for the opt-in limited-memory BFGS step.
+The header is not part of the session ABI.
+A session does not call it.
+Link ``libcpmdc_lbfgs.a`` and ``m`` when you call it.
+Installations also ship ``cpmdc-lbfgs.pc`` and the CMake target ``cpmdc::lbfgs``.
+
+Source
+------
+
+The step keeps a few vector pairs and drops the oldest when the buffer is full.
+Liu and Nocedal, Mathematical Programming 45 (1989), 503 to 528,
+https://doi.org/10.1007/BF01589116, give that limited-memory update.
+Goswami, ACS Physical Chemistry Au, published online May 20, 2026,
+https://doi.org/10.1021/acsphyschemau.6c00038, writes the pair, the inverse inner
+product, and the scale of the newest pair as equations (4) and (5).
+That review uses the two-loop recursion for local minimization.
+CP2K's geometry optimizer defaults to BFGS and lists LBFGS for large systems.
+GROMACS names ``l-bfgs`` as a quasi-Newtonian minimizer.
+This call is one host step.
+It does not read those programs' input keywords and it does not run their
+minimizer loops.
+
+Units
+-----
+
+Positions, the stored displacement, and the displacement limit are lengths in
+the caller's unit.
+The force is the caller's Cartesian force, and the gradient is that force with
+the sign flipped.
+The stored gradient change uses that gradient unit.
+The initial scale and the inverse-Hessian action use length squared over energy
+in the same system.
+The pair scalar is one over the inner product of the gradient change and the
+displacement.
+The memory and the stored count are numbers of pairs.
+
+Call
+----
+
+.. table::
+
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------+
+    | Function                                                                                                                                                                                            | Role            |
+    +=====================================================================================================================================================================================================+=================+
+    | ``cpmdc_lbfgs_step(int n, int memory, const double *force, double *x, double *s, double *y, double *rho, int *stored, double *x_prev, double *g_prev, int *have_prev, double max_step, double h0)`` | one L-BFGS step |
+    +-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------+
+
+``n`` is the ion count.
+``memory`` is the number of pairs the caller can store.
+``force`` has ``3 * n`` components.
+``x`` is the position vector of the same length, and the call adds the step to it.
+``s``, ``y``, and ``rho`` hold up to ``memory`` pairs.
+Each pair in ``s`` and ``y`` has ``3 * n`` components, oldest first.
+``stored`` is how many of those pairs are valid.
+``x_prev`` and ``g_prev`` are the position and gradient from the previous accepted
+call.
+``have_prev`` is 1 after an accepted call and 0 when no previous gradient exists.
+``max_step`` is the largest Euclidean norm of the whole displacement.
+``h0`` is the initial inverse-Hessian scale used when no pair is stored.
+The call returns 0 when it accepts the step and -1 when it rejects it.
+A rejection writes nothing.
+The first accepted call stores no pair, because there is no previous gradient.
+A later call stores a pair only when both vectors are finite, their inner
+product is positive and finite, and the reciprocal of that product is positive
+and finite.
+That inner product is the plain double sum when the sum and its reciprocal are
+positive and finite.
+Otherwise it is the correctly rounded exact sum.
+The pair is kept when that exact inner product and its reciprocal are both
+positive and finite.
+A pair whose reciprocal overflows is dropped.
+That test reads the inner product and its reciprocal, so the squared norm of the
+gradient change can be non-finite.
+A rejected pair does not block the step.
+The step is the two-loop product of the inverse Hessian with the gradient, with
+the sign flipped so the ion moves downhill.
+With no stored pair that product is the initial scale times the gradient, so the
+step is minus the initial scale times the gradient.
+When at least one pair is stored, the initial scale is the newest pair's inner
+product divided by the squared norm of its gradient change.
+When the plain double dots and their division are positive and finite, that
+division is the scale.
+Otherwise the scale is the correctly rounded exact quotient.
+The call rejects the step when that quotient is not positive and finite.
+A positive finite quotient is accepted when either dot overflows or underflows,
+including when components span the exponent range or large products cancel.
+The displacement is shortened when its Euclidean norm is above ``max_step``.
+That limit is one norm of the whole step, not a separate cap on each ion.
+An unclipped step keeps the plain double two-loop direction when the plain
+double division of the newest pair dots is positive and finite and every product
+in both loops is finite.
+A clip scales each component by the largest absolute entry and then by the root,
+including when the product of that scale and the root is not finite.
+When the product of the initial scale and a gradient component is not finite, or
+a dot product, a coefficient, the scaled gradient, or an update in either loop
+is not finite, the direction is formed with a wider exponent.
+When the true length of that direction is greater than the displacement limit,
+the step is scaled to that limit along the true direction.
+This holds when the direction does not fit in a finite double and when the limit
+is the largest finite double.
+The displacement stays finite when its norm would overflow.
+``memory * 3 * n`` must fit in a signed int, or the call returns -1 before it
+reads the vectors.
+The arrays must not overlap.
+``have_prev`` must be 0 or 1, and ``stored`` must lie from 0 through ``memory``.
+A non-finite force, position, or previous vector is rejected.
+``max_step`` and ``h0`` must be positive and finite.
+When ``have_prev`` is 0 the previous arrays are not read.

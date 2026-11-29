@@ -139,6 +139,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -151,6 +153,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -513,6 +517,14 @@ The <a class="reference internal" href="../reference/c-abi.html"><span class="do
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>.
 That page points at <a class="reference internal" href="../reference/fire.html"><span class="doc">the FIRE reference</span></a>.
 The function tables are not on that page.
+The <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI page</span></a> names the L-BFGS header
+<code class="docutils literal notranslate"><span class="pre">include/cpmdc_lbfgs.h</span></code>.
+That page points at <a class="reference internal" href="../reference/lbfgs.html"><span class="doc">the L-BFGS reference</span></a>.
+The function tables are not on that page.
+The <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI page</span></a> names the BFGS header
+<code class="docutils literal notranslate"><span class="pre">include/cpmdc_bfgs.h</span></code>.
+That page points at <a class="reference internal" href="../reference/bfgs.html"><span class="doc">the BFGS reference</span></a>.
+The function tables are not on that page.
 <code class="docutils literal notranslate"><span class="pre">docs-examples</span></code> classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 <code class="docutils literal notranslate"><span class="pre">include/</span></code>, and lists the rest in <code class="docutils literal notranslate"><span class="pre">tests/test_docs_examples.py</span></code>: blocks that
@@ -782,6 +794,12 @@ the schema field renders the accepted deck form, such as
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_fire.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code>, the opt-in FIRE relaxation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_lbfgs.c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs</span></code>, the opt-in L-BFGS ionic step</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_bfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_bfgs.c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs</span></code>, the opt-in BFGS relaxation</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_params.c</span></code></p></td>
 <td><p>Cap’n Proto decode, effective config, CPMD deck rendering</p></td>

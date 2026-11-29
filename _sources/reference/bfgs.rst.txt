@@ -1,0 +1,131 @@
+===============
+BFGS relaxation
+===============
+
+
+The BFGS step is declared in
+``include/cpmdc_bfgs.h`` and implemented in ``src/cpmdc_bfgs.c``.
+It is a separate static library,
+``libcpmdc_bfgs``, installed as ``lib/libcpmdc_bfgs.a`` with ``cpmdc-bfgs.pc``.
+The CMake package exports that archive as ``cpmdc::bfgs``.
+It is not part of the C ABI of ``libcpmdc`` (see the :doc:`C ABI reference <c-abi>`).
+A session evaluation does not call it, and ``libcpmdc`` does not export its
+symbol.
+The limited-memory step stays in ``libcpmdc_lbfgs``.
+The :doc:`how-to <../howto/bfgs>` shows when a host calls it.
+The function has C linkage, and the header compiles as C and as C++.
+It does not write ``cpmdc_last_error()``.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+Source of the update
+--------------------
+
+The update is the ASE 3.30.0 BFGS step.
+The gradient is the negative of the Cartesian force.
+On the first call, ``ready`` is 0 and the Hessian is ``alpha`` times the identity.
+ASE builds that matrix in ``BFGS.initialize``.
+A later call forms ``s`` as the change of position and ``y`` as the change of
+gradient, which is the previous force minus the current force.
+``a`` is the dot product of ``s`` and ``y``.
+``dg`` is the Hessian times ``s``, and ``b`` is the dot product of ``s`` and ``dg``.
+The Hessian gains the outer product of ``y`` with itself over ``a``, and loses the
+outer product of ``dg`` with itself over ``b``.
+ASE skips that rank-two term when the largest absolute component of ``s`` is
+strictly below 1e-7.
+This call uses the same test.
+The step is ``-V((V^T g)/|omega|)``.
+``V`` holds the eigenvectors, ``omega`` the eigenvalues, and ``g`` the gradient.
+ASE takes the absolute value in ``BFGSMethod.compute_step``.
+The whole step is then scaled when the largest per-atom Euclidean length is
+greater than or equal to ``max_step``, so that length becomes ``max_step``.
+ASE ``BFGS.determine_step`` uses that comparison and scales every atom together.
+The per-atom truncation of ``oldBFGS`` is not this step.
+An equal off-diagonal pair is left bit for bit.
+An unequal pair is replaced by its average before the update and the solve.
+NumPy 2.5.5 ``linalg.eigh`` defaults to the lower triangle.
+A symmetric Hessian matches that solve.
+A zero ``a``, a zero ``b``, a zero absolute eigenvalue, or a diagonalization that
+does not converge returns -1 and writes nothing.
+The library does not compute the force.
+
+Units
+-----
+
+The caller picks one consistent system.
+``x``, ``x_prev``, and ``max_step`` share a length.
+``force`` and ``force_prev`` are energy over length, the Cartesian force
+``F = -dE/dx``.
+``hessian`` is energy over length squared, stored row-major with one row per
+coordinate.
+``alpha`` uses that curvature.
+ASE uses 70 for ``alpha`` and 0.2 for ``maxstep`` when positions are Angstrom and
+forces are eV per Angstrom.
+``ready`` is 0 or 1.
+``n`` counts atoms.
+
+Calls
+-----
+
+.. table::
+
+    +----------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | Call                                                                                                                                                           | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+    +================================================================================================================================================================+=======================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+    | ``int cpmdc_bfgs_step(int n, double *x, const double *force, double *hessian, double *x_prev, double *force_prev, int *ready, double alpha, double max_step)`` | Take one BFGS step. ``n`` is the atom count. ``x``, ``force``, ``x_prev``, and ``force_prev`` have ``3n`` entries in xyz order. ``hessian`` has ``3n`` by ``3n`` entries in row-major order. ``ready`` 0 writes ``alpha`` on the diagonal and 0 elsewhere, and does not read ``hessian``, ``x_prev``, or ``force_prev``. ``ready`` 1 replaces an unequal off-diagonal pair by its average and leaves an equal pair unchanged, then adds the rank-two correction unless the largest absolute component of ``x`` minus ``x_prev`` is strictly below 1e-7. The gradient is the negative of ``force``. With ``s`` the position change and ``y`` the previous force minus the current force, ``a`` is ``s`` dot ``y``, ``dg`` is the Hessian times ``s``, and ``b`` is ``s`` dot ``dg``. The correction adds the outer product of ``y`` over ``a`` and subtracts the outer product of ``dg`` over ``b``. The step is ~-V((V\ :sup:`T`  g)/ | omega | )~. ``V`` holds the eigenvectors, ``omega`` the eigenvalues, and ``g`` the gradient. When the largest per-atom Euclidean norm of that step is greater than or equal to ``max_step``, the whole step is scaled so that norm equals ``max_step``. ``x`` gains the step. ``x_prev`` and ``force_prev`` then store the position and the force from the start of the call, and ``ready`` becomes 1. ``x`` must not overlap ``force``, ``hessian``, ``x_prev``, or ``force_prev``. ``force`` must not overlap ``hessian``, ``x_prev``, or ``force_prev``. ``hessian`` must not overlap ``x_prev`` or ``force_prev``. ``x_prev`` must not overlap ``force_prev``. ``ready`` must not overlap those buffers. Returns 0, or -1 when ``n`` is below 1, ``n`` is greater than ``INT_MAX / 3``, a pointer is NULL, the buffers overlap, a value is not finite, ``alpha`` or ``max_step`` is not positive, ``ready`` is not 0 or 1, ``a`` or ``b`` is zero or not finite, an absolute eigenvalue is zero, the eigensolve does not converge, or a result is not finite. A failure writes nothing. |
+    +----------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Ranges
+------
+
+``alpha`` and ``max_step`` must be positive and finite.
+``ready`` must be 0 or 1.
+``n`` must be at least 1 and at most ``INT_MAX / 3``.
+Every position, force, and, when ``ready`` is 1, every Hessian entry must be
+finite.
+
+What this step does not copy
+----------------------------
+
+The CP2K trunk manual, fetched on 2026-11-29, lists ``MOTION/GEO_OPT`` ``OPTIMIZER``
+as ``BFGS``, ``LBFGS``, ``CG``, ``FIRE``, and ``FIRE2``, and the default is ``BFGS``.
+That page says ``BFGS`` diagonalizes a full Hessian and suits small systems.
+The ``BFGS`` subsection fetched the same day defaults ``METHOD`` to ``INVERSE``.
+``INVERSE`` updates the inverse and does not diagonalize.
+``DIRECT`` updates the Hessian.
+``TRUST_RADIUS`` defaults to 2.50000000E-001 angstrom.
+``USE_MODEL_HESSIAN`` defaults to true.
+This call stores the Hessian, diagonalizes it, and caps the longest atomic step.
+It does not build a model Hessian, update an inverse, or apply a trust radius.
+The published Quantum ESPRESSO
+INPUT\ :sub:`CP`  page, fetched on 2026-11-29, lists ``ion_dynamics`` as ``none``, ``sd``,
+``cg``, ``damp``, and ``verlet``.
+A search of that page for bfgs has count 0.
+The INPUT\ :sub:`PW`  page fetched the same day defaults ``ion_dynamics`` to ``bfgs`` when
+``calculation`` is ``relax``, and that algorithm uses a trust radius.
+It also lists ``damp`` and ``fire``.
+That trust-radius step is not this call.
+The LAMMPS ``min_style`` page, fetched on 2026-11-29, lists ``cg``, ``hftn``, ``sd``,
+``quickmin``, ``fire``, ``spin``, ``spin/cg``, and ``spin/lbfgs``, and the default is
+``cg``.
+That page has no ``bfgs`` style.
+The GROMACS 2026.4 energy minimization page lists steepest descent, conjugate
+gradients, and l-bfgs.
+It says the original BFGS memory grows with the square of the particle count, so
+GROMACS uses L-BFGS.
+This call is the full-matrix step, and a session does not link it.
+The i-PI input tags, fetched on 2026-11-29, list optimizer ``mode`` as ``sd``, ``cg``,
+``bfgs``, ``bfgstrm``, ``lbfgs``, and ``damped_bfgs``, and the default is ``lbfgs``.
+The ``bfgs`` value there is an inverse Hessian.
+``bfgstrm`` carries a trust radius.
+The i-PI 3.0 article lists steepest descent, conjugate gradient, L-BFGS, and
+trust radius BFGS.
+Those are not this ASE step.
+Rohit Goswami, AIP Advances 15, 085210 (2025), `doi:10.1063/5.0283639 <https://doi.org/10.1063/5.0283639>`_, `arXiv:2505.13621 <https://arxiv.org/abs/2505.13621>`_,
+compares conjugate gradient with L-BFGS for dimer rotation on 500 molecular
+systems.
+The University of Iceland IRIS record, fetched on 2026-11-29, is that paper.
+The comparison is not this ionic step.
+The CPMD deck can render a ``BFGS`` line and an ``LBFGS`` line.
+Rendering either line does not call ``libcpmdc_bfgs``.

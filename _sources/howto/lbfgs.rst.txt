@@ -1,0 +1,81 @@
+=================
+L-BFGS ionic step
+=================
+
+
+This page shows the opt-in limited-memory BFGS step for ion positions.
+It is not part of a session.
+The session does not call it, so a default calculation is unchanged.
+The host owns the history and repeats the call with a new force.
+
+One step
+--------
+
+The gradient is the Cartesian force with its sign flipped.
+A first call has no stored pair, so the step is minus the initial scale times
+the gradient, which points downhill.
+When that product is not finite, the direction keeps a wider exponent.
+When the true length of that direction is greater than the displacement limit,
+the step is scaled to that limit along the true direction.
+This holds when the direction does not fit in a finite double and when the limit
+is the largest finite double.
+Later calls store a pair only when the displacement and the gradient change have
+a positive finite inner product and the reciprocal of that product is positive
+and finite.
+That inner product is the plain double sum when the sum and its reciprocal are
+positive and finite.
+Otherwise it is the correctly rounded exact sum.
+The pair is kept when that exact inner product and its reciprocal are both
+positive and finite.
+A pair whose reciprocal overflows is dropped.
+That test reads the inner product and its reciprocal, so the squared norm of the
+gradient change can be non-finite.
+The two-loop recursion then builds the step from the stored pairs.
+The displacement is shortened so its Euclidean norm stays at most the limit you
+pass.
+That bound holds when the norm would overflow, so the displacement stays finite.
+A non-finite dot product, coefficient, scaled gradient, or update in either loop
+is carried with a wider exponent.
+The step is shortened to that limit only when its true length is above the
+limit.
+The pair scale is the newest inner product divided by the squared norm of the
+gradient change.
+When the plain double dots and their division are positive and finite, that
+division is the scale.
+Otherwise the scale is the correctly rounded exact quotient.
+The call rejects the step when that quotient is not positive and finite.
+A positive finite quotient is accepted when either dot overflows or underflows,
+including when components span the exponent range or large products cancel.
+An unclipped step keeps the plain double two-loop bits when the plain double
+division of the newest pair dots is positive and finite and every product in
+both loops is finite.
+A rejected call writes nothing.
+Positions and that limit share the caller's length unit.
+The force uses the caller's force unit, and the initial scale uses length
+squared over energy in that system.
+The history vectors use the same length and gradient units.
+The scalar of each pair is one over their inner product.
+
+.. code:: c
+
+    #include <cpmdc_lbfgs.h>
+
+    double force[3] = {-1.0, 0.0, 0.0};
+    double positions[3] = {1.0, 0.0, 0.0};
+    double displacement[3] = {0.0, 0.0, 0.0};
+    double gradient_change[3] = {0.0, 0.0, 0.0};
+    double rho = 0.0;
+    double previous_position[3] = {0.0, 0.0, 0.0};
+    double previous_gradient[3] = {0.0, 0.0, 0.0};
+    int stored = 0;
+    int primed = 0;
+    if (cpmdc_lbfgs_step(1, 1, force, positions, displacement, gradient_change,
+                         &rho, &stored, previous_position, previous_gradient,
+                         &primed, 1.0, 1.0) != 0) {
+      return;
+    }
+
+The history length is one pair in that fragment.
+Give the displacement, gradient change, and scalar arrays room for every pair,
+each pair holding one entry per coordinate.
+A failed call leaves every buffer as it was.

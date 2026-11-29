@@ -139,6 +139,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/fire.html">Relax ions with FIRE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/bfgs.html">Relax ions with BFGS</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -151,6 +153,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/fire.html">FIRE relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/bfgs.html">BFGS relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>
@@ -487,6 +491,14 @@ composition requires a new session.</p>
 <td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code>; a session evaluation does not call it</p></td>
 <td><p><a class="reference internal" href="howto/fire.html"><span class="doc">Relax ions with FIRE</span></a></p></td>
 </tr>
+<tr class="row-odd"><td><p>Step ions with limited-memory BFGS</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/lbfgs.html"><span class="doc">Step ions with L-BFGS</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Relax ions with BFGS</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/bfgs.html"><span class="doc">Relax ions with BFGS</span></a></p></td>
+</tr>
 <tr class="row-odd"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
 <td><p>Capture the generated deck with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> and compare sections</p></td>
 <td><p><a class="reference internal" href="howto/debug-deck.html"><span class="doc">Inspect the rendered CPMD deck</span></a></p></td>
@@ -565,6 +577,11 @@ Langevin step, not the generalized Langevin propagator.
 A session does not call it.
 <a class="reference internal" href="reference/fire.html"><span class="doc">The FIRE reference</span></a> is the opt-in ionic relaxation.
 A session does not call it.
+<a class="reference internal" href="reference/lbfgs.html"><span class="doc">The L-BFGS reference</span></a> is the opt-in ionic step.
+A session does not call it.
+<a class="reference internal" href="reference/bfgs.html"><span class="doc">The BFGS reference</span></a> is the opt-in full-matrix ionic
+step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code>.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
@@ -600,6 +617,8 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/fire.html">Relax ions with FIRE</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/bfgs.html">Relax ions with BFGS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 </div>
@@ -614,6 +633,8 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/fire.html">FIRE relaxation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/bfgs.html">BFGS relaxation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>

@@ -20,6 +20,10 @@ is not part of this ABI; its contract is in the :doc:`generalized Langevin propa
 of this ABI; its contract is in the :doc:`Langevin step reference <langevin>`.
 ``include/cpmdc_fire.h`` declares the opt-in FIRE relaxation, which is not part of
 this ABI; its contract is in the :doc:`FIRE reference <fire>`.
+``include/cpmdc_lbfgs.h`` declares the opt-in L-BFGS step, which is not part of
+this ABI; its contract is in the :doc:`L-BFGS reference <lbfgs>`.
+``include/cpmdc_bfgs.h`` declares the opt-in BFGS relaxation, which is not part of
+this ABI; its contract is in the :doc:`BFGS reference <bfgs>`.
 Installed headers live under ``include/cpmdc/``; include them as
 ``#include <cpmdc.h>`` with the flags of ``pkg-config --cflags cpmdc``.
 Every function has C linkage, and the header compiles as C and as C++.

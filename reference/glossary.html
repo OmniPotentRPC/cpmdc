@@ -139,6 +139,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -151,6 +153,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="fire.html">FIRE relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">BFGS relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
@@ -247,6 +251,7 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#a">A</a></li>
+<li><a class="reference internal" href="#b">B</a></li>
 <li><a class="reference internal" href="#c">C</a></li>
 <li><a class="reference internal" href="#d">D</a></li>
 <li><a class="reference internal" href="#e">E</a></li>
@@ -254,6 +259,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#g">G</a></li>
 <li><a class="reference internal" href="#h">H</a></li>
 <li><a class="reference internal" href="#k">K</a></li>
+<li><a class="reference internal" href="#l">L</a></li>
 <li><a class="reference internal" href="#m">M</a></li>
 <li><a class="reference internal" href="#n">N</a></li>
 <li><a class="reference internal" href="#o">O</a></li>
@@ -364,6 +370,16 @@ gradient density functional; the default <code class="docutils literal notransla
 </dd>
 </dl>
 </section>
+<section id="b">
+<h2>B<a class="headerlink" href="#b" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>BFGS</dt><dd><p>Broyden, Fletcher, Goldfarb, and Shanno.
+The opt-in step in <code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs</span></code> updates a full Hessian and takes
+one inverse-curvature step.
+A session does not call it.</p>
+</dd>
+</dl>
+</section>
 <section id="c">
 <h2>C<a class="headerlink" href="#c" title="Link to this heading">¶</a></h2>
 <dl class="simple">
@@ -467,6 +483,16 @@ Added by <code class="docutils literal notranslate"><span class="pre">cpmdc</spa
 selected per species with <code class="docutils literal notranslate"><span class="pre">KLEINMAN-BYLANDER</span></code> on the
 <code class="docutils literal notranslate"><span class="pre">\*file</span></code> line, or <code class="docutils literal notranslate"><span class="pre">kleinmanBylander</span> <span class="pre">=</span> <span class="pre">true</span></code> in
 <code class="docutils literal notranslate"><span class="pre">CPMDAtomsPseudopotential</span></code>.</p>
+</dd>
+</dl>
+</section>
+<section id="l">
+<h2>L<a class="headerlink" href="#l" title="Link to this heading">¶</a></h2>
+<dl class="simple">
+<dt>L-BFGS</dt><dd><p>Limited-memory BFGS.
+<code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs</span></code> takes one downhill step from the stored pairs when
+a host calls it.
+A session does not call it.</p>
 </dd>
 </dl>
 </section>

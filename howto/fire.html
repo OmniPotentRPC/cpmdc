@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Relax ions with FIRE - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Troubleshooting" href="troubleshooting.html" /><link rel="prev" title="Thermostat ions with Langevin" href="langevin.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Relax ions with FIRE - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="L-BFGS ionic step" href="lbfgs.html" /><link rel="prev" title="Thermostat ions with Langevin" href="langevin.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/fire.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -139,6 +139,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Relax ions with FIRE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">Relax ions with BFGS</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -151,6 +153,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -340,7 +344,17 @@ data-aria-dark="Switch to auto color mode">
 <p>Use the FIRE step when a host wants ionic relaxation and wants the session
 itself left unchanged.
 The step follows ASE FIRE2 with <code class="docutils literal notranslate"><span class="pre">use_abc</span></code> left false.
-When the squared force norm is 0, this step drops the direction term.
+When every force component is 0, this step drops the direction term.
+The zero test reads those components and does not form a sum of squares.
+A zero force keeps (1 - alpha) times the updated velocity, including when the
+velocity norm overflows.
+When the force norm is not finite and the updated velocity is zero, the call
+stores zeros in the velocity.
+When the force is nonzero and both norms are finite, the product path divides by
+the product of the largest absolute entry and the root.
+Otherwise the scaled path divides by the largest absolute entry and then by the
+root.
+Every step the base accepted is unchanged.
 ASE divides by the force norm.
 The <a class="reference internal" href="../reference/fire.html"><span class="doc">FIRE reference</span></a> states that guard.
 That is the semi-implicit Euler form of FIRE 2.0.
@@ -429,10 +443,10 @@ The mass is 1, which is the mass ASE uses for this step.</p>
         <span>Previous</span><div class="title">Thermostat ions with Langevin</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="troubleshooting.html">
+    <a href="lbfgs.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">Troubleshooting</div>
+        <div class="title">L-BFGS ionic step</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>

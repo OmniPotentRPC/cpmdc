@@ -147,6 +147,14 @@ The :doc:`C ABI page <../reference/c-abi>` names the FIRE header
 ``include/cpmdc_fire.h``.
 That page points at :doc:`the FIRE reference <../reference/fire>`.
 The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the L-BFGS header
+``include/cpmdc_lbfgs.h``.
+That page points at :doc:`the L-BFGS reference <../reference/lbfgs>`.
+The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the BFGS header
+``include/cpmdc_bfgs.h``.
+That page points at :doc:`the BFGS reference <../reference/bfgs>`.
+The function tables are not on that page.
 ``docs-examples`` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 ``include/``, and lists the rest in ``tests/test_docs_examples.py``: blocks that
@@ -402,6 +410,10 @@ Source Layout
     | ``include/cpmdc_langevin.h``, ``src/cpmdc_langevin.c`` | ``libcpmdc_langevin``, the opt-in Langevin step                    |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_fire.h``, ``src/cpmdc_fire.c``         | ``libcpmdc_fire``, the opt-in FIRE relaxation                      |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_lbfgs.h``, ``src/cpmdc_lbfgs.c``       | ``libcpmdc_lbfgs``, the opt-in L-BFGS ionic step                   |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_bfgs.h``, ``src/cpmdc_bfgs.c``         | ``libcpmdc_bfgs``, the opt-in BFGS relaxation                      |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``src/cpmdc_params.c``                                 | Cap'n Proto decode, effective config, CPMD deck rendering          |
     +--------------------------------------------------------+--------------------------------------------------------------------+

@@ -139,6 +139,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -151,6 +153,8 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="fire.html">FIRE relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">BFGS relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
@@ -458,7 +462,7 @@ linked image, but wildcard entries match only symbols that are present.</p>
 <td><p>always</p></td>
 </tr>
 <tr class="row-odd"><td><p>public headers</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_gle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_fire.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_gle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_bfgs.h</span></code></p></td>
 <td><p>always</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_restart.a</span></code></p></td>
@@ -497,16 +501,24 @@ linked image, but wildcard entries match only symbols that are present.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_fire.a</span></code></p></td>
 <td><p>always; not linked into <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code></p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_lbfgs.a</span></code></p></td>
+<td><p>always; not linked into <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_bfgs.a</span></code></p></td>
+<td><p>always; not linked into <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code></p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">bin/cpmdc-restart</span></code></p></td>
 <td><p>always</p></td>
 </tr>
 <tr class="row-even"><td><p>pkg-config files</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">lib/pkgconfig/cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-rattle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-gle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/pkgconfig/cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-rattle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-gle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-lbfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-bfgs.pc</span></code></p></td>
 <td><p>always</p></td>
 </tr>
 <tr class="row-odd"><td><p>CMake package</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">lib/cmake/cpmdc/cpmdcConfig.cmake</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdcConfigVersion.cmake</span></code>, imported targets <code class="docutils literal notranslate"><span class="pre">cpmdc::cpmdc</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc::fire</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/cmake/cpmdc/cpmdcConfig.cmake</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdcConfigVersion.cmake</span></code>, imported targets <code class="docutils literal notranslate"><span class="pre">cpmdc::cpmdc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::fire</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::lbfgs</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc::bfgs</span></code></p></td>
 <td><p>always; Meson writes <code class="docutils literal notranslate"><span class="pre">cpmdcConfig.cmake</span></code> from <code class="docutils literal notranslate"><span class="pre">cmake/cpmdcConfig.cmake.in</span></code>, and the version file needs <code class="docutils literal notranslate"><span class="pre">cmake</span></code> at configure time</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code></p></td>
@@ -601,6 +613,12 @@ These suites group the tests of the default build by layer.
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fire</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fire-ions</span></code>, the opt-in FIRE relaxation</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lbfgs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lbfgs-ions</span></code>, the opt-in L-BFGS ionic step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bfgs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bfgs-ions</span></code>, the opt-in BFGS relaxation</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">packaging</span></code></p></td>
 <td><p>installed <code class="docutils literal notranslate"><span class="pre">RUNPATH</span></code>, relocatable <code class="docutils literal notranslate"><span class="pre">pkg-config</span></code> layouts, and CMake/pkg-config consumer build</p></td>
 </tr>
@@ -623,7 +641,8 @@ when one is on <code class="docutils literal notranslate"><span class="pre">PATH
 The default build also compiles
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_damp.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">damp</span></code> suite, <code class="docutils literal notranslate"><span class="pre">libcpmdc_rattle.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">rattle</span></code>
 suite, <code class="docutils literal notranslate"><span class="pre">libcpmdc_gle.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">gle</span></code> suite, <code class="docutils literal notranslate"><span class="pre">libcpmdc_langevin</span></code> and the
-<code class="docutils literal notranslate"><span class="pre">langevin</span></code> suite, and <code class="docutils literal notranslate"><span class="pre">libcpmdc_fire.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">fire</span></code> suite.
+<code class="docutils literal notranslate"><span class="pre">langevin</span></code> suite, <code class="docutils literal notranslate"><span class="pre">libcpmdc_fire.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">fire</span></code> suite, <code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs.a</span></code> and
+the <code class="docutils literal notranslate"><span class="pre">lbfgs</span></code> suite, and <code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs.a</span></code> and the <code class="docutils literal notranslate"><span class="pre">bfgs</span></code> suite.
 A session does not link those libraries, so default energies and forces stay the
 same.</p>
 <p>In the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> suite, <code class="docutils literal notranslate"><span class="pre">e2e-single-point</span></code> runs <code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result</span></code> and a

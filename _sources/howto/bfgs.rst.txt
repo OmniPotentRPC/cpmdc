@@ -1,0 +1,67 @@
+====================
+Relax ions with BFGS
+====================
+
+
+Use the BFGS step when a host wants ionic relaxation and wants the session
+itself left unchanged.
+The step follows ASE BFGS.
+The limited-memory step stays in ``libcpmdc_lbfgs``, and this call does not use
+it.
+``libcpmdc`` does not call the step.
+The host evaluates forces and calls ``cpmdc_bfgs_step``.
+The :doc:`BFGS reference <../reference/bfgs>` states the update, the units,
+and the comparison with ASE, CP2K, Quantum ESPRESSO, LAMMPS, GROMACS, and i-PI.
+
+Pass arrays in xyz order.
+``alpha`` is a curvature, energy over length squared.
+``max_step`` is a length, the same unit as the positions.
+The force is the Cartesian force, energy over length, and it points toward
+decreasing energy.
+ASE 3.30.0 stores the initial Hessian as ``alpha`` times the identity.
+The ASE default ``alpha`` is 70 and the ASE default ``maxstep`` is 0.2.
+Those values are an energy per length squared and a length when positions are
+Angstrom and forces are eV per Angstrom.
+This call takes the caller's ``alpha`` and ``max_step``.
+
+Link the library
+----------------
+
+The default build installs three files for this step.
+
+.. table::
+
+    +---------------------+---------------------------------+
+    | File                | Installed as                    |
+    +=====================+=================================+
+    | ``libcpmdc_bfgs.a`` | ``lib/libcpmdc_bfgs.a``         |
+    +---------------------+---------------------------------+
+    | ``cpmdc_bfgs.h``    | ``include/cpmdc/cpmdc_bfgs.h``  |
+    +---------------------+---------------------------------+
+    | ``cpmdc-bfgs.pc``   | ``lib/pkgconfig/cpmdc-bfgs.pc`` |
+    +---------------------+---------------------------------+
+
+``pkg-config --cflags --libs cpmdc-bfgs`` is the compile and link line.
+That line names the math library ``m`` when the compiler is not MSVC.
+The same install exports the CMake imported target ``cpmdc::bfgs``.
+That target is the static archive, and its link interface names ``m`` on the same
+compilers.
+The archive is not linked into ``libcpmdc.so``.
+
+.. code:: c
+
+    #include <cpmdc_bfgs.h>
+
+    double x[3] = {1.0, 0.0, 0.0};
+    double force[3] = {-1.0, 0.0, 0.0};
+    double hessian[9];
+    double x_prev[3];
+    double force_prev[3];
+    int ready = 0;
+    if (cpmdc_bfgs_step(1, x, force, hessian, x_prev, force_prev, &ready,
+                        70.0, 0.2) != 0) {
+      return;
+    }
+
+``ready`` starts at 0, so the first call writes 70 on the Hessian diagonal.
+The displacement limit is 0.2, the ASE default ``maxstep``.

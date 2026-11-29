@@ -135,6 +135,7 @@ Overview
 	CPMDC_API int :ref:`cpmdc_last_stress<doxid-cpmdc_8h_1a635aba34d208f35ec69ac9f6f61aee0f>`(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
 	CPMDC_API int :ref:`cpmdc_session_last_stress<doxid-cpmdc_8h_1a2c30dd4c1719f0957c5befefa668d98d>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
 	CPMDC_API int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1ae23c55812ac6c2d03fb6489951732fc3>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
+	int :ref:`cpmdc_bfgs_step<doxid-cpmdc__bfgs_8h_1a072a6e586ee941d7871c4259ed125f62>`(int n, double* x, const double* force, double* hessian, double* x_prev, double* force_prev, int* ready, double alpha, double max_step);
 	int :ref:`cpmdc_csvr_rng_seed<doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a>`(:ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, uint64_t seed);
 	int :ref:`cpmdc_csvr_scale<doxid-cpmdc__csvr_8h_1a42dfc65805c2d749e00cc00ba8f6d1e4>`(double kinetic, int ndof, double temperature, double time_step, double time_constant, :ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, double* scale, double* work);
 	int :ref:`cpmdc_damp_coefficients<doxid-cpmdc__damp_8h_1a9fac9dcf615be9d1cce6da39e41d6f71>`(double friction, double* fccc, double* verl1, double* verl2, double* verl3);
@@ -152,6 +153,7 @@ Overview
 	int :ref:`cpmdc_langevin_coefficients<doxid-cpmdc__langevin_8h_1a198fb725592bc684497ca4899ea59495>`(double dt, double kT, double friction, double mass, double* c1, double* c2, double* c3, double* c4, double* c5);
 	int :ref:`cpmdc_langevin_advance<doxid-cpmdc__langevin_8h_1af5aa28fcc92b0542bca96b11e1a69f37>`(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* xi, const double* eta, double* rnd_vel);
 	int :ref:`cpmdc_langevin_complete<doxid-cpmdc__langevin_8h_1a59b66eec234d1c2ec282642c4361caa9>`(int n, double dt, double friction, const double* mass, const double* force, double* v, const double* rnd_vel);
+	int :ref:`cpmdc_lbfgs_step<doxid-cpmdc__lbfgs_8h_1af2c4b34f88ab6c3f8551890192accf19>`(int n, int memory, const double* force, double* x, double* s, double* y, double* rho, int* stored, double* x_prev, double* g_prev, int* have_prev, double max_step, double h0);
 	void :ref:`cpmdc_pwscale_fill_geometry<doxid-cpmdc__pwscale_8h_1aeeedb48279f3808b778dbaa73e0c794d>`(const :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`* prob, double* positions_bohr, int* atomic_numbers);
 	int :ref:`cpmdc_pwscale_within<doxid-cpmdc__pwscale_8h_1a0ec43d7c5364ec724ad18c808e8bac1b>`(double got, double ref);
 	int :ref:`cpmdc_pwscale_sample_check<doxid-cpmdc__pwscale_8h_1af1f7a704c5b99826efc35782bf1e7cea>`(double got_energy, const double* got_forces, double ref_energy, const double* ref_forces, int n3, long long g_got, long long g_ref, long long a_got, long long a_ref, double* max_abs_dE, double* max_abs_dF, int* counts_match);
@@ -1194,6 +1196,24 @@ Copy the rank spread of the last evaluation in this process.
 
 Returns 0 when ``out->valid`` is set: the last evaluation ran with ``CPMDC_RANK_CONSENSUS=1`` under a running MPI. A repeat of the stored positions keeps the spread of the evaluation that stored them. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
 
+.. index:: pair: function; cpmdc_bfgs_step
+.. _doxid-cpmdc__bfgs_8h_1a072a6e586ee941d7871c4259ed125f62:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_bfgs_step(int n, double* x, const double* force, double* hessian, double* x_prev, double* force_prev, int* ready, double alpha, double max_step)
+
+One BFGS ionic relaxation step.
+
+n is the atom count. x and force have 3n entries in xyz order. hessian has 3n by 3n entries in row-major order. x_prev and force_prev have 3n entries. ready is 0 or 1. alpha is a positive curvature, energy over length squared. max_step is a positive length in the same unit as x. force is the Cartesian force, energy over length, and it points toward decreasing energy.
+
+A ready value of 0 writes alpha on the diagonal of hessian and 0 elsewhere. It does not read hessian, x_prev, or force_prev. A ready value of 1 first replaces every pair of off-diagonal entries by their average when the two triangles differ, and leaves an equal pair unchanged. It then adds the BFGS rank-two correction unless the largest absolute component of x minus x_prev is strictly below 1e-7. The gradient is the negative of force. With s the position change and y the gradient change, a is the dot product of s and y, dg is hessian times s, and b is the dot product of s and dg. The correction adds the outer product of y with itself over a and subtracts the outer product of dg with itself over b. A zero or non-finite a or b writes nothing and returns -1.
+
+The step is -V((V^T g)/|omega|). V holds the eigenvectors, omega the eigenvalues, and g the gradient. When the largest per-atom Euclidean norm of that step is greater than or equal to max_step, the whole step is scaled so that norm equals max_step. x gains the step. x_prev and force_prev then store the position and the force from the start of the call, and ready becomes 1.
+
+x must not overlap force, hessian, x_prev, or force_prev. force must not overlap hessian, x_prev, or force_prev. hessian must not overlap x_prev or force_prev. x_prev must not overlap force_prev. ready must not overlap any of those buffers. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, the buffers overlap, a value is not finite, alpha or max_step is not positive, ready is not 0 or 1, a denominator or an eigenvalue is zero, the eigensolve does not converge, or a result is not finite. A failure writes nothing.
+
 .. index:: pair: function; cpmdc_csvr_rng_seed
 .. _doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a:
 
@@ -1340,7 +1360,7 @@ n is the atom count. force, x, and v have 3n entries in xyz order. dt is a time.
 
 Semi-implicit Euler update and displacement limit for one FIRE step.
 
-n is the atom count. mass has n positive entries. force, x, and v have 3n entries in xyz order. dt is a positive time. alpha is a mixing weight in the closed unit interval. max_step is a positive length in the same unit as x. The call forms v as v plus dt times force over mass, then mixes that updated velocity toward the force: (1 - alpha) times v plus alpha times the force direction times the norm of v. A zero force leaves the second term out, so the velocity stays finite. The displacement is dt times that mixed velocity. When its Euclidean norm is greater than max_step, the displacement is scaled to that length and the velocity is left unchanged. x gains the displacement. x must not overlap v, force, or mass. v must not overlap force or mass. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, or a result is not finite. A failure writes nothing.
+n is the atom count. mass has n positive entries. force, x, and v have 3n entries in xyz order. dt is a positive time. alpha is a mixing weight in the closed unit interval. max_step is a positive length in the same unit as x. The call forms v as v plus dt times force over mass, then mixes that updated velocity toward the force: (1 - alpha) times v plus alpha times the force direction times the norm of v. A zero force, read from the components before either norm is formed, leaves the second term out, so the velocity stays finite. A zero force keeps (1 - alpha) times the updated velocity, including when the velocity norm overflows. When the force norm is not finite and the updated velocity is zero, the call stores zeros in the velocity. When the force is nonzero and both norms are finite, the product path divides by the product of the largest absolute component and the root. Otherwise the scaled path divides by the largest absolute component and then by the root. Every step the base accepted is unchanged. The displacement is dt times that mixed velocity. When its Euclidean norm is greater than max_step, the displacement is scaled to that length and the velocity is left unchanged. x gains the displacement. x must not overlap v, force, or mass. v must not overlap force or mass. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, or a result is not finite. A failure writes nothing.
 
 .. index:: pair: function; cpmdc_gle_propagator
 .. _doxid-cpmdc__gle_8h_1aefd1cc84bfe5addffa468c9395f32cc6:
@@ -1401,6 +1421,18 @@ n is the atom count. mass has n entries. force, x, v, and rnd_vel have 3n entrie
 Second velocity half of one white-noise Langevin step.
 
 force is the force at the positions cpmdc_langevin_advance wrote. rnd_vel is the noise buffer that call wrote. The same dt and friction select the same c1 and c2. When friction is zero, rnd_vel is not read. A non-finite rnd_vel the call does not read is accepted. The written buffer is v. v must not overlap force, mass, or rnd_vel. force must not overlap rnd_vel. Returns 0 and updates v. Returns -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When force, mass, and rnd_vel do not overlap v, a failure writes nothing.
+
+.. index:: pair: function; cpmdc_lbfgs_step
+.. _doxid-cpmdc__lbfgs_8h_1af2c4b34f88ab6c3f8551890192accf19:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_lbfgs_step(int n, int memory, const double* force, double* x, double* s, double* y, double* rho, int* stored, double* x_prev, double* g_prev, int* have_prev, double max_step, double h0)
+
+One limited-memory BFGS step for ionic positions.
+
+n is the atom count. memory is the number of correction pairs and is at least 1. force, x, x_prev, and g_prev have 3n entries in xyz order. force is the Cartesian force, the negative gradient of the potential. s and y each hold memory vectors of 3n entries, oldest pair first. rho has memory entries. stored is the number of pairs in use, from 0 to memory. have_prev is 0 or 1. max_step is a positive length in the same unit as x. h0 is a positive initial inverse-Hessian scale. A have_prev value of 0 does not read x_prev or g_prev. A have_prev value of 1 forms s as x minus x_prev and y as the gradient minus g_prev. The gradient is the negative of force. The pair is kept when the dot product of y and s is positive and finite and the new rho, the reciprocal of that dot product, is positive and finite. That inner product is the plain double sum when the sum and its reciprocal are positive and finite. Otherwise it is the correctly rounded exact sum. The pair is kept when that exact inner product and its reciprocal are both positive and finite. A pair whose reciprocal overflows is dropped. The squared norm of y can be non-finite. A full history drops the oldest pair. The search direction is the two-loop recursion of Nocedal on the current gradient. With no pairs the inverse Hessian is h0 times the identity. With pairs the scale is the newest dot product of s and y divided by the squared norm of that y. When the plain double dots and their division are positive and finite, that division is the scale. Otherwise the scale is the correctly rounded exact quotient. A positive finite quotient is accepted when either dot overflows or underflows, including when components span the exponent range or large products cancel. The step is the negative of that direction. When its Euclidean norm is greater than max_step, the step is scaled to that length. A non-finite dot product, coefficient, scaled gradient, or update in either loop is carried with a wider exponent. The displacement stays finite when its norm would overflow, and a true length above max_step is shortened to max_step along that direction. An unclipped step keeps the plain double two-loop bits when the plain double division of the newest pair dots is positive and finite and every product in both loops is finite. x gains the step. x_prev and g_prev then hold the position and gradient from before the step, have_prev becomes 1, and stored is the pair count after the update. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, memory is below 1 or memory times 3n exceeds INT_MAX, stored is outside 0 to memory, have_prev is not 0 or 1, a pointer is NULL, a value that the call reads is not finite, max_step or h0 is not positive, the buffers overlap, or a result is not finite, or the pair scale is not a positive finite double. A failure writes nothing.
 
 .. index:: pair: function; cpmdc_pwscale_fill_geometry
 .. _doxid-cpmdc__pwscale_8h_1aeeedb48279f3808b778dbaa73e0c794d:
