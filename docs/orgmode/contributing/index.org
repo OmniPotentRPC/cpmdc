@@ -294,6 +294,7 @@ the schema field renders the accepted deck form, such as
 | ~include/cpmdc_csvr.h~, ~src/cpmdc_csvr.c~ | ~libcpmdc_csvr~, the opt-in CSVR thermostat |
 | ~include/cpmdc_damp.h~, ~src/cpmdc_damp.c~ | ~libcpmdc_damp~, the opt-in damped electronic step |
 | ~include/cpmdc_rattle.h~, ~src/cpmdc_rattle.c~ | ~libcpmdc_rattle~, the opt-in RATTLE distance step |
+| ~include/cpmdc_gle.h~, ~src/cpmdc_gle.c~ | ~libcpmdc_gle~, the opt-in generalized Langevin propagator |
 | ~src/cpmdc_params.c~ | Cap'n Proto decode, effective config, CPMD deck rendering |
 | ~src/cpmdc.c~ | session lifecycle, topology guard, unit conversion, result writing |
 | ~src/cpmd_embed_c_api.F90~ | Fortran ~iso_c_binding~ bridge and OpenCPMD archive path |

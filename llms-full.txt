@@ -336,6 +336,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_csvr.h`, `src/cpmdc_csvr.c` | `libcpmdc_csvr`, the opt-in CSVR thermostat |
 | `include/cpmdc_damp.h`, `src/cpmdc_damp.c` | `libcpmdc_damp`, the opt-in damped electronic step |
 | `include/cpmdc_rattle.h`, `src/cpmdc_rattle.c` | `libcpmdc_rattle`, the opt-in RATTLE distance step |
+| `include/cpmdc_gle.h`, `src/cpmdc_gle.c` | `libcpmdc_gle`, the opt-in generalized Langevin propagator |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -3729,6 +3730,66 @@ The energy and forces are those of a converged SCF, so only the number of
 iterations changes.
 
 
+## File: docs/orgmode/howto/gle.org
+
+# Goal
+Advance mass-scaled momenta with the exact free-particle propagator of the
+Markovian generalized Langevin equation.
+Use it when the host integrates the force and wants colored noise on the
+momenta.
+A session evaluation does not call the propagator.
+Default energies and forces stay the ones that evaluation already returns.
+
+# Link the library
+The default build installs three files for this propagator.
+
+| File | Installed as |
+|------+--------------|
+| `libcpmdc_gle.a` | `lib/libcpmdc_gle.a` |
+| `cpmdc_gle.h` | `include/cpmdc/cpmdc_gle.h` |
+| `cpmdc-gle.pc` | `lib/pkgconfig/cpmdc-gle.pc` |
+
+`pkg-config --cflags --libs cpmdc-gle` is the compile and link line.
+Also link `libm`.
+The archive is not linked into `libcpmdc.so`.
+
+# Take one free-particle step
+The extended vector is the physical momentum followed by the auxiliary momenta.
+Its first entry is the physical momentum divided by the square root of the mass,
+so that one half of its square is the kinetic energy.
+The library does not divide by a mass, does not multiply by Boltzmann's
+constant, and does not move coordinates.
+In atomic units that constant is 1, so a covariance stored as a temperature is
+the covariance of those mass-scaled momenta.
+`a` and `covariance` are row-major matrices with the same dimension.
+`dt` uses the reciprocal of the time unit of `a`.
+A velocity-Verlet split passes `dt/2` on each half step.
+That split is equation (14) of Ceriotti, Bussi, and Parrinello, J. Chem. Theory
+Comput. 6, pages 1170 to 1180 (2010), doi:10.1021/ct900563s (https://doi.org/10.1021/ct900563s).
+The host supplies one standard normal sample per extended entry.
+
+#include <cpmdc_gle.h>
+
+double a = 1.0;
+double covariance = 1.0;
+double drift = 0.0;
+double diffuse = 0.0;
+double momentum = 0.0;
+double noise = 0.0;
+if (cpmdc_gle_propagator(1, &a, &covariance, 1.0, &drift, &diffuse) != 0) {
+  return;
+}
+if (cpmdc_gle_apply(1, &drift, &diffuse, 1, &momentum, &noise, NULL) != 0) {
+  return;
+}
+
+Here `a`, `covariance`, and the time step are all 1.
+The drift factor is `exp(-1)` and the noise factor is the square root of
+`1 - exp(-2)`.
+A rejected call leaves the buffers it was given unchanged.
+The reference (file:../reference/gle.org) lists every argument.
+
+
 ## File: docs/orgmode/howto/gromacs.org
 
 GROMACS can integrate on cpmdc energies and forces in process, for a QM group
@@ -3992,14 +4053,15 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
 | `cpmdc-restart` | `bin/cpmdc-restart` | command-line front end to `libcpmdc_restart` |
 | `libcpmdc_damp.a` | `lib/libcpmdc_damp.a` | damped electronic step; a session does not call it |
 | `libcpmdc_rattle.a` | `lib/libcpmdc_rattle.a` | distance constraints; a session does not call them |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc` | compiler and linker flags |
+| `libcpmdc_gle.a` | `lib/libcpmdc_gle.a` | generalized Langevin propagator; a session does not call it |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc` | compiler and linker flags |
 | CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported target `cpmdc::cpmdc`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
@@ -4120,9 +4182,9 @@ After `meson install`, an installed `.so` or `.dylib` does not point at the
 build tree or at the prefix path used for that install, so the tree can be moved
 and `libcpmdc_gromacs` still opens `libcpmdc`.
 
-The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, and `libcp2k.pc`
-files derive `prefix` and `includedir` from `${pcfiledir}`, using the relative
-path from the pkg-config directory to those locations.
+The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
+and `libcp2k.pc` files derive `prefix` and `includedir` from `${pcfiledir}`,
+using the relative path from the pkg-config directory to those locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6398,6 +6460,9 @@ composition requires a new session.
    * - Constrain distances between atoms
      - Link ``libcpmdc_rattle``; a session evaluation does not call it
      - :doc:`Constrain distances with RATTLE <howto/rattle>`
+   * - Thermostat momenta with colored noise
+     - Link ``libcpmdc_gle``; a session evaluation does not call it
+     - :doc:`Generalized Langevin propagator <howto/gle>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -6448,7 +6513,9 @@ The C ABI reference (file:reference/c-abi.org) lists every public call with
 its contract, the plane-wave scaffold reference (file:reference/pwscale.org)
 does the same for the opt-in scaffold,
 the damped electronic dynamics reference (file:reference/damp.org)
-does the same for that opt-in step, and CPMD option mapping (file:reference/cpmd-options.org)
+does the same for that opt-in step,
+the generalized Langevin propagator reference (file:reference/gle.org)
+does the same for that opt-in propagator, and CPMD option mapping (file:reference/cpmd-options.org)
 says which `CPMDParams` field or feature ID carries each line of the CPMD
 manual.
 The CSVR reference (file:reference/csvr.org) is the opt-in ionic thermostat.
@@ -6485,6 +6552,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/extrapolate-orbitals
    howto/damp
    howto/rattle
+   howto/gle
    howto/debug-deck
    howto/check-forces
    howto/pwscale-ranks
@@ -6500,6 +6568,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/csvr
    reference/damp
    reference/rattle
+   reference/gle
    reference/python
    reference/gromacs
    reference/lammps
@@ -6625,14 +6694,15 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
 | `libcpmdc_damp.a` | `lib/libcpmdc_damp.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_rattle.a` | `lib/libcpmdc_rattle.a` | always; not linked into `libcpmdc` |
+| `libcpmdc_gle.a` | `lib/libcpmdc_gle.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc` | always |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc` | always |
 | CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported target `cpmdc::cpmdc` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
@@ -6666,6 +6736,7 @@ These suites group the tests of the default build by layer.
 | `csvr` | finite time-constant scale, a copied generator, and the positive square root |
 | `damp` | `damp-electrons`, the opt-in damped electronic step |
 | `rattle` | `rattle-distances`, the opt-in distance constraints |
+| `gle` | `gle-propagator`, the opt-in generalized Langevin propagator |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -6682,8 +6753,8 @@ Opt-in options add `restart-con`
 (`-Dwith_readcon=true`), `pwscale` (`-Dwith_pwscale=true`), and `opencpmd` plus
 `water` (`-Dwith_cpmd=true` with a non-empty `cpmd_root`).
 The default build also compiles
-`libcpmdc_damp.a` and the `damp` suite, and `libcpmdc_rattle.a` and the `rattle`
-suite.
+`libcpmdc_damp.a` and the `damp` suite, `libcpmdc_rattle.a` and the `rattle`
+suite, and `libcpmdc_gle.a` and the `gle` suite.
 A session does not link those archives, so default energies and forces stay the
 same.
 
@@ -6755,6 +6826,8 @@ this ABI; its contract is in the CSVR thermostat reference (file:csvr.org).
 part of this ABI; its contract is in the damped electronic dynamics reference (file:damp.org).
 `include/cpmdc_rattle.h` declares the opt-in RATTLE distance step, which is not
 part of this ABI; its contract is the RATTLE reference (file:rattle.org).
+`include/cpmdc_gle.h` declares the opt-in generalized Langevin propagator, which
+is not part of this ABI; its contract is in the generalized Langevin propagator reference (file:gle.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -12187,6 +12260,144 @@ Without `CPMD_ROOT` the test prints a warning and skips that part.
 Adding a typed keyword touches the schema, the renderer, the C table, the
 inventory file, and the option docs in one change; the contributing guide (file:../contributing/index.org)
 lists the files and the focused test command.
+
+
+## File: docs/orgmode/reference/gle.org
+
+The generalized Langevin propagator is declared in
+`include/cpmdc_gle.h` and implemented in `src/cpmdc_gle.c`.
+It is a separate static library,
+`libcpmdc_gle`, installed as `lib/libcpmdc_gle.a` with `cpmdc-gle.pc`.
+It is not part of `libcpmdc`.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The map is the exact finite-time propagator of the Markovian generalized
+Langevin equation, equation (15) of Ceriotti, Bussi, and Parrinello, J. Chem.
+Theory Comput. 6, pages 1170 to 1180 (2010), doi:10.1021/ct900563s (https://doi.org/10.1021/ct900563s).
+The same propagator is the colored-noise thermostat of Ceriotti, Bussi, and
+Parrinello, Phys. Rev. Lett. 102, 020601 (2009), PRL 102, 020601 (https://doi.org/10.1103/PhysRevLett.102.020601).
+The how-to (file:../howto/gle.org) shows when a host calls it.
+
+# Update
+The host passes the drift matrix `a` and the stationary covariance, both
+row-major and of dimension `n` by `n`.
+`n` counts the physical momentum and the auxiliary momenta.
+The first entry of each extended vector is the physical momentum divided by the
+square root of the mass.
+One half of the square of that entry is the kinetic energy of the degree.
+`dt` is a time in the reciprocal of the unit of `a`.
+The library forms the symmetric part of the covariance,
+`0.5 * (covariance + covariance transposed)`, and uses that part below.
+The drift factor is `exp(-dt * a)`.
+The noise factor is the symmetric principal square root of
+`covariance_sym - drift * covariance_sym * drift transposed`.
+The library builds that factor in every case.
+It symmetrizes the matrix, returns a zero factor when every entry is zero, and
+otherwise returns the symmetric principal square root from the
+eigendecomposition.
+It does not build a triangular factor.
+That factor is symmetric and positive semidefinite, so its product with its
+transpose is the integrated covariance.
+A square root that is not symmetric can square to the same matrix and still have
+a different product with its transpose.
+When the integrated covariance is diagonal, a lower-triangular factor is the
+same diagonal matrix, so the same normal vector is unchanged.
+When the integrated covariance is not diagonal, a lower-triangular factor is a
+different matrix and the same normal vector draws a different sample.
+The one-dimensional example below is diagonal.
+i-PI takes the symmetric square root.
+CP2K takes the lower-triangular factor of the same product, and it builds the
+matrices with `dt/2`.
+The library does not multiply by Boltzmann's constant.
+In atomic units that constant is 1, so a covariance stored as a temperature is
+already the covariance of the mass-scaled momenta.
+The library does not divide by a mass and does not move coordinates.
+A velocity-Verlet split passes `dt/2`, which is the free-particle half step in
+equation (14) of the 2010 paper.
+The host supplies the standard normal samples and integrates the force.
+`dt` 0 stores an identity drift and a zero noise factor when the symmetric
+covariance is positive semidefinite.
+
+# Calls
+
+| Call | Effect |
+|------+--------|
+| `CPMDC_GLE_MAX` | 16, the largest `n`, counting the physical momentum |
+| `int cpmdc_gle_propagator(int n, const double *a, const double *covariance, double dt, double *drift, double *diffuse)` | store the `n` by `n` drift factor and the symmetric noise factor |
+| `int cpmdc_gle_apply(int n, const double *drift, const double *diffuse, int ndof, double *momentum, const double *noise, double *work)` | replace each of `ndof` extended momenta with `drift * p + diffuse * noise` |
+
+Both functions have C linkage.
+The header compiles as C and as C++.
+Neither function writes `cpmdc_last_error()`.
+The return code is the whole report.
+Neither function keeps process state, and neither uses MPI.
+Link `libcpmdc_gle` and `libm`.
+The installed header is `include/cpmdc/cpmdc_gle.h`.
+
+# Arguments
+
+| Argument | Meaning |
+|----------+---------|
+| `n` | extended dimension, from 1 through `CPMDC_GLE_MAX` |
+| `a` | row-major drift matrix, inverse time |
+| `covariance` | stationary covariance of the mass-scaled momentum |
+| `dt` | time, reciprocal of the unit of `a`; finite and non-negative |
+| `drift` | row-major output, `exp(-dt * a)` |
+| `diffuse` | symmetric principal square root of the integrated covariance |
+| `ndof` | number of independent extended momenta, at least 1 |
+| `momentum` | `ndof` vectors of length `n`; slot 0 is mass-scaled |
+| `noise` | standard normal samples in the same layout as `momentum` |
+| `work` | kinetic energy removed when the pointer is not null |
+
+`work`, when the pointer is not null, is the kinetic energy removed from the
+mass-scaled physical momenta.
+The library forms that sum for every degree even when `work` is null.
+Add a stored sum to the conserved energy.
+That sum is the thermostat term in equation (16) of the 2010 paper.
+A failure returns -1 and writes nothing, including `work` and the momentum
+buffer.
+
+`cpmdc_gle_propagator` returns -1 when `n` is outside 1 through `CPMDC_GLE_MAX`,
+when `a`, `covariance`, `drift`, or `diffuse` is null, when `drift` and
+`diffuse` overlap, when `dt` is not finite or is negative, when an entry of `a`
+or `covariance` is not finite, when a computed drift entry is not finite, when
+the symmetric covariance is not positive semidefinite, or when the integrated
+covariance is not positive semidefinite.
+The checked matrices are the symmetric part of the covariance and the integrated
+covariance.
+The scale of a checked matrix is its largest absolute entry.
+An eigenvalue more negative than `1e-12` times that scale is rejected.
+An eigenvalue that is negative but no more negative than that cutoff is treated
+as zero.
+A checked matrix whose every entry is zero is positive semidefinite and is
+accepted without that comparison.
+
+`cpmdc_gle_apply` returns -1 when `n` is outside that range, when `ndof` is
+below 1, when `drift`, `diffuse`, `momentum`, or `noise` is null, when `ndof` is
+greater than the largest `size_t` value divided by the product of `n` and the
+size of a double, when an entry of either matrix or either vector is not finite,
+when `work` overlaps `momentum`, when the output buffer cannot be allocated,
+when a computed component is not finite, or when the kinetic sum is not finite.
+Each of those failures writes nothing.
+A null `work` pointer still forms the kinetic sum.
+When that sum is finite, the momenta are updated and the sum is not stored.
+When that sum is not finite, the call returns -1 and the momentum buffer is left
+unchanged.
+
+# One dimension
+For `a = 1`, `covariance = 1`, and `dt = 1`, the drift factor is
+`3.6787944117144233e-01` and the noise factor is `9.2987349503219374e-01`.
+Those are `exp(-1)` and the square root of `1 - exp(-2)`.
+For the two-by-two drift matrix with rows `(1, 0.3)` and `(-0.2, 1.4)`, a unit
+covariance, and `dt = 0.25`, the drift rows are
+`(7.7738845218204478e-01, -5.5549791989864442e-02)` and
+`(3.7033194659909639e-02, 7.0332206286222554e-01)`.
+The symmetric noise-factor rows are
+`(6.2651595286425399e-01, 7.6925828226666456e-03)` and
+`(7.6925828226666543e-03, 7.0986438321275247e-01)`.
+The mass-scaled momentum `(0.3, -0.4)` and the normal sample `(0.5, -0.2)`
+become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
+`-1.1583291443871817e-01`.
 
 
 ## File: docs/orgmode/reference/glossary.org

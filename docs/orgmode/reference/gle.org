@@ -1,0 +1,137 @@
+#+TITLE: Generalized Langevin propagator reference
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+The generalized Langevin propagator is declared in
+~include/cpmdc_gle.h~ and implemented in ~src/cpmdc_gle.c~.
+It is a separate static library,
+~libcpmdc_gle~, installed as ~lib/libcpmdc_gle.a~ with ~cpmdc-gle.pc~.
+It is not part of ~libcpmdc~.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The map is the exact finite-time propagator of the Markovian generalized
+Langevin equation, equation (15) of Ceriotti, Bussi, and Parrinello, J. Chem.
+Theory Comput. 6, pages 1170 to 1180 (2010), [[https://doi.org/10.1021/ct900563s][doi:10.1021/ct900563s]].
+The same propagator is the colored-noise thermostat of Ceriotti, Bussi, and
+Parrinello, Phys. Rev. Lett. 102, 020601 (2009), [[https://doi.org/10.1103/PhysRevLett.102.020601][PRL 102, 020601]].
+The [[file:../howto/gle.org][how-to]] shows when a host calls it.
+
+* Update
+The host passes the drift matrix ~a~ and the stationary covariance, both
+row-major and of dimension ~n~ by ~n~.
+~n~ counts the physical momentum and the auxiliary momenta.
+The first entry of each extended vector is the physical momentum divided by the
+square root of the mass.
+One half of the square of that entry is the kinetic energy of the degree.
+~dt~ is a time in the reciprocal of the unit of ~a~.
+The library forms the symmetric part of the covariance,
+~0.5 * (covariance + covariance transposed)~, and uses that part below.
+The drift factor is ~exp(-dt * a)~.
+The noise factor is the symmetric principal square root of
+~covariance_sym - drift * covariance_sym * drift transposed~.
+The library builds that factor in every case.
+It symmetrizes the matrix, returns a zero factor when every entry is zero, and
+otherwise returns the symmetric principal square root from the
+eigendecomposition.
+It does not build a triangular factor.
+That factor is symmetric and positive semidefinite, so its product with its
+transpose is the integrated covariance.
+A square root that is not symmetric can square to the same matrix and still have
+a different product with its transpose.
+When the integrated covariance is diagonal, a lower-triangular factor is the
+same diagonal matrix, so the same normal vector is unchanged.
+When the integrated covariance is not diagonal, a lower-triangular factor is a
+different matrix and the same normal vector draws a different sample.
+The one-dimensional example below is diagonal.
+i-PI takes the symmetric square root.
+CP2K takes the lower-triangular factor of the same product, and it builds the
+matrices with ~dt/2~.
+The library does not multiply by Boltzmann's constant.
+In atomic units that constant is 1, so a covariance stored as a temperature is
+already the covariance of the mass-scaled momenta.
+The library does not divide by a mass and does not move coordinates.
+A velocity-Verlet split passes ~dt/2~, which is the free-particle half step in
+equation (14) of the 2010 paper.
+The host supplies the standard normal samples and integrates the force.
+~dt~ 0 stores an identity drift and a zero noise factor when the symmetric
+covariance is positive semidefinite.
+
+* Calls
+
+| Call | Effect |
+|------+--------|
+| ~CPMDC_GLE_MAX~ | 16, the largest ~n~, counting the physical momentum |
+| ~int cpmdc_gle_propagator(int n, const double *a, const double *covariance, double dt, double *drift, double *diffuse)~ | store the ~n~ by ~n~ drift factor and the symmetric noise factor |
+| ~int cpmdc_gle_apply(int n, const double *drift, const double *diffuse, int ndof, double *momentum, const double *noise, double *work)~ | replace each of ~ndof~ extended momenta with ~drift * p + diffuse * noise~ |
+
+Both functions have C linkage.
+The header compiles as C and as C++.
+Neither function writes ~cpmdc_last_error()~.
+The return code is the whole report.
+Neither function keeps process state, and neither uses MPI.
+Link ~libcpmdc_gle~ and ~libm~.
+The installed header is ~include/cpmdc/cpmdc_gle.h~.
+
+* Arguments
+
+| Argument | Meaning |
+|----------+---------|
+| ~n~ | extended dimension, from 1 through ~CPMDC_GLE_MAX~ |
+| ~a~ | row-major drift matrix, inverse time |
+| ~covariance~ | stationary covariance of the mass-scaled momentum |
+| ~dt~ | time, reciprocal of the unit of ~a~; finite and non-negative |
+| ~drift~ | row-major output, ~exp(-dt * a)~ |
+| ~diffuse~ | symmetric principal square root of the integrated covariance |
+| ~ndof~ | number of independent extended momenta, at least 1 |
+| ~momentum~ | ~ndof~ vectors of length ~n~; slot 0 is mass-scaled |
+| ~noise~ | standard normal samples in the same layout as ~momentum~ |
+| ~work~ | kinetic energy removed when the pointer is not null |
+
+~work~, when the pointer is not null, is the kinetic energy removed from the
+mass-scaled physical momenta.
+The library forms that sum for every degree even when ~work~ is null.
+Add a stored sum to the conserved energy.
+That sum is the thermostat term in equation (16) of the 2010 paper.
+A failure returns -1 and writes nothing, including ~work~ and the momentum
+buffer.
+
+~cpmdc_gle_propagator~ returns -1 when ~n~ is outside 1 through ~CPMDC_GLE_MAX~,
+when ~a~, ~covariance~, ~drift~, or ~diffuse~ is null, when ~drift~ and
+~diffuse~ overlap, when ~dt~ is not finite or is negative, when an entry of ~a~
+or ~covariance~ is not finite, when a computed drift entry is not finite, when
+the symmetric covariance is not positive semidefinite, or when the integrated
+covariance is not positive semidefinite.
+The checked matrices are the symmetric part of the covariance and the integrated
+covariance.
+The scale of a checked matrix is its largest absolute entry.
+An eigenvalue more negative than ~1e-12~ times that scale is rejected.
+An eigenvalue that is negative but no more negative than that cutoff is treated
+as zero.
+A checked matrix whose every entry is zero is positive semidefinite and is
+accepted without that comparison.
+
+~cpmdc_gle_apply~ returns -1 when ~n~ is outside that range, when ~ndof~ is
+below 1, when ~drift~, ~diffuse~, ~momentum~, or ~noise~ is null, when ~ndof~ is
+greater than the largest ~size_t~ value divided by the product of ~n~ and the
+size of a double, when an entry of either matrix or either vector is not finite,
+when ~work~ overlaps ~momentum~, when the output buffer cannot be allocated,
+when a computed component is not finite, or when the kinetic sum is not finite.
+Each of those failures writes nothing.
+A null ~work~ pointer still forms the kinetic sum.
+When that sum is finite, the momenta are updated and the sum is not stored.
+When that sum is not finite, the call returns -1 and the momentum buffer is left
+unchanged.
+
+* One dimension
+For ~a = 1~, ~covariance = 1~, and ~dt = 1~, the drift factor is
+~3.6787944117144233e-01~ and the noise factor is ~9.2987349503219374e-01~.
+Those are ~exp(-1)~ and the square root of ~1 - exp(-2)~.
+For the two-by-two drift matrix with rows ~(1, 0.3)~ and ~(-0.2, 1.4)~, a unit
+covariance, and ~dt = 0.25~, the drift rows are
+~(7.7738845218204478e-01, -5.5549791989864442e-02)~ and
+~(3.7033194659909639e-02, 7.0332206286222554e-01)~.
+The symmetric noise-factor rows are
+~(6.2651595286425399e-01, 7.6925828226666456e-03)~ and
+~(7.6925828226666543e-03, 7.0986438321275247e-01)~.
+The mass-scaled momentum ~(0.3, -0.4)~ and the normal sample ~(0.5, -0.2)~
+become ~(5.6715591231815288e-01, -4.0834545197813449e-01)~, and ~work~ is
+~-1.1583291443871817e-01~.

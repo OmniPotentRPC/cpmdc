@@ -21,6 +21,7 @@ DOC_PAGES = {
     "csvr": ROOT / "docs/orgmode/reference/csvr.org",
     "damp": ROOT / "docs/orgmode/reference/damp.org",
     "rattle": ROOT / "docs/orgmode/reference/rattle.org",
+    "gle": ROOT / "docs/orgmode/reference/gle.org",
 }
 
 
@@ -47,6 +48,10 @@ def load_headers() -> set[str]:
     if rattle.is_file():
         text = re.sub(r"/\*.*?\*/", " ", rattle.read_text(encoding="utf-8"), flags=re.S)
         names |= set(re.findall(r"\b(cpmdc_rattle_\w+)\s*\(", text))
+    gle = ROOT / "include/cpmdc_gle.h"
+    if gle.is_file():
+        text = re.sub(r"/\*.*?\*/", " ", gle.read_text(encoding="utf-8"), flags=re.S)
+        names |= set(re.findall(r"\b(cpmdc_gle_\w+)\s*\(", text))
     return names
 
 
@@ -93,6 +98,7 @@ def report() -> dict[str, object]:
         + DOC_PAGES["csvr"].read_text(encoding="utf-8")
         + DOC_PAGES["damp"].read_text(encoding="utf-8")
         + DOC_PAGES["rattle"].read_text(encoding="utf-8")
+        + DOC_PAGES["gle"].read_text(encoding="utf-8")
     )
     py_docs = (
         DOC_PAGES["python"].read_text(encoding="utf-8")

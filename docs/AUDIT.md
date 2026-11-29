@@ -471,3 +471,25 @@ The `&CPMD` keyword `RATTLE` is orthogonalization and is not read.
 `docs/orgmode/howto/rattle.org` says when to call the step, and `docs/orgmode/reference/rattle.org`
 states the contract.
 Status: built.
+
+## Generalized Langevin propagator
+
+The ranked documentation gaps above are closed, and the damped electronic step
+is built.
+Method work already built or still in flight stays out of this choice: the CSVR
+ionic thermostat, Nose-Hoover chains, NPT water, XL-BOMD, restart extrapolation,
+ASE charge handling, ASE calculator parity, the white-noise Langevin thermostat,
+the isotropic stochastic cell rescaling barostat, and the GROMACS QM/MM adapter.
+ASE 3.30.0 exposes Langevin, Bussi, and Nose-Hoover chain modules under
+`ase.md`, and it has no generalized Langevin module.
+i-PI, CP2K, and LAMMPS already propagate that colored noise.
+The next opt-in piece is that free-particle propagator, as `libcpmdc_gle`.
+A session evaluation does not call it, so default energies and forces stay the
+same.
+The map is equation (15) of Ceriotti, Bussi, and Parrinello, J. Chem. Theory
+Comput. 6, pages 1170 to 1180 (2010).
+A velocity-Verlet host passes half the time step, their equation (14).
+`docs/orgmode/howto/gle.org` says when to call it, and `docs/orgmode/reference/gle.org`
+states the contract.
+The method is not in the journal list of Rohit Goswami's curriculum vitae.
+Status: built.
