@@ -589,6 +589,7 @@ install_headers(
   'include/cpmdc_csvr.h',
   'include/cpmdc_damp.h',
   'include/cpmdc_rattle.h',
+  'include/cpmdc_gle.h',
   subdir: 'cpmdc',
 )
 
@@ -673,6 +674,30 @@ rattle_bench = executable(
   include_directories: inc,
   c_args: common_c_args,
   dependencies: [cpmdc_rattle_dep],
+  install: false,
+)
+# Opt-in generalized Langevin propagator. A session does not call it.
+cpmdc_gle_lib = static_library(
+  'cpmdc_gle',
+  'src/cpmdc_gle.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: [math_dep],
+  install: true,
+)
+cpmdc_gle_dep = declare_dependency(
+  link_with: cpmdc_gle_lib,
+  include_directories: inc,
+  dependencies: [math_dep],
+)
+# The installed product stays the static archive. This copy exists so the
+# Python tests can load the same propagator.
+cpmdc_gle_shared = shared_library(
+  'cpmdc_gle_load',
+  'src/cpmdc_gle.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: [math_dep],
   install: false,
 )
 restart_tool_sources = ['tools/cpmdc_restart.c']
@@ -909,6 +934,11 @@ foreach pc_spec : [
     'Opt-in RATTLE distance constraints',
   ],
   [
+    'cpmdc-gle',
+    'cpmdc_gle',
+    'Opt-in generalized Langevin propagator',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -1028,6 +1058,20 @@ if get_option('with_tests')
     args: [cpmdc_shared.full_path()],
     depends: cpmdc_shared,
     suite: ['rattle'],
+  )
+  gle_test = executable(
+    'test_gle',
+    'tests/test_gle.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_gle_dep],
+  )
+  test(
+    'gle-propagator',
+    gle_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: ['gle'],
   )
   warm_selector_source = custom_target(
     'warm-selector-source',
@@ -2383,12 +2427,14 @@ if get_option('with_tests')
     'MKL_NUM_THREADS': '1',
     'CPMDC_LIBRARY': cpmdc_shared.full_path(),
     'CPMDC_CSVR_LIBRARY': cpmdc_csvr_shared.full_path(),
+    'CPMDC_GLE_LIBRARY': cpmdc_gle_shared.full_path(),
     'CPMDC_TEST_PARAMS': water_params_bin.full_path(),
     'CPMDC_TEST_PERIODIC_PARAMS': water_periodic_params_bin.full_path(),
   }
   pytest_depends = [
     cpmdc_shared,
     cpmdc_csvr_shared,
+    cpmdc_gle_shared,
     water_params_bin,
     water_periodic_params_bin,
   ]

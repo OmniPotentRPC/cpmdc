@@ -37,6 +37,12 @@ if not INSTALLED:
             if candidate.is_file():
                 os.environ["CPMDC_CSVR_LIBRARY"] = str(candidate)
                 break
+    if not os.environ.get("CPMDC_GLE_LIBRARY"):
+        for name in ("libcpmdc_gle_load.so", "libcpmdc_gle_load.dylib"):
+            candidate = ROOT / "build" / name
+            if candidate.is_file():
+                os.environ["CPMDC_GLE_LIBRARY"] = str(candidate)
+                break
 
 WATER = [
     [0.0, 0.0, 0.1173],
