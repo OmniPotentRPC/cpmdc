@@ -801,3 +801,36 @@ velocity component at 1.25.
 `docs/orgmode/howto/baoab.org` says when to call the step, and `docs/orgmode/reference/baoab.org`
 states the contract.
 Status: built.
+
+## Two-body DFT-D3(BJ)
+
+Ranked gaps in this file are closed.
+The ionic steps, the cell rescaling path, and the kits for occupations,
+charged-cell corrections, and vibrations are separate work.
+The drop-in that ASE and CP2K already use, and that this tree did not
+evaluate, is the two-body Grimme DFT-D3 term with Becke-Johnson damping.
+Rohit Goswami, arXiv:2505.13621, doi:10.1063/5.0283639, compares dimer
+rotation optimizers.
+That paper is not a dispersion correction, and the ionic steps it discusses
+are already in this tree.
+Grimme, Antony, Ehrlich, and Krieg, J. Chem. Phys. 132, 154104 (2010),
+doi:10.1063/1.3382344, define the two-body D3 energy.
+Grimme, Ehrlich, and Goerigk, J. Comput. Chem. 32, 1456 (2011),
+doi:10.1002/jcc.21759, replace the zero damping with the rational form.
+The opened Bonn table lists PBE as s6 1.000, a1 0.4289, s8 0.7875, and a2
+4.4407, and PBE0 as s6 1.000, a1 0.4145, s8 1.2177, and a2 4.8593.
+ASE 3.30.0 `ase.calculators.dftd3.DFTD3` runs an external program.
+Its default damping is zero, its default three-body flag is false, and its
+default two-body cutoff is 95 Bohr.
+The opened CP2K pair-potential page defaults `TYPE` to `DFTD3(BJ)`.
+This library evaluates the two-body rational term for atomic numbers 1, 6,
+7, and 8.
+It does not evaluate the three-body ATM term.
+A session does not call `libcpmdc_d3`, so a default energy and force are
+unchanged.
+The cluster water session energy stays 0.0021689563713000546 Hartree.
+Two hydrogen atoms 4 Bohr apart, with the PBE row, a cutoff of 50 Bohr, and
+a width of 0, give -1.9917983832575575e-04 Hartree.
+`docs/orgmode/howto/d3.org` says when to call the correction, and
+`docs/orgmode/reference/d3.org` states the contract.
+Status: built.

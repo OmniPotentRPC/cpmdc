@@ -198,6 +198,9 @@ A session does not call it.
 [[file:reference/baoab.org][The BAOAB reference]] is the opt-in fixed-cell ionic
 step.
 A session does not call it.
+[[file:reference/d3.org][The DFT-D3 reference]] is the opt-in two-body
+dispersion correction.
+A session does not call it.
 [[file:reference/fire.org][The FIRE reference]] is the opt-in ionic relaxation.
 A session does not call it.
 [[file:reference/lbfgs.org][The L-BFGS reference]] is the opt-in ionic step.
@@ -249,6 +252,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/csvr
    howto/langevin
    howto/baoab
+   howto/d3
    howto/fire
    howto/lbfgs
    howto/bfgs
@@ -268,6 +272,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/gle
    reference/langevin
    reference/baoab
+   reference/d3
    reference/fire
    reference/lbfgs
    reference/bfgs

@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PC_NAMES = ("cpmdc.pc", "cpmdc-restart.pc", "cpmdc-damp.pc", "cpmdc-rattle.pc", "cpmdc-gle.pc", "cpmdc-fire.pc", "cpmdc-lbfgs.pc", "cpmdc-bfgs.pc", "cpmdc-cg.pc", "cpmdc-steep.pc", "cpmdc-baoab.pc", "libcp2k.pc")
+PC_NAMES = ("cpmdc.pc", "cpmdc-restart.pc", "cpmdc-damp.pc", "cpmdc-rattle.pc", "cpmdc-gle.pc", "cpmdc-fire.pc", "cpmdc-lbfgs.pc", "cpmdc-bfgs.pc", "cpmdc-cg.pc", "cpmdc-steep.pc", "cpmdc-baoab.pc", "cpmdc-d3.pc", "libcp2k.pc")
 _VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 

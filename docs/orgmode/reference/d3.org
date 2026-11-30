@@ -1,0 +1,103 @@
+#+TITLE: Two-body DFT-D3 reference
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+The two-body dispersion correction is declared in
+~include/cpmdc_d3.h~ and implemented in ~src/cpmdc_d3.c~.
+It is a separate static library,
+~libcpmdc_d3~, installed as ~lib/libcpmdc_d3.a~ with ~cpmdc-d3.pc~.
+The CMake package exports that archive as ~cpmdc::d3~.
+It is not part of the C ABI of ~libcpmdc~
+(see the [[file:c-abi.org][C ABI reference]]).
+A session evaluation does not call it, and ~libcpmdc~ does not export its
+symbols.
+The [[file:../howto/d3.org][how-to]] shows when a host calls it.
+The functions have C linkage, and the header compiles as C and as C++.
+They do not write ~cpmdc_last_error()~.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+* What is evaluated
+The energy is the two-body term of Grimme, Antony, Ehrlich, and Krieg,
+J. Chem. Phys. 132, 154104 (2010),
+[[https://doi.org/10.1063/1.3382344][10.1063/1.3382344]],
+with the rational damping of Grimme, Ehrlich, and Goerigk,
+J. Comput. Chem. 32, 1456 (2011),
+[[https://doi.org/10.1002/jcc.21759][10.1002/jcc.21759]].
+The three-body ATM term is not evaluated.
+The supported atomic numbers are 1, 6, 7, and 8.
+Any other atomic number returns -1.
+Positions and a cell are in Bohr.
+A cell is nine doubles, row-major, one lattice vector per row, the same
+layout as the session cell.
+A NULL cell is a cluster and uses one zero lattice image.
+The energy is in Hartree.
+The forces are in Hartree per Bohr and are minus the Cartesian derivative
+of that energy, so a host can add them to the session forces.
+The virial is nine doubles, row-major, in Hartree.
+It is minus the derivative of the energy with respect to strain, the same
+sign as the session virial, so a host can add the two.
+Coordination numbers use
+1/(1+exp(-16*((Rcov_i+Rcov_j)/r-1))).
+Rcov is 4/3 times 0.32, 0.75, 0.71, and 0.63 Angstrom for H, C, N, and O,
+times 1.8897261259077824 Bohr per Angstrom.
+Reference coordination numbers and C6 coefficients are the published D3
+values for those four elements.
+The damping radius uses sqrt(0.5*r4r2*sqrt(Z)).
+The r4r2 values are 8.0589, 7.8715, 5.5588, and 4.7566 for H, C, N, and O.
+A coordination pair contributes only when its squared distance is at
+least 1e-12 and at most the squared cutoff.
+An energy pair contributes only when its squared distance is at least
+1e-14 and at most the squared cutoff.
+The caller supplies the cutoff in Bohr.
+The width is the polynomial switch, also in Bohr.
+A width of 0, or a width at least as large as the cutoff, leaves the
+switch off for every pair inside the cutoff.
+The call returns -1 when a lattice direction would need a translation
+index above 100, or when the image count would exceed 100000.
+
+* ~cpmdc_d3_bj~
+Fields of ~cpmdc_d3_bj~.
+~s6~ and ~s8~ are dimensionless.
+~a1~ is dimensionless.
+~a2~ is in Bohr.
+The published PBE row is s6 1, a1 0.4289, s8 0.7875, a2 4.4407.
+The published PBE0 row is s6 1, a1 0.4145, s8 1.2177, a2 4.8593.
+
+| Field | Meaning |
+|-------+---------|
+| ~s6~ | Scale of the sixth-power term. Dimensionless. |
+| ~s8~ | Scale of the eighth-power term. Dimensionless. |
+| ~a1~ | Rational damping scale. Dimensionless. |
+| ~a2~ | Rational damping shift, in Bohr. |
+
+* Calls
+| Call | Contract |
+|------+----------|
+| ~cpmdc_d3_bj_pbe(cpmdc_d3_bj *out)~ | Write the PBE row above. Returns 0, or -1 when ~out~ is NULL. A failure writes nothing. |
+| ~cpmdc_d3_bj_pbe0(cpmdc_d3_bj *out)~ | Write the PBE0 row above. Returns 0, or -1 when ~out~ is NULL. A failure writes nothing. |
+| ~cpmdc_d3_evaluate(int n, const double *positions_bohr, const int *atomic_numbers, const double *cell_bohr, double cutoff_bohr, double width_bohr, const cpmdc_d3_bj *damp, double *energy_hartree, double *forces_hartree_per_bohr, double *virial_hartree)~ | Evaluate the two-body term. ~positions_bohr~ has ~3n~ entries in xyz order. ~atomic_numbers~ has ~n~ entries. ~cell_bohr~ is NULL or nine entries. ~forces_hartree_per_bohr~ is NULL or ~3n~ entries. ~virial_hartree~ is NULL or nine entries. An output must not overlap an input or another output. Returns 0, or -1 when ~n~ is below 1, ~n~ is greater than ~INT_MAX / 3~, a required pointer is NULL, a value that is read is not finite, ~cutoff_bohr~ is not positive, ~width_bohr~ is negative, an atomic number is not supported, the cell volume is not positive, the image shell is past the limits above, those buffers overlap, or a result is not finite. A failure writes nothing. |
+
+* Worked values
+Two hydrogen atoms at (0, 0, 0) and (4, 0, 0) Bohr, the PBE row, a cutoff
+of 50 Bohr, and a width of 0 give an energy of -1.9917983832575575e-04
+Hartree.
+The force on the first atom along x is 2.3604723929986723e-05 Hartree per
+Bohr, toward the other atom.
+The same geometry with the PBE0 row gives -1.5366811384251181e-04 Hartree.
+A water molecule at the positions used by the dispersion test, the PBE row,
+a cutoff of 95 Bohr, and a width of 0 gives -3.5944053924458761e-04 Hartree.
+
+* Link the library
+Link ~libcpmdc_d3~ and ~libm~.
+The installed header is ~include/cpmdc/cpmdc_d3.h~.
+The archive is ~lib/libcpmdc_d3.a~ and the pkg-config file is ~cpmdc-d3.pc~.
+~pkg-config --libs cpmdc-d3~ names ~m~ when the compiler is not MSVC.
+The CMake imported target ~cpmdc::d3~ does the same.
+ASE 3.30 ~ase.calculators.dftd3.DFTD3~ runs an external program.
+Its default damping is zero damping, its default ~abc~ flag is false, and
+its default two-body cutoff is 95 Bohr.
+The CP2K pair-potential ~TYPE~ defaults to DFTD3(BJ) and takes s6, a1, s8,
+and a2 for that damping.
+This library evaluates that two-body rational term for H, C, N, and O in
+the host, and a session does not call it.
