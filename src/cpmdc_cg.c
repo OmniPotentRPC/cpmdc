@@ -3,7 +3,6 @@
 
 #include <math.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -114,10 +113,12 @@ int cpmdc_cg_step(int n, double *x, const double *force, double *direction, doub
         (finite_span(direction, (size_t)n3) != 0 || finite_span(force_prev, (size_t)n3) != 0)) {
         return -1;
     }
-    if ((size_t)n3 > SIZE_MAX / 2u) {
+    size_t pair = 0;
+    size_t block_bytes = 0;
+    if (size_mul((size_t)n3, 2u, &pair) != 0 || span_bytes(pair, &block_bytes) != 0) {
         return -1;
     }
-    double *block = malloc((size_t)n3 * 2u * sizeof(double));
+    double *block = malloc(block_bytes);
     if (block == NULL) {
         return -1;
     }

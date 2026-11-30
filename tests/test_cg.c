@@ -1,6 +1,9 @@
 #include "cpmdc_cg.h"
+#include "cpmdc_span.h"
 
+#include <limits.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -203,6 +206,46 @@ static int shared_cap(void) {
     return 0;
 }
 
+static int work_bytes_fit(void) {
+    size_t out = 7;
+    if (size_mul(0, SIZE_MAX, &out) != 0 || out != 0) {
+        return fail("zero left");
+    }
+    out = 7;
+    if (size_mul(SIZE_MAX, 0, &out) != 0 || out != 0) {
+        return fail("zero right");
+    }
+    if (size_mul(SIZE_MAX, 1u, &out) != 0 || out != SIZE_MAX) {
+        return fail("size identity");
+    }
+    out = 7;
+    if (size_mul(SIZE_MAX, 2u, &out) != -1 || out != 7) {
+        return fail("size wrap");
+    }
+    if (span_bytes(SIZE_MAX, &out) != -1) {
+        return fail("span wrap");
+    }
+    const size_t widest = SIZE_MAX / sizeof(double);
+    if (span_bytes(widest, &out) != 0 || out != widest * sizeof(double)) {
+        return fail("span fit");
+    }
+    const size_t n3 = (size_t)(INT_MAX / 3) * 3u;
+    size_t pair = 0;
+    if (size_mul(n3, 2u, &pair) != 0) {
+        return fail("pair count");
+    }
+    const int wrapped = pair > SIZE_MAX / sizeof(double);
+    const int rc = span_bytes(pair, &out);
+    if (wrapped) {
+        if (rc != -1) {
+            return fail("work bytes wrap");
+        }
+    } else if (rc != 0 || out != pair * sizeof(double)) {
+        return fail("work bytes fit");
+    }
+    return 0;
+}
+
 static int rejects(void) {
     double x[3] = {1.0, 0.0, 0.0};
     double force[3] = {1.0, 0.0, 0.0};
@@ -249,7 +292,8 @@ int main(int argc, char **argv) {
         return fail("missing library path");
     }
     if (first_step_exact() || newton_step() || capped_step() || positive_beta() || negative_beta() ||
-        restart_on_zero_force() || shared_cap() || rejects() || library_has_no_symbol(argv[1])) {
+        restart_on_zero_force() || shared_cap() || work_bytes_fit() || rejects() ||
+        library_has_no_symbol(argv[1])) {
         return 1;
     }
     return 0;
