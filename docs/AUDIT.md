@@ -590,8 +590,8 @@ Status: built.
 ## Limited-memory BFGS
 
 The ranked method sections above are built.
-The open method pieces still in flight are an NPT water benchmark and XL-BOMD.
-Neither is this step.
+The open method piece still in flight is XL-BOMD.
+It is not this step.
 Goswami, ACS Physical Chemistry Au, published online May 20, 2026,
 doi:10.1021/acsphyschemau.6c00038, uses L-BFGS for local minimization.
 Equations (4) and (5) of that review are the pair, the inverse inner product,
@@ -666,8 +666,8 @@ Status: built.
 
 The ranked method sections above are built, including the full-matrix BFGS step.
 This change does not repeat NPT water, XL-BOMD, or cell rescaling.
-Open pull requests on develop are the NPT water benchmark and XL-BOMD.
-Neither is this step.
+The open method piece on develop is XL-BOMD.
+It is not this step.
 ASE 3.30.0 `ase.optimize.__all__` lists `MDMin`, `FIRE`, `FIRE2`, `LBFGS`,
 `LBFGSLineSearch`, `BFGSLineSearch`, `BFGS`, `GoodOldQuasiNewton`,
 `QuasiNewton`, `GPMin`, `RFO`, `CellAwareBFGS`, `ODE12r`, and `RestartError`.
@@ -890,4 +890,68 @@ Two atoms one length apart, an open volume of 10, a cutoff of 2, and 4 bins put
 the pair in bin 2.
 That bin's radius is 1.25, its g(r) is 1.0051891142646021, its coordination is
 1, and its ordered count is 2.
+Status: built.
+
+## Climbing-image band force
+
+Ranked gaps in this file are closed.
+Ionic relaxation, the fixed-cell BAOAB step, and the thermostats named above are
+built.
+The NPT water benchmark is built in
+`docs/orgmode/explanation/pbe-water-density.org`, `docs/orgmode/explanation/constant-cutoff-npt.org`,
+and `bench/constant_cutoff_npt.py`.
+XL-BOMD orbital propagation is still open.
+Fermi-Dirac occupations, the Makov-Payne correction, and finite-difference
+vibrations are left out of this choice.
+The two-body Becke-Johnson dispersion is already built.
+The drop-in that ASE and LAMMPS already ship, and that this tree did not, is the
+climbing-image band force of one interior image.
+Goswami, Gunde, and Jónsson, Frontiers in Chemistry 14 (2026),
+doi:10.3389/fchem.2026.1807063, write that force as equations 4 to 8 of arXiv
+2601.12630.
+The fetched Frontiers page has the title Enhanced climbing image nudged elastic
+band method with Hessian eigenmode alignment.
+The fetched ar5iv HTML of that record is 370421 bytes.
+Equation 4 is the sum of the perpendicular true force and the parallel spring.
+Equation 5 removes the parallel part of the true force.
+Equation 6 is one spring constant times the difference of the two gap lengths.
+Equation 7 is the three-branch improved tangent, and only its otherwise branch
+is a weighted average.
+Equation 8 inverts the parallel part for the climbing image.
+The same record says the OptBench setup uses no energy-weighted springs and a
+fixed spring constant of 5.
+This library does not apply energy-weighted springs.
+The host passes the two spring constants it wants.
+Equal constants reduce the spring to equation 6.
+Images at 1e308 and -1e308 with spring constants 1e308 make a gap length times
+its constant non-finite, and the call returns -1.
+Henkelman and Jónsson, J. Chem. Phys. 113, 9978 (2000), doi:10.1063/1.1323224,
+is the improved tangent.
+The publisher URL returned HTTP 403.
+The fetched author PDF is 403733 bytes.
+pdftotext of that file shows volume 113, number 22, 8 December 2000, and the
+page 9978.
+Henkelman, Uberuaga, and Jónsson, J. Chem. Phys. 113, 9901 (2000),
+doi:10.1063/1.1329672, is the climbing image.
+That publisher URL also returned HTTP 403.
+The fetched author PDF is 60823 bytes.
+pdftotext of that file shows the same journal issue and the page 9901.
+ASE 3.30.0 NEB defaults to method improvedtangent.
+The installed ase/mep/neb.py is 47459 bytes.
+A call with images at 0, 1, and 3, energies 0, 1, and 2, a true force component
+of -4, and both spring constants 2 returned 2.
+The same call with climbing returned 4.
+An unequal-spring call with constants 1 and 3 differed from this library in one
+component by 2.220446049250313e-16.
+LAMMPS fix neb defaults to parallel neigh and perp 0.0.
+The fetched page is 65694 bytes.
+The neigh spring is one constant times the difference of the gap lengths.
+The ideal and equal modes, the perpendicular kink spring, and the end-replica
+terms are not implemented.
+The fetched GROMACS mdp options page is 447356 bytes.
+The neb count is 0, the nudged count is 0, and the elastic band count is 0.
+A session does not call libcpmdc_neb, so a default energy and force are
+unchanged.
+docs/orgmode/howto/neb.org says when to call the projection, and docs/orgmode/reference/neb.org
+states the contract.
 Status: built.

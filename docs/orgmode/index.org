@@ -130,6 +130,9 @@ composition requires a new session.
    * - Relax ions with steepest descent
      - Link ``libcpmdc_steep``; a session evaluation does not call it
      - :doc:`Relax ions with steepest descent <howto/steep>`
+   * - Project one image of a nudged elastic band
+     - Link ``libcpmdc_neb``; a session evaluation does not call it
+     - :doc:`Project a nudged elastic band force <howto/neb>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -201,6 +204,9 @@ A session does not call it.
 [[file:reference/d3.org][The DFT-D3 reference]] is the opt-in two-body
 dispersion correction.
 A session does not call it.
+[[file:reference/neb.org][The band force reference]] is the opt-in climbing
+image projection.
+A session does not call it.
 [[file:reference/fire.org][The FIRE reference]] is the opt-in ionic relaxation.
 A session does not call it.
 [[file:reference/lbfgs.org][The L-BFGS reference]] is the opt-in ionic step.
@@ -256,6 +262,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/langevin
    howto/baoab
    howto/d3
+   howto/neb
    howto/fire
    howto/lbfgs
    howto/bfgs
@@ -277,6 +284,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/langevin
    reference/baoab
    reference/d3
+   reference/neb
    reference/fire
    reference/lbfgs
    reference/bfgs

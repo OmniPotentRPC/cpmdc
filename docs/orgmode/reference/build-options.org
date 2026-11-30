@@ -49,7 +49,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | ~libcpmdc~ | ~lib/libcpmdc.so.MAJOR~, or an unversioned ~lib/libcpmdc.so~ when ~with_python~ is on | always |
-| public headers | ~include/cpmdc/cpmdc.h~, ~cpmdc_features.h~, ~cpmdc_export.h~, ~cpmdc_restart.h~, ~cpmdc_damp.h~, ~cpmdc_rattle.h~, ~cpmdc_gle.h~, ~cpmdc_fire.h~, ~cpmdc_lbfgs.h~, ~cpmdc_bfgs.h~, ~cpmdc_cg.h~, ~cpmdc_steep.h~, ~cpmdc_baoab.h~, ~cpmdc_rdf.h~ | always |
+| public headers | ~include/cpmdc/cpmdc.h~, ~cpmdc_features.h~, ~cpmdc_export.h~, ~cpmdc_restart.h~, ~cpmdc_damp.h~, ~cpmdc_rattle.h~, ~cpmdc_gle.h~, ~cpmdc_fire.h~, ~cpmdc_lbfgs.h~, ~cpmdc_bfgs.h~, ~cpmdc_cg.h~, ~cpmdc_steep.h~, ~cpmdc_baoab.h~, ~cpmdc_rdf.h~, ~cpmdc_neb.h~ | always |
 | ~libcpmdc_restart.a~ | ~lib/libcpmdc_restart.a~ | always |
 | ~libcpmdc_csvr~ | ~lib/libcpmdc_csvr.so.0~ and ~lib/libcpmdc_csvr.a~ for ~default_library=shared~ and for ~default_library=static~. A ~with_python~ build installs ~lib/libcpmdc_csvr.a~ and an unversioned ~lib/libcpmdc_csvr.so~ | always |
 | CSVR header | ~include/cpmdc/cpmdc_csvr.h~ | always |
@@ -65,9 +65,10 @@ linked image, but wildcard entries match only symbols that are present.
 | ~libcpmdc_steep.a~ | ~lib/libcpmdc_steep.a~ | always; not linked into ~libcpmdc~ |
 | ~libcpmdc_baoab.a~ | ~lib/libcpmdc_baoab.a~ | always; not linked into ~libcpmdc~ |
 | ~libcpmdc_rdf.a~ | ~lib/libcpmdc_rdf.a~ | always; not linked into ~libcpmdc~ |
+| ~libcpmdc_neb.a~ | ~lib/libcpmdc_neb.a~ | always; not linked into ~libcpmdc~ |
 | ~cpmdc-restart~ | ~bin/cpmdc-restart~ | always |
-| pkg-config files | ~lib/pkgconfig/cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~, ~cpmdc-fire.pc~, ~cpmdc-lbfgs.pc~, ~cpmdc-bfgs.pc~, ~cpmdc-cg.pc~, ~cpmdc-steep.pc~, ~cpmdc-baoab.pc~, ~cpmdc-rdf.pc~ | always |
-| CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~, imported targets ~cpmdc::cpmdc~, ~cpmdc::fire~, ~cpmdc::lbfgs~, ~cpmdc::bfgs~, ~cpmdc::cg~, ~cpmdc::steep~, ~cpmdc::baoab~, and ~cpmdc::rdf~ | always; Meson writes ~cpmdcConfig.cmake~ from ~cmake/cpmdcConfig.cmake.in~, and the version file needs ~cmake~ at configure time |
+| pkg-config files | ~lib/pkgconfig/cpmdc.pc~, ~cpmdc-restart.pc~, ~cpmdc-damp.pc~, ~cpmdc-rattle.pc~, ~cpmdc-gle.pc~, ~cpmdc-fire.pc~, ~cpmdc-lbfgs.pc~, ~cpmdc-bfgs.pc~, ~cpmdc-cg.pc~, ~cpmdc-steep.pc~, ~cpmdc-baoab.pc~, ~cpmdc-rdf.pc~, ~cpmdc-neb.pc~ | always |
+| CMake package | ~lib/cmake/cpmdc/cpmdcConfig.cmake~, ~cpmdcConfigVersion.cmake~, imported targets ~cpmdc::cpmdc~, ~cpmdc::fire~, ~cpmdc::lbfgs~, ~cpmdc::bfgs~, ~cpmdc::cg~, ~cpmdc::steep~, ~cpmdc::baoab~, ~cpmdc::rdf~, and ~cpmdc::neb~ | always; Meson writes ~cpmdcConfig.cmake~ from ~cmake/cpmdcConfig.cmake.in~, and the version file needs ~cmake~ at configure time |
 | ~cpmdc-ipi-c~ | ~bin/cpmdc-ipi-c~ | the platform has ~sys/un.h~ and ~with_python~ is off |
 | ~cpmdcplugin.so~ | ~lib/cpmdc/cpmdcplugin.so~ | ~with_lammps_plugin~ is not disabled, ~with_python~ is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | ~libcpmdc_gromacs~ | ~lib/libcpmdc_gromacs.so~, ~include/cpmdc/gromacs/libcp2k.h~, ~lib/cpmdc/gromacs/pkgconfig/libcp2k.pc~ | ~with_gromacs_shim~ is not disabled and ~with_python~ is off |
@@ -114,6 +115,7 @@ These suites group the tests of the default build by layer.
 | ~steep~ | ~steep-ions~, the opt-in steepest-descent step |
 | ~baoab~ | ~baoab-ions~, the opt-in BAOAB ionic step |
 | ~rdf~ | ~rdf-histogram~, the opt-in pair histogram |
+| ~neb~ | ~neb-force~, the opt-in climbing-image band force |
 | ~packaging~ | installed ~RUNPATH~, relocatable ~pkg-config~ layouts, and CMake/pkg-config consumer build |
 | ~docs~, ~examples~ | ~example-host-step~, runnable documentation blocks, ~llms.txt~ freshness, and API reference contracts |
 
@@ -135,7 +137,8 @@ suite, ~libcpmdc_gle.a~ and the ~gle~ suite, ~libcpmdc_langevin~ and the
 ~langevin~ suite, ~libcpmdc_fire.a~ and the ~fire~ suite, ~libcpmdc_lbfgs.a~ and
 the ~lbfgs~ suite, ~libcpmdc_bfgs.a~ and the ~bfgs~ suite, ~libcpmdc_cg.a~ and
 the ~cg~ suite, ~libcpmdc_steep.a~ and the ~steep~ suite, ~libcpmdc_baoab.a~ and
-the ~baoab~ suite, and ~libcpmdc_rdf.a~ and the ~rdf~ suite.
+the ~baoab~ suite, ~libcpmdc_rdf.a~ and the ~rdf~ suite, and ~libcpmdc_neb.a~
+and the ~neb~ suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 

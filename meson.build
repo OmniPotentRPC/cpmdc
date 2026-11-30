@@ -600,6 +600,7 @@ install_headers(
   'include/cpmdc_baoab.h',
   'include/cpmdc_d3.h',
   'include/cpmdc_rdf.h',
+  'include/cpmdc_neb.h',
   subdir: 'cpmdc',
 )
 
@@ -857,6 +858,20 @@ cpmdc_rdf_lib = static_library(
 )
 cpmdc_rdf_dep = declare_dependency(
   link_with: cpmdc_rdf_lib,
+  include_directories: inc,
+  dependencies: math_dep,
+)
+# Opt-in climbing-image band force. A session does not call it.
+cpmdc_neb_lib = static_library(
+  'cpmdc_neb',
+  'src/cpmdc_neb.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+cpmdc_neb_dep = declare_dependency(
+  link_with: cpmdc_neb_lib,
   include_directories: inc,
   dependencies: math_dep,
 )
@@ -1139,6 +1154,11 @@ foreach pc_spec : [
     'Opt-in radial distribution histogram',
   ],
   [
+    'cpmdc-neb',
+    'cpmdc_neb',
+    'Opt-in climbing-image band force',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -1154,7 +1174,8 @@ foreach pc_spec : [
   pc_conf.set('VERSION', meson.project_version())
   # libcpmdc_fire.a, libcpmdc_lbfgs.a, libcpmdc_bfgs.a,
   # libcpmdc_cg.a, libcpmdc_steep.a, libcpmdc_baoab.a,
-  # libcpmdc_d3.a and libcpmdc_rdf.a are static archives.
+  # libcpmdc_d3.a, libcpmdc_rdf.a, and libcpmdc_neb.a are static
+  # archives.
   # `pkg-config --libs` prints Libs and omits Libs.private, so
   # -lm is on Libs for them. MSVC has no libm. The CMake targets skip m
   # on the same compilers.
@@ -1168,6 +1189,7 @@ foreach pc_spec : [
     or pc_spec[0] == 'cpmdc-baoab'
     or pc_spec[0] == 'cpmdc-d3'
     or pc_spec[0] == 'cpmdc-rdf'
+    or pc_spec[0] == 'cpmdc-neb'
   ) and cc.get_argument_syntax() != 'msvc'
     fire_math = ' -lm'
   endif
@@ -1353,6 +1375,20 @@ if get_option('with_tests')
     depends: cpmdc_shared,
     suite: 'rdf',
   )
+  neb_test = executable(
+    'test_neb',
+    'tests/test_neb.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_neb_dep],
+  )
+  test(
+    'neb-force',
+    neb_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'neb',
+  )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',
     'src/cpmdc_langevin.c',
@@ -1422,6 +1458,24 @@ if get_option('with_tests')
     c_args: common_c_args,
     dependencies: math_dep,
     link_with: rdf_bench_lib,
+    override_options: ['optimization=2'],
+    install: false,
+  )
+  neb_bench_lib = static_library(
+    'cpmdc_neb_bench',
+    'src/cpmdc_neb.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    override_options: ['optimization=2'],
+  )
+  neb_bench = executable(
+    'cpmdc-neb-bench',
+    'bench/neb_force.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    link_with: neb_bench_lib,
     override_options: ['optimization=2'],
     install: false,
   )

@@ -1,0 +1,112 @@
+#+TITLE: Nudged elastic band force reference
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+The climbing-image band force is declared in
+~include/cpmdc_neb.h~ and implemented in ~src/cpmdc_neb.c~.
+It is a separate static library, ~libcpmdc_neb~, and it is not part of
+~libcpmdc~.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The projection is the one Goswami, Gunde, and Jónsson write as equations 4 to 8
+in the arXiv record 2601.12630 of Frontiers in Chemistry 14 (2026), [[https://doi.org/10.3389/fchem.2026.1807063][10.3389/fchem.2026.1807063]].
+The tangent cases are the improved tangent of Henkelman and Jónsson, J. Chem.
+Phys. 113, 9978 (2000), [[https://doi.org/10.1063/1.1323224][10.1063/1.1323224]].
+The climbing inversion is Henkelman, Uberuaga, and Jónsson, J. Chem. Phys. 113,
+9901 (2000), [[https://doi.org/10.1063/1.1329672][10.1063/1.1329672]].
+Energy-weighted springs are not applied.
+The host passes the two spring constants it wants.
+
+* Update
+~n~ is the coordinate count.
+~r_prev~, ~r~, and ~r_next~ are three images in one coordinate order.
+~energy_prev~, ~energy~, and ~energy_next~ are their potential energies.
+~force~ is the true force at ~r~, with the sign of a force rather than a
+gradient.
+Units are the caller's.
+A positive displacement along a coordinate and a positive force component share
+that coordinate's direction.
+
+The raw tangent follows the improved estimate.
+When the energy rises from the previous image through this one to the next, the
+raw tangent is ~r_next - r~.
+When the energy falls along that same order, the raw tangent is ~r - r_prev~.
+Otherwise the raw tangent is a weighted sum of those two displacements.
+The larger of the two absolute energy gaps weights
+~r_next - r~ when the next energy is higher than the previous energy and ~r - r_prev~
+otherwise, and the smaller gap weights the other displacement.
+The unit tangent is the raw tangent divided by its Euclidean norm.
+That norm scales each component by the largest absolute component before it sums
+squares, so a tiny raw tangent keeps its direction.
+A zero norm writes a zero tangent.
+The call does not apply a minimum image.
+The host passes coordinates whose differences are the displacements it wants.
+
+When ~climbing~ is 0 the projected force is the true force with its parallel
+part removed, plus a spring along the unit tangent.
+The spring coefficient is ~k_next~ times the next gap length, minus ~k_prev~
+times the previous gap length.
+Equal constants reduce that coefficient to one constant times the difference of
+the gap lengths.
+A gap length times its spring constant that is not finite returns -1 and writes
+nothing.
+Images at 1e308 and -1e308 with both spring constants 1e308 are that case.
+When ~climbing~ is 1 the spring constants are not read.
+The projected force is the true force minus twice its parallel part.
+A zero tangent leaves the true force unchanged.
+
+#+begin_example
+raw = r_next - r                         when energy rises along the path
+raw = r - r_prev                         when energy falls along the path
+raw = w_max * (r_next - r) + w_min * (r - r_prev)
+                                         when the next energy is higher
+raw = w_min * (r_next - r) + w_max * (r - r_prev)
+                                         otherwise
+tangent = raw / |raw|                    when |raw| is positive
+tangent = 0                              when |raw| is zero
+F = F_true - (F_true · tangent) tangent
+    + (k_next * |r_next - r| - k_prev * |r - r_prev|) tangent
+F = F_true - 2 (F_true · tangent) tangent
+                                         when climbing is 1
+#+end_example
+
+With images at 0, 1, and 3 on the first axis, energies 0, 1, and 2, a true force
+component of -4, and both spring constants 2, the projected component is 2.
+The same inputs with climbing set to 1 write 4.
+The library draws no random numbers, moves no coordinate, and does not change
+the cell.
+
+* Calls
+
+| Call | Effect |
+|------+--------|
+| ~cpmdc_neb_tangent(int n, const double *r_prev, const double *r, const double *r_next, double energy_prev, double energy, double energy_next, double *tangent)~ | Write the unit tangent. ~n~ is the coordinate count. Each array has ~n~ entries. A zero norm writes zeros. Returns 0, or -1 when a pointer is NULL, ~n~ is below 1, a value is not finite, ~tangent~ overlaps an input, or a result is not finite. A failure writes nothing. |
+| ~cpmdc_neb_force(int n, const double *r_prev, const double *r, const double *r_next, double energy_prev, double energy, double energy_next, const double *force, double k_prev, double k_next, int climbing, double *neb_force, double *tangent)~ | Write the projected force and, when ~tangent~ is not NULL, the unit tangent. ~climbing~ is 0 or 1. When it is 1 the spring constants are not read. ~neb_force~ and ~tangent~ must not overlap each other or the inputs. A NULL ~tangent~ is not a buffer. Returns 0, or -1 when a required pointer is NULL, ~n~ is below 1, ~climbing~ is not 0 or 1, a value the call reads is not finite, a spring constant is negative when ~climbing~ is 0, a gap length times its spring constant is not finite, those buffers overlap, or a result is not finite. Images at 1e308 and -1e308 with spring constants 1e308 are that product. A failure writes nothing. |
+
+The two functions have C linkage.
+The header compiles as C and as C++.
+Neither writes ~cpmdc_last_error()~.
+The return code is the whole report.
+Link ~libcpmdc_neb~ and ~libm~.
+The installed header is ~include/cpmdc/cpmdc_neb.h~.
+The archive is ~lib/libcpmdc_neb.a~ and the pkg-config file is ~cpmdc-neb.pc~.
+
+* Other codes
+ASE 3.30.0 ~NEB~ with method ~improvedtangent~ uses this tangent and this
+spring, including a separate constant on each gap.
+Its climbing image subtracts twice the parallel part of the true force.
+The installed ~ase/mep/neb.py~ is the source of that default.
+One unequal-spring component from that module differed from this library by
+2.220446049250313e-16.
+The uphill example above agreed.
+This library projects one image; the host builds the band and removes any
+rotation or translation it wants.
+LAMMPS ~fix neb~ defaults to ~parallel neigh~ and ~perp~ 0.0.
+The neigh spring is one constant times the difference of the gap lengths, which
+is this formula when the two constants are equal.
+Its climbing stage inverts the parallel part in the same way.
+The ~ideal~ and ~equal~ parallel modes, the perpendicular kink spring, and the
+end-replica terms are not implemented.
+The fetched GROMACS mdp options page has no nudged elastic band integrator.
+This projection is not a thermostat and it does not render a deck line.
+The host calls it between force evaluations.
+The session path is unchanged.

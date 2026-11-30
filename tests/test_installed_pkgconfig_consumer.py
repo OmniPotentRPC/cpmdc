@@ -11,8 +11,8 @@ not the prefix on `LD_LIBRARY_PATH`.
 Legs:
 - pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`,
   `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, `cpmdc-cg`, `cpmdc-steep`,
-  `cpmdc-baoab`, and `cpmdc-rdf`. The fire, lbfgs, bfgs, cg, steep, baoab,
-  and rdf lines are the whole compile and link line. Each
+  `cpmdc-baoab`, `cpmdc-rdf`, and `cpmdc-neb`. The fire, lbfgs, bfgs, cg,
+  steep, baoab, rdf, and neb lines are the whole compile and link line. Each
   names libm when the compiler is not MSVC.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
@@ -25,7 +25,8 @@ Legs:
   gradient archive through `cpmdc::cg` and runs. A sixth links the static
   steepest-descent archive through `cpmdc::steep` and runs. A seventh links
   the static BAOAB archive through `cpmdc::baoab` and runs. An eighth links
-  the static radial distribution archive through `cpmdc::rdf` and runs.
+  the static radial distribution archive through `cpmdc::rdf` and runs. A
+  ninth links the static band-force archive through `cpmdc::neb` and runs.
 
 The nested `meson setup` runs with CC and FC set to the compilers the outer
 build was configured with (`--cc`, `--fc`), so a compiler launcher in the
@@ -229,6 +230,31 @@ int main(void) {
 }
 """
 
+CONSUMER_NEB_C = r"""
+#include <cpmdc_neb.h>
+
+#include <stdio.h>
+
+int main(void) {
+  double r_prev[3] = {0.0, 0.0, 0.0};
+  double r[3] = {1.0, 0.0, 0.0};
+  double r_next[3] = {3.0, 0.0, 0.0};
+  double force[3] = {-4.0, 0.0, 0.0};
+  double neb_force[3];
+  if (cpmdc_neb_force(3, r_prev, r, r_next, 0.0, 1.0, 2.0, force, 2.0, 2.0, 0,
+                      neb_force, NULL) != 0) {
+    fprintf(stderr, "neb force failed\n");
+    return 1;
+  }
+  if (neb_force[0] != 2.0 || neb_force[1] != 0.0 || neb_force[2] != 0.0) {
+    fprintf(stderr, "unexpected neb force\n");
+    return 1;
+  }
+  printf("installed-neb-consumer ok\n");
+  return 0;
+}
+"""
+
 CONSUMER_CP2K_C = r"""
 #include "libcp2k.h"
 
@@ -362,6 +388,14 @@ project(rdf_consumer C)
 find_package(cpmdc CONFIG REQUIRED)
 add_executable(consumer main.c)
 target_link_libraries(consumer PRIVATE cpmdc::rdf)
+"""
+
+CONSUMER_CMAKE_NEB = """
+cmake_minimum_required(VERSION 3.24)
+project(neb_consumer C)
+find_package(cpmdc CONFIG REQUIRED)
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE cpmdc::neb)
 """
 
 
@@ -735,6 +769,22 @@ def check_prefix(
     run([cc, rdf_dir / "main.c", "-o", rdf_bin] + rdf_flags)
     run([rdf_bin])
 
+    neb_dir = work_dir / "neb-consumer"
+    neb_dir.mkdir()
+    (neb_dir / "main.c").write_text(CONSUMER_NEB_C, encoding="utf-8")
+    neb_flags = subprocess.run(
+        [pkg_config, *extra_pc_args, "--cflags", "--libs", "cpmdc-neb"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    ).stdout.split()
+    if compiler_links_libm(cc) and "-lm" not in neb_flags:
+        raise SystemExit(f"cpmdc-neb pkg-config line has no -lm: {neb_flags}")
+    neb_bin = neb_dir / "consumer"
+    run([cc, neb_dir / "main.c", "-o", neb_bin] + neb_flags)
+    run([neb_bin])
+
     ipi_client = prefix / "bin" / "cpmdc-ipi-c"
     if os.name == "posix" and not ipi_client.is_file():
         raise SystemExit(f"cpmdc-ipi-c not installed under {prefix}")
@@ -1048,6 +1098,42 @@ def check_prefix(
         raise SystemExit(f"cmake rdf link line misses -lm: {rdf_link_text}")
     run([rdf_cmake_build / "consumer"], env=run_env)
 
+
+    neb_cmake_dir = work_dir / "cmake-neb-consumer"
+    neb_cmake_dir.mkdir()
+    (neb_cmake_dir / "main.c").write_text(CONSUMER_NEB_C, encoding="utf-8")
+    (neb_cmake_dir / "CMakeLists.txt").write_text(
+        CONSUMER_CMAKE_NEB, encoding="utf-8"
+    )
+    neb_cmake_build = neb_cmake_dir / "build"
+    run(
+        [
+            cmake,
+            "-S",
+            neb_cmake_dir,
+            "-B",
+            neb_cmake_build,
+            f"-DCMAKE_PREFIX_PATH={prefix}",
+            f"-Dcpmdc_DIR={config_files[0].parent}",
+            f"-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_EXE_LINKER_FLAGS=" + " ".join(extra_link),
+        ]
+    )
+    run([cmake, "--build", neb_cmake_build])
+    neb_link_files = list(neb_cmake_build.rglob("link.txt"))
+    if not neb_link_files:
+        raise SystemExit("cmake neb consumer produced no link.txt")
+    neb_link_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace")
+        for path in neb_link_files
+    )
+    if "cpmdc_neb" not in neb_link_text:
+        raise SystemExit(
+            f"cmake neb link line misses the neb archive: {neb_link_text}"
+        )
+    if compiler_links_libm(cc) and "-lm" not in neb_link_text.split():
+        raise SystemExit(f"cmake neb link line misses -lm: {neb_link_text}")
+    run([neb_cmake_build / "consumer"], env=run_env)
 
 
 def main() -> int:

@@ -183,6 +183,7 @@ COMPILE = {
     "howto/langevin.org:0",
     "howto/baoab.org:0",
     "howto/d3.org:0",
+    "howto/neb.org:0",
     "howto/fire.org:0",
     "howto/lbfgs.org:0",
     "howto/bfgs.org:0",

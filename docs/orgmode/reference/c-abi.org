@@ -18,6 +18,8 @@ is not part of this ABI; its contract is in the [[file:gle.org][generalized Lang
 of this ABI; its contract is in the [[file:langevin.org][Langevin step reference]].
 ~include/cpmdc_baoab.h~ declares the opt-in BAOAB step, which is not part of
 this ABI; its contract is in the [[file:baoab.org][BAOAB step reference]].
+~include/cpmdc_neb.h~ declares the opt-in band force, which is not part of this
+ABI; its contract is in the [[file:neb.org][band force reference]].
 ~include/cpmdc_fire.h~ declares the opt-in FIRE relaxation, which is not part of
 this ABI; its contract is in the [[file:fire.org][FIRE reference]].
 ~include/cpmdc_lbfgs.h~ declares the opt-in L-BFGS step, which is not part of

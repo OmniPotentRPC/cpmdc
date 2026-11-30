@@ -1,0 +1,43 @@
+#+TITLE: Project a nudged elastic band force
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+Use this projection when a host already has energies and forces for three images
+and wants the climbing-image band force for the middle image.
+~libcpmdc~ does not call it.
+The host keeps its own optimizer.
+FIRE, L-BFGS, BFGS, conjugate gradient, and steepest descent stay available for
+that optimizer and are not this projection.
+The [[file:../reference/neb.org][nudged elastic band reference]] records the
+tangent, the spring, and the comparison with ASE, LAMMPS, and GROMACS.
+
+Pass one coordinate count and arrays in the same order.
+The two spring constants are force per length in the caller's units.
+Pass the same constant twice when every spring is equal.
+A climbing value of 1 ignores the spring constants and inverts the parallel part
+of the true force.
+The ends of the band are the host's choice.
+This call is only the interior image.
+
+#+begin_src c
+#include <cpmdc_neb.h>
+
+double r_prev[3] = {0.0, 0.0, 0.0};
+double r[3] = {1.0, 0.0, 0.0};
+double r_next[3] = {3.0, 0.0, 0.0};
+double force[3] = {-4.0, 0.0, 0.0};
+double neb_force[3];
+if (cpmdc_neb_force(3, r_prev, r, r_next, 0.0, 1.0, 2.0, force, 2.0, 2.0, 0,
+                    neb_force, NULL) != 0) {
+  return;
+}
+#+end_src
+
+Here the images lie on the first axis at 0, 1, and 3.
+The energies are 0, 1, and 2.
+The true force component is -4 and both spring constants are 2.
+The projected component is then 2.
+The same call with the climbing argument set to 1 writes 4.
+Images at 1e308 and -1e308 with spring constants 1e308 return -1, because a gap
+length times its constant is not finite.
+Link the program with ~-lcpmdc_neb~ and ~-lm~.
+The cell is not updated.

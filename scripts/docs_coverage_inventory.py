@@ -31,6 +31,7 @@ DOC_PAGES = {
     "baoab": ROOT / "docs/orgmode/reference/baoab.org",
     "d3": ROOT / "docs/orgmode/reference/d3.org",
     "rdf": ROOT / "docs/orgmode/reference/rdf.org",
+    "neb": ROOT / "docs/orgmode/reference/neb.org",
 }
 
 
@@ -97,6 +98,10 @@ def load_headers() -> set[str]:
     if rdf.is_file():
         text = re.sub(r"/\*.*?\*/", " ", rdf.read_text(encoding="utf-8"), flags=re.S)
         names |= set(re.findall(r"\b(cpmdc_rdf)\s*\(", text))
+    neb = ROOT / "include/cpmdc_neb.h"
+    if neb.is_file():
+        text = re.sub(r"/\*.*?\*/", " ", neb.read_text(encoding="utf-8"), flags=re.S)
+        names |= set(re.findall(r"\b(cpmdc_neb_\w+)\s*\(", text))
     return names
 
 
@@ -153,6 +158,7 @@ def report() -> dict[str, object]:
         + DOC_PAGES["baoab"].read_text(encoding="utf-8")
         + DOC_PAGES["d3"].read_text(encoding="utf-8")
         + DOC_PAGES["rdf"].read_text(encoding="utf-8")
+        + DOC_PAGES["neb"].read_text(encoding="utf-8")
     )
     py_docs = (
         DOC_PAGES["python"].read_text(encoding="utf-8")

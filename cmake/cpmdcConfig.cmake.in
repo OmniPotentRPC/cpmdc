@@ -48,6 +48,11 @@ find_library(CPMDC_RDF_LIBRARY
   PATHS "${CPMDC_LIBDIR}"
   NO_DEFAULT_PATH
 )
+find_library(CPMDC_NEB_LIBRARY
+  NAMES cpmdc_neb
+  PATHS "${CPMDC_LIBDIR}"
+  NO_DEFAULT_PATH
+)
 if(NOT CPMDC_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc not found under ${CPMDC_LIBDIR}")
@@ -91,6 +96,11 @@ endif()
 if(NOT CPMDC_RDF_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_rdf not found under ${CPMDC_LIBDIR}")
+  return()
+endif()
+if(NOT CPMDC_NEB_LIBRARY)
+  set(cpmdc_FOUND FALSE)
+  set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_neb not found under ${CPMDC_LIBDIR}")
   return()
 endif()
 
@@ -187,6 +197,17 @@ if(NOT TARGET cpmdc::rdf)
   )
   if(NOT MSVC)
     set_property(TARGET cpmdc::rdf PROPERTY INTERFACE_LINK_LIBRARIES m)
+  endif()
+endif()
+
+if(NOT TARGET cpmdc::neb)
+  add_library(cpmdc::neb STATIC IMPORTED)
+  set_target_properties(cpmdc::neb PROPERTIES
+    IMPORTED_LOCATION "${CPMDC_NEB_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
+  )
+  if(NOT MSVC)
+    set_property(TARGET cpmdc::neb PROPERTY INTERFACE_LINK_LIBRARIES m)
   endif()
 endif()
 

@@ -20,6 +20,7 @@ cpmdc connects to rgpot.
 | `include/cpmdc_baoab.h` | Opt-in BAOAB step for ionic velocities, not part of `libcpmdc` |
 | `include/cpmdc_d3.h` | Opt-in two-body DFT-D3 correction, not part of `libcpmdc` |
 | `include/cpmdc_rdf.h` | Opt-in radial distribution histogram, not part of `libcpmdc` |
+| `include/cpmdc_neb.h` | Opt-in climbing-image band force, not part of `libcpmdc` |
 | `include/cpmdc_fire.h` | Opt-in FIRE relaxation for ionic positions, not part of `libcpmdc` |
 | `include/cpmdc_lbfgs.h` | Opt-in L-BFGS ionic step, not part of `libcpmdc` |
 | `include/cpmdc_bfgs.h` | Opt-in BFGS relaxation for ionic positions, not part of `libcpmdc` |
