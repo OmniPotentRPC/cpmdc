@@ -21,6 +21,7 @@ cpmdc connects to rgpot.
 | `include/cpmdc_lbfgs.h` | Opt-in L-BFGS ionic step, not part of `libcpmdc` |
 | `include/cpmdc_bfgs.h` | Opt-in BFGS relaxation for ionic positions, not part of `libcpmdc` |
 | `include/cpmdc_cg.h` | Opt-in conjugate gradient ionic step, not part of `libcpmdc` |
+| `include/cpmdc_steep.h` | Opt-in steepest descent for ionic positions, not part of `libcpmdc` |
 | `schema/Potentials.capnp` | Wire schema: `CPMDParams`, `ForceInput`, `PotentialResult` |
 | `schema/inventory/cpmd_features.json` | Feature inventory mirrored in `src/cpmdc_features.c` |
 | `src/cpmdc.c` | Sessions, topology guard, unit conversion, result encoding |

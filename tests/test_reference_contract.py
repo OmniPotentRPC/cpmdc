@@ -41,6 +41,7 @@ PAGES = {
     "include/cpmdc_lbfgs.h": "lbfgs",
     "include/cpmdc_bfgs.h": "bfgs",
     "include/cpmdc_cg.h": "cg",
+    "include/cpmdc_steep.h": "steep",
 }
 # Written to stderr under CPMDC_SCF_STEPS=1; see reference/environment.org.
 LOG_TOKENS = {"cpmdc_scf_steps", "cpmdc_warm_start", "cpmdc_wfn_extrapolated"}

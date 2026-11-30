@@ -710,3 +710,58 @@ A session does not call it, so a default energy and force are unchanged.
 `docs/orgmode/howto/cg.org` says when to call the step, and `docs/orgmode/reference/cg.org`
 states the contract.
 Status: built.
+
+## Steepest descent
+
+The ranked method sections above are built, including full-matrix BFGS and the
+Polak-Ribiere+ conjugate gradient step.
+This change does not repeat NPT water, XL-BOMD, or cell rescaling.
+A search of the deck renderer finds a `STEEPEST DESCENT` line.
+Rendering that line does not call this library.
+`libcpmdc_steep` is a separate static archive.
+A session does not call it, so a default energy and force are unchanged.
+The GROMACS 2026.4 energy minimization page, fetched on 2026-11-29, writes
+equation (120).
+The trial is the position plus the force times `h_n`, divided by the largest
+scalar force on any atom.
+The page multiplies `h` by 1.2 when the trial energy is lower and by 0.2 when it
+is not.
+The same release's `do_steep` source, `minimize.cpp` at tag v2026.4, multiplies
+`ustep` by 1.2 after an accepted trial and by 0.5 when the trial energy is not
+lower.
+`stepsize` is `ustep` divided by `fmax`.
+`fmax` is the square root of the largest per-atom sum of squared force
+components.
+The source treats the step as converged when `fmax` is below `em_tol`.
+The manual compares the largest absolute force component with that tolerance.
+The mdp page of that release defaults `emtol` to 10.0 kJ mol^-1 nm^-1 and
+`emstep` to 0.01 nm.
+The library takes the caller's maximum displacement and the caller's two
+factors.
+A host that wants the source passes 1.2 and 0.5.
+A host that wants the manual passes 0.2 as the rejected factor.
+The library does not stop on `emtol`, and it does not freeze atoms.
+The Quantum ESPRESSO 7.5 INPUT_CP page lists `ion_dynamics` as `none`, `sd`,
+`cg`, `damp`, and `verlet`.
+`sd` on that page minimizes the ionic configuration.
+The page does not state this maximum-displacement update.
+The LAMMPS release page dated 13Nov2026 describes `min_style sd` as steepest
+descent whose search direction is the downhill force.
+That line search is not this call.
+The CP2K trunk `MOTION/GEO_OPT` page, last updated Sun, 29 Nov 2026 01:04:07
++0000, defaults `OPTIMIZER` to `BFGS`.
+The values are `BFGS`, `LBFGS`, `CG`, `FIRE`, and `FIRE2`.
+That list has no steepest-descent value.
+ASE 3.30.0 has no steepest-descent module under `ase.optimize`.
+A search of `ase.optimize` for steepest has count 0.
+The same search of the ASE 3.30.0 package finds steepest outside that module, in
+`ase/dft/wannier.py`, `ase/calculators/gromacs.py`,
+`ase/test/calculator/gpaw_/test_wannier.py`, and `ase/test/testdata/vasp/OUTCAR_example_1`.
+The i-PI `SDOptimizer` normalizes the whole force vector and runs a Brent line
+search.
+That direction is not the per-atom `fmax` used here.
+A search of arXiv 2505.13621, Rohit Goswami, for steep has count 0.
+That record is a saddle-search comparison and is not this ionic step.
+`docs/orgmode/howto/steep.org` says when to call the step, and `docs/orgmode/reference/steep.org`
+states the contract.
+Status: built.

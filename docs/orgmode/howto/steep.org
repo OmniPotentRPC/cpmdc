@@ -1,0 +1,60 @@
+#+TITLE: Relax ions with steepest descent
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+Use the steepest-descent step when a host wants a robust ionic move and wants
+the session itself left unchanged.
+The displacement is the GROMACS steepest-descent update.
+~libcpmdc~ does not call the step.
+The host evaluates the energy and the forces, calls ~cpmdc_steep_displace~,
+evaluates the trial, and then calls ~cpmdc_steep_resize~.
+The [[file:../reference/steep.org][steepest-descent reference]] states the
+update, the units, and the comparison with GROMACS, Quantum ESPRESSO, LAMMPS,
+CP2K, i-PI, and ASE.
+
+Pass arrays in xyz order.
+~max_step~ is a length, the same unit as the positions.
+The force is the Cartesian force, energy over length, and it points toward
+decreasing energy.
+GROMACS calls the initial maximum displacement ~emstep~.
+The GROMACS 2026.4 mdp page gives that default as 0.01 nm.
+This call takes the caller's ~max_step~.
+~grow~ and ~shrink~ are dimensionless.
+The GROMACS 2026.4 source multiplies the step by 1.2 when the trial energy is
+lower and by 0.5 when it is not.
+The manual of that release writes 0.2 for the rejected step.
+Pass the factors the host wants.
+
+* Link the library
+The default build installs three files for this step.
+
+| File | Installed as |
+|------+--------------|
+| ~libcpmdc_steep.a~ | ~lib/libcpmdc_steep.a~ |
+| ~cpmdc_steep.h~ | ~include/cpmdc/cpmdc_steep.h~ |
+| ~cpmdc-steep.pc~ | ~lib/pkgconfig/cpmdc-steep.pc~ |
+
+~pkg-config --cflags --libs cpmdc-steep~ is the compile and link line.
+That line names the math library ~m~ when the compiler is not MSVC.
+The same install exports the CMake imported target ~cpmdc::steep~.
+That target is the static archive, and its link interface names ~m~ on the same
+compilers.
+The archive is not linked into ~libcpmdc.so~.
+
+#+begin_src c
+#include <cpmdc_steep.h>
+
+double x[3] = {0.0, 0.0, 0.0};
+double force[3] = {0.01, 0.0, 0.0};
+double trial[3];
+double max_step = 0.01;
+int accepted = 0;
+if (cpmdc_steep_displace(1, x, force, max_step, trial) != 0) {
+  return;
+}
+if (cpmdc_steep_resize(&max_step, 0.01, 0.0, 1.2, 0.5, &accepted) != 0) {
+  return;
+}
+#+end_src
+
+~max_step~ starts at 0.01, the GROMACS default ~emstep~ in nm.
+The resize uses 1.2 and 0.5, the factors in the GROMACS 2026.4 source.

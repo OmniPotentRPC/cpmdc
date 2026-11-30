@@ -28,6 +28,11 @@ find_library(CPMDC_CG_LIBRARY
   PATHS "${CPMDC_LIBDIR}"
   NO_DEFAULT_PATH
 )
+find_library(CPMDC_STEEP_LIBRARY
+  NAMES cpmdc_steep
+  PATHS "${CPMDC_LIBDIR}"
+  NO_DEFAULT_PATH
+)
 if(NOT CPMDC_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc not found under ${CPMDC_LIBDIR}")
@@ -51,6 +56,11 @@ endif()
 if(NOT CPMDC_CG_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_cg not found under ${CPMDC_LIBDIR}")
+  return()
+endif()
+if(NOT CPMDC_STEEP_LIBRARY)
+  set(cpmdc_FOUND FALSE)
+  set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_steep not found under ${CPMDC_LIBDIR}")
   return()
 endif()
 
@@ -103,6 +113,17 @@ if(NOT TARGET cpmdc::cg)
   )
   if(NOT MSVC)
     set_property(TARGET cpmdc::cg PROPERTY INTERFACE_LINK_LIBRARIES m)
+  endif()
+endif()
+
+if(NOT TARGET cpmdc::steep)
+  add_library(cpmdc::steep STATIC IMPORTED)
+  set_target_properties(cpmdc::steep PROPERTIES
+    IMPORTED_LOCATION "${CPMDC_STEEP_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
+  )
+  if(NOT MSVC)
+    set_property(TARGET cpmdc::steep PROPERTY INTERFACE_LINK_LIBRARIES m)
   endif()
 endif()
 

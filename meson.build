@@ -596,6 +596,7 @@ install_headers(
   'include/cpmdc_lbfgs.h',
   'include/cpmdc_bfgs.h',
   'include/cpmdc_cg.h',
+  'include/cpmdc_steep.h',
   subdir: 'cpmdc',
 )
 
@@ -797,6 +798,20 @@ cpmdc_cg_lib = static_library(
 )
 cpmdc_cg_dep = declare_dependency(
   link_with: cpmdc_cg_lib,
+  include_directories: inc,
+  dependencies: math_dep,
+)
+# Opt-in steepest-descent ionic step. A session does not call it.
+cpmdc_steep_lib = static_library(
+  'cpmdc_steep',
+  'src/cpmdc_steep.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+cpmdc_steep_dep = declare_dependency(
+  link_with: cpmdc_steep_lib,
   include_directories: inc,
   dependencies: math_dep,
 )
@@ -1059,6 +1074,11 @@ foreach pc_spec : [
     'Opt-in conjugate gradient ionic step',
   ],
   [
+    'cpmdc-steep',
+    'cpmdc_steep',
+    'Opt-in steepest descent ionic step',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -1072,16 +1092,18 @@ foreach pc_spec : [
   pc_conf.set('LIB', pc_spec[1])
   pc_conf.set('DESCRIPTION', pc_spec[2])
   pc_conf.set('VERSION', meson.project_version())
-  # libcpmdc_fire.a, libcpmdc_lbfgs.a, libcpmdc_bfgs.a, and
-  # libcpmdc_cg.a are static archives. pkg-config --libs prints Libs
-  # and omits Libs.private, so -lm is on Libs for them. MSVC has no
-  # libm. The CMake targets skip m on the same compilers.
+  # libcpmdc_fire.a, libcpmdc_lbfgs.a, libcpmdc_bfgs.a,
+  # libcpmdc_cg.a, and libcpmdc_steep.a are static archives.
+  # pkg-config --libs prints Libs and omits Libs.private, so -lm is
+  # on Libs for them. MSVC has no libm. The CMake targets skip m on
+  # the same compilers.
   fire_math = ''
   if (
     pc_spec[0] == 'cpmdc-fire'
     or pc_spec[0] == 'cpmdc-lbfgs'
     or pc_spec[0] == 'cpmdc-bfgs'
     or pc_spec[0] == 'cpmdc-cg'
+    or pc_spec[0] == 'cpmdc-steep'
   ) and cc.get_argument_syntax() != 'msvc'
     fire_math = ' -lm'
   endif
@@ -1210,6 +1232,20 @@ if get_option('with_tests')
     args: [cpmdc_shared.full_path()],
     depends: cpmdc_shared,
     suite: 'cg',
+  )
+  steep_test = executable(
+    'test_steep',
+    'tests/test_steep.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_steep_dep],
+  )
+  test(
+    'steep-ions',
+    steep_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'steep',
   )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',

@@ -24,6 +24,8 @@ this ABI; its contract is in the [[file:lbfgs.org][L-BFGS reference]].
 this ABI; its contract is in the [[file:bfgs.org][BFGS reference]].
 ~include/cpmdc_cg.h~ declares the opt-in conjugate gradient step, which is not
 part of this ABI; its contract is in the [[file:cg.org][conjugate gradient reference]].
+~include/cpmdc_steep.h~ declares the opt-in steepest-descent step, which is not
+part of this ABI; its contract is in the [[file:steep.org][steepest-descent reference]].
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.

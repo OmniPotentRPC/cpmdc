@@ -172,6 +172,10 @@ The C ABI page (file:../reference/c-abi.org) names the conjugate gradient
 header `include/cpmdc_cg.h`.
 That page points at the conjugate gradient reference (file:../reference/cg.org).
 The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the steepest-descent
+header `include/cpmdc_steep.h`.
+That page points at the steepest-descent reference (file:../reference/steep.org).
+The function tables are not on that page.
 `docs-examples` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 `include/`, and lists the rest in `tests/test_docs_examples.py`: blocks that
@@ -366,6 +370,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_lbfgs.h`, `src/cpmdc_lbfgs.c` | `libcpmdc_lbfgs`, the opt-in L-BFGS ionic step |
 | `include/cpmdc_bfgs.h`, `src/cpmdc_bfgs.c` | `libcpmdc_bfgs`, the opt-in BFGS relaxation |
 | `include/cpmdc_cg.h`, `src/cpmdc_cg.c` | `libcpmdc_cg`, the opt-in conjugate gradient step |
+| `include/cpmdc_steep.h`, `src/cpmdc_steep.c` | `libcpmdc_steep`, the opt-in steepest-descent step |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -4284,7 +4289,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -4302,8 +4307,10 @@ The tests use it to check the ABI without a working evaluator.
 | `cpmdc_bfgs.h` | `include/cpmdc/cpmdc_bfgs.h` | declarations for that step |
 | `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` | conjugate gradient step; a session does not call it |
 | `cpmdc_cg.h` | `include/cpmdc/cpmdc_cg.h` | declarations for that step |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc` | compiler and linker flags |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, and `cpmdc::cg`; the version file accepts any release with the same major version |
+| `libcpmdc_steep.a` | `lib/libcpmdc_steep.a` | steepest-descent step; a session does not call it |
+| `cpmdc_steep.h` | `include/cpmdc/cpmdc_steep.h` | declarations for that step |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc` | compiler and linker flags |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, and `cpmdc::steep`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
 are listed with the options that build them in the build reference (file:../reference/build-options.org).
@@ -4429,9 +4436,10 @@ build tree or at the prefix path used for that install, so the tree can be moved
 and `libcpmdc_gromacs` still opens `libcpmdc`.
 
 The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
-`cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, and
-`libcp2k.pc` files derive `prefix` and `includedir` from `${pcfiledir}`, using
-the relative path from the pkg-config directory to those locations.
+`cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`,
+`cpmdc-steep.pc`, and `libcp2k.pc` files derive `prefix` and `includedir` from
+`${pcfiledir}`, using the relative path from the pkg-config directory to those
+locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6175,6 +6183,65 @@ agree to 1e-10, which the pytest suite checks.
 - `cpmdc-ipi-c` takes the species from `--species` only.
 
 
+## File: docs/orgmode/howto/steep.org
+
+Use the steepest-descent step when a host wants a robust ionic move and wants
+the session itself left unchanged.
+The displacement is the GROMACS steepest-descent update.
+`libcpmdc` does not call the step.
+The host evaluates the energy and the forces, calls `cpmdc_steep_displace`,
+evaluates the trial, and then calls `cpmdc_steep_resize`.
+The steepest-descent reference (file:../reference/steep.org) states the
+update, the units, and the comparison with GROMACS, Quantum ESPRESSO, LAMMPS,
+CP2K, i-PI, and ASE.
+
+Pass arrays in xyz order.
+`max_step` is a length, the same unit as the positions.
+The force is the Cartesian force, energy over length, and it points toward
+decreasing energy.
+GROMACS calls the initial maximum displacement `emstep`.
+The GROMACS 2026.4 mdp page gives that default as 0.01 nm.
+This call takes the caller's `max_step`.
+`grow` and `shrink` are dimensionless.
+The GROMACS 2026.4 source multiplies the step by 1.2 when the trial energy is
+lower and by 0.5 when it is not.
+The manual of that release writes 0.2 for the rejected step.
+Pass the factors the host wants.
+
+# Link the library
+The default build installs three files for this step.
+
+| File | Installed as |
+|------+--------------|
+| `libcpmdc_steep.a` | `lib/libcpmdc_steep.a` |
+| `cpmdc_steep.h` | `include/cpmdc/cpmdc_steep.h` |
+| `cpmdc-steep.pc` | `lib/pkgconfig/cpmdc-steep.pc` |
+
+`pkg-config --cflags --libs cpmdc-steep` is the compile and link line.
+That line names the math library `m` when the compiler is not MSVC.
+The same install exports the CMake imported target `cpmdc::steep`.
+That target is the static archive, and its link interface names `m` on the same
+compilers.
+The archive is not linked into `libcpmdc.so`.
+
+#include <cpmdc_steep.h>
+
+double x[3] = {0.0, 0.0, 0.0};
+double force[3] = {0.01, 0.0, 0.0};
+double trial[3];
+double max_step = 0.01;
+int accepted = 0;
+if (cpmdc_steep_displace(1, x, force, max_step, trial) != 0) {
+  return;
+}
+if (cpmdc_steep_resize(&max_step, 0.01, 0.0, 1.2, 0.5, &accepted) != 0) {
+  return;
+}
+
+`max_step` starts at 0.01, the GROMACS default `emstep` in nm.
+The resize uses 1.2 and 0.5, the factors in the GROMACS 2026.4 source.
+
+
 ## File: docs/orgmode/howto/troubleshooting.org
 
 Each entry names the symptom, the cause in the code, and the fix.
@@ -6849,6 +6916,9 @@ composition requires a new session.
    * - Step ions with conjugate gradient
      - Link ``libcpmdc_cg``; a session evaluation does not call it
      - :doc:`Step ions with conjugate gradient <howto/cg>`
+   * - Relax ions with steepest descent
+     - Link ``libcpmdc_steep``; a session evaluation does not call it
+     - :doc:`Relax ions with steepest descent <howto/steep>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -6921,6 +6991,9 @@ A session does not call it.
 The conjugate gradient reference (file:reference/cg.org) is the opt-in
 Polak-Ribiere+ ionic step.
 A session does not call it.
+The steepest-descent reference (file:reference/steep.org) is the opt-in ionic
+step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
 .. toctree::
@@ -6961,6 +7034,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/lbfgs
    howto/bfgs
    howto/cg
+   howto/steep
    howto/troubleshooting
 
 .. toctree::
@@ -6978,6 +7052,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/lbfgs
    reference/bfgs
    reference/cg
+   reference/steep
    reference/python
    reference/gromacs
    reference/lammps
@@ -7219,7 +7294,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
@@ -7232,9 +7307,10 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_lbfgs.a` | `lib/libcpmdc_lbfgs.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` | always; not linked into `libcpmdc` |
+| `libcpmdc_steep.a` | `lib/libcpmdc_steep.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc` | always |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, and `cpmdc::cg` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc` | always |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, and `cpmdc::steep` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | `libcpmdc_gromacs` | `lib/libcpmdc_gromacs.so`, `include/cpmdc/gromacs/libcp2k.h`, `lib/cpmdc/gromacs/pkgconfig/libcp2k.pc` | `with_gromacs_shim` is not disabled and `with_python` is off |
@@ -7278,6 +7354,7 @@ These suites group the tests of the default build by layer.
 | `lbfgs` | `lbfgs-ions`, the opt-in L-BFGS ionic step |
 | `bfgs` | `bfgs-ions`, the opt-in BFGS relaxation |
 | `cg` | `cg-ions`, the opt-in conjugate gradient ionic step |
+| `steep` | `steep-ions`, the opt-in steepest-descent step |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -7297,8 +7374,8 @@ The default build also compiles
 `libcpmdc_damp.a` and the `damp` suite, `libcpmdc_rattle.a` and the `rattle`
 suite, `libcpmdc_gle.a` and the `gle` suite, `libcpmdc_langevin` and the
 `langevin` suite, `libcpmdc_fire.a` and the `fire` suite, `libcpmdc_lbfgs.a` and
-the `lbfgs` suite, `libcpmdc_bfgs.a` and the `bfgs` suite, and `libcpmdc_cg.a`
-and the `cg` suite.
+the `lbfgs` suite, `libcpmdc_bfgs.a` and the `bfgs` suite, `libcpmdc_cg.a` and
+the `cg` suite, and `libcpmdc_steep.a` and the `steep` suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
@@ -7382,6 +7459,8 @@ this ABI; its contract is in the L-BFGS reference (file:lbfgs.org).
 this ABI; its contract is in the BFGS reference (file:bfgs.org).
 `include/cpmdc_cg.h` declares the opt-in conjugate gradient step, which is not
 part of this ABI; its contract is in the conjugate gradient reference (file:cg.org).
+`include/cpmdc_steep.h` declares the opt-in steepest-descent step, which is not
+part of this ABI; its contract is in the steepest-descent reference (file:steep.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -13382,6 +13461,11 @@ become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
 # S
 - SCF :: Self-consistent field: the iterative optimisation of the orbitals for
          fixed nuclei that each force call runs.
+- Steepest descent :: An ionic trial step along the force, capped by the largest
+                      atomic force.
+                      `libcpmdc_steep` proposes the trial and resizes the cap
+                      from the two energies.
+                      A session does not call it.
 - Stub ::
   `libcpmdc_stub.a`, a link-only build whose calls all fail and whose `cpmdc_available()`
   is 0.
@@ -14962,6 +15046,115 @@ v[j] += k * rij / mass[j]
 
 A failed call does not commit a partial pass.
 `n_bonds` of 0 is the switch that leaves a trajectory unconstrained.
+
+
+## File: docs/orgmode/reference/steep.org
+
+The steepest-descent step is declared in
+`include/cpmdc_steep.h` and implemented in `src/cpmdc_steep.c`.
+It is a separate static library,
+`libcpmdc_steep`, installed as `lib/libcpmdc_steep.a` with `cpmdc-steep.pc`.
+The CMake package exports that archive as `cpmdc::steep`.
+It is not part of the C ABI of `libcpmdc` (see the C ABI reference (file:c-abi.org)).
+A session evaluation does not call it, and `libcpmdc` does not export its
+symbols.
+The how-to (file:../howto/steep.org) shows when a host calls it.
+The functions have C linkage, and the header compiles as C and as C++.
+They do not write `cpmdc_last_error()`.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+# Source of the update
+The displacement is equation (120) of the GROMACS 2026.4 energy minimization
+manual.
+`max_step` is the manual's maximum displacement `h_n`.
+The atomic force is the Euclidean norm of that atom's three components.
+`fmax` is the largest of those norms, which is the manual's largest scalar force
+on any atom.
+The trial position is the current position plus `max_step` times the force
+divided by `fmax`.
+The atom whose norm equals `fmax` moves a distance `max_step`.
+The GROMACS 2026.4 `do_steep` source stores that same quotient as `ustep / fmax`
+and adds it times the force to each coordinate.
+`fmax` there is the square root of the largest per-atom sum of squares of the
+force components.
+This call uses that norm for every component.
+It does not leave frozen components in place.
+A zero `fmax`, a scale that is not finite, or a trial coordinate that is not
+finite returns -1 and writes nothing.
+The library does not compute the energy or the force.
+
+`cpmdc_steep_resize` applies the accept test from that source.
+A trial energy strictly below the accepted energy multiplies `max_step` by
+`grow` and reports accepted.
+Every other finite comparison multiplies `max_step` by `shrink` and reports
+rejected.
+The source multiplies by 1.2 on an accepted trial and by 0.5 when the trial
+energy is not lower.
+The manual writes 1.2 for the accepted step and 0.2 for the rejected step.
+The factors are arguments, so a host can pass either pair.
+The source does not multiply the step on the initial energy evaluation.
+The host does the same by calling the resize only after a trial energy exists.
+The library does not stop the minimization.
+The GROMACS 2026.4 mdp page defaults `emtol` to 10.0 kJ mol^-1 nm^-1 and
+`emstep` to 0.01 nm.
+The source treats the step as converged when `fmax` is below `emtol`.
+The manual instead compares the largest absolute force component with that
+tolerance.
+Those stops stay with the host.
+
+# Units
+The caller picks one consistent system.
+`x`, `x_trial`, and `max_step` share a length.
+`force` is energy over length, the Cartesian force `F = -dE/dx`.
+`energy` and `energy_trial` share an energy.
+`grow` and `shrink` are dimensionless and must be positive.
+`accepted` is 0 or 1.
+`n` counts atoms.
+GROMACS uses nm for `emstep` and kJ mol^-1 for the energy when the mdp file is
+in those units.
+The default `emstep` on the GROMACS 2026.4 mdp page is 0.01 nm.
+
+# Calls
+| Call | Effect |
+|------+--------|
+| `int cpmdc_steep_displace(int n, const double *x, const double *force, double max_step, double *x_trial)` | Propose one trial. `n` is the atom count. `x` and `force` have `3n` entries in xyz order. `max_step` is a positive length. `fmax` is the largest Euclidean norm of an atom's three force components. Each trial coordinate is the current coordinate plus `max_step` times that force component divided by `fmax`. `x` is not written. `x`, `force`, and `x_trial` must not overlap. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a pointer is NULL, the buffers overlap, a value is not finite, `max_step` is not positive, `fmax` is zero, the scale is not finite, or a trial coordinate is not finite. A failure writes nothing. |
+| `int cpmdc_steep_resize(double *max_step, double energy, double energy_trial, double grow, double shrink, int *accepted)` | Resize the maximum displacement. When `energy_trial` is strictly below `energy`, `max_step` is multiplied by `grow` and `accepted` becomes 1. Otherwise `max_step` is multiplied by `shrink` and `accepted` becomes 0. Positions are not moved. `max_step` and `accepted` must not overlap. Returns 0, or -1 when a pointer is NULL, the outputs overlap, a value is not finite, `max_step`, `grow`, or `shrink` is not positive, or the resized step is not finite and positive. A failure writes nothing. |
+
+# Ranges
+`max_step`, `grow`, and `shrink` must be positive and finite.
+`n` must be at least 1 and at most `INT_MAX / 3`.
+Every position, force, and energy must be finite.
+
+# What this step does not copy
+The GROMACS 2026.4 manual, fetched for this page, writes the rejected factor as
+0.2.
+The `do_steep` source of that release multiplies by 0.5.
+A host that wants the manual passes 0.2 as `shrink`.
+A host that wants the source passes 0.5.
+The source can also stop when the step becomes smaller than a fixed length, and
+it can reject a step whose constraints fail.
+This call does neither.
+The published Quantum ESPRESSO 7.5 INPUT_CP page lists `ion_dynamics` as `none`,
+`sd`, `cg`, `damp`, and `verlet`.
+`sd` on that page minimizes the ionic configuration.
+The page does not state this maximum-displacement update.
+The LAMMPS release page dated 13Nov2026 describes `min_style sd` as steepest
+descent whose search direction is the downhill force.
+That line search is not this call.
+The CP2K trunk `MOTION/GEO_OPT` page, last updated Sun, 29 Nov 2026 01:04:07
++0000, defaults `OPTIMIZER` to `BFGS`.
+The values are `BFGS`, `LBFGS`, `CG`, `FIRE`, and `FIRE2`.
+That list has no steepest-descent value.
+ASE 3.30.0 has no steepest-descent module under `ase.optimize`.
+The i-PI `SDOptimizer` normalizes the whole force vector and runs a Brent line
+search.
+That direction is not the per-atom `fmax` used here.
+A search of the arXiv record 2505.13621, Rohit Goswami, for steep has count 0.
+That record is a saddle-search comparison and is not this ionic step.
+The CPMD deck can render a `STEEPEST DESCENT` line.
+Rendering that line does not call `libcpmdc_steep`.
 
 
 ## File: docs/orgmode/reference/surface-map.org

@@ -135,6 +135,11 @@
 * S
 - SCF :: Self-consistent field: the iterative optimisation of the orbitals for
          fixed nuclei that each force call runs.
+- Steepest descent :: An ionic trial step along the force, capped by the largest
+                      atomic force.
+                      ~libcpmdc_steep~ proposes the trial and resizes the cap
+                      from the two energies.
+                      A session does not call it.
 - Stub ::
   ~libcpmdc_stub.a~, a link-only build whose calls all fail and whose ~cpmdc_available()~
   is 0.

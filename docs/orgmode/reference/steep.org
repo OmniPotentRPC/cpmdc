@@ -1,0 +1,108 @@
+#+TITLE: Steepest descent
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+The steepest-descent step is declared in
+~include/cpmdc_steep.h~ and implemented in ~src/cpmdc_steep.c~.
+It is a separate static library,
+~libcpmdc_steep~, installed as ~lib/libcpmdc_steep.a~ with ~cpmdc-steep.pc~.
+The CMake package exports that archive as ~cpmdc::steep~.
+It is not part of the C ABI of ~libcpmdc~ (see the [[file:c-abi.org][C ABI reference]]).
+A session evaluation does not call it, and ~libcpmdc~ does not export its
+symbols.
+The [[file:../howto/steep.org][how-to]] shows when a host calls it.
+The functions have C linkage, and the header compiles as C and as C++.
+They do not write ~cpmdc_last_error()~.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+* Source of the update
+The displacement is equation (120) of the GROMACS 2026.4 energy minimization
+manual.
+~max_step~ is the manual's maximum displacement ~h_n~.
+The atomic force is the Euclidean norm of that atom's three components.
+~fmax~ is the largest of those norms, which is the manual's largest scalar force
+on any atom.
+The trial position is the current position plus ~max_step~ times the force
+divided by ~fmax~.
+The atom whose norm equals ~fmax~ moves a distance ~max_step~.
+The GROMACS 2026.4 ~do_steep~ source stores that same quotient as ~ustep / fmax~
+and adds it times the force to each coordinate.
+~fmax~ there is the square root of the largest per-atom sum of squares of the
+force components.
+This call uses that norm for every component.
+It does not leave frozen components in place.
+A zero ~fmax~, a scale that is not finite, or a trial coordinate that is not
+finite returns -1 and writes nothing.
+The library does not compute the energy or the force.
+
+~cpmdc_steep_resize~ applies the accept test from that source.
+A trial energy strictly below the accepted energy multiplies ~max_step~ by
+~grow~ and reports accepted.
+Every other finite comparison multiplies ~max_step~ by ~shrink~ and reports
+rejected.
+The source multiplies by 1.2 on an accepted trial and by 0.5 when the trial
+energy is not lower.
+The manual writes 1.2 for the accepted step and 0.2 for the rejected step.
+The factors are arguments, so a host can pass either pair.
+The source does not multiply the step on the initial energy evaluation.
+The host does the same by calling the resize only after a trial energy exists.
+The library does not stop the minimization.
+The GROMACS 2026.4 mdp page defaults ~emtol~ to 10.0 kJ mol^-1 nm^-1 and
+~emstep~ to 0.01 nm.
+The source treats the step as converged when ~fmax~ is below ~emtol~.
+The manual instead compares the largest absolute force component with that
+tolerance.
+Those stops stay with the host.
+
+* Units
+The caller picks one consistent system.
+~x~, ~x_trial~, and ~max_step~ share a length.
+~force~ is energy over length, the Cartesian force ~F = -dE/dx~.
+~energy~ and ~energy_trial~ share an energy.
+~grow~ and ~shrink~ are dimensionless and must be positive.
+~accepted~ is 0 or 1.
+~n~ counts atoms.
+GROMACS uses nm for ~emstep~ and kJ mol^-1 for the energy when the mdp file is
+in those units.
+The default ~emstep~ on the GROMACS 2026.4 mdp page is 0.01 nm.
+
+* Calls
+| Call | Effect |
+|------+--------|
+| ~int cpmdc_steep_displace(int n, const double *x, const double *force, double max_step, double *x_trial)~ | Propose one trial. ~n~ is the atom count. ~x~ and ~force~ have ~3n~ entries in xyz order. ~max_step~ is a positive length. ~fmax~ is the largest Euclidean norm of an atom's three force components. Each trial coordinate is the current coordinate plus ~max_step~ times that force component divided by ~fmax~. ~x~ is not written. ~x~, ~force~, and ~x_trial~ must not overlap. Returns 0, or -1 when ~n~ is below 1, ~n~ is greater than ~INT_MAX / 3~, a pointer is NULL, the buffers overlap, a value is not finite, ~max_step~ is not positive, ~fmax~ is zero, the scale is not finite, or a trial coordinate is not finite. A failure writes nothing. |
+| ~int cpmdc_steep_resize(double *max_step, double energy, double energy_trial, double grow, double shrink, int *accepted)~ | Resize the maximum displacement. When ~energy_trial~ is strictly below ~energy~, ~max_step~ is multiplied by ~grow~ and ~accepted~ becomes 1. Otherwise ~max_step~ is multiplied by ~shrink~ and ~accepted~ becomes 0. Positions are not moved. ~max_step~ and ~accepted~ must not overlap. Returns 0, or -1 when a pointer is NULL, the outputs overlap, a value is not finite, ~max_step~, ~grow~, or ~shrink~ is not positive, or the resized step is not finite and positive. A failure writes nothing. |
+
+* Ranges
+~max_step~, ~grow~, and ~shrink~ must be positive and finite.
+~n~ must be at least 1 and at most ~INT_MAX / 3~.
+Every position, force, and energy must be finite.
+
+* What this step does not copy
+The GROMACS 2026.4 manual, fetched for this page, writes the rejected factor as
+0.2.
+The ~do_steep~ source of that release multiplies by 0.5.
+A host that wants the manual passes 0.2 as ~shrink~.
+A host that wants the source passes 0.5.
+The source can also stop when the step becomes smaller than a fixed length, and
+it can reject a step whose constraints fail.
+This call does neither.
+The published Quantum ESPRESSO 7.5 INPUT_CP page lists ~ion_dynamics~ as ~none~,
+~sd~, ~cg~, ~damp~, and ~verlet~.
+~sd~ on that page minimizes the ionic configuration.
+The page does not state this maximum-displacement update.
+The LAMMPS release page dated 13Nov2026 describes ~min_style sd~ as steepest
+descent whose search direction is the downhill force.
+That line search is not this call.
+The CP2K trunk ~MOTION/GEO_OPT~ page, last updated Sun, 29 Nov 2026 01:04:07
++0000, defaults ~OPTIMIZER~ to ~BFGS~.
+The values are ~BFGS~, ~LBFGS~, ~CG~, ~FIRE~, and ~FIRE2~.
+That list has no steepest-descent value.
+ASE 3.30.0 has no steepest-descent module under ~ase.optimize~.
+The i-PI ~SDOptimizer~ normalizes the whole force vector and runs a Brent line
+search.
+That direction is not the per-atom ~fmax~ used here.
+A search of the arXiv record 2505.13621, Rohit Goswami, for steep has count 0.
+That record is a saddle-search comparison and is not this ionic step.
+The CPMD deck can render a ~STEEPEST DESCENT~ line.
+Rendering that line does not call ~libcpmdc_steep~.

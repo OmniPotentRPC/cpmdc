@@ -127,6 +127,9 @@ composition requires a new session.
    * - Step ions with conjugate gradient
      - Link ``libcpmdc_cg``; a session evaluation does not call it
      - :doc:`Step ions with conjugate gradient <howto/cg>`
+   * - Relax ions with steepest descent
+     - Link ``libcpmdc_steep``; a session evaluation does not call it
+     - :doc:`Relax ions with steepest descent <howto/steep>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -202,6 +205,9 @@ A session does not call it.
 [[file:reference/cg.org][The conjugate gradient reference]] is the opt-in
 Polak-Ribiere+ ionic step.
 A session does not call it.
+[[file:reference/steep.org][The steepest-descent reference]] is the opt-in ionic
+step.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
 
 #+begin_export rst
@@ -243,6 +249,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/lbfgs
    howto/bfgs
    howto/cg
+   howto/steep
    howto/troubleshooting
 
 .. toctree::
@@ -260,6 +267,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/lbfgs
    reference/bfgs
    reference/cg
+   reference/steep
    reference/python
    reference/gromacs
    reference/lammps

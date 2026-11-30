@@ -10,8 +10,9 @@ not the prefix on `LD_LIBRARY_PATH`.
 
 Legs:
 - pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`,
-  `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, and `cpmdc-cg`. The fire,
-  lbfgs, bfgs, and cg lines are the whole compile and link line. Each
+  `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, `cpmdc-cg`, and `cpmdc-steep`.
+  The fire, lbfgs, bfgs, cg, and steep lines are the whole compile and
+  link line. Each
   names libm when the compiler is not MSVC.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
@@ -21,7 +22,8 @@ Legs:
   through `cpmdc::fire` and runs. A third links the static L-BFGS archive
   through `cpmdc::lbfgs` and runs. A fourth links the static BFGS archive
   through `cpmdc::bfgs` and runs. A fifth links the static conjugate
-  gradient archive through `cpmdc::cg` and runs.
+  gradient archive through `cpmdc::cg` and runs. A sixth links the static
+  steepest-descent archive through `cpmdc::steep` and runs.
 
 The nested `meson setup` runs with CC and FC set to the compilers the outer
 build was configured with (`--cc`, `--fc`), so a compiler launcher in the
@@ -165,6 +167,38 @@ int main(void) {
 }
 """
 
+CONSUMER_STEEP_C = r"""
+#include <cpmdc_steep.h>
+
+#include <stdio.h>
+
+int main(void) {
+  double x[3] = {1.0, 0.0, 0.0};
+  double force[3] = {-1.0, 0.0, 0.0};
+  double trial[3] = {0.0, 0.0, 0.0};
+  double max_step = 0.25;
+  int accepted = -1;
+  if (cpmdc_steep_displace(1, x, force, max_step, trial) != 0) {
+    fprintf(stderr, "steep displace failed\n");
+    return 1;
+  }
+  if (trial[0] != 0.75 || trial[1] != 0.0 || trial[2] != 0.0 || x[0] != 1.0) {
+    fprintf(stderr, "unexpected steep trial\n");
+    return 1;
+  }
+  if (cpmdc_steep_resize(&max_step, 1.0, 0.5, 2.0, 0.5, &accepted) != 0) {
+    fprintf(stderr, "steep resize failed\n");
+    return 1;
+  }
+  if (accepted != 1 || max_step != 0.5) {
+    fprintf(stderr, "unexpected steep resize\n");
+    return 1;
+  }
+  printf("installed-steep-consumer ok\n");
+  return 0;
+}
+"""
+
 CONSUMER_CP2K_C = r"""
 #include "libcp2k.h"
 
@@ -248,6 +282,14 @@ project(cg_consumer C)
 find_package(cpmdc CONFIG REQUIRED)
 add_executable(consumer main.c)
 target_link_libraries(consumer PRIVATE cpmdc::cg)
+"""
+
+CONSUMER_CMAKE_STEEP = """
+cmake_minimum_required(VERSION 3.24)
+project(steep_consumer C)
+find_package(cpmdc CONFIG REQUIRED)
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE cpmdc::steep)
 """
 
 
@@ -573,6 +615,22 @@ def check_prefix(
     run([cc, cg_dir / "main.c", "-o", cg_bin] + cg_flags)
     run([cg_bin])
 
+    steep_dir = work_dir / "steep-consumer"
+    steep_dir.mkdir()
+    (steep_dir / "main.c").write_text(CONSUMER_STEEP_C, encoding="utf-8")
+    steep_flags = subprocess.run(
+        [pkg_config, *extra_pc_args, "--cflags", "--libs", "cpmdc-steep"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    ).stdout.split()
+    if compiler_links_libm(cc) and "-lm" not in steep_flags:
+        raise SystemExit(f"cpmdc-steep pkg-config line has no -lm: {steep_flags}")
+    steep_bin = steep_dir / "consumer"
+    run([cc, steep_dir / "main.c", "-o", steep_bin] + steep_flags)
+    run([steep_bin])
+
     ipi_client = prefix / "bin" / "cpmdc-ipi-c"
     if os.name == "posix" and not ipi_client.is_file():
         raise SystemExit(f"cpmdc-ipi-c not installed under {prefix}")
@@ -780,6 +838,43 @@ def check_prefix(
     if compiler_links_libm(cc) and "-lm" not in cg_link_text.split():
         raise SystemExit(f"cmake cg link line misses -lm: {cg_link_text}")
     run([cg_cmake_build / "consumer"], env=run_env)
+
+    steep_cmake_dir = work_dir / "cmake-steep-consumer"
+    steep_cmake_dir.mkdir()
+    (steep_cmake_dir / "main.c").write_text(CONSUMER_STEEP_C, encoding="utf-8")
+    (steep_cmake_dir / "CMakeLists.txt").write_text(
+        CONSUMER_CMAKE_STEEP, encoding="utf-8"
+    )
+    steep_cmake_build = steep_cmake_dir / "build"
+    run(
+        [
+            cmake,
+            "-S",
+            steep_cmake_dir,
+            "-B",
+            steep_cmake_build,
+            f"-DCMAKE_PREFIX_PATH={prefix}",
+            f"-Dcpmdc_DIR={config_files[0].parent}",
+            f"-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_EXE_LINKER_FLAGS=" + " ".join(extra_link),
+        ]
+    )
+    run([cmake, "--build", steep_cmake_build])
+    steep_link_files = list(steep_cmake_build.rglob("link.txt"))
+    if not steep_link_files:
+        raise SystemExit("cmake steep consumer produced no link.txt")
+    steep_link_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace")
+        for path in steep_link_files
+    )
+    if "cpmdc_steep" not in steep_link_text:
+        raise SystemExit(
+            f"cmake steep link line misses the steep archive: {steep_link_text}"
+        )
+    if compiler_links_libm(cc) and "-lm" not in steep_link_text.split():
+        raise SystemExit(f"cmake steep link line misses -lm: {steep_link_text}")
+    run([steep_cmake_build / "consumer"], env=run_env)
+
 
 
 def main() -> int:
