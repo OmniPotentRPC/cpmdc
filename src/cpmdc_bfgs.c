@@ -1,6 +1,6 @@
 #include "cpmdc_bfgs.h"
+#include "cpmdc_span.h"
 
-#include <limits.h>
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -10,40 +10,6 @@
 /* 1e-7 is the largest absolute component of the move in ASE
  * BFGSMethod.update, not a Euclidean length. */
 static const double same_configuration = 1e-7;
-
-static int count_ok(int n) {
-    return n >= 1 && n <= INT_MAX / 3;
-}
-
-static int finite_span(const double *values, size_t count) {
-    for (size_t i = 0; i < count; ++i) {
-        if (!isfinite(values[i])) {
-            return -1;
-        }
-    }
-    return 0;
-}
-
-static int bytes_overlap(const void *left, size_t left_bytes, const void *right,
-                         size_t right_bytes) {
-    if (left == NULL || right == NULL || left_bytes == 0 || right_bytes == 0) {
-        return 0;
-    }
-    const uintptr_t a = (uintptr_t)left;
-    const uintptr_t b = (uintptr_t)right;
-    if (left_bytes > UINTPTR_MAX - a || right_bytes > UINTPTR_MAX - b) {
-        return 1;
-    }
-    return a < b + right_bytes && b < a + left_bytes;
-}
-
-static int span_bytes(size_t count, size_t *bytes) {
-    if (count > SIZE_MAX / sizeof(double)) {
-        return -1;
-    }
-    *bytes = count * sizeof(double);
-    return 0;
-}
 
 static size_t at(int n3, int row, int col) {
     return (size_t)row * (size_t)n3 + (size_t)col;
