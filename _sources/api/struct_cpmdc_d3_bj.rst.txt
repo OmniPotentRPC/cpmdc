@@ -1,0 +1,37 @@
+.. index:: pair: struct; cpmdc_d3_bj
+.. _doxid-structcpmdc__d3__bj:
+
+struct cpmdc_d3_bj
+==================
+
+.. toctree::
+	:hidden:
+
+Overview
+~~~~~~~~
+
+Becke-Johnson damping coefficients of a two-body DFT-D3 term. :ref:`More...<details-structcpmdc__d3__bj>`
+
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	#include <cpmdc_d3.h>
+	
+	struct cpmdc_d3_bj {
+		// fields
+	
+		double :target:`s6<doxid-structcpmdc__d3__bj_1a4d323bafc0e3fbee797c05d189e8452e>`;
+		double :target:`s8<doxid-structcpmdc__d3__bj_1a596c4cae3518639643cd055a35a04dcc>`;
+		double :target:`a1<doxid-structcpmdc__d3__bj_1a884867e6d0c8bd68041aada5f2ca27f2>`;
+		double :target:`a2<doxid-structcpmdc__d3__bj_1ab4fb228092816a349f898930c3f721c0>`;
+	};
+.. _details-structcpmdc__d3__bj:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+Becke-Johnson damping coefficients of a two-body DFT-D3 term.
+
+s6 multiplies the r^-6 term and s8 multiplies the r^-8 term. Both are dimensionless. a1 is dimensionless. a2 is a length in Bohr. The three-body ATM term is not part of this correction.
+

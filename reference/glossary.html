@@ -138,9 +138,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/baoab.html">Thermostat ions with BAOAB</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/d3.html">Add a two-body DFT-D3 correction</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cg.html">Step ions with conjugate gradient</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/steep.html">Relax ions with steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rdf.html">Histogram pair distances</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -152,9 +157,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="baoab.html">BAOAB step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="d3.html">Two-body DFT-D3 reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">BFGS relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cg.html">Conjugate gradient ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="steep.html">Steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rdf.html">Radial distribution reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">LAMMPS interface reference</a></li>
@@ -206,6 +216,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_d3_bj.html">struct cpmdc_d3_bj</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_pwscale_problem.html">struct cpmdc_pwscale_problem</a><ul class="simple">
 </ul>
 </li>
@@ -226,6 +239,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/isolated-cells.html">Atoms in an isolated cell</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/md-engines.html">cpmdc inside MD engines</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/constant-cutoff-npt.html">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/pbe-water-density.html">The PBE density of water against Miceli et al.</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/opencpmd-patches.html">How the OpenCPMD patches work</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/simd-paths.html">SIMD paths and dispatch</a></li>
 </ul>
@@ -373,6 +387,12 @@ gradient density functional; the default <code class="docutils literal notransla
 <section id="b">
 <h2>B<a class="headerlink" href="#b" title="Link to this heading">¶</a></h2>
 <dl class="simple">
+<dt>BAOAB</dt><dd><p>A Langevin splitting: half kick, half drift, one Ornstein-Uhlenbeck
+step, half drift, and a closing half kick.
+The opt-in step in <code class="docutils literal notranslate"><span class="pre">libcpmdc_baoab</span></code> updates ionic positions and
+velocities at fixed cell.
+A session does not call it.</p>
+</dd>
 <dt>BFGS</dt><dd><p>Broyden, Fletcher, Goldfarb, and Shanno.
 The opt-in step in <code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs</span></code> updates a full Hessian and takes
 one inverse-curvature step.
@@ -390,6 +410,11 @@ Created by <code class="docutils literal notranslate"><span class="pre">cpmdc_bi
 <dt>Cap’n Proto</dt><dd><p>The serialization format of every message <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> reads or
 writes.
 <code class="docutils literal notranslate"><span class="pre">capnp</span> <span class="pre">encode</span></code> turns a text message into the binary form.</p>
+</dd>
+<dt>CG</dt><dd><p>Conjugate gradient.
+The opt-in step in <code class="docutils literal notranslate"><span class="pre">libcpmdc_cg</span></code> takes one Polak-Ribiere+ direction from
+the Cartesian force.
+A session does not call it.</p>
 </dd>
 <dt>Cold call</dt><dd><p>An evaluation that runs CPMD’s full setup and starts the SCF
 without stored orbitals: the first call of the process, or a call
@@ -555,6 +580,11 @@ electrons of an element; found through <code class="docutils literal notranslate
 The <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> keyword of the same name sets orthogonalization and is
 not this step.</p>
 </dd>
+<dt>RDF</dt><dd><p>Radial distribution function, g(r), with a running coordination number.
+The opt-in histogram in <code class="docutils literal notranslate"><span class="pre">libcpmdc_rdf</span></code> fills both from caller
+positions.
+A session does not call it.</p>
+</dd>
 <dt>Reference evaluator</dt><dd><p>The deterministic function the default build evaluates
 instead of CPMD.</p>
 </dd>
@@ -571,6 +601,12 @@ cell; read and patched by <code class="docutils literal notranslate"><span class
 <dl class="simple">
 <dt>SCF</dt><dd><p>Self-consistent field: the iterative optimisation of the orbitals for
 fixed nuclei that each force call runs.</p>
+</dd>
+<dt>Steepest descent</dt><dd><p>An ionic trial step along the force, capped by the largest
+atomic force.
+<code class="docutils literal notranslate"><span class="pre">libcpmdc_steep</span></code> proposes the trial and resizes the cap
+from the two energies.
+A session does not call it.</p>
 </dd>
 <dt>Stub</dt><dd><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_stub.a</span></code>, a link-only build whose calls all fail and whose <code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span></code>
 is 0.</p>

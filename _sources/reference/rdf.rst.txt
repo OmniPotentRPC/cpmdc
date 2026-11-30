@@ -1,0 +1,127 @@
+=============================
+Radial distribution reference
+=============================
+
+
+The pair-distance histogram is declared in
+``include/cpmdc_rdf.h`` and implemented in ``src/cpmdc_rdf.c``.
+It is a separate static library, ``libcpmdc_rdf``, and it is not part of
+``libcpmdc``.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+Lengths are the caller's.
+The volume is that length cubed.
+Reported radii use the same length.
+g(r) is dimensionless.
+The coordination number is a count.
+The optional bin counts are ordered pair counts.
+
+Histogram
+---------
+
+``n_pos`` positions are stored in xyz order.
+``center`` selects the atoms the histogram is taken around.
+A NULL ``other`` pointer means the second set is that same center set, and
+``n_other`` is not read.
+Each unordered pair is then counted twice, once from each end, and ``normfac`` is
+``n_center - 1``.
+When ``other`` is not NULL, an ordered pair runs from a center index to an other
+index, the pair counts only when the two indices name different atoms, and
+``normfac`` is ``n_other`` minus the number of shared indices divided by ``n_center``.
+The bin width is ``cutoff / n_bins``.
+Bin ``i`` covers the half-open interval from ``i * dr`` to ``(i + 1) * dr``.
+A distance equal to ``cutoff`` is excluded.
+The bin index is the truncation of ``distance / dr`` toward zero.
+The reported radius is the bin center, ``(i + 0.5) * dr``.
+The shell volume is ``(4/3) * acos(-1) * (r_hi^3 - r_lo^3)``.
+``acos(-1)`` is 3.141592653589793.
+g(r) divides the ordered count by the shell fraction of the volume, by
+``normfac``, and by ``n_center``.
+A zero denominator writes 0.
+The coordination number is the running sum of the ordered counts divided by
+``n_center``.
+A NULL ``cell`` is an open boundary and reads ``volume``, which must be finite and
+positive.
+A cell is nine row-major entries, one edge per row.
+The call then ignores ``volume``, even when that argument is not finite, and uses
+the absolute value of the scalar triple product.
+Each fractional coordinate ``s`` is wrapped by subtracting ``floor(s + 0.5)``, which
+maps it into ``[-0.5, 0.5)``.
+The call rejects a cell whose shortest face height is below twice the cutoff.
+A height equal to twice the cutoff is accepted.
+A counted pair joins two different atoms.
+An index repeated inside one list is rejected.
+Positions of atoms that neither list uses are not read.
+``n_bins`` is at most 1048576.
+
+Two atoms one length apart, an open volume of 10, a cutoff of 2, and 4 bins put
+the ordered pairs in bin 2.
+That radius is 1.25, g(r) is 1.0051891142646021, the coordination number is 1,
+and the ordered count is 2.
+The shell volume of that bin is 9.948376736367678.
+An orthogonal cell of side 10, atoms at 0 and 9.5, the same cutoff, and the same
+bin count has volume 1000.
+The minimum image is 0.5, the radius of bin 1 is 0.75, and g(r) is
+272.83704530039205.
+A triclinic cell with rows ``(6, 0, 0)``, ``(1, 5, 0)``, and ``(0.5, 0.25, 4)``, atoms
+at the origin and at ``(5.5, 0.2, 0.1)``, cutoff 2, and 4 bins has volume 120 and
+shortest height 4.
+The minimum-image distance is 0.5477225575051657 and g(r) of bin 1 is
+32.74044543604705.
+The same cell with cutoff 4 is rejected, because the height 4 is below 8.
+
+Call
+----
+
+.. table::
+
+    +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | Call                                                                                                                                                                                                                                              | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+    +===================================================================================================================================================================================================================================================+=================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+    | ``cpmdc_rdf(int n_pos, const double *positions, int n_center, const int *center, int n_other, const int *other, const double *cell, double volume, double cutoff, int n_bins, double *radius, double *gr, double *coordination, double *counts)`` | Write ``radius``, ``gr``, and ``coordination``, and write ``counts`` when that pointer is not NULL. Each output has ``n_bins`` entries. Returns 0, or -1 when ``n_pos`` is below 1 or above ``INT_MAX / 3``, ``n_center`` is outside 1 to ``n_pos``, ``other`` is not NULL and ``n_other`` is outside 1 to ``n_pos``, ``n_bins`` is outside 1 to 1048576, a required pointer is NULL, an index is out of range or repeated in one list, a value the call reads is not finite, ``cutoff`` is not positive, the cell is singular or too small for the cutoff, an output overlaps an input or another output, or a result is not finite. A failure writes nothing. |
+    +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+The function has C linkage.
+The header compiles as C and as C++.
+It does not write ``cpmdc_last_error()``.
+The return code is the whole report.
+Link ``libcpmdc_rdf`` and ``libm``.
+The installed header is ``include/cpmdc/cpmdc_rdf.h``.
+The archive is ``lib/libcpmdc_rdf.a`` and the pkg-config file is ``cpmdc-rdf.pc``.
+
+Other codes
+-----------
+
+LAMMPS ``compute rdf`` in ``src/compute_rdf.cpp`` at develop commit
+30020142e47377840fdf72d83053f1c01926c12f uses this three-dimensional shell, this
+truncation, and this ``(N - 1)`` factor for a set paired with itself.
+That file is 14023 bytes.
+Its URL is
+`https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp <https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp>`_.
+The bin coordinate there is ``(i + 0.5) * delr``.
+ASE 3.30.0 ``get_rdf`` divides by ``N * rho`` with ``rho = N / V`` for one species,
+and it bins with ``numpy.ceil``.
+On the ASE H2 molecule the bond length is 0.737166.
+``ase.geometry.rdf.get_volume_estimate`` returns 10.948664, and that value is
+passed as ``volume=`` because the cell is zero.
+``get_rdf`` raises ``VolumeNotDefined`` without that volume.
+With cutoff 2 and 5 bins, ASE g(r) in bin 1 is 2.9171886091277064 and this
+library returns 5.834377218255413.
+The ratio is 2, which is ``N / (N - 1)`` for two atoms.
+That bond is not on a bin edge, so the bin index matches.
+The library radius of that bin is 0.6000000000000001.
+A distance equal to the bin width is bin 1 here.
+ASE ``ceil`` puts that same distance in its first returned bin.
+The library also stops when the shortest face height is below twice the cutoff,
+and it accepts equality, as ``CellTooSmall`` uses a strict ``<``.
+GROMACS ``gmx rdf`` with ``-norm rdf`` keeps the factor ``N*M`` when the two
+selections are the same, including the pairs a same-set histogram would drop.
+Its default bin width on that page is 0.002 nm.
+This library does not apply that factor and does not read a trajectory.
+CP2K trunk documents an RDF section only under the helium path-integral input.
+That section is not a general pair histogram.
+Quantum ESPRESSO ``INPUT_CP`` has no g(r) keyword.
+The i-PI tutorial says a trajectory file can feed a radial distribution function
+and does not define this histogram.
+The host calls this function on positions it already has.
+The session path is unchanged.

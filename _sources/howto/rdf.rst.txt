@@ -1,0 +1,39 @@
+========================
+Histogram pair distances
+========================
+
+
+Use this histogram when a host wants g(r) and a running coordination number and
+wants the session left unchanged.
+``libcpmdc`` does not call it.
+Positions are Cartesian and in xyz order.
+Lengths, the cutoff, and the reported radii share one length unit.
+The volume is that length cubed.
+g(r) is dimensionless.
+The coordination number counts neighbors inside the outer edge of each bin and
+divides by the number of center atoms.
+The optional counts are ordered pair counts.
+The :doc:`radial distribution reference <../reference/rdf>` states the
+normalization and the comparison with ASE, LAMMPS, and GROMACS.
+
+.. code:: c
+
+    #include <cpmdc_rdf.h>
+
+    double positions[6] = {0.0, 0.0, 0.0, 1.0, 0.0, 0.0};
+    int center[2] = {0, 1};
+    double radius[4];
+    double gr[4];
+    double coordination[4];
+    double counts[4];
+    if (cpmdc_rdf(2, positions, 2, center, 0, NULL, NULL, 10.0, 2.0, 4, radius, gr,
+                  coordination, counts) != 0) {
+      return;
+    }
+
+The two atoms are one length apart.
+The open volume is 10, the cutoff is 2, and there are 4 bins.
+The pair falls in bin 2.
+That bin's radius is 1.25, its g(r) is 1.0051891142646021, its coordination is
+1, and its ordered count is 2.
+Link the program with ``-lcpmdc_rdf`` and ``-lm``.

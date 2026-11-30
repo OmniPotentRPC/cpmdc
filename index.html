@@ -138,9 +138,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/baoab.html">Thermostat ions with BAOAB</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/d3.html">Add a two-body DFT-D3 correction</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/bfgs.html">Relax ions with BFGS</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/cg.html">Step ions with conjugate gradient</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/steep.html">Relax ions with steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/rdf.html">Histogram pair distances</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -152,9 +157,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/baoab.html">BAOAB step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/d3.html">Two-body DFT-D3 reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/bfgs.html">BFGS relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/cg.html">Conjugate gradient ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/steep.html">Steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/rdf.html">Radial distribution reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>
@@ -206,6 +216,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="api/struct_cpmdc_d3_bj.html">struct cpmdc_d3_bj</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="api/struct_cpmdc_pwscale_problem.html">struct cpmdc_pwscale_problem</a><ul class="simple">
 </ul>
 </li>
@@ -226,6 +239,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="explanation/isolated-cells.html">Atoms in an isolated cell</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="explanation/md-engines.html">cpmdc inside MD engines</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="explanation/constant-cutoff-npt.html">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="explanation/pbe-water-density.html">The PBE density of water against Miceli et al.</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="explanation/opencpmd-patches.html">How the OpenCPMD patches work</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="explanation/simd-paths.html">SIMD paths and dispatch</a></li>
 </ul>
@@ -499,6 +513,14 @@ composition requires a new session.</p>
 <td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs</span></code>; a session evaluation does not call it</p></td>
 <td><p><a class="reference internal" href="howto/bfgs.html"><span class="doc">Relax ions with BFGS</span></a></p></td>
 </tr>
+<tr class="row-odd"><td><p>Step ions with conjugate gradient</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_cg</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/cg.html"><span class="doc">Step ions with conjugate gradient</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Relax ions with steepest descent</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_steep</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/steep.html"><span class="doc">Relax ions with steepest descent</span></a></p></td>
+</tr>
 <tr class="row-odd"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
 <td><p>Capture the generated deck with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> and compare sections</p></td>
 <td><p><a class="reference internal" href="howto/debug-deck.html"><span class="doc">Inspect the rendered CPMD deck</span></a></p></td>
@@ -575,12 +597,27 @@ A session does not call it.
 <a class="reference internal" href="reference/langevin.html"><span class="doc">The Langevin reference</span></a> is the opt-in ionic
 Langevin step, not the generalized Langevin propagator.
 A session does not call it.
+<a class="reference internal" href="reference/baoab.html"><span class="doc">The BAOAB reference</span></a> is the opt-in fixed-cell ionic
+step.
+A session does not call it.
+<a class="reference internal" href="reference/d3.html"><span class="doc">The DFT-D3 reference</span></a> is the opt-in two-body
+dispersion correction.
+A session does not call it.
 <a class="reference internal" href="reference/fire.html"><span class="doc">The FIRE reference</span></a> is the opt-in ionic relaxation.
 A session does not call it.
 <a class="reference internal" href="reference/lbfgs.html"><span class="doc">The L-BFGS reference</span></a> is the opt-in ionic step.
 A session does not call it.
 <a class="reference internal" href="reference/bfgs.html"><span class="doc">The BFGS reference</span></a> is the opt-in full-matrix ionic
 step.
+A session does not call it.
+<a class="reference internal" href="reference/cg.html"><span class="doc">The conjugate gradient reference</span></a> is the opt-in
+Polak-Ribiere+ ionic step.
+A session does not call it.
+<a class="reference internal" href="reference/steep.html"><span class="doc">The steepest-descent reference</span></a> is the opt-in ionic
+step.
+A session does not call it.
+<a class="reference internal" href="reference/rdf.html"><span class="doc">The radial distribution reference</span></a> is the opt-in pair
+histogram.
 A session does not call it.
 An OpenCPMD archive build links the same C ABI against <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code>.</p>
 <div class="toctree-wrapper compound">
@@ -616,9 +653,14 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/baoab.html">Thermostat ions with BAOAB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/d3.html">Add a two-body DFT-D3 correction</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/bfgs.html">Relax ions with BFGS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/cg.html">Step ions with conjugate gradient</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/steep.html">Relax ions with steepest descent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/rdf.html">Histogram pair distances</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 </div>
@@ -632,9 +674,14 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="reference/rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/baoab.html">BAOAB step reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/d3.html">Two-body DFT-D3 reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/bfgs.html">BFGS relaxation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/cg.html">Conjugate gradient ionic step</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/steep.html">Steepest descent</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/rdf.html">Radial distribution reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/python.html">Python API</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/lammps.html">LAMMPS interface reference</a></li>
@@ -659,6 +706,7 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="explanation/isolated-cells.html">Atoms in an isolated cell</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanation/md-engines.html">cpmdc inside MD engines</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanation/constant-cutoff-npt.html">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1"><a class="reference internal" href="explanation/pbe-water-density.html">The PBE density of water against Miceli et al.</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanation/opencpmd-patches.html">How the OpenCPMD patches work</a></li>
 <li class="toctree-l1"><a class="reference internal" href="explanation/simd-paths.html">SIMD paths and dispatch</a></li>
 </ul>

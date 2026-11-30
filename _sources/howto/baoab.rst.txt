@@ -1,0 +1,45 @@
+==========================
+Thermostat ions with BAOAB
+==========================
+
+
+Use the BAOAB step when a host wants the exact Ornstein-Uhlenbeck map in the
+middle of a velocity-Verlet drift and wants the session itself left unchanged.
+This step is not the Langevin step in ``libcpmdc_langevin``.
+``libcpmdc`` does not call the step.
+The host evaluates forces as usual, advances positions and velocities, evaluates
+forces again, and completes the velocity update.
+
+Pass one mass per atom and arrays in xyz order.
+``friction`` is an inverse time.
+Its reciprocal is the ASE ``T_tau`` time and the LAMMPS ``fix baoab`` ``damp`` time.
+A zero friction coefficient is velocity Verlet and does not read the normal
+samples.
+A zero temperature damps the velocity and does not read the normal samples.
+The :doc:`BAOAB reference <../reference/baoab>` records the update and the
+comparison with ASE, LAMMPS, and GROMACS.
+
+.. code:: c
+
+    #include <stddef.h>
+    #include <cpmdc_baoab.h>
+
+    double mass = 2.0;
+    double force[3] = {4.0, 0.0, 0.0};
+    double x[3] = {0.0, 0.0, 0.0};
+    double v[3] = {1.0, 0.0, 0.0};
+    if (cpmdc_baoab_advance(1, 0.5, 0.0, 0.0, &mass, force, x, v, NULL) != 0) {
+      return;
+    }
+    force[0] = -2.0;
+    if (cpmdc_baoab_complete(1, 0.5, &mass, force, v) != 0) {
+      return;
+    }
+
+Here the time step is 0.5 in the host's time unit, the mass is 2, the first
+force component is 4, and the closing force component is -2.
+The temperature is zero and the friction is zero, so the step is velocity
+Verlet.
+The position component is then 0.75 and the velocity component is 1.25.
+Link the program with ``-lcpmdc_baoab`` and ``-lm``.
+The cell is not updated.

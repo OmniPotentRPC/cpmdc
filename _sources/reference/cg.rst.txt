@@ -1,0 +1,126 @@
+=============================
+Conjugate gradient ionic step
+=============================
+
+
+The conjugate gradient step is declared in
+``include/cpmdc_cg.h`` and implemented in ``src/cpmdc_cg.c``.
+It is a separate static library, ``libcpmdc_cg``, installed as ``lib/libcpmdc_cg.a``
+with ``cpmdc-cg.pc``.
+The CMake package exports that archive as ``cpmdc::cg``.
+It is not part of the C ABI of ``libcpmdc`` (see the :doc:`C ABI reference <c-abi>`).
+A session evaluation does not call it, and ``libcpmdc`` does not export its
+symbol.
+The limited-memory step stays in ``libcpmdc_lbfgs``.
+The full-matrix step stays in ``libcpmdc_bfgs``.
+The :doc:`how-to <../howto/cg>` shows when a host calls it.
+The function has C linkage, and the header compiles as C and as C++.
+It does not write ``cpmdc_last_error()``.
+The return code is the whole report.
+A return of 0 writes the outputs of that call.
+A return of -1 writes nothing.
+
+Source of the update
+--------------------
+
+The direction is the Polak-Ribiere+ update.
+The gradient is the negative of the Cartesian force.
+On the first call, ``ready`` is 0 and the search direction is the force.
+A later call forms the quotient of (force minus the previous force) dotted with
+the force, over the previous force dotted with itself.
+SciPy ``1.11.4`` ``_minimize_cg`` writes that quotient as
+``max(0, yk dot gfkp1 / deltak)``, with ``yk`` the gradient change and ``gfkp1`` the
+new gradient.
+The installed ``polak_ribiere_powell_step`` then sets the next direction to the
+negative gradient plus that factor times the old direction.
+This call uses the same quotient, then replaces the direction with the force
+when its gradient dot is greater than or equal to zero.
+A negative quotient is replaced by zero.
+A zero denominator restarts, and the direction becomes the force.
+The uncapped displacement divides the new direction by ``alpha``.
+When the largest per-atom Euclidean length is greater than or equal to
+``max_step``, the whole displacement is scaled so that length becomes ``max_step``.
+The stored direction stays the uncapped search direction.
+ASE ``3.30.0`` ``SciPyFminCG`` calls ``scipy.optimize.fmin_cg`` and does not export a
+``ConjugateGradient`` class from ``ase.optimize``.
+That ``fmin_cg`` path line-searches.
+This call does not.
+The library does not compute the force.
+
+Units
+-----
+
+The caller picks one consistent system.
+``x`` and ``max_step`` share a length.
+``force`` and ``force_prev`` are energy over length, the Cartesian force
+``F = -dE/dx``.
+``direction`` has those force units.
+``alpha`` is energy over length squared, so dividing the direction by ``alpha``
+yields a length.
+ASE's SciPy optimizer signature defaults ``alpha`` to 70.0 and stores it as ``H0``.
+This call does not apply that default.
+``ready`` is 0 or 1.
+``n`` counts atoms.
+
+Calls
+-----
+
+.. table::
+
+    +------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | Call                                                                                                                                           | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+    +================================================================================================================================================+===============================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+    | ``int cpmdc_cg_step(int n, double *x, const double *force, double *direction, double *force_prev, int *ready, double alpha, double max_step)`` | Take one Polak-Ribiere+ step. ``n`` is the atom count. ``x``, ``force``, ``direction``, and ``force_prev`` have ``3n`` entries in xyz order. ``ready`` 0 sets ``direction`` to ``force`` and does not read ``direction`` or ``force_prev``. ``ready`` 1 forms the quotient of (``force`` minus ``force_prev``) dotted with ``force`` over ``force_prev`` dotted with itself. A zero denominator restarts from ``force``. A negative quotient is replaced by zero. A positive quotient scales the stored direction, and the new direction is ``force`` plus that product, or ``force`` when the gradient dotted with that sum is greater than or equal to zero. The uncapped displacement divides the new direction by ``alpha``. When the largest per-atom Euclidean norm of that displacement is greater than or equal to ``max_step``, the whole displacement is scaled so that norm equals ``max_step``. ``x`` gains the displacement. ``direction`` then stores the uncapped search direction, ``force_prev`` stores the force from this call, and ``ready`` becomes 1. ``x`` must not overlap ``force``, ``direction``, or ``force_prev``. ``force`` must not overlap ``direction`` or ``force_prev``. ``direction`` must not overlap ``force_prev``. ``ready`` must not overlap those buffers. Returns 0, or -1 when ``n`` is below 1, ``n`` is greater than ``INT_MAX / 3``, a pointer is NULL, the buffers overlap, a position or a force is not finite, ``ready`` is 1 and a direction entry or a previous force is not finite, ``alpha`` or ``max_step`` is not positive or is not finite, ``ready`` is not 0 or 1, a dot product or a quotient is not finite, or a result is not finite. A failure writes nothing. |
+    +------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Ranges
+------
+
+``alpha`` and ``max_step`` must be positive and finite.
+``ready`` must be 0 or 1.
+``n`` must be at least 1 and at most ``INT_MAX / 3``.
+Every position and force must be finite.
+When ``ready`` is 1, every direction entry and every previous force must be
+finite.
+
+What this step does not copy
+----------------------------
+
+ASE ``3.30.0`` lists ``MDMin``, ``FIRE``, ``FIRE2``, ``LBFGS``, ``LBFGSLineSearch``,
+``BFGSLineSearch``, ``BFGS``, ``GoodOldQuasiNewton``, ``QuasiNewton``, ``GPMin``, ``RFO``,
+``CellAwareBFGS``, ``ODE12r``, and ``RestartError`` in ``ase.optimize.__all__``.
+``ConjugateGradient`` is absent there.
+``SciPyFminCG`` is the Polak-Ribiere algorithm and calls ``fmin_cg``.
+The line search inside ``fmin_cg`` is not this call.
+The LAMMPS ``min_style`` page, fetched on 2026-11-29, says style ``cg`` is the
+Polak-Ribiere conjugate gradient.
+Its default block is ``min_style cg``.
+That minimizer line-searches.
+This call does not.
+The i-PI ``CGOptimizer`` class, fetched on 2026-11-29, is Polak-Ribiere.
+It normalizes the direction and calls a Brent line search.
+This call keeps the unnormalized direction and does not line-search.
+The CP2K trunk ``MOTION/GEO_OPT`` page, fetched on 2026-11-29, defaults
+``OPTIMIZER`` to ``BFGS``.
+The values are ``BFGS``, ``LBFGS``, ``CG``, ``FIRE``, and ``FIRE2``.
+That page describes ``CG`` as conjugate gradients with a line search.
+This call is the direction update without that line search.
+The Quantum ESPRESSO INPUT\ :sub:`CP`  page, fetched on 2026-11-29, lists ``ion_dynamics``
+as ``none``, ``sd``, ``cg``, ``damp``, and ``verlet``.
+``cg`` on that page minimizes the ions by conjugate gradient.
+A search of that page for bfgs has count 0.
+A search of that page for langevin has count 0.
+The GROMACS energy minimization page, fetched on 2026-11-29, says conjugate
+gradient is slower than steepest descent early and more efficient near the
+minimum.
+It gives the steepest-descent displacement and says the conjugate gradient
+parameters match that method.
+It does not print a Polak-Ribiere quotient.
+Rohit Goswami, AIP Advances 15, 085210 (2025), `doi:10.1063/5.0283639 <https://doi.org/10.1063/5.0283639>`_, `arXiv:2505.13621 <https://arxiv.org/abs/2505.13621>`_,
+compares conjugate gradient with L-BFGS as dimer rotation optimizers on 500
+molecular systems.
+The abstract says CG offers higher overall robustness than L-BFGS in that set.
+The comparison is the dimer rotator, not this ionic step.
+The CPMD deck can render conjugate-gradient lines for the wavefunction
+optimiser.
+Rendering those lines does not call ``libcpmdc_cg``.

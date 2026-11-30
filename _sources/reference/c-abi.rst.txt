@@ -18,12 +18,20 @@ part of this ABI; its contract is the :doc:`RATTLE reference <rattle>`.
 is not part of this ABI; its contract is in the :doc:`generalized Langevin propagator reference <gle>`.
 ``include/cpmdc_langevin.h`` declares the opt-in Langevin step, which is not part
 of this ABI; its contract is in the :doc:`Langevin step reference <langevin>`.
+``include/cpmdc_baoab.h`` declares the opt-in BAOAB step, which is not part of
+this ABI; its contract is in the :doc:`BAOAB step reference <baoab>`.
 ``include/cpmdc_fire.h`` declares the opt-in FIRE relaxation, which is not part of
 this ABI; its contract is in the :doc:`FIRE reference <fire>`.
 ``include/cpmdc_lbfgs.h`` declares the opt-in L-BFGS step, which is not part of
 this ABI; its contract is in the :doc:`L-BFGS reference <lbfgs>`.
 ``include/cpmdc_bfgs.h`` declares the opt-in BFGS relaxation, which is not part of
 this ABI; its contract is in the :doc:`BFGS reference <bfgs>`.
+``include/cpmdc_cg.h`` declares the opt-in conjugate gradient step, which is not
+part of this ABI; its contract is in the :doc:`conjugate gradient reference <cg>`.
+``include/cpmdc_steep.h`` declares the opt-in steepest-descent step, which is not
+part of this ABI; its contract is in the :doc:`steepest-descent reference <steep>`.
+``include/cpmdc_rdf.h`` declares the opt-in pair histogram, which is not part of
+this ABI; its contract is in the :doc:`radial distribution reference <rdf>`.
 Installed headers live under ``include/cpmdc/``; include them as
 ``#include <cpmdc.h>`` with the flags of ``pkg-config --cflags cpmdc``.
 Every function has C linkage, and the header compiles as C and as C++.

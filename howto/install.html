@@ -138,9 +138,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="baoab.html">Thermostat ions with BAOAB</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="d3.html">Add a two-body DFT-D3 correction</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">Relax ions with BFGS</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cg.html">Step ions with conjugate gradient</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="steep.html">Relax ions with steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rdf.html">Histogram pair distances</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -152,9 +157,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/baoab.html">BAOAB step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/d3.html">Two-body DFT-D3 reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cg.html">Conjugate gradient ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/steep.html">Steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rdf.html">Radial distribution reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -206,6 +216,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_d3_bj.html">struct cpmdc_d3_bj</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_pwscale_problem.html">struct cpmdc_pwscale_problem</a><ul class="simple">
 </ul>
 </li>
@@ -226,6 +239,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/isolated-cells.html">Atoms in an isolated cell</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/md-engines.html">cpmdc inside MD engines</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/constant-cutoff-npt.html">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/pbe-water-density.html">The PBE density of water against Miceli et al.</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/opencpmd-patches.html">How the OpenCPMD patches work</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/simd-paths.html">SIMD paths and dispatch</a></li>
 </ul>
@@ -397,7 +411,7 @@ The tests use it to check the ABI without a working evaluator.</p>
 <td><p>the C ABI from <code class="docutils literal notranslate"><span class="pre">include/cpmdc.h</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>public headers</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_gle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_bfgs.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_gle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_bfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_cg.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_steep.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_baoab.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rdf.h</span></code></p></td>
 <td><p>declarations for hosts</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_restart.a</span></code></p></td>
@@ -460,13 +474,45 @@ The tests use it to check the ABI without a working evaluator.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_bfgs.h</span></code></p></td>
 <td><p>declarations for that step</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_cg.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_cg.a</span></code></p></td>
+<td><p>conjugate gradient step; a session does not call it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_cg.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_cg.h</span></code></p></td>
+<td><p>declarations for that step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_steep.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_steep.a</span></code></p></td>
+<td><p>steepest-descent step; a session does not call it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_steep.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_steep.h</span></code></p></td>
+<td><p>declarations for that step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_baoab.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_baoab.a</span></code></p></td>
+<td><p>BAOAB ionic step; a session does not call it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_baoab.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_baoab.h</span></code></p></td>
+<td><p>declarations for that step</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_rdf.a</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_rdf.a</span></code></p></td>
+<td><p>pair histogram; a session does not call it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_rdf.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_rdf.h</span></code></p></td>
+<td><p>declarations for that histogram</p></td>
+</tr>
 <tr class="row-odd"><td><p>pkg-config files</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-rattle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-gle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-lbfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-bfgs.pc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-rattle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-gle.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-lbfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-bfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-cg.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-steep.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-baoab.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-rdf.pc</span></code></p></td>
 <td><p>compiler and linker flags</p></td>
 </tr>
 <tr class="row-even"><td><p>CMake package</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">lib/cmake/cpmdc/cpmdcConfig.cmake</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdcConfigVersion.cmake</span></code></p></td>
-<td><p>imported targets <code class="docutils literal notranslate"><span class="pre">cpmdc::cpmdc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::fire</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::lbfgs</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc::bfgs</span></code>; the version file accepts any release with the same major version</p></td>
+<td><p>imported targets <code class="docutils literal notranslate"><span class="pre">cpmdc::cpmdc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::fire</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::lbfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::bfgs</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::cg</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::steep</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc::baoab</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc::rdf</span></code>; the version file accepts any release with the same major version</p></td>
 </tr>
 </tbody>
 </table>
@@ -638,7 +684,8 @@ After <code class="docutils literal notranslate"><span class="pre">meson</span> 
 build tree or at the prefix path used for that install, so the tree can be moved
 and <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code> still opens <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.</p>
 <p>The installed <code class="docutils literal notranslate"><span class="pre">cpmdc.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-restart.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-damp.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-gle.pc</span></code>,
-<code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-lbfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-bfgs.pc</span></code>, and <code class="docutils literal notranslate"><span class="pre">libcp2k.pc</span></code> files
+<code class="docutils literal notranslate"><span class="pre">cpmdc-fire.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-lbfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-bfgs.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-cg.pc</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cpmdc-steep.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-baoab.pc</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc-rdf.pc</span></code>, and <code class="docutils literal notranslate"><span class="pre">libcp2k.pc</span></code> files
 derive <code class="docutils literal notranslate"><span class="pre">prefix</span></code> and <code class="docutils literal notranslate"><span class="pre">includedir</span></code> from <code class="docutils literal notranslate"><span class="pre">${pcfiledir}</span></code>, using the relative path
 from the pkg-config directory to those locations.
 <code class="docutils literal notranslate"><span class="pre">-Dlibdir=.</span></code>, a nested <code class="docutils literal notranslate"><span class="pre">libdir</span></code>, a <code class="docutils literal notranslate"><span class="pre">libdir</span></code> that contains <code class="docutils literal notranslate"><span class="pre">..</span></code>, and an absolute

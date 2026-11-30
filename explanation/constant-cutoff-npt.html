@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Density of water at a constant cutoff - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="How the OpenCPMD patches work" href="opencpmd-patches.html" /><link rel="prev" title="cpmdc inside MD engines" href="md-engines.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Density of water at a constant cutoff - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="The PBE density of water against Miceli et al." href="pbe-water-density.html" /><link rel="prev" title="cpmdc inside MD engines" href="md-engines.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/explanation/constant-cutoff-npt.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -138,9 +138,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/baoab.html">Thermostat ions with BAOAB</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/d3.html">Add a two-body DFT-D3 correction</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cg.html">Step ions with conjugate gradient</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/steep.html">Relax ions with steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rdf.html">Histogram pair distances</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -152,9 +157,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/baoab.html">BAOAB step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/d3.html">Two-body DFT-D3 reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cg.html">Conjugate gradient ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/steep.html">Steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rdf.html">Radial distribution reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -206,6 +216,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_d3_bj.html">struct cpmdc_d3_bj</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_pwscale_problem.html">struct cpmdc_pwscale_problem</a><ul class="simple">
 </ul>
 </li>
@@ -226,6 +239,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="isolated-cells.html">Atoms in an isolated cell</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="md-engines.html">cpmdc inside MD engines</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="pbe-water-density.html">The PBE density of water against Miceli et al.</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="opencpmd-patches.html">How the OpenCPMD patches work</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="simd-paths.html">SIMD paths and dispatch</a></li>
 </ul>
@@ -791,6 +805,9 @@ A fixed cutoff, by contrast, sets the density by its Pulay stress: 100 Ry passes
 1100
 kg/m<sup>3</sup>  within 40 fs, and the 7% that 120 Ry adds would put it near 880 kg/m<sup>3</sup>,
 close to the published density by accident.</p>
+<p><a class="reference internal" href="pbe-water-density.html"><span class="doc">The PBE density of water against Miceli et al.</span></a>
+runs the 32 waters for longer and measures what their pseudopotentials and basis
+change.</p>
 </section>
 <section id="cost">
 <h2>Cost<a class="headerlink" href="#cost" title="Link to this heading">¶</a></h2>
@@ -953,10 +970,10 @@ molecular dynamics of liquid water with nonlocal van der Waals interactions”,
         <span>Previous</span><div class="title">cpmdc inside MD engines</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="opencpmd-patches.html">
+    <a href="pbe-water-density.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">How the OpenCPMD patches work</div>
+        <div class="title">The PBE density of water against Miceli et al.</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>

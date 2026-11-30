@@ -130,6 +130,12 @@ Start Here
    * - Relax ions with BFGS
      - Link ``libcpmdc_bfgs``; a session evaluation does not call it
      - :doc:`Relax ions with BFGS <howto/bfgs>`
+   * - Step ions with conjugate gradient
+     - Link ``libcpmdc_cg``; a session evaluation does not call it
+     - :doc:`Step ions with conjugate gradient <howto/cg>`
+   * - Relax ions with steepest descent
+     - Link ``libcpmdc_steep``; a session evaluation does not call it
+     - :doc:`Relax ions with steepest descent <howto/steep>`
    * - Inspect the rendered CPMD ``INPUT`` deck
      - Capture the generated deck with ``CPMDC_DECK_OUT`` and compare sections
      - :doc:`Inspect the rendered CPMD deck <howto/debug-deck>`
@@ -198,12 +204,27 @@ A session does not call it.
 :doc:`The Langevin reference <reference/langevin>` is the opt-in ionic
 Langevin step, not the generalized Langevin propagator.
 A session does not call it.
+:doc:`The BAOAB reference <reference/baoab>` is the opt-in fixed-cell ionic
+step.
+A session does not call it.
+:doc:`The DFT-D3 reference <reference/d3>` is the opt-in two-body
+dispersion correction.
+A session does not call it.
 :doc:`The FIRE reference <reference/fire>` is the opt-in ionic relaxation.
 A session does not call it.
 :doc:`The L-BFGS reference <reference/lbfgs>` is the opt-in ionic step.
 A session does not call it.
 :doc:`The BFGS reference <reference/bfgs>` is the opt-in full-matrix ionic
 step.
+A session does not call it.
+:doc:`The conjugate gradient reference <reference/cg>` is the opt-in
+Polak-Ribiere+ ionic step.
+A session does not call it.
+:doc:`The steepest-descent reference <reference/steep>` is the opt-in ionic
+step.
+A session does not call it.
+:doc:`The radial distribution reference <reference/rdf>` is the opt-in pair
+histogram.
 A session does not call it.
 An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
 
@@ -241,9 +262,14 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    howto/pwscale-ranks
    howto/csvr
    howto/langevin
+   howto/baoab
+   howto/d3
    howto/fire
    howto/lbfgs
    howto/bfgs
+   howto/cg
+   howto/steep
+   howto/rdf
    howto/troubleshooting
 
 .. toctree::
@@ -257,9 +283,14 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    reference/rattle
    reference/gle
    reference/langevin
+   reference/baoab
+   reference/d3
    reference/fire
    reference/lbfgs
    reference/bfgs
+   reference/cg
+   reference/steep
+   reference/rdf
    reference/python
    reference/gromacs
    reference/lammps
@@ -284,6 +315,7 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    explanation/isolated-cells
    explanation/md-engines
    explanation/constant-cutoff-npt
+   explanation/pbe-water-density
    explanation/opencpmd-patches
    explanation/simd-paths
 

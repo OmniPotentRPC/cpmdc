@@ -138,9 +138,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">Thermostat ions with CSVR</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Thermostat ions with Langevin</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="baoab.html">Thermostat ions with BAOAB</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="d3.html">Add a two-body DFT-D3 correction</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">Relax ions with BFGS</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cg.html">Step ions with conjugate gradient</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="steep.html">Relax ions with steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rdf.html">Histogram pair distances</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">Reference</span></p>
@@ -152,9 +157,14 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rattle.html">RATTLE distance constraints</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gle.html">Generalized Langevin propagator reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/baoab.html">BAOAB step reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/d3.html">Two-body DFT-D3 reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/cg.html">Conjugate gradient ionic step</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/steep.html">Steepest descent</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/rdf.html">Radial distribution reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/python.html">Python API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/gromacs.html">GROMACS interface reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lammps.html">LAMMPS interface reference</a></li>
@@ -206,6 +216,9 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_d3_bj.html">struct cpmdc_d3_bj</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_pwscale_problem.html">struct cpmdc_pwscale_problem</a><ul class="simple">
 </ul>
 </li>
@@ -226,6 +239,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/isolated-cells.html">Atoms in an isolated cell</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/md-engines.html">cpmdc inside MD engines</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/constant-cutoff-npt.html">Density of water at a constant cutoff</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/pbe-water-density.html">The PBE density of water against Miceli et al.</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/opencpmd-patches.html">How the OpenCPMD patches work</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../explanation/simd-paths.html">SIMD paths and dispatch</a></li>
 </ul>
@@ -255,6 +269,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#build-a-patched-tree">Build a patched tree</a></li>
 <li><a class="reference internal" href="#patch-a-tree-that-is-already-built">Patch a tree that is already built</a></li>
 <li><a class="reference internal" href="#link-and-check">Link and check</a></li>
+<li><a class="reference internal" href="#build-on-fftw">Build on FFTW</a></li>
 <li><a class="reference internal" href="#building-opencpmd-for-mixed-clusters">Building OpenCPMD for mixed clusters</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
@@ -586,6 +601,34 @@ no extra patch: <code class="docutils literal notranslate"><span class="pre">cpm
 afterwards.
 An isolated cell does not set the snapshot.
 The box has a volume, and CPMD does not compute the tensor.</p>
+</section>
+<section id="build-on-fftw">
+<h2>Build on FFTW<a class="headerlink" href="#build-on-fftw" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">scripts/ci/build_opencpmd.sh</span> <span class="pre">SRC</span> <span class="pre">BUILD</span></code> builds on the FFT that ships with CPMD.
+With <code class="docutils literal notranslate"><span class="pre">CPMDC_OPENCPMD_FFT=fftw3</span></code> in the environment it configures from a copy of
+the shipped file that defines <code class="docutils literal notranslate"><span class="pre">__HAS_FFT_FFTW3</span></code> in place of <code class="docutils literal notranslate"><span class="pre">__HAS_FFT_DEFAULT</span></code>
+and adds <code class="docutils literal notranslate"><span class="pre">-lfftw3</span></code> to <code class="docutils literal notranslate"><span class="pre">LIBS</span></code>, and it stops when the shipped file no longer has
+the lines that copy replaces.
+FFTW 3 has to be on <code class="docutils literal notranslate"><span class="pre">LIBRARY_PATH</span></code> when the tree links and on the loader path
+when <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> runs.
+Link <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> against that tree as in the section above.</p>
+<p>The two FFT backends accept different mesh lengths:
+<code class="docutils literal notranslate"><span class="pre">fftchk_def</span></code> takes lengths whose prime factors are 2, 3, and 5, and <code class="docutils literal notranslate"><span class="pre">fftchk_fftw</span></code>
+also takes 7.
+The same deck can then run on a different real-space mesh with the same plane
+waves.
+<code class="docutils literal notranslate"><span class="pre">bench/cpmd_pwcount.py</span></code> reads the 1139.60 Angstrom<sup>3</sup>  cell at 840 kg/m<sup>3</sup>  in
+<code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_pressure.org</span></code> and at 100 Ry prints 65002 plane waves, a
+mesh of 128 on the shipped FFT, and a mesh of 126 on FFTW.
+The energies differed by 0.9 meV at the constant cutoff E0 = 85 Ry and by 1.2
+meV at a fixed 100 Ry, and the molecular pressures by less than 0.01 kbar, in
+<code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_pressure.org</span></code>.
+OpenCPMD creates an
+<code class="docutils literal notranslate"><span class="pre">FFTW_ESTIMATE</span></code> plan for every transform and destroys it afterwards; <code class="docutils literal notranslate"><span class="pre">bench/results/fftw_plan.org</span></code>
+times such a plan at 2.6 to 6.9 us, against 17.3 to 630.0 us for the transform
+it serves.
+<a class="reference internal" href="../explanation/pbe-water-density.html"><span class="doc">The PBE density of water against Miceli et al.</span></a>
+gives the time per step of each build.</p>
 </section>
 <section id="building-opencpmd-for-mixed-clusters">
 <h2>Building OpenCPMD for mixed clusters<a class="headerlink" href="#building-opencpmd-for-mixed-clusters" title="Link to this heading">¶</a></h2>

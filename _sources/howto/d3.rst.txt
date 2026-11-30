@@ -1,0 +1,41 @@
+================================
+Add a two-body DFT-D3 correction
+================================
+
+
+Use this correction when a host wants the Becke-Johnson two-body dispersion
+energy, forces, and virial without changing the session.
+``libcpmdc`` does not call it.
+The host evaluates the CPMD energy and forces, calls ``cpmdc_d3_evaluate``, and
+adds the returned energy, forces, and virial.
+The :doc:`DFT-D3 reference <../reference/d3>` states the units, the
+supported elements, and the comparison with ASE and CP2K.
+Positions are Bohr, in xyz order.
+The energy is Hartree.
+The forces are Hartree per Bohr and already point toward decreasing energy.
+The virial uses the session sign.
+Atomic numbers outside 1, 6, 7, and 8 are rejected.
+Pass a NULL cell for a cluster.
+Pass nine Bohr entries, one lattice vector per row, for a periodic sum.
+
+.. code:: c
+
+    #include <cpmdc_d3.h>
+
+    cpmdc_d3_bj damp;
+    double xyz[6] = {0.0, 0.0, 0.0, 4.0, 0.0, 0.0};
+    int atomic_numbers[2] = {1, 1};
+    double energy = 0.0;
+    double forces[6];
+    if (cpmdc_d3_bj_pbe(&damp) != 0) {
+        return;
+    }
+    if (cpmdc_d3_evaluate(2, xyz, atomic_numbers, NULL, 50.0, 0.0, &damp,
+                          &energy, forces, NULL) != 0) {
+        return;
+    }
+
+Link the program with ``-lcpmdc_d3`` and ``-lm``.
+The installed pkg-config file is ``cpmdc-d3.pc`` and the CMake target is
+``cpmdc::d3``.
+Leaving the call out leaves the session energy and forces on their present path.

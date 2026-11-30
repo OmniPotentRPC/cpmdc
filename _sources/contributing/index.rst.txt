@@ -143,6 +143,10 @@ The :doc:`C ABI page <../reference/c-abi>` names the Langevin header
 ``include/cpmdc_langevin.h``.
 That page points at :doc:`the Langevin reference <../reference/langevin>`.
 The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the BAOAB header
+``include/cpmdc_baoab.h``.
+That page points at :doc:`the BAOAB reference <../reference/baoab>`.
+The function tables are not on that page.
 The :doc:`C ABI page <../reference/c-abi>` names the FIRE header
 ``include/cpmdc_fire.h``.
 That page points at :doc:`the FIRE reference <../reference/fire>`.
@@ -154,6 +158,18 @@ The function tables are not on that page.
 The :doc:`C ABI page <../reference/c-abi>` names the BFGS header
 ``include/cpmdc_bfgs.h``.
 That page points at :doc:`the BFGS reference <../reference/bfgs>`.
+The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the conjugate gradient
+header ``include/cpmdc_cg.h``.
+That page points at :doc:`the conjugate gradient reference <../reference/cg>`.
+The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the steepest-descent
+header ``include/cpmdc_steep.h``.
+That page points at :doc:`the steepest-descent reference <../reference/steep>`.
+The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the pair-histogram header
+``include/cpmdc_rdf.h``.
+That page points at :doc:`the radial distribution reference <../reference/rdf>`.
 The function tables are not on that page.
 ``docs-examples`` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
@@ -409,11 +425,19 @@ Source Layout
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_langevin.h``, ``src/cpmdc_langevin.c`` | ``libcpmdc_langevin``, the opt-in Langevin step                    |
     +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_baoab.h``, ``src/cpmdc_baoab.c``       | ``libcpmdc_baoab``, the opt-in BAOAB step                          |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_fire.h``, ``src/cpmdc_fire.c``         | ``libcpmdc_fire``, the opt-in FIRE relaxation                      |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_lbfgs.h``, ``src/cpmdc_lbfgs.c``       | ``libcpmdc_lbfgs``, the opt-in L-BFGS ionic step                   |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_bfgs.h``, ``src/cpmdc_bfgs.c``         | ``libcpmdc_bfgs``, the opt-in BFGS relaxation                      |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_cg.h``, ``src/cpmdc_cg.c``             | ``libcpmdc_cg``, the opt-in conjugate gradient step                |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_steep.h``, ``src/cpmdc_steep.c``       | ``libcpmdc_steep``, the opt-in steepest-descent step               |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_rdf.h``, ``src/cpmdc_rdf.c``           | ``libcpmdc_rdf``, the opt-in pair histogram                        |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``src/cpmdc_params.c``                                 | Cap'n Proto decode, effective config, CPMD deck rendering          |
     +--------------------------------------------------------+--------------------------------------------------------------------+

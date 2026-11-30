@@ -280,6 +280,10 @@ A fixed cutoff, by contrast, sets the density by its Pulay stress: 100 Ry passes
 kg/m\ :sup:`3`  within 40 fs, and the 7% that 120 Ry adds would put it near 880 kg/m\ :sup:`3`\,
 close to the published density by accident.
 
+:doc:`The PBE density of water against Miceli et al. <pbe-water-density>`
+runs the 32 waters for longer and measures what their pseudopotentials and basis
+change.
+
 Cost
 ----
 

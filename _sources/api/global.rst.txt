@@ -21,6 +21,7 @@ Global Namespace
 	struct_CPMDCResult.rst
 	struct_CPMDCStressTensor.rst
 	struct_cpmdc_csvr_rng.rst
+	struct_cpmdc_d3_bj.rst
 	struct_cpmdc_pwscale_problem.rst
 	struct_cpmdc_pwscale_stats.rst
 
@@ -49,6 +50,7 @@ Overview
 	typedef struct CPMDCMethodInfo :ref:`CPMDCMethodInfo<doxid-cpmdc_8h_1aa86d09bfa3f52974f5d62edce9c3eba1>`;
 	typedef struct :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>` :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`;
 	typedef struct cpmdc_csvr_rng :ref:`cpmdc_csvr_rng<doxid-cpmdc__csvr_8h_1adf7ad01aa7b699176946397a8e6b76fd>`;
+	typedef struct cpmdc_d3_bj :ref:`cpmdc_d3_bj<doxid-cpmdc__d3_8h_1afe884ba6e2d39b622ab13f957cfbd833>`;
 	typedef enum :ref:`CPMDCFeatureKind<doxid-cpmdc__features_8h_1af730055345a93286960ba9ef1a3f05b2>` :ref:`CPMDCFeatureKind<doxid-cpmdc__features_8h_1ab8efa8b96095d9bcb86951f47cdf3ddd>`;
 	typedef struct CPMDCFeatureEntry :ref:`CPMDCFeatureEntry<doxid-cpmdc__features_8h_1a78e933e2bdea5d5a752302a384a3137b>`;
 	typedef struct cpmdc_pwscale_problem :ref:`cpmdc_pwscale_problem<doxid-cpmdc__pwscale_8h_1af2e92a3b53cdffae89ca1df1fb56b008>`;
@@ -76,6 +78,7 @@ Overview
 	struct :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>`;
 	struct :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`;
 	struct :ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`;
+	struct :ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`;
 	struct :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`;
 	struct :ref:`cpmdc_pwscale_stats<doxid-structcpmdc__pwscale__stats>`;
 
@@ -135,9 +138,16 @@ Overview
 	CPMDC_API int :ref:`cpmdc_last_stress<doxid-cpmdc_8h_1a635aba34d208f35ec69ac9f6f61aee0f>`(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
 	CPMDC_API int :ref:`cpmdc_session_last_stress<doxid-cpmdc_8h_1a2c30dd4c1719f0957c5befefa668d98d>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
 	CPMDC_API int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1ae23c55812ac6c2d03fb6489951732fc3>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
+	int :ref:`cpmdc_baoab_coefficients<doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a>`(double dt, double kT, double friction, double mass, double* decay, double* noise);
+	int :ref:`cpmdc_baoab_advance<doxid-cpmdc__baoab_8h_1a56fe9a40e0327851989a909001f5697a>`(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* normal);
+	int :ref:`cpmdc_baoab_complete<doxid-cpmdc__baoab_8h_1a41393cbb01be1959ef4864ba5d4f49af>`(int n, double dt, const double* mass, const double* force, double* v);
 	int :ref:`cpmdc_bfgs_step<doxid-cpmdc__bfgs_8h_1a072a6e586ee941d7871c4259ed125f62>`(int n, double* x, const double* force, double* hessian, double* x_prev, double* force_prev, int* ready, double alpha, double max_step);
+	int :ref:`cpmdc_cg_step<doxid-cpmdc__cg_8h_1a6aa99384077f5f36f88bb869b51cf112>`(int n, double* x, const double* force, double* direction, double* force_prev, int* ready, double alpha, double max_step);
 	int :ref:`cpmdc_csvr_rng_seed<doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a>`(:ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, uint64_t seed);
 	int :ref:`cpmdc_csvr_scale<doxid-cpmdc__csvr_8h_1a42dfc65805c2d749e00cc00ba8f6d1e4>`(double kinetic, int ndof, double temperature, double time_step, double time_constant, :ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, double* scale, double* work);
+	int :ref:`cpmdc_d3_bj_pbe<doxid-cpmdc__d3_8h_1a927d9c833f6dd099186c29f480502320>`(:ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* out);
+	int :ref:`cpmdc_d3_bj_pbe0<doxid-cpmdc__d3_8h_1a09bfc8ca443db33b190f4295ebff25db>`(:ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* out);
+	int :ref:`cpmdc_d3_evaluate<doxid-cpmdc__d3_8h_1a4e6ecf668a6527ad803854c4617996dd>`(int n, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double cutoff_bohr, double width_bohr, const :ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* damp, double* energy_hartree, double* forces_hartree_per_bohr, double* virial_hartree);
 	int :ref:`cpmdc_damp_coefficients<doxid-cpmdc__damp_8h_1a9fac9dcf615be9d1cce6da39e41d6f71>`(double friction, double* fccc, double* verl1, double* verl2, double* verl3);
 	int :ref:`cpmdc_damp_step<doxid-cpmdc__damp_8h_1a6710bedb07501d845bbb580d4b731f9c>`(int n, const double* c0_re, const double* c0_im, double* cm_re, double* cm_im, const double* force_re, const double* force_im, const double* ema0bg, double friction, double dt2_over_emass);
 	int :ref:`cpmdc_damp_swap<doxid-cpmdc__damp_8h_1af528337bd62118377e90d26e67bcd965>`(int n, double* c0_re, double* c0_im, double* cm_re, double* cm_im);
@@ -167,6 +177,7 @@ Overview
 	int :ref:`cpmdc_pwscale_eval_cuda<doxid-cpmdc__pwscale_8h_1a8a4db6541981b362149742707e0d17a1>`(const :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, :ref:`cpmdc_pwscale_stats<doxid-structcpmdc__pwscale__stats>`* stats);
 	int :ref:`cpmdc_rattle_positions<doxid-cpmdc__rattle_8h_1a8a85a38ae01f4b2c7d46f1ed87f04f51>`(int n_atoms, const double* mass, const double* x_prev, double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, const double* distance, int n_bonds, double dt, double tolerance, int max_iter, int* iterations);
 	int :ref:`cpmdc_rattle_velocities<doxid-cpmdc__rattle_8h_1a0324d9be565bab7cd020c6b9df5b0e1a>`(int n_atoms, const double* mass, const double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, int n_bonds, double tolerance, int max_iter, int* iterations);
+	int :ref:`cpmdc_rdf<doxid-cpmdc__rdf_8h_1ae3c1cfc0ea361e6016461821d5285914>`(int n_pos, const double* positions, int n_center, const int* center, int n_other, const int* other, const double* cell, double volume, double cutoff, int n_bins, double* radius, double* gr, double* coordination, double* counts);
 	:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* :ref:`cpmdc_restart_read_mem<doxid-cpmdc__restart_8h_1a1e19d95497523fab56a8a925479e35c3>`(const void* bytes, size_t nbytes, char* err, size_t err_cap);
 	:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* :ref:`cpmdc_restart_read_path<doxid-cpmdc__restart_8h_1ae60da20180f864c01b0333094886aff5>`(const char* path, char* err, size_t err_cap);
 	void :ref:`cpmdc_restart_free<doxid-cpmdc__restart_8h_1adaff751bb4bc4ef2d948d3e8bcc71466>`(:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file);
@@ -187,6 +198,8 @@ Overview
 	int :ref:`cpmdc_restart_states<doxid-cpmdc__restart_8h_1adfcfe5d1c2bb52f7f056ae00a95cbf7e>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, int* n, int* nkpts, int* ngw, int* ngwl, int* nhg, int* nhgl);
 	int :ref:`cpmdc_restart_write_mem<doxid-cpmdc__restart_8h_1a0d578abfe4158601d1e45725de86b9b0>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, void** bytes, size_t* nbytes, char* err, size_t err_cap);
 	int :ref:`cpmdc_restart_write_path<doxid-cpmdc__restart_8h_1af8cf5a3c9d2d2c2c79eee22b8dc51ff9>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, const char* path, char* err, size_t err_cap);
+	int :ref:`cpmdc_steep_displace<doxid-cpmdc__steep_8h_1a90886a9e4bc42ae4eb0b5deab7614d7f>`(int n, const double* x, const double* force, double max_step, double* x_trial);
+	int :ref:`cpmdc_steep_resize<doxid-cpmdc__steep_8h_1a5af2f7959b65de8fe2c4d553e11b5ed5>`(double* max_step, double energy, double energy_trial, double grow, double shrink, int* accepted);
 
 	// macros
 
@@ -369,6 +382,18 @@ Opaque handle for repeated evaluations with one Cap'n Proto parameter set.
 Caller-owned generator for one CSVR trajectory.
 
 The four state words are a xoshiro256\*\* generator. spare_normal and spare_ready hold one unused normal from the Box-Muller pair. Seed the object before a scale call. An all-zero object is rejected. The host owns the memory and may copy the bytes to replay a trajectory.
+
+.. index:: pair: typedef; cpmdc_d3_bj
+.. _doxid-cpmdc__d3_8h_1afe884ba6e2d39b622ab13f957cfbd833:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	typedef struct cpmdc_d3_bj cpmdc_d3_bj
+
+Becke-Johnson damping coefficients of a two-body DFT-D3 term.
+
+s6 multiplies the r^-6 term and s8 multiplies the r^-8 term. Both are dimensionless. a1 is dimensionless. a2 is a length in Bohr. The three-body ATM term is not part of this correction.
 
 .. index:: pair: typedef; CPMDCFeatureKind
 .. _doxid-cpmdc__features_8h_1ab8efa8b96095d9bcb86951f47cdf3ddd:
@@ -1196,6 +1221,42 @@ Copy the rank spread of the last evaluation in this process.
 
 Returns 0 when ``out->valid`` is set: the last evaluation ran with ``CPMDC_RANK_CONSENSUS=1`` under a running MPI. A repeat of the stored positions keeps the spread of the evaluation that stored them. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
 
+.. index:: pair: function; cpmdc_baoab_coefficients
+.. _doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_baoab_coefficients(double dt, double kT, double friction, double mass, double* decay, double* noise)
+
+Ornstein-Uhlenbeck coefficients of one BAOAB step.
+
+dt and the reciprocal of friction share one time unit. kT is an energy. friction is an inverse time. mass is a mass. decay is exp(-friction\*dt). noise is zero when friction is zero or kT is zero. Otherwise noise is sqrt((kT/mass) \* (1 - exp(-2\*friction\*dt))). Returns 0 and writes decay and noise. Returns -1 when a pointer is NULL, the two output pointers are the same, a value is not finite, dt or kT or friction is negative, mass is not positive, or a result is not finite. A failure writes nothing.
+
+.. index:: pair: function; cpmdc_baoab_advance
+.. _doxid-cpmdc__baoab_8h_1a56fe9a40e0327851989a909001f5697a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_baoab_advance(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* normal)
+
+Kick, drift, Ornstein-Uhlenbeck, and drift of one BAOAB step.
+
+n is the atom count. mass has n entries. force, x, v, and normal have 3n entries in xyz order, one atom at a time. force is the Cartesian force at the positions the host passed. normal holds standard normal samples in that same order. The call adds half a time step of force/mass to v, adds half a time step of v to x, applies the Ornstein-Uhlenbeck map to v, and adds half a time step of v to x. When friction is zero, or kT is zero, the normal samples are not read. The written buffers are x and v. x must not overlap v, force, or mass. v must not overlap force or mass. When the call reads normal, x and v must not overlap it. A NULL normal pointer is not a buffer. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When force, mass, and the normal buffer do not overlap x or v, a failure writes nothing.
+
+.. index:: pair: function; cpmdc_baoab_complete
+.. _doxid-cpmdc__baoab_8h_1a41393cbb01be1959ef4864ba5d4f49af:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_baoab_complete(int n, double dt, const double* mass, const double* force, double* v)
+
+Closing velocity kick of one BAOAB step.
+
+force is the Cartesian force at the positions cpmdc_baoab_advance wrote. The call adds half a time step of force/mass to v. The written buffer is v. v must not overlap force or mass. Returns 0 and updates v. Returns -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, those buffers overlap, dt is negative or not finite, a mass is not positive, a value the call reads is not finite, or a result is not finite. An overlap rejection writes nothing. When force and mass do not overlap v, a failure writes nothing.
+
 .. index:: pair: function; cpmdc_bfgs_step
 .. _doxid-cpmdc__bfgs_8h_1a072a6e586ee941d7871c4259ed125f62:
 
@@ -1213,6 +1274,22 @@ A ready value of 0 writes alpha on the diagonal of hessian and 0 elsewhere. It d
 The step is -V((V^T g)/|omega|). V holds the eigenvectors, omega the eigenvalues, and g the gradient. When the largest per-atom Euclidean norm of that step is greater than or equal to max_step, the whole step is scaled so that norm equals max_step. x gains the step. x_prev and force_prev then store the position and the force from the start of the call, and ready becomes 1.
 
 x must not overlap force, hessian, x_prev, or force_prev. force must not overlap hessian, x_prev, or force_prev. hessian must not overlap x_prev or force_prev. x_prev must not overlap force_prev. ready must not overlap any of those buffers. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, the buffers overlap, a value is not finite, alpha or max_step is not positive, ready is not 0 or 1, a denominator or an eigenvalue is zero, the eigensolve does not converge, or a result is not finite. A failure writes nothing.
+
+.. index:: pair: function; cpmdc_cg_step
+.. _doxid-cpmdc__cg_8h_1a6aa99384077f5f36f88bb869b51cf112:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cg_step(int n, double* x, const double* force, double* direction, double* force_prev, int* ready, double alpha, double max_step)
+
+One Polak-Ribiere+ conjugate-gradient step for ionic positions.
+
+n is the atom count. x, force, direction, and force_prev have 3n entries in xyz order. ready is 0 or 1. alpha is a positive curvature, energy over length squared. max_step is a positive length in the same unit as x. force is the Cartesian force, energy over length, and it points toward decreasing energy. The gradient is the negative of force.
+
+A ready value of 0 sets the search direction to force. It does not read direction or force_prev. A ready value of 1 forms the quotient of (force minus force_prev) dotted with force over force_prev dotted with itself. A zero denominator restarts, and the direction becomes force. A negative quotient is replaced by zero. A positive quotient scales the stored direction, and the new direction is force plus that scaled direction. When the gradient dotted with that direction is greater than or equal to zero, the direction becomes the force. The uncapped displacement divides the new direction by alpha. When the largest per-atom Euclidean norm of that displacement is greater than or equal to max_step, the whole displacement is scaled so that norm equals max_step. x gains the displacement. direction then stores the uncapped search direction, force_prev stores the force from this call, and ready becomes 1.
+
+x must not overlap force, direction, or force_prev. force must not overlap direction or force_prev. direction must not overlap force_prev. ready must not overlap any of those buffers. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, the buffers overlap, a position or a force is not finite, ready is 1 and a direction entry or a previous force is not finite, alpha or max_step is not positive or is not finite, ready is not 0 or 1, a dot product or a quotient is not finite, or a result is not finite. When ready is 0 the call does not read direction or force_prev. A failure writes nothing.
 
 .. index:: pair: function; cpmdc_csvr_rng_seed
 .. _doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a:
@@ -1239,6 +1316,42 @@ Positive velocity scale for one Bussi CSVR step, and the thermostat work.
 kinetic is the kinetic energy of the degrees being thermostatted, in any energy unit. ndof is how many of those quadratic degrees the host wants in the ensemble. temperature is k_B T in that same energy unit, not a Kelvin count. time_step and time_constant share one time unit. A time_constant of positive infinity, or a zero time_step, is NVE: the scale is 1 and the work is 0. The host multiplies each velocity component by the scale. This library does not see the velocities.
 
 On success the scale is non-negative and the work is kinetic \* (1 - scale \* scale), the energy removed from the ions. Adding the work onto the Hamiltonian is the effective energy of Bussi, Donadio, and Parrinello. Returns 0 and writes scale, work, and, when a draw was required, rng. Returns -1 for a NULL pointer, an unseeded rng, a non-positive kinetic energy, a negative temperature, a negative time step, a time constant that is not positive, a degree count below 1, or a non-finite result. A failure writes nothing and does not advance rng.
+
+.. index:: pair: function; cpmdc_d3_bj_pbe
+.. _doxid-cpmdc__d3_8h_1a927d9c833f6dd099186c29f480502320:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_d3_bj_pbe(:ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* out)
+
+Write the published PBE Becke-Johnson coefficients.
+
+s6 is 1, s8 is 0.7875, a1 is 0.4289, and a2 is 4.4407 Bohr. Returns 0. Returns -1 when out is NULL and writes nothing.
+
+.. index:: pair: function; cpmdc_d3_bj_pbe0
+.. _doxid-cpmdc__d3_8h_1a09bfc8ca443db33b190f4295ebff25db:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_d3_bj_pbe0(:ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* out)
+
+Write the published PBE0 Becke-Johnson coefficients.
+
+s6 is 1, s8 is 1.2177, a1 is 0.4145, and a2 is 4.8593 Bohr. Returns 0. Returns -1 when out is NULL and writes nothing.
+
+.. index:: pair: function; cpmdc_d3_evaluate
+.. _doxid-cpmdc__d3_8h_1a4e6ecf668a6527ad803854c4617996dd:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_d3_evaluate(int n, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double cutoff_bohr, double width_bohr, const :ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* damp, double* energy_hartree, double* forces_hartree_per_bohr, double* virial_hartree)
+
+Two-body DFT-D3 energy, forces, and virial for H, C, N, and O.
+
+n is the atom count. positions_bohr has 3n entries in xyz order, in Bohr. atomic_numbers has n entries. cell_bohr is NULL for a cluster, or nine Bohr entries, row-major, one lattice vector per row. cutoff_bohr is the real-space cutoff in Bohr for pairs and for coordination numbers. width_bohr is the polynomial switch width in Bohr. A width of 0, or a width greater than or equal to the cutoff, leaves the switch off inside the cutoff. damp supplies s6, s8, a1, and a2. energy_hartree is the two-body energy in Hartree. forces_hartree_per_bohr is NULL or 3n entries, the negative Cartesian derivative, in Hartree per Bohr. virial_hartree is NULL or nine entries, row-major, minus the strain derivative of the energy, in Hartree. Returns 0. Returns -1 when n is below 1 or greater than INT_MAX/3, a required pointer is NULL, a value that is read is not finite, cutoff_bohr is not positive, width_bohr is negative, an atomic number is not 1, 6, 7, or 8, the cell volume is not positive, a lattice direction would need a translation index above 100, the image count would exceed 100000, an output buffer overlaps an input or another output, or a result is not finite. A failure writes nothing.
 
 .. index:: pair: function; cpmdc_damp_coefficients
 .. _doxid-cpmdc__damp_8h_1a9fac9dcf615be9d1cce6da39e41d6f71:
@@ -1589,6 +1702,18 @@ Remove the relative velocity along each constrained separation.
 x is the constrained geometry and is not modified. v is updated in place. The arguments that also belong to cpmdc_rattle_positions have the same meaning. tolerance is the largest allowed absolute value of the separation dotted with the relative velocity. There is no time step: the projection does not depend on one.
 
 n_bonds of 0 returns 0 and writes nothing. On success a non-NULL iterations receives the number of passes, or 0 when every bond was already inside tolerance. Returns -1 for a missing pointer, a negative count, a tolerance that is not finite and non-negative, max_iter below 1, a non-finite or non-positive mass, a non-finite coordinate or velocity, an index that is out of range or repeated, a separation of zero length that still needs a correction, a non-finite multiplier, an allocation failure, or a list that is still outside tolerance after max_iter passes.
+
+.. index:: pair: function; cpmdc_rdf
+.. _doxid-cpmdc__rdf_8h_1ae3c1cfc0ea361e6016461821d5285914:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_rdf(int n_pos, const double* positions, int n_center, const int* center, int n_other, const int* other, const double* cell, double volume, double cutoff, int n_bins, double* radius, double* gr, double* coordination, double* counts)
+
+Histogram of pair distances, g(r), and the running coordination number.
+
+n_pos is the number of positions. positions has 3 \* n_pos entries in xyz order. center has n_center indices into positions. other is NULL or has n_other indices. A NULL other list means the other set is the center set, and n_other is not read. cell is NULL or nine row-major entries, each row one cell edge. A NULL cell is an open boundary and reads volume. A cell does not read volume. cutoff and n_bins set uniform bins from 0 to cutoff. radius, gr, and coordination each receive n_bins entries. counts is NULL or receives the ordered pair count of each bin. Returns 0 and writes those arrays. Returns -1 when an argument is unusable, a buffer overlaps, the cell is singular, the cutoff does not fit in the cell, or a result is not finite. A failure writes nothing.
 
 .. index:: pair: function; cpmdc_restart_read_mem
 .. _doxid-cpmdc__restart_8h_1a1e19d95497523fab56a8a925479e35c3:
@@ -2388,6 +2513,38 @@ A failure before the rename removes the temporary file and leaves ``path`` untou
 .. rubric:: Returns:
 
 0 on success, -1 with the reason in ``err``.
+
+.. index:: pair: function; cpmdc_steep_displace
+.. _doxid-cpmdc__steep_8h_1a90886a9e4bc42ae4eb0b5deab7614d7f:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_steep_displace(int n, const double* x, const double* force, double max_step, double* x_trial)
+
+One steepest-descent trial displacement.
+
+n is the atom count. x and force have 3n entries in xyz order. max_step is a positive length in the same unit as x. force is the Cartesian force, energy over length, and it points toward decreasing energy. x_trial receives 3n entries.
+
+The atomic force is the Euclidean norm of that atom's three components. The largest of those norms is fmax. Each trial coordinate is the current coordinate plus max_step times the force component divided by fmax. The atom whose norm equals fmax moves a distance max_step. Every other atom moves by a smaller or equal amount, in the direction of its own force. x is not written.
+
+x, force, and x_trial must not overlap. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, the buffers overlap, a value is not finite, max_step is not positive, fmax is zero, the scale is not finite, or a trial coordinate is not finite. A failure writes nothing.
+
+.. index:: pair: function; cpmdc_steep_resize
+.. _doxid-cpmdc__steep_8h_1a5af2f7959b65de8fe2c4d553e11b5ed5:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_steep_resize(double* max_step, double energy, double energy_trial, double grow, double shrink, int* accepted)
+
+Accept or reject one steepest-descent trial by resizing max_step.
+
+energy is the potential at the accepted positions. energy_trial is the potential at the trial positions. grow and shrink are positive dimensionless factors. accepted receives 1 or 0.
+
+When energy_trial is strictly below energy, max_step is multiplied by grow and accepted becomes 1. Otherwise max_step is multiplied by shrink and accepted becomes 0. This call does not move positions.
+
+max_step and accepted must not overlap. Returns 0, or -1 when a pointer is NULL, the two outputs overlap, a value is not finite, max_step, grow, or shrink is not positive, or the resized step is not finite and positive. A failure writes nothing.
 
 Macros
 ------

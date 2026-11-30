@@ -19,6 +19,13 @@ BLYP
 B
 -
 
+BAOAB
+    A Langevin splitting: half kick, half drift, one Ornstein-Uhlenbeck
+    step, half drift, and a closing half kick.
+    The opt-in step in ``libcpmdc_baoab`` updates ionic positions and
+    velocities at fixed cell.
+    A session does not call it.
+
 BFGS
     Broyden, Fletcher, Goldfarb, and Shanno.
     The opt-in step in ``libcpmdc_bfgs`` updates a full Hessian and takes
@@ -37,6 +44,12 @@ Cap'n Proto
     The serialization format of every message ``cpmdc`` reads or
     writes.
     ``capnp encode`` turns a text message into the binary form.
+
+CG
+    Conjugate gradient.
+    The opt-in step in ``libcpmdc_cg`` takes one Polak-Ribiere+ direction from
+    the Cartesian force.
+    A session does not call it.
 
 Cold call
     An evaluation that runs CPMD's full setup and starts the SCF
@@ -206,6 +219,12 @@ RATTLE
     The ``&CPMD`` keyword of the same name sets orthogonalization and is
     not this step.
 
+RDF
+    Radial distribution function, g(r), with a running coordination number.
+    The opt-in histogram in ``libcpmdc_rdf`` fills both from caller
+    positions.
+    A session does not call it.
+
 Reference evaluator
     The deterministic function the default build evaluates
     instead of CPMD.
@@ -224,6 +243,13 @@ S
 SCF
     Self-consistent field: the iterative optimisation of the orbitals for
     fixed nuclei that each force call runs.
+
+Steepest descent
+    An ionic trial step along the force, capped by the largest
+    atomic force.
+    ``libcpmdc_steep`` proposes the trial and resizes the cap
+    from the two energies.
+    A session does not call it.
 
 Stub
     ``libcpmdc_stub.a``, a link-only build whose calls all fail and whose ``cpmdc_available()``
