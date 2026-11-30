@@ -130,6 +130,10 @@
             ~libcpmdc_rattle~ applies it when a host calls it.
             The ~&CPMD~ keyword of the same name sets orthogonalization and is
             not this step.
+- RDF :: Radial distribution function, g(r), with a running coordination number.
+         The opt-in histogram in ~libcpmdc_rdf~ fills both from caller
+         positions.
+         A session does not call it.
 - Reference evaluator :: The deterministic function the default build evaluates
                          instead of CPMD.
 - ~RESTART.1~ :: CPMD's binary restart file with orbitals, coordinates, and

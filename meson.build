@@ -599,6 +599,7 @@ install_headers(
   'include/cpmdc_steep.h',
   'include/cpmdc_baoab.h',
   'include/cpmdc_d3.h',
+  'include/cpmdc_rdf.h',
   subdir: 'cpmdc',
 )
 
@@ -842,6 +843,20 @@ cpmdc_d3_lib = static_library(
 )
 cpmdc_d3_dep = declare_dependency(
   link_with: cpmdc_d3_lib,
+  include_directories: inc,
+  dependencies: math_dep,
+)
+# Opt-in pair-distance histogram. A session does not call it.
+cpmdc_rdf_lib = static_library(
+  'cpmdc_rdf',
+  'src/cpmdc_rdf.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+cpmdc_rdf_dep = declare_dependency(
+  link_with: cpmdc_rdf_lib,
   include_directories: inc,
   dependencies: math_dep,
 )
@@ -1119,6 +1134,11 @@ foreach pc_spec : [
     'Opt-in two-body DFT-D3 correction',
   ],
   [
+    'cpmdc-rdf',
+    'cpmdc_rdf',
+    'Opt-in radial distribution histogram',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -1133,9 +1153,9 @@ foreach pc_spec : [
   pc_conf.set('DESCRIPTION', pc_spec[2])
   pc_conf.set('VERSION', meson.project_version())
   # libcpmdc_fire.a, libcpmdc_lbfgs.a, libcpmdc_bfgs.a,
-  # libcpmdc_cg.a, libcpmdc_steep.a, libcpmdc_baoab.a, and
-  # libcpmdc_d3.a are static
-  # archives. pkg-config --libs prints Libs and omits Libs.private, so
+  # libcpmdc_cg.a, libcpmdc_steep.a, libcpmdc_baoab.a,
+  # libcpmdc_d3.a and libcpmdc_rdf.a are static archives.
+  # `pkg-config --libs` prints Libs and omits Libs.private, so
   # -lm is on Libs for them. MSVC has no libm. The CMake targets skip m
   # on the same compilers.
   fire_math = ''
@@ -1147,6 +1167,7 @@ foreach pc_spec : [
     or pc_spec[0] == 'cpmdc-steep'
     or pc_spec[0] == 'cpmdc-baoab'
     or pc_spec[0] == 'cpmdc-d3'
+    or pc_spec[0] == 'cpmdc-rdf'
   ) and cc.get_argument_syntax() != 'msvc'
     fire_math = ' -lm'
   endif
@@ -1318,6 +1339,20 @@ if get_option('with_tests')
     depends: cpmdc_shared,
     suite: 'd3',
   )
+  rdf_test = executable(
+    'test_rdf',
+    'tests/test_rdf.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_rdf_dep],
+  )
+  test(
+    'rdf-histogram',
+    rdf_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'rdf',
+  )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',
     'src/cpmdc_langevin.c',
@@ -1369,6 +1404,24 @@ if get_option('with_tests')
     c_args: common_c_args,
     dependencies: math_dep,
     link_with: d3_bench_lib,
+    override_options: ['optimization=2'],
+    install: false,
+  )
+  rdf_bench_lib = static_library(
+    'cpmdc_rdf_bench',
+    'src/cpmdc_rdf.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    override_options: ['optimization=2'],
+  )
+  rdf_bench = executable(
+    'cpmdc-rdf-bench',
+    'bench/rdf_pairs.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    link_with: rdf_bench_lib,
     override_options: ['optimization=2'],
     install: false,
   )

@@ -43,6 +43,11 @@ find_library(CPMDC_D3_LIBRARY
   PATHS "${CPMDC_LIBDIR}"
   NO_DEFAULT_PATH
 )
+find_library(CPMDC_RDF_LIBRARY
+  NAMES cpmdc_rdf
+  PATHS "${CPMDC_LIBDIR}"
+  NO_DEFAULT_PATH
+)
 if(NOT CPMDC_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc not found under ${CPMDC_LIBDIR}")
@@ -81,6 +86,11 @@ endif()
 if(NOT CPMDC_D3_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_d3 not found under ${CPMDC_LIBDIR}")
+  return()
+endif()
+if(NOT CPMDC_RDF_LIBRARY)
+  set(cpmdc_FOUND FALSE)
+  set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_rdf not found under ${CPMDC_LIBDIR}")
   return()
 endif()
 
@@ -166,6 +176,17 @@ if(NOT TARGET cpmdc::d3)
   )
   if(NOT MSVC)
     set_property(TARGET cpmdc::d3 PROPERTY INTERFACE_LINK_LIBRARIES m)
+  endif()
+endif()
+
+if(NOT TARGET cpmdc::rdf)
+  add_library(cpmdc::rdf STATIC IMPORTED)
+  set_target_properties(cpmdc::rdf PROPERTIES
+    IMPORTED_LOCATION "${CPMDC_RDF_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
+  )
+  if(NOT MSVC)
+    set_property(TARGET cpmdc::rdf PROPERTY INTERFACE_LINK_LIBRARIES m)
   endif()
 endif()
 

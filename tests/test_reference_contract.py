@@ -44,6 +44,7 @@ PAGES = {
     "include/cpmdc_steep.h": "steep",
     "include/cpmdc_baoab.h": "baoab",
     "include/cpmdc_d3.h": "d3",
+    "include/cpmdc_rdf.h": "rdf",
 }
 # Written to stderr under CPMDC_SCF_STEPS=1; see reference/environment.org.
 LOG_TOKENS = {"cpmdc_scf_steps", "cpmdc_warm_start", "cpmdc_wfn_extrapolated"}

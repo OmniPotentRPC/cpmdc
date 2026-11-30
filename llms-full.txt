@@ -180,6 +180,10 @@ The C ABI page (file:../reference/c-abi.org) names the steepest-descent
 header `include/cpmdc_steep.h`.
 That page points at the steepest-descent reference (file:../reference/steep.org).
 The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the pair-histogram header
+`include/cpmdc_rdf.h`.
+That page points at the radial distribution reference (file:../reference/rdf.org).
+The function tables are not on that page.
 `docs-examples` classifies every code block of the README and the Org pages.
 It runs the blocks the default build can run, compiles the C fragments against
 `include/`, and lists the rest in `tests/test_docs_examples.py`: blocks that
@@ -376,6 +380,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_bfgs.h`, `src/cpmdc_bfgs.c` | `libcpmdc_bfgs`, the opt-in BFGS relaxation |
 | `include/cpmdc_cg.h`, `src/cpmdc_cg.c` | `libcpmdc_cg`, the opt-in conjugate gradient step |
 | `include/cpmdc_steep.h`, `src/cpmdc_steep.c` | `libcpmdc_steep`, the opt-in steepest-descent step |
+| `include/cpmdc_rdf.h`, `src/cpmdc_rdf.c` | `libcpmdc_rdf`, the opt-in pair histogram |
 | `src/cpmdc_params.c` | Cap'n Proto decode, effective config, CPMD deck rendering |
 | `src/cpmdc.c` | session lifecycle, topology guard, unit conversion, result writing |
 | `src/cpmd_embed_c_api.F90` | Fortran `iso_c_binding` bridge and OpenCPMD archive path |
@@ -5128,7 +5133,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h`, `cpmdc_rdf.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -5150,8 +5155,10 @@ The tests use it to check the ABI without a working evaluator.
 | `cpmdc_steep.h` | `include/cpmdc/cpmdc_steep.h` | declarations for that step |
 | `libcpmdc_baoab.a` | `lib/libcpmdc_baoab.a` | BAOAB ionic step; a session does not call it |
 | `cpmdc_baoab.h` | `include/cpmdc/cpmdc_baoab.h` | declarations for that step |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc`, `cpmdc-baoab.pc` | compiler and linker flags |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, `cpmdc::steep`, and `cpmdc::baoab`; the version file accepts any release with the same major version |
+| `libcpmdc_rdf.a` | `lib/libcpmdc_rdf.a` | pair histogram; a session does not call it |
+| `cpmdc_rdf.h` | `include/cpmdc/cpmdc_rdf.h` | declarations for that histogram |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc`, `cpmdc-baoab.pc`, `cpmdc-rdf.pc` | compiler and linker flags |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, `cpmdc::steep`, `cpmdc::baoab`, and `cpmdc::rdf`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
 are listed with the options that build them in the build reference (file:../reference/build-options.org).
@@ -5278,9 +5285,9 @@ and `libcpmdc_gromacs` still opens `libcpmdc`.
 
 The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
 `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`,
-`cpmdc-steep.pc`, `cpmdc-baoab.pc`, and `libcp2k.pc` files derive `prefix` and
-`includedir` from `${pcfiledir}`, using the relative path from the pkg-config
-directory to those locations.
+`cpmdc-steep.pc`, `cpmdc-baoab.pc`, `cpmdc-rdf.pc`, and `libcp2k.pc` files
+derive `prefix` and `includedir` from `${pcfiledir}`, using the relative path
+from the pkg-config directory to those locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6707,6 +6714,42 @@ Link the program with `-lcpmdc_rattle` and `-lm`.
 The `rattle` suite runs `rattle-distances`.
 
 
+## File: docs/orgmode/howto/rdf.org
+
+Use this histogram when a host wants g(r) and a running coordination number and
+wants the session left unchanged.
+`libcpmdc` does not call it.
+Positions are Cartesian and in xyz order.
+Lengths, the cutoff, and the reported radii share one length unit.
+The volume is that length cubed.
+g(r) is dimensionless.
+The coordination number counts neighbors inside the outer edge of each bin and
+divides by the number of center atoms.
+The optional counts are ordered pair counts.
+The radial distribution reference (file:../reference/rdf.org) states the
+normalization and the comparison with ASE, LAMMPS, and GROMACS.
+
+#include <cpmdc_rdf.h>
+
+double positions[6] = {0.0, 0.0, 0.0, 1.0, 0.0, 0.0};
+int center[2] = {0, 1};
+double radius[4];
+double gr[4];
+double coordination[4];
+double counts[4];
+if (cpmdc_rdf(2, positions, 2, center, 0, NULL, NULL, 10.0, 2.0, 4, radius, gr,
+              coordination, counts) != 0) {
+  return;
+}
+
+The two atoms are one length apart.
+The open volume is 10, the cutoff is 2, and there are 4 bins.
+The pair falls in bin 2.
+That bin's radius is 1.25, its g(r) is 1.0051891142646021, its coordination is
+1, and its ordered count is 2.
+Link the program with `-lcpmdc_rdf` and `-lm`.
+
+
 ## File: docs/orgmode/howto/socket-drivers.org
 
 # Migration status
@@ -7869,6 +7912,9 @@ A session does not call it.
 The steepest-descent reference (file:reference/steep.org) is the opt-in ionic
 step.
 A session does not call it.
+The radial distribution reference (file:reference/rdf.org) is the opt-in pair
+histogram.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
 .. toctree::
@@ -7912,6 +7958,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/bfgs
    howto/cg
    howto/steep
+   howto/rdf
    howto/troubleshooting
 
 .. toctree::
@@ -7932,6 +7979,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/bfgs
    reference/cg
    reference/steep
+   reference/rdf
    reference/python
    reference/gromacs
    reference/lammps
@@ -8259,7 +8307,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h`, `cpmdc_rdf.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
@@ -8274,9 +8322,10 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_steep.a` | `lib/libcpmdc_steep.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_baoab.a` | `lib/libcpmdc_baoab.a` | always; not linked into `libcpmdc` |
+| `libcpmdc_rdf.a` | `lib/libcpmdc_rdf.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc`, `cpmdc-baoab.pc` | always |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, `cpmdc::steep`, and `cpmdc::baoab` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc`, `cpmdc-baoab.pc`, `cpmdc-rdf.pc` | always |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, `cpmdc::steep`, `cpmdc::baoab`, and `cpmdc::rdf` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | `libcpmdc_gromacs` | `lib/libcpmdc_gromacs.so`, `include/cpmdc/gromacs/libcp2k.h`, `lib/cpmdc/gromacs/pkgconfig/libcp2k.pc` | `with_gromacs_shim` is not disabled and `with_python` is off |
@@ -8322,6 +8371,7 @@ These suites group the tests of the default build by layer.
 | `cg` | `cg-ions`, the opt-in conjugate gradient ionic step |
 | `steep` | `steep-ions`, the opt-in steepest-descent step |
 | `baoab` | `baoab-ions`, the opt-in BAOAB ionic step |
+| `rdf` | `rdf-histogram`, the opt-in pair histogram |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -8342,8 +8392,8 @@ The default build also compiles
 suite, `libcpmdc_gle.a` and the `gle` suite, `libcpmdc_langevin` and the
 `langevin` suite, `libcpmdc_fire.a` and the `fire` suite, `libcpmdc_lbfgs.a` and
 the `lbfgs` suite, `libcpmdc_bfgs.a` and the `bfgs` suite, `libcpmdc_cg.a` and
-the `cg` suite, `libcpmdc_steep.a` and the `steep` suite, and `libcpmdc_baoab.a`
-and the `baoab` suite.
+the `cg` suite, `libcpmdc_steep.a` and the `steep` suite, `libcpmdc_baoab.a` and
+the `baoab` suite, and `libcpmdc_rdf.a` and the `rdf` suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
@@ -8431,6 +8481,8 @@ this ABI; its contract is in the BFGS reference (file:bfgs.org).
 part of this ABI; its contract is in the conjugate gradient reference (file:cg.org).
 `include/cpmdc_steep.h` declares the opt-in steepest-descent step, which is not
 part of this ABI; its contract is in the steepest-descent reference (file:steep.org).
+`include/cpmdc_rdf.h` declares the opt-in pair histogram, which is not part of
+this ABI; its contract is in the radial distribution reference (file:rdf.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
@@ -14539,6 +14591,10 @@ become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
             `libcpmdc_rattle` applies it when a host calls it.
             The `&CPMD` keyword of the same name sets orthogonalization and is
             not this step.
+- RDF :: Radial distribution function, g(r), with a running coordination number.
+         The opt-in histogram in `libcpmdc_rdf` fills both from caller
+         positions.
+         A session does not call it.
 - Reference evaluator :: The deterministic function the default build evaluates
                          instead of CPMD.
 - `RESTART.1` :: CPMD's binary restart file with orbitals, coordinates, and
@@ -16134,6 +16190,123 @@ v[j] += k * rij / mass[j]
 
 A failed call does not commit a partial pass.
 `n_bonds` of 0 is the switch that leaves a trajectory unconstrained.
+
+
+## File: docs/orgmode/reference/rdf.org
+
+The pair-distance histogram is declared in
+`include/cpmdc_rdf.h` and implemented in `src/cpmdc_rdf.c`.
+It is a separate static library, `libcpmdc_rdf`, and it is not part of
+`libcpmdc`.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+Lengths are the caller's.
+The volume is that length cubed.
+Reported radii use the same length.
+g(r) is dimensionless.
+The coordination number is a count.
+The optional bin counts are ordered pair counts.
+
+# Histogram
+`n_pos` positions are stored in xyz order.
+`center` selects the atoms the histogram is taken around.
+A NULL `other` pointer means the second set is that same center set, and
+`n_other` is not read.
+Each unordered pair is then counted twice, once from each end, and `normfac` is
+`n_center - 1`.
+When `other` is not NULL, an ordered pair runs from a center index to an other
+index, the pair counts only when the two indices name different atoms, and
+`normfac` is `n_other` minus the number of shared indices divided by `n_center`.
+The bin width is `cutoff / n_bins`.
+Bin `i` covers the half-open interval from `i * dr` to `(i + 1) * dr`.
+A distance equal to `cutoff` is excluded.
+The bin index is the truncation of `distance / dr` toward zero.
+The reported radius is the bin center, `(i + 0.5) * dr`.
+The shell volume is `(4/3) * acos(-1) * (r_hi^3 - r_lo^3)`.
+`acos(-1)` is 3.141592653589793.
+g(r) divides the ordered count by the shell fraction of the volume, by
+`normfac`, and by `n_center`.
+A zero denominator writes 0.
+The coordination number is the running sum of the ordered counts divided by
+`n_center`.
+A NULL `cell` is an open boundary and reads `volume`, which must be finite and
+positive.
+A cell is nine row-major entries, one edge per row.
+The call then ignores `volume`, even when that argument is not finite, and uses
+the absolute value of the scalar triple product.
+Each fractional coordinate `s` is wrapped by subtracting `floor(s + 0.5)`, which
+maps it into `[-0.5, 0.5)`.
+The call rejects a cell whose shortest face height is below twice the cutoff.
+A height equal to twice the cutoff is accepted.
+A counted pair joins two different atoms.
+An index repeated inside one list is rejected.
+Positions of atoms that neither list uses are not read.
+`n_bins` is at most 1048576.
+
+Two atoms one length apart, an open volume of 10, a cutoff of 2, and 4 bins put
+the ordered pairs in bin 2.
+That radius is 1.25, g(r) is 1.0051891142646021, the coordination number is 1,
+and the ordered count is 2.
+The shell volume of that bin is 9.948376736367678.
+An orthogonal cell of side 10, atoms at 0 and 9.5, the same cutoff, and the same
+bin count has volume 1000.
+The minimum image is 0.5, the radius of bin 1 is 0.75, and g(r) is
+272.83704530039205.
+A triclinic cell with rows `(6, 0, 0)`, `(1, 5, 0)`, and `(0.5, 0.25, 4)`, atoms
+at the origin and at `(5.5, 0.2, 0.1)`, cutoff 2, and 4 bins has volume 120 and
+shortest height 4.
+The minimum-image distance is 0.5477225575051657 and g(r) of bin 1 is
+32.74044543604705.
+The same cell with cutoff 4 is rejected, because the height 4 is below 8.
+
+# Call
+
+| Call | Effect |
+|------+--------|
+| `cpmdc_rdf(int n_pos, const double *positions, int n_center, const int *center, int n_other, const int *other, const double *cell, double volume, double cutoff, int n_bins, double *radius, double *gr, double *coordination, double *counts)` | Write `radius`, `gr`, and `coordination`, and write `counts` when that pointer is not NULL. Each output has `n_bins` entries. Returns 0, or -1 when `n_pos` is below 1 or above `INT_MAX / 3`, `n_center` is outside 1 to `n_pos`, `other` is not NULL and `n_other` is outside 1 to `n_pos`, `n_bins` is outside 1 to 1048576, a required pointer is NULL, an index is out of range or repeated in one list, a value the call reads is not finite, `cutoff` is not positive, the cell is singular or too small for the cutoff, an output overlaps an input or another output, or a result is not finite. A failure writes nothing. |
+
+The function has C linkage.
+The header compiles as C and as C++.
+It does not write `cpmdc_last_error()`.
+The return code is the whole report.
+Link `libcpmdc_rdf` and `libm`.
+The installed header is `include/cpmdc/cpmdc_rdf.h`.
+The archive is `lib/libcpmdc_rdf.a` and the pkg-config file is `cpmdc-rdf.pc`.
+
+# Other codes
+LAMMPS `compute rdf` in `src/compute_rdf.cpp` at develop commit
+30020142e47377840fdf72d83053f1c01926c12f uses this three-dimensional shell, this
+truncation, and this `(N - 1)` factor for a set paired with itself.
+That file is 14023 bytes.
+Its URL is
+https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp.
+The bin coordinate there is `(i + 0.5) * delr`.
+ASE 3.30.0 `get_rdf` divides by `N * rho` with `rho = N / V` for one species,
+and it bins with `numpy.ceil`.
+On the ASE H2 molecule the bond length is 0.737166.
+`ase.geometry.rdf.get_volume_estimate` returns 10.948664, and that value is
+passed as `volume=` because the cell is zero.
+`get_rdf` raises `VolumeNotDefined` without that volume.
+With cutoff 2 and 5 bins, ASE g(r) in bin 1 is 2.9171886091277064 and this
+library returns 5.834377218255413.
+The ratio is 2, which is `N / (N - 1)` for two atoms.
+That bond is not on a bin edge, so the bin index matches.
+The library radius of that bin is 0.6000000000000001.
+A distance equal to the bin width is bin 1 here.
+ASE `ceil` puts that same distance in its first returned bin.
+The library also stops when the shortest face height is below twice the cutoff,
+and it accepts equality, as `CellTooSmall` uses a strict `<`.
+GROMACS `gmx rdf` with `-norm rdf` keeps the factor `N*M` when the two
+selections are the same, including the pairs a same-set histogram would drop.
+Its default bin width on that page is 0.002 nm.
+This library does not apply that factor and does not read a trajectory.
+CP2K trunk documents an RDF section only under the helium path-integral input.
+That section is not a general pair histogram.
+Quantum ESPRESSO `INPUT_CP` has no g(r) keyword.
+The i-PI tutorial says a trajectory file can feed a radial distribution function
+and does not define this histogram.
+The host calls this function on positions it already has.
+The session path is unchanged.
 
 
 ## File: docs/orgmode/reference/steep.org

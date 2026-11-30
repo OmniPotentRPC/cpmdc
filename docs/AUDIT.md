@@ -834,3 +834,60 @@ width of 0, give -1.9917983832575575e-04 Hartree.
 `docs/orgmode/howto/d3.org` says when to call the correction, and `docs/orgmode/reference/d3.org`
 states the contract.
 Status: built.
+
+## Radial distribution histogram
+
+Ranked gaps in this file are closed.
+Ionic dynamics, ionic relaxation, electronic occupations, charged-cell
+corrections, and vibrations are separate kits.
+The two-body D3 term is built.
+The drop-in that ASE, LAMMPS, and GROMACS already expose, and that this tree did
+not, is a host-callable three-dimensional g(r).
+It is an observable.
+A session does not call it, so a default energy and force stay unchanged.
+The LAMMPS source `src/compute_rdf.cpp` at develop commit
+30020142e47377840fdf72d83053f1c01926c12f is 14023 bytes.
+Its URL is
+https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp.
+Its three-dimensional branch sets the bin width to
+cutoff/nbin, the bin coordinate to (i+0.5)*delr, and the bin index to the truncation of r/delr.
+The shell factor is 4*pi/(3*volume) times the difference of the cubed edges.
+For a non-reversed pair the normalization is the other count minus
+duplicates/icount, and g(r) divides the ordered counts by that factor, the
+shell, and the center count.
+The coordination sum adds g(r) times the shell times that factor.
+The fetched LAMMPS compute rdf page is 54232 bytes.
+ASE 3.30.0 `ase/geometry/rdf.py` is 6914 bytes.
+It divides by N*rho with rho = N/V for one species, and it bins with numpy.ceil.
+On the ASE H2 molecule, `ase.geometry.rdf.get_volume_estimate` returns
+10.948664.
+That value is passed as `volume=` because the cell is zero.
+`get_rdf` raises `VolumeNotDefined` without it.
+With cutoff 2 and 5 bins, that function's g(r) in bin 1 is 2.9171886091277064
+and this library returns 5.834377218255413.
+The ratio is 2, which is N/(N-1) for two atoms.
+The bond length 0.737166 is not on a bin edge, so the bin index matches.
+A distance equal to the bin width is bin 1 here and the first returned ASE bin
+there.
+The fetched GROMACS gmx rdf page is 86456 bytes.
+With `-norm rdf` the page keeps the factor N*M when the two selections are the
+same, and the default bin width is 0.002 nm.
+The fetched CP2K trunk MOTION page is 68980 bytes and its rdf count is 0.
+The fetched CP2K trunk helium RDF page is 76666 bytes.
+That section is helium only, NBIN defaults to 250, and MAXR is in angstrom.
+The fetched Quantum ESPRESSO INPUT_CP page is 237930 bytes.
+Its rdf count is 0 and its five radial hits are EXX and MLWF cutoffs.
+The i-PI tutorials page is https://docs.ipi-code.org/tutorials.html.
+Its radial count is 1, in the sentence that trajectory files can feed a radial
+distribution function, and its rdf count is 0.
+The fetched PDF at research.rgoswami.me/cv/RG_CV_Full.pdf is 994754 bytes.
+pdftotext 24.02.0 wrote 54063 bytes of text from that file.
+A search of that text for rdf has count 0.
+This histogram is not taken from that CV.
+`docs/orgmode/howto/rdf.org` says when to call it, and `docs/orgmode/reference/rdf.org`
+states the contract.
+Two atoms one length apart, an open volume of 10, a cutoff of 2, and 4 bins put
+the pair in bin 2.
+That bin's radius is 1.25, its g(r) is 1.0051891142646021, its coordination is
+1, and its ordered count is 2.
+Status: built.

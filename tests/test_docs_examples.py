@@ -188,6 +188,7 @@ COMPILE = {
     "howto/bfgs.org:0",
     "howto/cg.org:0",
     "howto/steep.org:0",
+    "howto/rdf.org:0",
 }
 
 # The names the fragments take from the host program around them.

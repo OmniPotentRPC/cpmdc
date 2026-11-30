@@ -58,6 +58,7 @@ SKIPPED_HEADERS = {
     "cpmdc_steep.h",
     "cpmdc_baoab.h",
     "cpmdc_d3.h",
+    "cpmdc_rdf.h",
 }
 
 C_FUNCTION_ROWS = (

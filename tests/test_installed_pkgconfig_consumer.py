@@ -10,9 +10,9 @@ not the prefix on `LD_LIBRARY_PATH`.
 
 Legs:
 - pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`,
-  `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, `cpmdc-cg`, `cpmdc-steep`, and
-  `cpmdc-baoab`. The fire, lbfgs, bfgs, cg, steep, and baoab lines are the
-  whole compile and link line. Each
+  `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, `cpmdc-cg`, `cpmdc-steep`,
+  `cpmdc-baoab`, and `cpmdc-rdf`. The fire, lbfgs, bfgs, cg, steep, baoab,
+  and rdf lines are the whole compile and link line. Each
   names libm when the compiler is not MSVC.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
@@ -24,7 +24,8 @@ Legs:
   through `cpmdc::bfgs` and runs. A fifth links the static conjugate
   gradient archive through `cpmdc::cg` and runs. A sixth links the static
   steepest-descent archive through `cpmdc::steep` and runs. A seventh links
-  the static BAOAB archive through `cpmdc::baoab` and runs.
+  the static BAOAB archive through `cpmdc::baoab` and runs. An eighth links
+  the static radial distribution archive through `cpmdc::rdf` and runs.
 
 The nested `meson setup` runs with CC and FC set to the compilers the outer
 build was configured with (`--cc`, `--fc`), so a compiler launcher in the
@@ -327,6 +328,40 @@ project(baoab_consumer C)
 find_package(cpmdc CONFIG REQUIRED)
 add_executable(consumer main.c)
 target_link_libraries(consumer PRIVATE cpmdc::baoab)
+"""
+
+CONSUMER_RDF_C = r"""
+#include <cpmdc_rdf.h>
+
+#include <stdio.h>
+
+int main(void) {
+  const double positions[6] = {0.0, 0.0, 0.0, 1.0, 0.0, 0.0};
+  const int center[2] = {0, 1};
+  double radius[4];
+  double gr[4];
+  double coordination[4];
+  double counts[4];
+  if (cpmdc_rdf(2, positions, 2, center, 0, NULL, NULL, 10.0, 2.0, 4, radius, gr,
+                coordination, counts) != 0) {
+    fprintf(stderr, "rdf failed\n");
+    return 1;
+  }
+  if (counts[2] != 2.0 || coordination[2] != 1.0 || radius[2] != 1.25) {
+    fprintf(stderr, "unexpected rdf histogram\n");
+    return 1;
+  }
+  printf("installed-rdf-consumer ok\n");
+  return 0;
+}
+"""
+
+CONSUMER_CMAKE_RDF = """
+cmake_minimum_required(VERSION 3.24)
+project(rdf_consumer C)
+find_package(cpmdc CONFIG REQUIRED)
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE cpmdc::rdf)
 """
 
 
@@ -684,6 +719,22 @@ def check_prefix(
     run([cc, baoab_dir / "main.c", "-o", baoab_bin] + baoab_flags)
     run([baoab_bin])
 
+    rdf_dir = work_dir / "rdf-consumer"
+    rdf_dir.mkdir()
+    (rdf_dir / "main.c").write_text(CONSUMER_RDF_C, encoding="utf-8")
+    rdf_flags = subprocess.run(
+        [pkg_config, *extra_pc_args, "--cflags", "--libs", "cpmdc-rdf"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    ).stdout.split()
+    if compiler_links_libm(cc) and "-lm" not in rdf_flags:
+        raise SystemExit(f"cpmdc-rdf pkg-config line has no -lm: {rdf_flags}")
+    rdf_bin = rdf_dir / "consumer"
+    run([cc, rdf_dir / "main.c", "-o", rdf_bin] + rdf_flags)
+    run([rdf_bin])
+
     ipi_client = prefix / "bin" / "cpmdc-ipi-c"
     if os.name == "posix" and not ipi_client.is_file():
         raise SystemExit(f"cpmdc-ipi-c not installed under {prefix}")
@@ -963,6 +1014,39 @@ def check_prefix(
     if compiler_links_libm(cc) and "-lm" not in baoab_link_text.split():
         raise SystemExit(f"cmake baoab link line misses -lm: {baoab_link_text}")
     run([baoab_cmake_build / "consumer"], env=run_env)
+
+    rdf_cmake_dir = work_dir / "cmake-rdf-consumer"
+    rdf_cmake_dir.mkdir()
+    (rdf_cmake_dir / "main.c").write_text(CONSUMER_RDF_C, encoding="utf-8")
+    (rdf_cmake_dir / "CMakeLists.txt").write_text(CONSUMER_CMAKE_RDF, encoding="utf-8")
+    rdf_cmake_build = rdf_cmake_dir / "build"
+    run(
+        [
+            cmake,
+            "-S",
+            rdf_cmake_dir,
+            "-B",
+            rdf_cmake_build,
+            f"-DCMAKE_PREFIX_PATH={prefix}",
+            f"-Dcpmdc_DIR={config_files[0].parent}",
+            f"-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_EXE_LINKER_FLAGS=" + " ".join(extra_link),
+        ]
+    )
+    run([cmake, "--build", rdf_cmake_build])
+    rdf_link_files = list(rdf_cmake_build.rglob("link.txt"))
+    if not rdf_link_files:
+        raise SystemExit("cmake rdf consumer produced no link.txt")
+    rdf_link_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace") for path in rdf_link_files
+    )
+    if "cpmdc_rdf" not in rdf_link_text:
+        raise SystemExit(
+            f"cmake rdf link line misses the rdf archive: {rdf_link_text}"
+        )
+    if compiler_links_libm(cc) and "-lm" not in rdf_link_text.split():
+        raise SystemExit(f"cmake rdf link line misses -lm: {rdf_link_text}")
+    run([rdf_cmake_build / "consumer"], env=run_env)
 
 
 

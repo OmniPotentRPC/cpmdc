@@ -214,6 +214,9 @@ A session does not call it.
 [[file:reference/steep.org][The steepest-descent reference]] is the opt-in ionic
 step.
 A session does not call it.
+[[file:reference/rdf.org][The radial distribution reference]] is the opt-in pair
+histogram.
+A session does not call it.
 An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
 
 #+begin_export rst
@@ -258,6 +261,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/bfgs
    howto/cg
    howto/steep
+   howto/rdf
    howto/troubleshooting
 
 .. toctree::
@@ -278,6 +282,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/bfgs
    reference/cg
    reference/steep
+   reference/rdf
    reference/python
    reference/gromacs
    reference/lammps

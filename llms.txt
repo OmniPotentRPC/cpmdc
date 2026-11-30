@@ -48,6 +48,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [Relax ions with BFGS](https://cpmdc.rgoswami.me/howto/bfgs)
 - [Step ions with conjugate gradient](https://cpmdc.rgoswami.me/howto/cg)
 - [Relax ions with steepest descent](https://cpmdc.rgoswami.me/howto/steep)
+- [Histogram pair distances](https://cpmdc.rgoswami.me/howto/rdf)
 - [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting)
 
 ## Reference
@@ -66,6 +67,7 @@ Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committe
 - [BFGS relaxation](https://cpmdc.rgoswami.me/reference/bfgs)
 - [Conjugate gradient ionic step](https://cpmdc.rgoswami.me/reference/cg)
 - [Steepest descent](https://cpmdc.rgoswami.me/reference/steep)
+- [Radial distribution reference](https://cpmdc.rgoswami.me/reference/rdf)
 - [Python API](https://cpmdc.rgoswami.me/reference/python)
 - [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs)
 - [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps)
