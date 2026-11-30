@@ -9,6 +9,11 @@
           gradient density functional; the default ~functional~ of ~CPMDParams~.
 
 * B
+- BAOAB :: A Langevin splitting: half kick, half drift, one Ornstein-Uhlenbeck
+           step, half drift, and a closing half kick.
+           The opt-in step in ~libcpmdc_baoab~ updates ionic positions and
+           velocities at fixed cell.
+           A session does not call it.
 - BFGS :: Broyden, Fletcher, Goldfarb, and Shanno.
           The opt-in step in ~libcpmdc_bfgs~ updates a full Hessian and takes
           one inverse-curvature step.

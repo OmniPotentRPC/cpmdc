@@ -156,6 +156,10 @@ The C ABI page (file:../reference/c-abi.org) names the Langevin header
 `include/cpmdc_langevin.h`.
 That page points at the Langevin reference (file:../reference/langevin.org).
 The function tables are not on that page.
+The C ABI page (file:../reference/c-abi.org) names the BAOAB header
+`include/cpmdc_baoab.h`.
+That page points at the BAOAB reference (file:../reference/baoab.org).
+The function tables are not on that page.
 The C ABI page (file:../reference/c-abi.org) names the FIRE header
 `include/cpmdc_fire.h`.
 That page points at the FIRE reference (file:../reference/fire.org).
@@ -366,6 +370,7 @@ the schema field renders the accepted deck form, such as
 | `include/cpmdc_rattle.h`, `src/cpmdc_rattle.c` | `libcpmdc_rattle`, the opt-in RATTLE distance step |
 | `include/cpmdc_gle.h`, `src/cpmdc_gle.c` | `libcpmdc_gle`, the opt-in generalized Langevin propagator |
 | `include/cpmdc_langevin.h`, `src/cpmdc_langevin.c` | `libcpmdc_langevin`, the opt-in Langevin step |
+| `include/cpmdc_baoab.h`, `src/cpmdc_baoab.c` | `libcpmdc_baoab`, the opt-in BAOAB step |
 | `include/cpmdc_fire.h`, `src/cpmdc_fire.c` | `libcpmdc_fire`, the opt-in FIRE relaxation |
 | `include/cpmdc_lbfgs.h`, `src/cpmdc_lbfgs.c` | `libcpmdc_lbfgs`, the opt-in L-BFGS ionic step |
 | `include/cpmdc_bfgs.h`, `src/cpmdc_bfgs.c` | `libcpmdc_bfgs`, the opt-in BFGS relaxation |
@@ -2857,6 +2862,48 @@ infinite result refused, and a new session opened after a change of composition
 even when the previous attempt to open one failed.
 
 
+## File: docs/orgmode/howto/baoab.org
+
+Use the BAOAB step when a host wants the exact Ornstein-Uhlenbeck map in the
+middle of a velocity-Verlet drift and wants the session itself left unchanged.
+This step is not the Langevin step in `libcpmdc_langevin`.
+`libcpmdc` does not call the step.
+The host evaluates forces as usual, advances positions and velocities, evaluates
+forces again, and completes the velocity update.
+
+Pass one mass per atom and arrays in xyz order.
+`friction` is an inverse time.
+Its reciprocal is the ASE `T_tau` time and the LAMMPS `fix baoab` `damp` time.
+A zero friction coefficient is velocity Verlet and does not read the normal
+samples.
+A zero temperature damps the velocity and does not read the normal samples.
+The BAOAB reference (file:../reference/baoab.org) records the update and the
+comparison with ASE, LAMMPS, and GROMACS.
+
+#include <stddef.h>
+#include <cpmdc_baoab.h>
+
+double mass = 2.0;
+double force[3] = {4.0, 0.0, 0.0};
+double x[3] = {0.0, 0.0, 0.0};
+double v[3] = {1.0, 0.0, 0.0};
+if (cpmdc_baoab_advance(1, 0.5, 0.0, 0.0, &mass, force, x, v, NULL) != 0) {
+  return;
+}
+force[0] = -2.0;
+if (cpmdc_baoab_complete(1, 0.5, &mass, force, v) != 0) {
+  return;
+}
+
+Here the time step is 0.5 in the host's time unit, the mass is 2, the first
+force component is 4, and the closing force component is -2.
+The temperature is zero and the friction is zero, so the step is velocity
+Verlet.
+The position component is then 0.75 and the velocity component is 1.25.
+Link the program with `-lcpmdc_baoab` and `-lm`.
+The cell is not updated.
+
+
 ## File: docs/orgmode/howto/bfgs.org
 
 Use the BFGS step when a host wants ionic relaxation and wants the session
@@ -4289,7 +4336,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -4309,8 +4356,10 @@ The tests use it to check the ABI without a working evaluator.
 | `cpmdc_cg.h` | `include/cpmdc/cpmdc_cg.h` | declarations for that step |
 | `libcpmdc_steep.a` | `lib/libcpmdc_steep.a` | steepest-descent step; a session does not call it |
 | `cpmdc_steep.h` | `include/cpmdc/cpmdc_steep.h` | declarations for that step |
-| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc` | compiler and linker flags |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, and `cpmdc::steep`; the version file accepts any release with the same major version |
+| `libcpmdc_baoab.a` | `lib/libcpmdc_baoab.a` | BAOAB ionic step; a session does not call it |
+| `cpmdc_baoab.h` | `include/cpmdc/cpmdc_baoab.h` | declarations for that step |
+| pkg-config files | `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc`, `cpmdc-baoab.pc` | compiler and linker flags |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake` | imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, `cpmdc::steep`, and `cpmdc::baoab`; the version file accepts any release with the same major version |
 
 The optional tools (`cpmdc-ipi-c`, the LAMMPS plugin, and `libcpmdc_gromacs`)
 are listed with the options that build them in the build reference (file:../reference/build-options.org).
@@ -4437,9 +4486,9 @@ and `libcpmdc_gromacs` still opens `libcpmdc`.
 
 The installed `cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-gle.pc`,
 `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`,
-`cpmdc-steep.pc`, and `libcp2k.pc` files derive `prefix` and `includedir` from
-`${pcfiledir}`, using the relative path from the pkg-config directory to those
-locations.
+`cpmdc-steep.pc`, `cpmdc-baoab.pc`, and `libcp2k.pc` files derive `prefix` and
+`includedir` from `${pcfiledir}`, using the relative path from the pkg-config
+directory to those locations.
 `-Dlibdir=.`, a nested `libdir`, a `libdir` that contains `..`, and an absolute
 `includedir` under the prefix stay inside the prefix.
 A directory that cannot be expressed as one relative path fails at configure
@@ -6981,6 +7030,9 @@ A session does not call it.
 The Langevin reference (file:reference/langevin.org) is the opt-in ionic
 Langevin step, not the generalized Langevin propagator.
 A session does not call it.
+The BAOAB reference (file:reference/baoab.org) is the opt-in fixed-cell ionic
+step.
+A session does not call it.
 The FIRE reference (file:reference/fire.org) is the opt-in ionic relaxation.
 A session does not call it.
 The L-BFGS reference (file:reference/lbfgs.org) is the opt-in ionic step.
@@ -7030,6 +7082,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/pwscale-ranks
    howto/csvr
    howto/langevin
+   howto/baoab
    howto/fire
    howto/lbfgs
    howto/bfgs
@@ -7048,6 +7101,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    reference/rattle
    reference/gle
    reference/langevin
+   reference/baoab
    reference/fire
    reference/lbfgs
    reference/bfgs
@@ -7126,6 +7180,91 @@ and the version or commit that the archive was built from.
 cpmdc is released under the `MIT License`.
 The full terms are in LICENSE (https://github.com/OmniPotentRPC/cpmdc/blob/main/LICENSE)
 at the root of the repository.
+
+
+## File: docs/orgmode/reference/baoab.org
+
+The fixed-cell ionic BAOAB step is declared in
+`include/cpmdc_baoab.h` and implemented in `src/cpmdc_baoab.c`.
+It is a separate static library, `libcpmdc_baoab`, and it is not part of
+`libcpmdc`.
+It is not the Langevin step in
+`libcpmdc_langevin` and not the generalized Langevin propagator in `libcpmdc_gle`.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The splitting is the one Leimkuhler and Matthews name BAOAB in J. Chem. Phys.
+138, 174102 (2013), 10.1063/1.4802990 (https://doi.org/10.1063/1.4802990).
+A repeated letter is a half step, and the middle Ornstein-Uhlenbeck piece is one
+full step.
+On a harmonic oscillator that paper's configurational average is exact.
+`friction` is an inverse time.
+A zero friction coefficient is velocity Verlet and the normal samples are not
+read.
+
+# Update
+The host supplies positions, velocities, forces, and one mass per atom.
+`dt` and the reciprocal of `friction` share one time unit.
+`kT` is an energy, Boltzmann's constant times the temperature, in the energy
+unit of the forces.
+`normal` holds standard normal samples, three per atom, in xyz order.
+The library stores velocities, so the noise scale is the paper's momentum
+coefficient divided by the mass, `sqrt((kT/mass)*(1-exp(-2*friction*dt)))`.
+With `decay = exp(-friction*dt)` and, when both `friction` and `kT` are
+positive,
+
+scale = sqrt((kT/mass) * (1 - exp(-2*friction*dt)))
+v <- v + (dt/2) * force/mass
+x <- x + (dt/2) * v
+v <- decay * v + scale * normal
+x <- x + (dt/2) * v
+
+The host then evaluates the force at the new positions.
+The closing kick uses that force:
+
+v <- v + (dt/2) * force/mass
+
+When `friction` is zero the step goes from the first half drift straight to the
+second, so BAOAB reduces to velocity Verlet.
+When `kT` is zero the velocity is multiplied by `decay` and `scale` is zero.
+In both of those cases the normal samples are not read.
+The library draws no random numbers, removes no center-of-mass component, and
+does not change the cell.
+The host owns those choices.
+Units are the caller's.
+
+# Calls
+
+| Call | Effect |
+|------+--------|
+| `cpmdc_baoab_coefficients(double dt, double kT, double friction, double mass, double *decay, double *noise)` | Write `decay` and `noise` for one mass. `noise` is the scale above, and it is zero when `friction` is zero or `kT` is zero. Returns 0, or -1 when a pointer is NULL, the two output pointers are the same, a value is not finite, `dt` or `kT` or `friction` is negative, `mass` is not positive, or a result is not finite. A failure writes nothing. |
+| `cpmdc_baoab_advance(int n, double dt, double kT, double friction, const double *mass, const double *force, double *x, double *v, const double *normal)` | Apply the kick, the drift, the Ornstein-Uhlenbeck map, and the second drift. `mass` has `n` entries. The other arrays have `3n` entries in xyz order. `force` is the Cartesian force at the positions the host passed. The written buffers are `x` and `v`. `x` must not overlap `v`, `force`, or `mass`. `v` must not overlap `force` or `mass`. When the call reads `normal`, `x` and `v` must not overlap it. A NULL `normal` pointer is not a buffer. A non-finite sample the call does not read is accepted. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a required pointer is NULL, a sample is required and missing, a value the call reads is not finite, `dt` or `kT` or `friction` is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When `force`, `mass`, and the sample buffer do not overlap `x` or `v`, a failure writes nothing. |
+| `cpmdc_baoab_complete(int n, double dt, const double *mass, const double *force, double *v)` | Add the closing velocity kick. `force` is the Cartesian force at the positions `cpmdc_baoab_advance` wrote. The written buffer is `v`. `v` must not overlap `force` or `mass`. Returns 0, or -1 when `n` is below 1, `n` is greater than `INT_MAX / 3`, a required pointer is NULL, a value the call reads is not finite, `dt` is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When `force` and `mass` do not overlap `v`, a failure writes nothing. |
+
+The three functions have C linkage.
+The header compiles as C and as C++.
+None of them writes `cpmdc_last_error()`.
+The return code is the whole report.
+Link `libcpmdc_baoab` and `libm`.
+The installed header is `include/cpmdc/cpmdc_baoab.h`.
+The archive is `lib/libcpmdc_baoab.a` and the pkg-config file is
+`cpmdc-baoab.pc`.
+
+# Other codes
+ASE 3.30.0 `LangevinBAOAB` documents this splitting for the ions and a
+Langevin-Hoover update for the cell.
+Its ionic friction is `1/T_tau`.
+The velocity noise matches the scale above.
+The cell update runs only when `externalstress` is set.
+This library does not update the cell and does not add that cell drag to the
+ionic friction.
+LAMMPS `fix baoab`, added in version 4Jul2026, applies the same five ionic
+sub-steps and the same Ornstein-Uhlenbeck update, with `gamma = 1/damp`.
+Its `zero` keyword removes the net random momentum.
+This library does not do that.
+The GROMACS mdp options page has no `baoab` integrator.
+This step is not a barostat and it does not render a deck line.
+The host calls it between force evaluations.
+The session path is unchanged.
 
 
 ## File: docs/orgmode/reference/bfgs.org
@@ -7294,7 +7433,7 @@ linked image, but wildcard entries match only symbols that are present.
 | Artifact | Installed as | Built when |
 |----------+--------------+------------|
 | `libcpmdc` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | always |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h` | always |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h` | always |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | always |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | always |
 | CSVR header | `include/cpmdc/cpmdc_csvr.h` | always |
@@ -7308,9 +7447,10 @@ linked image, but wildcard entries match only symbols that are present.
 | `libcpmdc_bfgs.a` | `lib/libcpmdc_bfgs.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_cg.a` | `lib/libcpmdc_cg.a` | always; not linked into `libcpmdc` |
 | `libcpmdc_steep.a` | `lib/libcpmdc_steep.a` | always; not linked into `libcpmdc` |
+| `libcpmdc_baoab.a` | `lib/libcpmdc_baoab.a` | always; not linked into `libcpmdc` |
 | `cpmdc-restart` | `bin/cpmdc-restart` | always |
-| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc` | always |
-| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, and `cpmdc::steep` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
+| pkg-config files | `lib/pkgconfig/cpmdc.pc`, `cpmdc-restart.pc`, `cpmdc-damp.pc`, `cpmdc-rattle.pc`, `cpmdc-gle.pc`, `cpmdc-fire.pc`, `cpmdc-lbfgs.pc`, `cpmdc-bfgs.pc`, `cpmdc-cg.pc`, `cpmdc-steep.pc`, `cpmdc-baoab.pc` | always |
+| CMake package | `lib/cmake/cpmdc/cpmdcConfig.cmake`, `cpmdcConfigVersion.cmake`, imported targets `cpmdc::cpmdc`, `cpmdc::fire`, `cpmdc::lbfgs`, `cpmdc::bfgs`, `cpmdc::cg`, `cpmdc::steep`, and `cpmdc::baoab` | always; Meson writes `cpmdcConfig.cmake` from `cmake/cpmdcConfig.cmake.in`, and the version file needs `cmake` at configure time |
 | `cpmdc-ipi-c` | `bin/cpmdc-ipi-c` | the platform has `sys/un.h` and `with_python` is off |
 | `cpmdcplugin.so` | `lib/cpmdc/cpmdcplugin.so` | `with_lammps_plugin` is not disabled, `with_python` is off, and the build finds a C++ compiler, MPI for C++, and the LAMMPS headers |
 | `libcpmdc_gromacs` | `lib/libcpmdc_gromacs.so`, `include/cpmdc/gromacs/libcp2k.h`, `lib/cpmdc/gromacs/pkgconfig/libcp2k.pc` | `with_gromacs_shim` is not disabled and `with_python` is off |
@@ -7355,6 +7495,7 @@ These suites group the tests of the default build by layer.
 | `bfgs` | `bfgs-ions`, the opt-in BFGS relaxation |
 | `cg` | `cg-ions`, the opt-in conjugate gradient ionic step |
 | `steep` | `steep-ions`, the opt-in steepest-descent step |
+| `baoab` | `baoab-ions`, the opt-in BAOAB ionic step |
 | `packaging` | installed `RUNPATH`, relocatable `pkg-config` layouts, and CMake/pkg-config consumer build |
 | `docs`, `examples` | `example-host-step`, runnable documentation blocks, `llms.txt` freshness, and API reference contracts |
 
@@ -7375,7 +7516,8 @@ The default build also compiles
 suite, `libcpmdc_gle.a` and the `gle` suite, `libcpmdc_langevin` and the
 `langevin` suite, `libcpmdc_fire.a` and the `fire` suite, `libcpmdc_lbfgs.a` and
 the `lbfgs` suite, `libcpmdc_bfgs.a` and the `bfgs` suite, `libcpmdc_cg.a` and
-the `cg` suite, and `libcpmdc_steep.a` and the `steep` suite.
+the `cg` suite, `libcpmdc_steep.a` and the `steep` suite, and `libcpmdc_baoab.a`
+and the `baoab` suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
@@ -7451,6 +7593,8 @@ part of this ABI; its contract is the RATTLE reference (file:rattle.org).
 is not part of this ABI; its contract is in the generalized Langevin propagator reference (file:gle.org).
 `include/cpmdc_langevin.h` declares the opt-in Langevin step, which is not part
 of this ABI; its contract is in the Langevin step reference (file:langevin.org).
+`include/cpmdc_baoab.h` declares the opt-in BAOAB step, which is not part of
+this ABI; its contract is in the BAOAB step reference (file:baoab.org).
 `include/cpmdc_fire.h` declares the opt-in FIRE relaxation, which is not part of
 this ABI; its contract is in the FIRE reference (file:fire.org).
 `include/cpmdc_lbfgs.h` declares the opt-in L-BFGS step, which is not part of
@@ -13335,6 +13479,11 @@ become `(5.6715591231815288e-01, -4.0834545197813449e-01)`, and `work` is
           gradient density functional; the default `functional` of `CPMDParams`.
 
 # B
+- BAOAB :: A Langevin splitting: half kick, half drift, one Ornstein-Uhlenbeck
+           step, half drift, and a closing half kick.
+           The opt-in step in `libcpmdc_baoab` updates ionic positions and
+           velocities at fixed cell.
+           A session does not call it.
 - BFGS :: Broyden, Fletcher, Goldfarb, and Shanno.
           The opt-in step in `libcpmdc_bfgs` updates a full Hessian and takes
           one inverse-curvature step.

@@ -765,3 +765,39 @@ That record is a saddle-search comparison and is not this ionic step.
 `docs/orgmode/howto/steep.org` says when to call the step, and `docs/orgmode/reference/steep.org`
 states the contract.
 Status: built.
+
+## Fixed-cell ionic BAOAB
+
+Ranked gaps in this file are closed, and the ionic relaxation steps that were
+still open are separate kits.
+The drop-in that ASE and LAMMPS already ship, and that this tree did not, is the
+fixed-cell BAOAB Langevin step.
+ASE 3.30.0 `LangevinBAOAB` (the installed module is 19959 bytes) integrates ions
+with half kick, half drift, one exact Ornstein-Uhlenbeck step, half drift, and a
+closing half kick.
+It also moves the cell when `externalstress` is set.
+This library does not move the cell.
+For one trial velocity the ASE prefactor and the velocity form of the same
+update differed by 0.
+Leimkuhler and Matthews, J. Chem. Phys. 138, 174102 (2013),
+doi:10.1063/1.4802990, name that splitting BAOAB and show that a repeated letter
+is a half step.
+The same paper's harmonic configurational average is exact.
+LAMMPS `fix baoab` was added in version 4Jul2026.
+The fetched page is 59908 bytes and contains the same ionic sub-steps, with
+friction the reciprocal of `damp`.
+Its `zero` keyword is not implemented here.
+The fetched GROMACS mdp options page is 447356 bytes and the baoab count is 0.
+The fetched PDF at research.rgoswami.me/cv/RG_CV_Full.pdf is 994754 bytes.
+pdftotext 24.02.0 wrote 54063 bytes of text from that file.
+A search of that text for baoab has count 0.
+A search of that text for langevin has count 0.
+`libcpmdc_langevin` remains the Vanden-Eijnden and Ciccotti half-step map.
+A session does not call `libcpmdc_baoab`, so a default energy and force are
+unchanged.
+With time step 0.5, mass 2, a first force component 4, and a closing force
+component -2, a zero-friction step leaves the position component at 0.75 and the
+velocity component at 1.25.
+`docs/orgmode/howto/baoab.org` says when to call the step, and `docs/orgmode/reference/baoab.org`
+states the contract.
+Status: built.

@@ -90,6 +90,7 @@ result-buffer, unit-conversion, and reference evaluator tests.
 | `include/cpmdc_rattle.h` | opt-in RATTLE distance constraints, not part of `libcpmdc` |
 | `include/cpmdc_gle.h` | opt-in generalized Langevin propagator, not part of `libcpmdc` |
 | `include/cpmdc_langevin.h` | opt-in Langevin step, not part of `libcpmdc` |
+| `include/cpmdc_baoab.h` | opt-in BAOAB step, not part of `libcpmdc` |
 | `include/cpmdc_fire.h` | opt-in FIRE relaxation, not part of `libcpmdc` |
 | `include/cpmdc_lbfgs.h` | opt-in L-BFGS ionic step, not part of `libcpmdc` |
 | `include/cpmdc_bfgs.h` | opt-in BFGS relaxation, not part of `libcpmdc` |
@@ -279,6 +280,7 @@ Read the docs in this order:
   [time the plane-wave scaffold](docs/orgmode/howto/pwscale-ranks.org),
   [thermostat ions with CSVR](docs/orgmode/howto/csvr.org),
   [thermostat ions with Langevin](docs/orgmode/howto/langevin.org),
+  [thermostat ions with BAOAB](docs/orgmode/howto/baoab.org),
   [relax ions with FIRE](docs/orgmode/howto/fire.org),
   [step ions with L-BFGS](docs/orgmode/howto/lbfgs.org),
   [relax ions with BFGS](docs/orgmode/howto/bfgs.org),
@@ -292,6 +294,7 @@ Read the docs in this order:
   [RATTLE distance constraints](docs/orgmode/reference/rattle.org),
   [generalized Langevin propagator](docs/orgmode/reference/gle.org),
   [Langevin step](docs/orgmode/reference/langevin.org),
+  [BAOAB step](docs/orgmode/reference/baoab.org),
   [FIRE relaxation](docs/orgmode/reference/fire.org),
   [L-BFGS ionic step](docs/orgmode/reference/lbfgs.org),
   [BFGS relaxation](docs/orgmode/reference/bfgs.org),

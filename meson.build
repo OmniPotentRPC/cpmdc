@@ -597,6 +597,7 @@ install_headers(
   'include/cpmdc_bfgs.h',
   'include/cpmdc_cg.h',
   'include/cpmdc_steep.h',
+  'include/cpmdc_baoab.h',
   subdir: 'cpmdc',
 )
 
@@ -812,6 +813,20 @@ cpmdc_steep_lib = static_library(
 )
 cpmdc_steep_dep = declare_dependency(
   link_with: cpmdc_steep_lib,
+  include_directories: inc,
+  dependencies: math_dep,
+)
+# Opt-in fixed-cell BAOAB ionic step. A session does not call it.
+cpmdc_baoab_lib = static_library(
+  'cpmdc_baoab',
+  'src/cpmdc_baoab.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: math_dep,
+  install: true,
+)
+cpmdc_baoab_dep = declare_dependency(
+  link_with: cpmdc_baoab_lib,
   include_directories: inc,
   dependencies: math_dep,
 )
@@ -1079,6 +1094,11 @@ foreach pc_spec : [
     'Opt-in steepest descent ionic step',
   ],
   [
+    'cpmdc-baoab',
+    'cpmdc_baoab',
+    'Opt-in BAOAB ionic step',
+  ],
+  [
     'cpmdc',
     'cpmdc',
     'Stable C ABI for embedding CPMD',
@@ -1093,10 +1113,10 @@ foreach pc_spec : [
   pc_conf.set('DESCRIPTION', pc_spec[2])
   pc_conf.set('VERSION', meson.project_version())
   # libcpmdc_fire.a, libcpmdc_lbfgs.a, libcpmdc_bfgs.a,
-  # libcpmdc_cg.a, and libcpmdc_steep.a are static archives.
-  # pkg-config --libs prints Libs and omits Libs.private, so -lm is
-  # on Libs for them. MSVC has no libm. The CMake targets skip m on
-  # the same compilers.
+  # libcpmdc_cg.a, libcpmdc_steep.a, and libcpmdc_baoab.a are static
+  # archives. pkg-config --libs prints Libs and omits Libs.private, so
+  # -lm is on Libs for them. MSVC has no libm. The CMake targets skip m
+  # on the same compilers.
   fire_math = ''
   if (
     pc_spec[0] == 'cpmdc-fire'
@@ -1104,6 +1124,7 @@ foreach pc_spec : [
     or pc_spec[0] == 'cpmdc-bfgs'
     or pc_spec[0] == 'cpmdc-cg'
     or pc_spec[0] == 'cpmdc-steep'
+    or pc_spec[0] == 'cpmdc-baoab'
   ) and cc.get_argument_syntax() != 'msvc'
     fire_math = ' -lm'
   endif
@@ -1247,6 +1268,20 @@ if get_option('with_tests')
     depends: cpmdc_shared,
     suite: 'steep',
   )
+  baoab_test = executable(
+    'test_baoab',
+    'tests/test_baoab.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_baoab_dep],
+  )
+  test(
+    'baoab-ions',
+    baoab_test,
+    args: [cpmdc_shared.full_path()],
+    depends: cpmdc_shared,
+    suite: 'baoab',
+  )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',
     'src/cpmdc_langevin.c',
@@ -1262,6 +1297,24 @@ if get_option('with_tests')
     c_args: common_c_args,
     dependencies: math_dep,
     link_with: langevin_bench_lib,
+    override_options: ['optimization=2'],
+    install: false,
+  )
+  baoab_bench_lib = static_library(
+    'cpmdc_baoab_bench',
+    'src/cpmdc_baoab.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    override_options: ['optimization=2'],
+  )
+  baoab_bench = executable(
+    'cpmdc-baoab-bench',
+    'bench/baoab_ions.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: math_dep,
+    link_with: baoab_bench_lib,
     override_options: ['optimization=2'],
     install: false,
   )

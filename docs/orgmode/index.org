@@ -195,6 +195,9 @@ A session does not call it.
 [[file:reference/langevin.org][The Langevin reference]] is the opt-in ionic
 Langevin step, not the generalized Langevin propagator.
 A session does not call it.
+[[file:reference/baoab.org][The BAOAB reference]] is the opt-in fixed-cell ionic
+step.
+A session does not call it.
 [[file:reference/fire.org][The FIRE reference]] is the opt-in ionic relaxation.
 A session does not call it.
 [[file:reference/lbfgs.org][The L-BFGS reference]] is the opt-in ionic step.
@@ -245,6 +248,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/pwscale-ranks
    howto/csvr
    howto/langevin
+   howto/baoab
    howto/fire
    howto/lbfgs
    howto/bfgs
@@ -263,6 +267,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    reference/rattle
    reference/gle
    reference/langevin
+   reference/baoab
    reference/fire
    reference/lbfgs
    reference/bfgs

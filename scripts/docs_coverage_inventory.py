@@ -28,6 +28,7 @@ DOC_PAGES = {
     "bfgs": ROOT / "docs/orgmode/reference/bfgs.org",
     "cg": ROOT / "docs/orgmode/reference/cg.org",
     "steep": ROOT / "docs/orgmode/reference/steep.org",
+    "baoab": ROOT / "docs/orgmode/reference/baoab.org",
 }
 
 
@@ -82,6 +83,10 @@ def load_headers() -> set[str]:
     if steep.is_file():
         text = re.sub(r"/\*.*?\*/", " ", steep.read_text(encoding="utf-8"), flags=re.S)
         names |= set(re.findall(r"\b(cpmdc_steep_\w+)\s*\(", text))
+    baoab = ROOT / "include/cpmdc_baoab.h"
+    if baoab.is_file():
+        text = re.sub(r"/\*.*?\*/", " ", baoab.read_text(encoding="utf-8"), flags=re.S)
+        names |= set(re.findall(r"\b(cpmdc_baoab_\w+)\s*\(", text))
     return names
 
 
@@ -135,6 +140,7 @@ def report() -> dict[str, object]:
         + DOC_PAGES["bfgs"].read_text(encoding="utf-8")
         + DOC_PAGES["cg"].read_text(encoding="utf-8")
         + DOC_PAGES["steep"].read_text(encoding="utf-8")
+        + DOC_PAGES["baoab"].read_text(encoding="utf-8")
     )
     py_docs = (
         DOC_PAGES["python"].read_text(encoding="utf-8")

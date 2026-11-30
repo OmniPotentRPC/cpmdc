@@ -17,6 +17,7 @@ cpmdc connects to rgpot.
 | `include/cpmdc_rattle.h` | Opt-in RATTLE distance constraints, not part of `libcpmdc` |
 | `include/cpmdc_gle.h` | Opt-in generalized Langevin propagator (`libcpmdc_gle`), not part of `libcpmdc` |
 | `include/cpmdc_langevin.h` | Opt-in Langevin step for ionic velocities, not part of `libcpmdc` |
+| `include/cpmdc_baoab.h` | Opt-in BAOAB step for ionic velocities, not part of `libcpmdc` |
 | `include/cpmdc_fire.h` | Opt-in FIRE relaxation for ionic positions, not part of `libcpmdc` |
 | `include/cpmdc_lbfgs.h` | Opt-in L-BFGS ionic step, not part of `libcpmdc` |
 | `include/cpmdc_bfgs.h` | Opt-in BFGS relaxation for ionic positions, not part of `libcpmdc` |

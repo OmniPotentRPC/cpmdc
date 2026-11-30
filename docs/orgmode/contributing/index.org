@@ -110,6 +110,10 @@ The [[file:../reference/c-abi.org][C ABI page]] names the Langevin header
 ~include/cpmdc_langevin.h~.
 That page points at [[file:../reference/langevin.org][the Langevin reference]].
 The function tables are not on that page.
+The [[file:../reference/c-abi.org][C ABI page]] names the BAOAB header
+~include/cpmdc_baoab.h~.
+That page points at [[file:../reference/baoab.org][the BAOAB reference]].
+The function tables are not on that page.
 The [[file:../reference/c-abi.org][C ABI page]] names the FIRE header
 ~include/cpmdc_fire.h~.
 That page points at [[file:../reference/fire.org][the FIRE reference]].
@@ -324,6 +328,7 @@ the schema field renders the accepted deck form, such as
 | ~include/cpmdc_rattle.h~, ~src/cpmdc_rattle.c~ | ~libcpmdc_rattle~, the opt-in RATTLE distance step |
 | ~include/cpmdc_gle.h~, ~src/cpmdc_gle.c~ | ~libcpmdc_gle~, the opt-in generalized Langevin propagator |
 | ~include/cpmdc_langevin.h~, ~src/cpmdc_langevin.c~ | ~libcpmdc_langevin~, the opt-in Langevin step |
+| ~include/cpmdc_baoab.h~, ~src/cpmdc_baoab.c~ | ~libcpmdc_baoab~, the opt-in BAOAB step |
 | ~include/cpmdc_fire.h~, ~src/cpmdc_fire.c~ | ~libcpmdc_fire~, the opt-in FIRE relaxation |
 | ~include/cpmdc_lbfgs.h~, ~src/cpmdc_lbfgs.c~ | ~libcpmdc_lbfgs~, the opt-in L-BFGS ionic step |
 | ~include/cpmdc_bfgs.h~, ~src/cpmdc_bfgs.c~ | ~libcpmdc_bfgs~, the opt-in BFGS relaxation |

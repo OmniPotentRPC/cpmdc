@@ -10,9 +10,9 @@ not the prefix on `LD_LIBRARY_PATH`.
 
 Legs:
 - pkg-config: cc + `pkg-config --cflags --libs cpmdc`, `cpmdc-restart`,
-  `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, `cpmdc-cg`, and `cpmdc-steep`.
-  The fire, lbfgs, bfgs, cg, and steep lines are the whole compile and
-  link line. Each
+  `cpmdc-fire`, `cpmdc-lbfgs`, `cpmdc-bfgs`, `cpmdc-cg`, `cpmdc-steep`, and
+  `cpmdc-baoab`. The fire, lbfgs, bfgs, cg, steep, and baoab lines are the
+  whole compile and link line. Each
   names libm when the compiler is not MSVC.
 - libcp2k: cc + `pkg-config --cflags --libs libcp2k` from
   LIBDIR/cpmdc/gromacs/pkgconfig, the file GROMACS -DGMX_CP2K=ON reads, run
@@ -23,7 +23,8 @@ Legs:
   through `cpmdc::lbfgs` and runs. A fourth links the static BFGS archive
   through `cpmdc::bfgs` and runs. A fifth links the static conjugate
   gradient archive through `cpmdc::cg` and runs. A sixth links the static
-  steepest-descent archive through `cpmdc::steep` and runs.
+  steepest-descent archive through `cpmdc::steep` and runs. A seventh links
+  the static BAOAB archive through `cpmdc::baoab` and runs.
 
 The nested `meson setup` runs with CC and FC set to the compilers the outer
 build was configured with (`--cc`, `--fc`), so a compiler launcher in the
@@ -199,6 +200,34 @@ int main(void) {
 }
 """
 
+CONSUMER_BAOAB_C = r"""
+#include <cpmdc_baoab.h>
+
+#include <stdio.h>
+
+int main(void) {
+  const double mass = 2.0;
+  double force[3] = {4.0, 0.0, 0.0};
+  double x[3] = {0.0, 0.0, 0.0};
+  double v[3] = {1.0, 0.0, 0.0};
+  if (cpmdc_baoab_advance(1, 0.5, 0.0, 0.0, &mass, force, x, v, NULL) != 0) {
+    fprintf(stderr, "baoab advance failed\n");
+    return 1;
+  }
+  force[0] = -2.0;
+  if (cpmdc_baoab_complete(1, 0.5, &mass, force, v) != 0) {
+    fprintf(stderr, "baoab complete failed\n");
+    return 1;
+  }
+  if (x[0] != 0.75 || v[0] != 1.25) {
+    fprintf(stderr, "unexpected baoab step\n");
+    return 1;
+  }
+  printf("installed-baoab-consumer ok\n");
+  return 0;
+}
+"""
+
 CONSUMER_CP2K_C = r"""
 #include "libcp2k.h"
 
@@ -290,6 +319,14 @@ project(steep_consumer C)
 find_package(cpmdc CONFIG REQUIRED)
 add_executable(consumer main.c)
 target_link_libraries(consumer PRIVATE cpmdc::steep)
+"""
+
+CONSUMER_CMAKE_BAOAB = """
+cmake_minimum_required(VERSION 3.24)
+project(baoab_consumer C)
+find_package(cpmdc CONFIG REQUIRED)
+add_executable(consumer main.c)
+target_link_libraries(consumer PRIVATE cpmdc::baoab)
 """
 
 
@@ -631,6 +668,22 @@ def check_prefix(
     run([cc, steep_dir / "main.c", "-o", steep_bin] + steep_flags)
     run([steep_bin])
 
+    baoab_dir = work_dir / "baoab-consumer"
+    baoab_dir.mkdir()
+    (baoab_dir / "main.c").write_text(CONSUMER_BAOAB_C, encoding="utf-8")
+    baoab_flags = subprocess.run(
+        [pkg_config, *extra_pc_args, "--cflags", "--libs", "cpmdc-baoab"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    ).stdout.split()
+    if compiler_links_libm(cc) and "-lm" not in baoab_flags:
+        raise SystemExit(f"cpmdc-baoab pkg-config line has no -lm: {baoab_flags}")
+    baoab_bin = baoab_dir / "consumer"
+    run([cc, baoab_dir / "main.c", "-o", baoab_bin] + baoab_flags)
+    run([baoab_bin])
+
     ipi_client = prefix / "bin" / "cpmdc-ipi-c"
     if os.name == "posix" and not ipi_client.is_file():
         raise SystemExit(f"cpmdc-ipi-c not installed under {prefix}")
@@ -874,6 +927,42 @@ def check_prefix(
     if compiler_links_libm(cc) and "-lm" not in steep_link_text.split():
         raise SystemExit(f"cmake steep link line misses -lm: {steep_link_text}")
     run([steep_cmake_build / "consumer"], env=run_env)
+
+    baoab_cmake_dir = work_dir / "cmake-baoab-consumer"
+    baoab_cmake_dir.mkdir()
+    (baoab_cmake_dir / "main.c").write_text(CONSUMER_BAOAB_C, encoding="utf-8")
+    (baoab_cmake_dir / "CMakeLists.txt").write_text(
+        CONSUMER_CMAKE_BAOAB, encoding="utf-8"
+    )
+    baoab_cmake_build = baoab_cmake_dir / "build"
+    run(
+        [
+            cmake,
+            "-S",
+            baoab_cmake_dir,
+            "-B",
+            baoab_cmake_build,
+            f"-DCMAKE_PREFIX_PATH={prefix}",
+            f"-Dcpmdc_DIR={config_files[0].parent}",
+            f"-DCMAKE_C_COMPILER={cc}",
+            "-DCMAKE_EXE_LINKER_FLAGS=" + " ".join(extra_link),
+        ]
+    )
+    run([cmake, "--build", baoab_cmake_build])
+    baoab_link_files = list(baoab_cmake_build.rglob("link.txt"))
+    if not baoab_link_files:
+        raise SystemExit("cmake baoab consumer produced no link.txt")
+    baoab_link_text = "\n".join(
+        path.read_text(encoding="utf-8", errors="replace")
+        for path in baoab_link_files
+    )
+    if "cpmdc_baoab" not in baoab_link_text:
+        raise SystemExit(
+            f"cmake baoab link line misses the baoab archive: {baoab_link_text}"
+        )
+    if compiler_links_libm(cc) and "-lm" not in baoab_link_text.split():
+        raise SystemExit(f"cmake baoab link line misses -lm: {baoab_link_text}")
+    run([baoab_cmake_build / "consumer"], env=run_env)
 
 
 

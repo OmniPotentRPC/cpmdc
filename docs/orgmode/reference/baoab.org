@@ -1,0 +1,88 @@
+#+TITLE: BAOAB step reference
+#+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
+
+The fixed-cell ionic BAOAB step is declared in
+~include/cpmdc_baoab.h~ and implemented in ~src/cpmdc_baoab.c~.
+It is a separate static library, ~libcpmdc_baoab~, and it is not part of
+~libcpmdc~.
+It is not the Langevin step in
+~libcpmdc_langevin~ and not the generalized Langevin propagator in ~libcpmdc_gle~.
+A session never calls it.
+Leaving it out of a calculation leaves energies and forces unchanged.
+The splitting is the one Leimkuhler and Matthews name BAOAB in J. Chem. Phys.
+138, 174102 (2013), [[https://doi.org/10.1063/1.4802990][10.1063/1.4802990]].
+A repeated letter is a half step, and the middle Ornstein-Uhlenbeck piece is one
+full step.
+On a harmonic oscillator that paper's configurational average is exact.
+~friction~ is an inverse time.
+A zero friction coefficient is velocity Verlet and the normal samples are not
+read.
+
+* Update
+The host supplies positions, velocities, forces, and one mass per atom.
+~dt~ and the reciprocal of ~friction~ share one time unit.
+~kT~ is an energy, Boltzmann's constant times the temperature, in the energy
+unit of the forces.
+~normal~ holds standard normal samples, three per atom, in xyz order.
+The library stores velocities, so the noise scale is the paper's momentum
+coefficient divided by the mass, ~sqrt((kT/mass)*(1-exp(-2*friction*dt)))~.
+With ~decay = exp(-friction*dt)~ and, when both ~friction~ and ~kT~ are
+positive,
+
+#+begin_example
+scale = sqrt((kT/mass) * (1 - exp(-2*friction*dt)))
+v <- v + (dt/2) * force/mass
+x <- x + (dt/2) * v
+v <- decay * v + scale * normal
+x <- x + (dt/2) * v
+#+end_example
+
+The host then evaluates the force at the new positions.
+The closing kick uses that force:
+
+#+begin_example
+v <- v + (dt/2) * force/mass
+#+end_example
+
+When ~friction~ is zero the step goes from the first half drift straight to the
+second, so BAOAB reduces to velocity Verlet.
+When ~kT~ is zero the velocity is multiplied by ~decay~ and ~scale~ is zero.
+In both of those cases the normal samples are not read.
+The library draws no random numbers, removes no center-of-mass component, and
+does not change the cell.
+The host owns those choices.
+Units are the caller's.
+
+* Calls
+
+| Call | Effect |
+|------+--------|
+| ~cpmdc_baoab_coefficients(double dt, double kT, double friction, double mass, double *decay, double *noise)~ | Write ~decay~ and ~noise~ for one mass. ~noise~ is the scale above, and it is zero when ~friction~ is zero or ~kT~ is zero. Returns 0, or -1 when a pointer is NULL, the two output pointers are the same, a value is not finite, ~dt~ or ~kT~ or ~friction~ is negative, ~mass~ is not positive, or a result is not finite. A failure writes nothing. |
+| ~cpmdc_baoab_advance(int n, double dt, double kT, double friction, const double *mass, const double *force, double *x, double *v, const double *normal)~ | Apply the kick, the drift, the Ornstein-Uhlenbeck map, and the second drift. ~mass~ has ~n~ entries. The other arrays have ~3n~ entries in xyz order. ~force~ is the Cartesian force at the positions the host passed. The written buffers are ~x~ and ~v~. ~x~ must not overlap ~v~, ~force~, or ~mass~. ~v~ must not overlap ~force~ or ~mass~. When the call reads ~normal~, ~x~ and ~v~ must not overlap it. A NULL ~normal~ pointer is not a buffer. A non-finite sample the call does not read is accepted. Returns 0, or -1 when ~n~ is below 1, ~n~ is greater than ~INT_MAX / 3~, a required pointer is NULL, a sample is required and missing, a value the call reads is not finite, ~dt~ or ~kT~ or ~friction~ is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When ~force~, ~mass~, and the sample buffer do not overlap ~x~ or ~v~, a failure writes nothing. |
+| ~cpmdc_baoab_complete(int n, double dt, const double *mass, const double *force, double *v)~ | Add the closing velocity kick. ~force~ is the Cartesian force at the positions ~cpmdc_baoab_advance~ wrote. The written buffer is ~v~. ~v~ must not overlap ~force~ or ~mass~. Returns 0, or -1 when ~n~ is below 1, ~n~ is greater than ~INT_MAX / 3~, a required pointer is NULL, a value the call reads is not finite, ~dt~ is negative, a mass is not positive, those buffers overlap, or a result is not finite. An overlap rejection writes nothing. When ~force~ and ~mass~ do not overlap ~v~, a failure writes nothing. |
+
+The three functions have C linkage.
+The header compiles as C and as C++.
+None of them writes ~cpmdc_last_error()~.
+The return code is the whole report.
+Link ~libcpmdc_baoab~ and ~libm~.
+The installed header is ~include/cpmdc/cpmdc_baoab.h~.
+The archive is ~lib/libcpmdc_baoab.a~ and the pkg-config file is
+~cpmdc-baoab.pc~.
+
+* Other codes
+ASE 3.30.0 ~LangevinBAOAB~ documents this splitting for the ions and a
+Langevin-Hoover update for the cell.
+Its ionic friction is ~1/T_tau~.
+The velocity noise matches the scale above.
+The cell update runs only when ~externalstress~ is set.
+This library does not update the cell and does not add that cell drag to the
+ionic friction.
+LAMMPS ~fix baoab~, added in version 4Jul2026, applies the same five ionic
+sub-steps and the same Ornstein-Uhlenbeck update, with ~gamma = 1/damp~.
+Its ~zero~ keyword removes the net random momentum.
+This library does not do that.
+The GROMACS mdp options page has no ~baoab~ integrator.
+This step is not a barostat and it does not render a deck line.
+The host calls it between force evaluations.
+The session path is unchanged.
