@@ -88,6 +88,29 @@ static int atom_lengths(int n, const double *step, double *longest) {
     return 0;
 }
 
+/* g is the negative of force. A direction with g dot d >= 0 is replaced
+ * by the force, which is -g. A non-finite dot writes nothing. */
+static int keep_descent(int n3, double *direction, const double *force) {
+    double sum = 0.0;
+    for (int i = 0; i < n3; ++i) {
+        const double term = direction[i] * force[i];
+        if (!isfinite(term)) {
+            return -1;
+        }
+        sum += term;
+    }
+    if (!isfinite(sum)) {
+        return -1;
+    }
+    if (sum > 0.0) {
+        return 0;
+    }
+    for (int i = 0; i < n3; ++i) {
+        direction[i] = force[i];
+    }
+    return 0;
+}
+
 int cpmdc_cg_step(int n, double *x, const double *force, double *direction, double *force_prev,
                   int *ready, double alpha, double max_step) {
     if (x == NULL || force == NULL || direction == NULL || force_prev == NULL || ready == NULL) {
@@ -141,6 +164,9 @@ int cpmdc_cg_step(int n, double *x, const double *force, double *direction, doub
             }
             new_dir[i] = value;
         }
+    }
+    if (status == 0 && keep_descent(n3, new_dir, force) != 0) {
+        status = -1;
     }
     if (status == 0) {
         for (int i = 0; i < n3; ++i) {

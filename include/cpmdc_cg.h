@@ -21,8 +21,10 @@ extern "C" {
  * with itself. A zero denominator restarts, and the direction becomes
  * force. A negative quotient is replaced by zero. A positive quotient
  * scales the stored direction, and the new direction is force plus that
- * scaled direction. The uncapped displacement divides the new direction
- * by alpha. When the largest per-atom Euclidean norm of that
+ * scaled direction. When the gradient dotted with that direction is
+ * greater than or equal to zero, the direction becomes the force. The
+ * uncapped displacement divides the new direction by alpha. When the
+ * largest per-atom Euclidean norm of that
  * displacement is greater than or equal to max_step, the whole
  * displacement is scaled so that norm equals max_step. x gains the
  * displacement. direction then stores the uncapped search direction,

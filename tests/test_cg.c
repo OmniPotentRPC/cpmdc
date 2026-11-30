@@ -206,6 +206,28 @@ static int shared_cap(void) {
     return 0;
 }
 
+static int uphill_becomes_descent(void) {
+    /* The quotient is 2, so the unguarded direction is
+     * (-1, 0, 0) + 2 * (1, 0, 0) = (1, 0, 0). The gradient is (1, 0, 0). */
+    double x[3] = {0.0, 4.0, -2.0};
+    double force[3] = {-1.0, 0.0, 0.0};
+    double direction[3] = {1.0, 0.0, 0.0};
+    double force_prev[3] = {1.0, 0.0, 0.0};
+    int ready = 1;
+    if (cpmdc_cg_step(1, x, force, direction, force_prev, &ready, 1.0, 10.0) != 0) {
+        return fail("uphill step");
+    }
+    const double dotted =
+        -(force[0] * direction[0] + force[1] * direction[1] + force[2] * direction[2]);
+    if (!(dotted < 0.0) || direction[0] != -1.0 || direction[1] != 0.0 || direction[2] != 0.0) {
+        return fail("uphill direction");
+    }
+    if (x[0] != -1.0 || x[1] != 4.0 || x[2] != -2.0 || ready != 1 || force_prev[0] != -1.0) {
+        return fail("uphill position");
+    }
+    return 0;
+}
+
 static int work_bytes_fit(void) {
     size_t out = 7;
     if (size_mul(0, SIZE_MAX, &out) != 0 || out != 0) {
@@ -292,7 +314,8 @@ int main(int argc, char **argv) {
         return fail("missing library path");
     }
     if (first_step_exact() || newton_step() || capped_step() || positive_beta() || negative_beta() ||
-        restart_on_zero_force() || shared_cap() || work_bytes_fit() || rejects() ||
+        restart_on_zero_force() || shared_cap() || uphill_becomes_descent() || work_bytes_fit() ||
+        rejects() ||
         library_has_no_symbol(argv[1])) {
         return 1;
     }
