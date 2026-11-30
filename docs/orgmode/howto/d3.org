@@ -4,8 +4,8 @@
 Use this correction when a host wants the Becke-Johnson two-body dispersion
 energy, forces, and virial without changing the session.
 ~libcpmdc~ does not call it.
-The host evaluates the CPMD energy and forces, calls ~cpmdc_d3_evaluate~,
-and adds the returned energy, forces, and virial.
+The host evaluates the CPMD energy and forces, calls ~cpmdc_d3_evaluate~, and
+adds the returned energy, forces, and virial.
 The [[file:../reference/d3.org][DFT-D3 reference]] states the units, the
 supported elements, and the comparison with ASE and CP2K.
 Positions are Bohr, in xyz order.
@@ -36,5 +36,4 @@ if (cpmdc_d3_evaluate(2, xyz, atomic_numbers, NULL, 50.0, 0.0, &damp,
 Link the program with ~-lcpmdc_d3~ and ~-lm~.
 The installed pkg-config file is ~cpmdc-d3.pc~ and the CMake target is
 ~cpmdc::d3~.
-Leaving the call out leaves the session energy and forces on their present
-path.
+Leaving the call out leaves the session energy and forces on their present path.
