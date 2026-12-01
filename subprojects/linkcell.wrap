@@ -1,0 +1,8 @@
+[wrap-git]
+url = https://github.com/d-SEAMS/linkcell.git
+revision = v0.7.0
+depth = 1
+diff_files = linkcell-skip-gpulite.patch
+
+[provide]
+linkcell = linkcell_dep

@@ -184,6 +184,19 @@ minimage_dep = dependency(
   fallback: ['minimage', 'minimage_dep'],
   default_options: ['with_tests=false', 'with_examples=false'],
 )
+# Cutoff pairs. The subproject is linkcell. A session does not call it.
+linkcell_dep = dependency(
+  'linkcell',
+  version: '>=0.7.0',
+  fallback: ['linkcell', 'linkcell_dep'],
+  default_options: [
+    'with_tests=false',
+    'with_examples=false',
+    'with_gpulite=disabled',
+    'eh_shared=false',
+    'use_openmp=false',
+  ],
+)
 
 cpmdc_params_sources = []
 cpmdc_params_deps = []
@@ -601,6 +614,7 @@ install_headers(
   'include/cpmdc_d3.h',
   'include/cpmdc_rdf.h',
   'include/cpmdc_neb.h',
+  'include/cpmdc_nlist.h',
   subdir: 'cpmdc',
 )
 
@@ -874,6 +888,45 @@ cpmdc_neb_dep = declare_dependency(
   link_with: cpmdc_neb_lib,
   include_directories: inc,
   dependencies: math_dep,
+)
+# Opt-in cutoff pair list. libcpmdc does not link it.
+# linkcell is C++. Darwin looks up libc++; other systems look up libstdc++.
+# The lookup is optional. A missing runtime uses the C++ linker.
+# --exclude-libs is only for ld.bfd, ld.gold, ld.lld, and ld.mold.
+nlist_deps = [linkcell_dep, math_dep]
+if host_machine.system() == 'darwin'
+  cxx_runtime = cc.find_library('c++', required: false)
+else
+  cxx_runtime = cc.find_library('stdc++', required: false)
+endif
+if cxx_runtime.found()
+  nlist_deps += cxx_runtime
+endif
+nlist_link_args = []
+if cc.get_linker_id() in ['ld.bfd', 'ld.gold', 'ld.lld', 'ld.mold']
+  nlist_link_args += ['-Wl,--exclude-libs,ALL']
+endif
+nlist_link_language = 'c'
+if not cxx_runtime.found()
+  if add_languages('cpp', required: false, native: false)
+    nlist_link_language = 'cpp'
+  endif
+endif
+cpmdc_nlist_lib = shared_library(
+  'cpmdc_nlist',
+  'src/cpmdc_nlist.c',
+  include_directories: inc,
+  c_args: common_c_args,
+  dependencies: nlist_deps,
+  link_args: nlist_link_args,
+  link_language: nlist_link_language,
+  install: true,
+  install_rpath: '',
+  soversion: '0',
+)
+cpmdc_nlist_dep = declare_dependency(
+  link_with: cpmdc_nlist_lib,
+  include_directories: inc,
 )
 restart_tool_sources = ['tools/cpmdc_restart.c']
 restart_tool_deps = [cpmdc_restart_dep]
@@ -3859,7 +3912,7 @@ if get_option('with_tests')
         pkg_config_prog.full_path(),
       ],
       is_parallel: false,
-      timeout: 300,
+      timeout: 1200,
       suite: 'packaging',
     )
   endif

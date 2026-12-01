@@ -60,6 +60,7 @@ SKIPPED_HEADERS = {
     "cpmdc_d3.h",
     "cpmdc_rdf.h",
     "cpmdc_neb.h",
+    "cpmdc_nlist.h",
 }
 
 C_FUNCTION_ROWS = (
