@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int count_ok(int n) {
@@ -68,7 +69,7 @@ static int regions_overlap(int n, const double *x, const double *cell, const int
 
 static int count_fits(size_t count) {
     return count <= (size_t)INT_MAX && count <= SIZE_MAX / (3u * sizeof(int)) &&
-           count <= SIZE_MAX / sizeof(double);
+           count <= SIZE_MAX / sizeof(double) && count <= SIZE_MAX / sizeof(lc_pair);
 }
 
 static void load_cell(const double *rows, lc_cell *cell) {
@@ -109,6 +110,56 @@ static int fill_periodic(int n, const double *x, const double *cell, double cuto
     return 0;
 }
 
+static void copy_rows(const lc_pair *rows, size_t count, int *index_i, int *index_j, int *shift,
+                      double *dist2) {
+    for (size_t row = 0; row < count; ++row) {
+        index_i[row] = rows[row].i;
+        index_j[row] = rows[row].j;
+        shift[3u * row] = rows[row].shift[0];
+        shift[3u * row + 1u] = rows[row].shift[1];
+        shift[3u * row + 2u] = rows[row].shift[2];
+        dist2[row] = rows[row].dist2;
+    }
+}
+
+static int fill_open(int n, const double *x, double cutoff, int *index_i, int *index_j, int *shift,
+                     double *dist2, int capacity, int *npairs) {
+    const size_t cap = (size_t)capacity;
+    if (regions_overlap(n, x, NULL, index_i, index_j, shift, dist2, cap)) {
+        return -1;
+    }
+    size_t got = 0;
+    if (lc_pairs_open(x, (size_t)n, cutoff, 0.0, NULL, 0, &got) != 0 || !count_fits(got) ||
+        got > cap) {
+        return -1;
+    }
+    if (got == 0) {
+        lc_pair row;
+        size_t wrote = 1;
+        /* A null output parks an empty list. Capacity 0 with a non-NULL
+         * buffer takes that park and does not store it again. */
+        if (lc_pairs_open(x, (size_t)n, cutoff, 0.0, &row, 0, &wrote) != 0 || wrote != 0) {
+            return -1;
+        }
+        *npairs = 0;
+        return 0;
+    }
+    lc_pair *rows = malloc(got * sizeof(lc_pair));
+    if (rows == NULL) {
+        return -1;
+    }
+    size_t wrote = 0;
+    const int status = lc_pairs_open(x, (size_t)n, cutoff, 0.0, rows, got, &wrote);
+    if (status != 0 || wrote != got) {
+        free(rows);
+        return -1;
+    }
+    copy_rows(rows, wrote, index_i, index_j, shift, dist2);
+    free(rows);
+    *npairs = (int)wrote;
+    return 0;
+}
+
 int cpmdc_nlist_pairs(int n, const double *x, const double *cell, double cutoff, int half,
                       int *index_i, int *index_j, int *shift, double *dist2, int capacity,
                       int *npairs) {
@@ -118,7 +169,7 @@ int cpmdc_nlist_pairs(int n, const double *x, const double *cell, double cutoff,
     if (half != 0 && half != 1) {
         return -1;
     }
-    if (cell == NULL) {
+    if (cell == NULL && half != 1) {
         return -1;
     }
     if (!isfinite(cutoff) || !(cutoff > 0.0)) {
@@ -127,10 +178,13 @@ int cpmdc_nlist_pairs(int n, const double *x, const double *cell, double cutoff,
     if ((size_t)n > SIZE_MAX / (3u * sizeof(double))) {
         return -1;
     }
-    if (finite_span(x, (size_t)n * 3u) != 0 || finite_span(cell, 9u) != 0) {
+    if (finite_span(x, (size_t)n * 3u) != 0) {
         return -1;
     }
-    if (diagonal_nonpositive(cell)) {
+    if (cell != NULL && finite_span(cell, 9u) != 0) {
+        return -1;
+    }
+    if (cell != NULL && diagonal_nonpositive(cell)) {
         return -1;
     }
     const int query = index_i == NULL && index_j == NULL && shift == NULL && dist2 == NULL;
@@ -143,13 +197,20 @@ int cpmdc_nlist_pairs(int n, const double *x, const double *cell, double cutoff,
     }
     if (query) {
         size_t count = 0;
-        const int status =
-            periodic_call(n, x, cell, cutoff, half, NULL, NULL, NULL, NULL, 0, &count);
+        int status;
+        if (cell == NULL) {
+            status = lc_pairs_open(x, (size_t)n, cutoff, 0.0, NULL, 0, &count);
+        } else {
+            status = periodic_call(n, x, cell, cutoff, half, NULL, NULL, NULL, NULL, 0, &count);
+        }
         if (status != 0 || !count_fits(count)) {
             return -1;
         }
         *npairs = (int)count;
         return 0;
+    }
+    if (cell == NULL) {
+        return fill_open(n, x, cutoff, index_i, index_j, shift, dist2, capacity, npairs);
     }
     return fill_periodic(n, x, cell, cutoff, half, index_i, index_j, shift, dist2, capacity,
                          npairs);
