@@ -1442,6 +1442,18 @@ if get_option('with_tests')
     depends: cpmdc_shared,
     suite: 'neb',
   )
+  nlist_test = executable(
+    'test_nlist',
+    'tests/test_nlist.c',
+    include_directories: inc,
+    c_args: common_c_args,
+    dependencies: [cpmdc_nlist_dep, math_dep],
+  )
+  test(
+    'nlist-pairs',
+    nlist_test,
+    suite: 'nlist',
+  )
   langevin_bench_lib = static_library(
     'cpmdc_langevin_bench',
     'src/cpmdc_langevin.c',
