@@ -17,7 +17,8 @@ extern "C" {
  * displacement when the energy falls, and otherwise the energy-weighted
  * sum of those two displacements. The larger energy gap weights the forward
  * displacement when energy_next is above energy_prev and the backward
- * displacement otherwise. The vector is then divided by its Euclidean norm.
+ * displacement otherwise. Equal absolute gaps weight both displacements
+ * by that gap. The vector is then divided by its Euclidean norm.
  * That norm scales by the largest absolute component before summing squares,
  * so a tiny displacement keeps its direction. A zero norm writes a zero
  * tangent and returns 0. Returns 0, or -1 when a pointer is NULL, n is below

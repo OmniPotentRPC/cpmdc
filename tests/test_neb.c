@@ -26,6 +26,30 @@ static int expect_eq(double got, double expect, const char *label) {
     return -1;
 }
 
+static int expect_raw_tangent(double energy_prev, double energy, double energy_next, double raw_x,
+                              double raw_y, const char *label) {
+    double r_prev[3] = {0.0, 0.0, 0.0};
+    double r[3] = {1.0, 0.0, 0.0};
+    double r_next[3] = {1.0, 1.0, 0.0};
+    double tangent[3] = {9.0, 9.0, 9.0};
+    char label_x[80];
+    char label_y[80];
+    char label_z[80];
+    const double norm = hypot(raw_x, raw_y);
+    if (cpmdc_neb_tangent(3, r_prev, r, r_next, energy_prev, energy, energy_next, tangent) != 0 ||
+        !(norm > 0.0)) {
+        fail(label);
+        return -1;
+    }
+    snprintf(label_x, sizeof label_x, "%s x", label);
+    snprintf(label_y, sizeof label_y, "%s y", label);
+    snprintf(label_z, sizeof label_z, "%s z", label);
+    expect_eq(tangent[0], raw_x / norm, label_x);
+    expect_eq(tangent[1], raw_y / norm, label_y);
+    expect_eq(tangent[2], 0.0, label_z);
+    return 0;
+}
+
 static int uphill(void) {
     double r_prev[3] = {0.0, 0.0, 0.0};
     double r[3] = {1.0, 0.0, 0.0};
@@ -93,6 +117,12 @@ static int weighted(void) {
     expect_eq(neb_force[0], 0x1.ffffffffffffep-1, "weighted x");
     expect_eq(neb_force[1], -0x1.0000000000001p+0, "weighted y");
     expect_eq(neb_force[2], 0.0, "weighted z");
+    {
+        const double chord = 1.0 / sqrt(2.0);
+        expect_eq(tangent[0], chord, "equal gap force x");
+        expect_eq(tangent[1], chord, "equal gap force y");
+        expect_eq(tangent[2], 0.0, "equal gap force z");
+    }
     if (cpmdc_neb_force(3, r_prev, r, r_next, 0.0, 1.0, 0.0, force, 1.0, 1.0, 1, neb_force,
                         NULL) != 0) {
         fail("weighted climb");
@@ -109,6 +139,15 @@ static int weighted(void) {
     expect_eq(neb_force[0], 0x1.3504f333f9de6p+1, "unequal x");
     expect_eq(neb_force[1], 0x1.a827999fcef3p-2, "unequal y");
     expect_eq(neb_force[2], 0.0, "unequal z");
+    /* Energies 0, 1, 0 have equal absolute gaps, so both weight branches
+     * are the chord. The next two calls put the larger gap on one
+     * displacement and then the other. The minimum repeats the tie. */
+    if (expect_raw_tangent(0.0, 1.0, 0.0, 1.0, 1.0, "equal gap") != 0 ||
+        expect_raw_tangent(0.0, 5.0, 1.0, 4.0, 5.0, "higher image") != 0 ||
+        expect_raw_tangent(2.0, 3.0, 0.0, 3.0, 1.0, "lower image") != 0 ||
+        expect_raw_tangent(2.0, 0.0, 2.0, 1.0, 1.0, "equal minimum") != 0) {
+        return -1;
+    }
     return g_failed ? -1 : 0;
 }
 
@@ -218,6 +257,19 @@ static int rejections_write_nothing(void) {
     return g_failed ? -1 : 0;
 }
 
+static int bytes_contain(const char *buf, size_t n, const char *name) {
+    const size_t name_n = strlen(name);
+    if (name_n == 0 || name_n > n) {
+        return 0;
+    }
+    for (size_t i = 0; i + name_n <= n; ++i) {
+        if (memcmp(buf + i, name, name_n) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static int library_omits(const char *path) {
     FILE *fp = fopen(path, "rb");
     if (!fp) {
@@ -245,21 +297,64 @@ static int library_omits(const char *path) {
     }
     fclose(fp);
     buf[n] = '\0';
-    const char *name = "cpmdc_neb_force";
-    const size_t name_n = strlen(name);
-    int found = 0;
-    for (long i = 0; i + (long)name_n <= n; ++i) {
-        if (memcmp(buf + i, name, name_n) == 0) {
-            found = 1;
-            break;
+    /* Both entry points stay out of libcpmdc. One name would miss the other. */
+    const char *names[] = {"cpmdc_neb_force", "cpmdc_neb_tangent"};
+    const size_t nbytes = (size_t)n;
+    for (size_t s = 0; s < sizeof names / sizeof names[0]; ++s) {
+        if (bytes_contain(buf, nbytes, names[s])) {
+            fprintf(stderr, "neb: libcpmdc exports %s\n", names[s]);
+            free(buf);
+            g_failed = 1;
+            return -1;
         }
     }
     free(buf);
-    if (found) {
-        fail("libcpmdc exports the neb force");
+    return 0;
+}
+
+static int wide_index(void) {
+    /* A regression check that the last entry is written for a band larger
+     * than any small fixed index. The last coordinate is the only one that
+     * moves, so a short or early loop leaves it alone. */
+    enum { n = 70000 };
+    double *r_prev = calloc((size_t)n, sizeof(double));
+    double *r = calloc((size_t)n, sizeof(double));
+    double *r_next = calloc((size_t)n, sizeof(double));
+    double *force = calloc((size_t)n, sizeof(double));
+    double *neb_force = calloc((size_t)n, sizeof(double));
+    double *tangent = calloc((size_t)n, sizeof(double));
+    if (r_prev == NULL || r == NULL || r_next == NULL || force == NULL || neb_force == NULL ||
+        tangent == NULL) {
+        free(r_prev);
+        free(r);
+        free(r_next);
+        free(force);
+        free(neb_force);
+        free(tangent);
+        fail("wide index alloc");
         return -1;
     }
-    return 0;
+    r[n - 1] = 1.0;
+    r_next[n - 1] = 3.0;
+    force[n - 1] = -4.0;
+    if (cpmdc_neb_force(n, r_prev, r, r_next, 0.0, 1.0, 2.0, force, 2.0, 2.0, 0, neb_force,
+                        tangent) != 0 ||
+        tangent[0] != 0.0 || tangent[n / 2] != 0.0 || tangent[n - 1] != 1.0 ||
+        neb_force[0] != 0.0 || neb_force[n / 2] != 0.0 || neb_force[n - 1] != 2.0) {
+        fail("wide index");
+    }
+    if (cpmdc_neb_force(n, r_prev, r, r_next, 0.0, 1.0, 2.0, force, 2.0, 2.0, 1, neb_force,
+                        NULL) != 0 ||
+        neb_force[0] != 0.0 || neb_force[n - 1] != 4.0) {
+        fail("wide index climb");
+    }
+    free(r_prev);
+    free(r);
+    free(r_next);
+    free(force);
+    free(neb_force);
+    free(tangent);
+    return g_failed ? -1 : 0;
 }
 
 int main(int argc, char **argv) {
@@ -274,6 +369,7 @@ int main(int argc, char **argv) {
     tiny_tangent();
     spring_product();
     rejections_write_nothing();
+    wide_index();
     library_omits(argv[1]);
     if (g_failed) {
         return 1;
