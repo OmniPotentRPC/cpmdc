@@ -6,6 +6,12 @@ Project a nudged elastic band force
 Use this projection when a host already has energies and forces for three images
 and wants the climbing-image band force for the middle image.
 ``libcpmdc`` does not call it.
+Goswami, Gunde, and Jónsson, Enhanced climbing image nudged elastic band method
+with Hessian eigenmode alignment, Frontiers in Chemistry 14, 1807063 (2026),
+https://doi.org/10.3389/fchem.2026.1807063, restate the standard climbing image band force
+as equations 4 to 8 of their preprint, and this projection implements that
+force.
+Their own method, a hybrid with minimum mode following, is not implemented here.
 The host keeps its own optimizer.
 FIRE, L-BFGS, BFGS, conjugate gradient, and steepest descent stay available for
 that optimizer and are not this projection.
