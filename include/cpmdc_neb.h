@@ -24,6 +24,12 @@ extern "C" {
  * tangent and returns 0. Returns 0, or -1 when a pointer is NULL, n is below
  * 1, a value is not finite, tangent overlaps an input, or a result is not
  * finite. A failure writes nothing.
+ * Goswami, Gunde, and Jónsson, Enhanced climbing image nudged elastic
+ * band method with Hessian eigenmode alignment, Frontiers in Chemistry
+ * 14, 1807063 (2026), doi:10.3389/fchem.2026.1807063, restate the
+ * standard climbing image band force as equations 4 to 8 of their
+ * preprint, and cpmdc_neb_force implements that force. Their own method,
+ * a hybrid with minimum mode following, is not implemented here.
  */
 int cpmdc_neb_tangent(int n, const double *r_prev, const double *r,
                       const double *r_next, double energy_prev, double energy,
@@ -48,7 +54,12 @@ int cpmdc_neb_tangent(int n, const double *r_prev, const double *r,
  * a gap length times its spring constant is not finite, those buffers
  * overlap, or a result is not finite. Images at 1e308 and -1e308 with
  * spring constants 1e308 are that non-finite product. A failure writes
- * nothing.
+ * nothing. Goswami, Gunde, and Jónsson, Enhanced climbing image nudged
+ * elastic band method with Hessian eigenmode alignment, Frontiers in
+ * Chemistry 14, 1807063 (2026), doi:10.3389/fchem.2026.1807063, restate
+ * the standard climbing image band force as equations 4 to 8 of their
+ * preprint, and this call implements that force. Their own method, a
+ * hybrid with minimum mode following, is not implemented here.
  */
 int cpmdc_neb_force(int n, const double *r_prev, const double *r,
                     const double *r_next, double energy_prev, double energy,
