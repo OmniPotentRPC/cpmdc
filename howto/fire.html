@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Relax ions with FIRE - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="L-BFGS ionic step" href="lbfgs.html" /><link rel="prev" title="Add a two-body DFT-D3 correction" href="d3.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Relax ions with FIRE - cpmdc 0.8.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="L-BFGS ionic step" href="lbfgs.html" /><link rel="prev" title="Project a nudged elastic band force" href="neb.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/fire.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -140,6 +140,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="baoab.html">Thermostat ions with BAOAB</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="d3.html">Add a two-body DFT-D3 correction</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="neb.html">Project a nudged elastic band force</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="bfgs.html">Relax ions with BFGS</a></li>
@@ -159,6 +160,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/baoab.html">BAOAB step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/d3.html">Two-body DFT-D3 reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/neb.html">Nudged elastic band force reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
@@ -451,10 +453,10 @@ The mass is 1, which is the mass ASE uses for this step.</p>
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="d3.html">
+    <a href="neb.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">Add a two-body DFT-D3 correction</div></div>
+        <span>Previous</span><div class="title">Project a nudged elastic band force</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="lbfgs.html">

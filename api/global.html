@@ -140,6 +140,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/baoab.html">Thermostat ions with BAOAB</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/d3.html">Add a two-body DFT-D3 correction</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/neb.html">Project a nudged elastic band force</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
@@ -159,6 +160,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/baoab.html">BAOAB step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/d3.html">Two-body DFT-D3 reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/neb.html">Nudged elastic band force reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
@@ -498,6 +500,8 @@ int <a class="reference internal" href="#doxid-cpmdc-langevin-8h-1a198fb725592bc
 int <a class="reference internal" href="#doxid-cpmdc-langevin-8h-1af5aa28fcc92b0542bca96b11e1a69f37"><span class="std std-ref">cpmdc_langevin_advance</span></a>(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* xi, const double* eta, double* rnd_vel);
 int <a class="reference internal" href="#doxid-cpmdc-langevin-8h-1a59b66eec234d1c2ec282642c4361caa9"><span class="std std-ref">cpmdc_langevin_complete</span></a>(int n, double dt, double friction, const double* mass, const double* force, double* v, const double* rnd_vel);
 int <a class="reference internal" href="#doxid-cpmdc-lbfgs-8h-1af2c4b34f88ab6c3f8551890192accf19"><span class="std std-ref">cpmdc_lbfgs_step</span></a>(int n, int memory, const double* force, double* x, double* s, double* y, double* rho, int* stored, double* x_prev, double* g_prev, int* have_prev, double max_step, double h0);
+int <a class="reference internal" href="#doxid-cpmdc-neb-8h-1a5d8903b9568d1054f8437d59262f96c0"><span class="std std-ref">cpmdc_neb_tangent</span></a>(int n, const double* r_prev, const double* r, const double* r_next, double energy_prev, double energy, double energy_next, double* tangent);
+int <a class="reference internal" href="#doxid-cpmdc-neb-8h-1a6a30177c7ceeb60d68f750d2396309fd"><span class="std std-ref">cpmdc_neb_force</span></a>(int n, const double* r_prev, const double* r, const double* r_next, double energy_prev, double energy, double energy_next, const double* force, double k_prev, double k_next, int climbing, double* neb_force, double* tangent);
 void <a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1aeeedb48279f3808b778dbaa73e0c794d"><span class="std std-ref">cpmdc_pwscale_fill_geometry</span></a>(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, double* positions_bohr, int* atomic_numbers);
 int <a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0ec43d7c5364ec724ad18c808e8bac1b"><span class="std std-ref">cpmdc_pwscale_within</span></a>(double got, double ref);
 int <a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1af1f7a704c5b99826efc35782bf1e7cea"><span class="std std-ref">cpmdc_pwscale_sample_check</span></a>(double got_energy, const double* got_forces, double ref_energy, const double* ref_forces, int n3, long long g_got, long long g_ref, long long a_got, long long a_ref, double* max_abs_dE, double* max_abs_dF, int* counts_match);
@@ -917,49 +921,55 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-lbfgs-8h-1af2c4b34f88ab6c3f8551890192accf19"><span id="index-101"></span>int cpmdc_lbfgs_step(int n, int memory, const double* force, double* x, double* s, double* y, double* rho, int* stored, double* x_prev, double* g_prev, int* have_prev, double max_step, double h0)</pre>
 <p>One limited-memory BFGS step for ionic positions.</p>
 <p>n is the atom count. memory is the number of correction pairs and is at least 1. force, x, x_prev, and g_prev have 3n entries in xyz order. force is the Cartesian force, the negative gradient of the potential. s and y each hold memory vectors of 3n entries, oldest pair first. rho has memory entries. stored is the number of pairs in use, from 0 to memory. have_prev is 0 or 1. max_step is a positive length in the same unit as x. h0 is a positive initial inverse-Hessian scale. A have_prev value of 0 does not read x_prev or g_prev. A have_prev value of 1 forms s as x minus x_prev and y as the gradient minus g_prev. The gradient is the negative of force. The pair is kept when the dot product of y and s is positive and finite and the new rho, the reciprocal of that dot product, is positive and finite. That inner product is the plain double sum when the sum and its reciprocal are positive and finite. Otherwise it is the correctly rounded exact sum. The pair is kept when that exact inner product and its reciprocal are both positive and finite. A pair whose reciprocal overflows is dropped. The squared norm of y can be non-finite. A full history drops the oldest pair. The search direction is the two-loop recursion of Nocedal on the current gradient. With no pairs the inverse Hessian is h0 times the identity. With pairs the scale is the newest dot product of s and y divided by the squared norm of that y. When the plain double dots and their division are positive and finite, that division is the scale. Otherwise the scale is the correctly rounded exact quotient. A positive finite quotient is accepted when either dot overflows or underflows, including when components span the exponent range or large products cancel. The step is the negative of that direction. When its Euclidean norm is greater than max_step, the step is scaled to that length. A non-finite dot product, coefficient, scaled gradient, or update in either loop is carried with a wider exponent. The displacement stays finite when its norm would overflow, and a true length above max_step is shortened to max_step along that direction. An unclipped step keeps the plain double two-loop bits when the plain double division of the newest pair dots is positive and finite and every product in both loops is finite. x gains the step. x_prev and g_prev then hold the position and gradient from before the step, have_prev becomes 1, and stored is the pair count after the update. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, memory is below 1 or memory times 3n exceeds INT_MAX, stored is outside 0 to memory, have_prev is not 0 or 1, a pointer is NULL, a value that the call reads is not finite, max_step or h0 is not positive, the buffers overlap, or a result is not finite, or the pair scale is not a positive finite double. A failure writes nothing.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aeeedb48279f3808b778dbaa73e0c794d"><span id="index-102"></span>void cpmdc_pwscale_fill_geometry(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, double* positions_bohr, int* atomic_numbers)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-neb-8h-1a5d8903b9568d1054f8437d59262f96c0"><span id="index-102"></span>int cpmdc_neb_tangent(int n, const double* r_prev, const double* r, const double* r_next, double energy_prev, double energy, double energy_next, double* tangent)</pre>
+<p>Unit tangent of one interior nudged elastic band image.</p>
+<p>n is the coordinate count. r_prev, r, r_next, and tangent each have n entries. energy_prev, energy, and energy_next are the potential energies of those three images, in one energy unit. The tangent points along the path from the previous image toward the next. It is the improved tangent of Henkelman and Jónsson, J. Chem. Phys. 113, 9978 (2000): the forward displacement when the energy rises along the path, the backward displacement when the energy falls, and otherwise the energy-weighted sum of those two displacements. The larger energy gap weights the forward displacement when energy_next is above energy_prev and the backward displacement otherwise. The vector is then divided by its Euclidean norm. That norm scales by the largest absolute component before summing squares, so a tiny displacement keeps its direction. A zero norm writes a zero tangent and returns 0. Returns 0, or -1 when a pointer is NULL, n is below 1, a value is not finite, tangent overlaps an input, or a result is not finite. A failure writes nothing.</p>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-neb-8h-1a6a30177c7ceeb60d68f750d2396309fd"><span id="index-103"></span>int cpmdc_neb_force(int n, const double* r_prev, const double* r, const double* r_next, double energy_prev, double energy, double energy_next, const double* force, double k_prev, double k_next, int climbing, double* neb_force, double* tangent)</pre>
+<p>Projected force of one interior nudged elastic band image.</p>
+<p>The arrays have n entries. force is the true force at r, in the caller’s force unit. k_prev and k_next are spring constants for the previous and next gaps, in force per length. climbing is 1 or 0. When climbing is 0 the call removes the force component parallel to the unit tangent and adds (k_next times the next gap length, minus k_prev times the previous gap length) along that tangent. When climbing is 1 the spring constants are not read, the spring term is omitted, and the parallel component is inverted. tangent may be NULL. When it is not, the call writes the same unit tangent as cpmdc_neb_tangent. The written buffers are neb_force and, when supplied, tangent. They must not overlap each other or the inputs. Returns 0, or -1 when a pointer that is required is NULL, n is below 1, climbing is not 0 or 1, a value the call reads is not finite, a spring constant is negative when climbing is 0, a gap length times its spring constant is not finite, those buffers overlap, or a result is not finite. Images at 1e308 and -1e308 with spring constants 1e308 are that non-finite product. A failure writes nothing.</p>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aeeedb48279f3808b778dbaa73e0c794d"><span id="index-104"></span>void cpmdc_pwscale_fill_geometry(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, double* positions_bohr, int* atomic_numbers)</pre>
 <p>Fill a deterministic geometry for <code class="docutils literal notranslate"><span class="pre">prob</span></code>.</p>
 <p>A null pointer returns without writing. Positions are Bohr.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a0ec43d7c5364ec724ad18c808e8bac1b"><span id="index-103"></span>int cpmdc_pwscale_within(double got, double ref)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a0ec43d7c5364ec724ad18c808e8bac1b"><span id="index-105"></span>int cpmdc_pwscale_within(double got, double ref)</pre>
 <p>Return 1 when <code class="docutils literal notranslate"><span class="pre">got</span></code> agrees with <code class="docutils literal notranslate"><span class="pre">ref</span></code> under CPMDC_PWSCALE_RTOL.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1af1f7a704c5b99826efc35782bf1e7cea"><span id="index-104"></span>int cpmdc_pwscale_sample_check(double got_energy, const double* got_forces, double ref_energy, const double* ref_forces, int n3, long long g_got, long long g_ref, long long a_got, long long a_ref, double* max_abs_dE, double* max_abs_dF, int* counts_match)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1af1f7a704c5b99826efc35782bf1e7cea"><span id="index-106"></span>int cpmdc_pwscale_sample_check(double got_energy, const double* got_forces, double ref_energy, const double* ref_forces, int n3, long long g_got, long long g_ref, long long a_got, long long a_ref, double* max_abs_dE, double* max_abs_dF, int* counts_match)</pre>
 <p>Compare one finished sample with the serial reference.</p>
 <p>Writes this sample’s gaps and whether the visit counts match. Returns 1 only when the energy, every force, and both counts agree. A null buffer or a non-positive <code class="docutils literal notranslate"><span class="pre">n3</span></code> returns 0 and writes nothing.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aa26b7fb52d9d69d7787ce467fa92f418"><span id="index-105"></span>int cpmdc_pwscale_eval(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, int nthreads, int dist, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aa26b7fb52d9d69d7787ce467fa92f418"><span id="index-107"></span>int cpmdc_pwscale_eval(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, int nthreads, int dist, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats)</pre>
 <p>Evaluate the scaffold on one rank.</p>
 <p><code class="docutils literal notranslate"><span class="pre">dist</span></code> selects the split: plane waves, or atoms. <code class="docutils literal notranslate"><span class="pre">nthreads</span></code> is the OpenMP team size. One thread is the serial loop. Wall time covers scratch allocation, the arithmetic, and the ordered sum. A null buffer, an unknown <code class="docutils literal notranslate"><span class="pre">dist</span></code>, a problem outside its limits (1..1000000 atoms, 1..100000000 plane waves, positive cell edge, alpha, and sigma), <code class="docutils literal notranslate"><span class="pre">nthreads</span></code> above 4096, or a failed scratch allocation returns CPMDC_PWSCALE_ERR_ARG. <code class="docutils literal notranslate"><span class="pre">nthreads</span></code> below 1 means 1. <code class="docutils literal notranslate"><span class="pre">stats</span></code> may be NULL.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a213f0a8929d9ee4d79ee01f0d7323077"><span id="index-106"></span>int cpmdc_pwscale_eval_mpi(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, int nthreads, int dist, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats, const void* comm, size_t comm_bytes)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a213f0a8929d9ee4d79ee01f0d7323077"><span id="index-108"></span>int cpmdc_pwscale_eval_mpi(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, int nthreads, int dist, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats, const void* comm, size_t comm_bytes)</pre>
 <p>Evaluate the scaffold on every rank of one communicator.</p>
 <p>Every rank passes the same problem. Every rank receives every rank’s partial and sums them in rank order. <code class="docutils literal notranslate"><span class="pre">nthreads</span></code> is the team inside a rank. <code class="docutils literal notranslate"><span class="pre">comm</span></code> NULL selects MPI_COMM_WORLD. A build without MPI returns CPMDC_PWSCALE_ERR_NOMPI. seconds runs from the entry of the bound call to the end of the rank-ordered sum, the Allgather included. The bind step of this call is not timed. Each rank holds (ranks + 1) * (3 * natoms + 4) doubles for the sum.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1ab7b945bb23be4d06e07c3c6f901398c0"><span id="index-107"></span>int cpmdc_pwscale_mpi_bind_create(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, int dist, const void* comm, size_t comm_bytes, <a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0223a987ddbff56ff1f5d8ffcae9a964"><span class="std std-ref">cpmdc_pwscale_mpi_bind</span></a>** out)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1ab7b945bb23be4d06e07c3c6f901398c0"><span id="index-109"></span>int cpmdc_pwscale_mpi_bind_create(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, int dist, const void* comm, size_t comm_bytes, <a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0223a987ddbff56ff1f5d8ffcae9a964"><span class="std std-ref">cpmdc_pwscale_mpi_bind</span></a>** out)</pre>
 <p>Bind a problem to a communicator.</p>
 <p>Collective over <code class="docutils literal notranslate"><span class="pre">comm</span></code>. Every rank passes the same problem and <code class="docutils literal notranslate"><span class="pre">dist</span></code>. One collective checks that agreement and every rank’s buffers, so the bound calls repeat neither check. <code class="docutils literal notranslate"><span class="pre">comm</span></code> NULL selects MPI_COMM_WORLD, and the communicator must outlive the binding. On failure every rank returns the same code and <code class="docutils literal notranslate"><span class="pre">out</span></code> is NULL. A build without MPI returns CPMDC_PWSCALE_ERR_NOMPI.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a1d9e9bbd64e35972c28b4b9a76363d55"><span id="index-108"></span>int cpmdc_pwscale_eval_mpi_bound(<a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0223a987ddbff56ff1f5d8ffcae9a964"><span class="std std-ref">cpmdc_pwscale_mpi_bind</span></a>* bind, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, int nthreads, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a1d9e9bbd64e35972c28b4b9a76363d55"><span id="index-110"></span>int cpmdc_pwscale_eval_mpi_bound(<a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0223a987ddbff56ff1f5d8ffcae9a964"><span class="std std-ref">cpmdc_pwscale_mpi_bind</span></a>* bind, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, int nthreads, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats)</pre>
 <p>One bound force call.</p>
 <p>Collective over the bound communicator, with the result of cpmdc_pwscale_eval_mpi for the same arguments. The call runs one collective, an Allgather of each rank’s energy, forces, visit counts, and return code. A failure on one rank, including a missing array, returns an error on every rank.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1acaebb706af88f2965d526a2a3a5288a2"><span id="index-109"></span>void cpmdc_pwscale_mpi_bind_free(<a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0223a987ddbff56ff1f5d8ffcae9a964"><span class="std std-ref">cpmdc_pwscale_mpi_bind</span></a>* bind)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1acaebb706af88f2965d526a2a3a5288a2"><span id="index-111"></span>void cpmdc_pwscale_mpi_bind_free(<a class="reference internal" href="#doxid-cpmdc-pwscale-8h-1a0223a987ddbff56ff1f5d8ffcae9a964"><span class="std std-ref">cpmdc_pwscale_mpi_bind</span></a>* bind)</pre>
 <p>Release a binding.</p>
 <p>Local. Leaves the communicator alone.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a03639510eaf220a29c52f381bd66a0ae"><span id="index-110"></span>int cpmdc_pwscale_cuda_compiled(void)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a03639510eaf220a29c52f381bd66a0ae"><span id="index-112"></span>int cpmdc_pwscale_cuda_compiled(void)</pre>
 <p>Return 1 when this build compiled the CUDA scaffold.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a80f63f377b2a8860147d0aa4c912ed60"><span id="index-111"></span>int cpmdc_pwscale_cuda_device(char* name, int namelen)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a80f63f377b2a8860147d0aa4c912ed60"><span id="index-113"></span>int cpmdc_pwscale_cuda_device(char* name, int namelen)</pre>
 <p>Write a device name when one is present.</p>
 <p>Returns 1 when a device exists.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a8a4db6541981b362149742707e0d17a1"><span id="index-112"></span>int cpmdc_pwscale_eval_cuda(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a8a4db6541981b362149742707e0d17a1"><span id="index-114"></span>int cpmdc_pwscale_eval_cuda(const <a class="reference internal" href="struct_cpmdc_pwscale_problem.html#doxid-structcpmdc-pwscale-problem"><span class="std std-ref">cpmdc_pwscale_problem</span></a>* prob, const double* positions_bohr, const int* atomic_numbers, double* forces_h_bohr, <a class="reference internal" href="struct_cpmdc_pwscale_stats.html#doxid-structcpmdc-pwscale-stats"><span class="std std-ref">cpmdc_pwscale_stats</span></a>* stats)</pre>
 <p>Evaluate the scaffold on the CUDA device.</p>
 <p>Total seconds include host-to-device, device-to-host, and synchronization. A missing build or a missing device is an error and writes no timing.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-rattle-8h-1a8a85a38ae01f4b2c7d46f1ed87f04f51"><span id="index-113"></span>int cpmdc_rattle_positions(int n_atoms, const double* mass, const double* x_prev, double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, const double* distance, int n_bonds, double dt, double tolerance, int max_iter, int* iterations)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-rattle-8h-1a8a85a38ae01f4b2c7d46f1ed87f04f51"><span id="index-115"></span>int cpmdc_rattle_positions(int n_atoms, const double* mass, const double* x_prev, double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, const double* distance, int n_bonds, double dt, double tolerance, int max_iter, int* iterations)</pre>
 <p>Move positions onto the distance constraints and correct the half-step velocity by the same displacement over dt.</p>
 <p>n_atoms is the number of atoms. mass has n_atoms entries. x_prev and x and v each have 3 * n_atoms doubles, atom-major x, y, z. x_prev is the constrained geometry at the start of the step and is not modified. x and v enter as the unconstrained velocity-Verlet half step and, on success, satisfy the distances. atom_i and atom_j and distance each have n_bonds entries. Indices are 0-based. dt is the time step. tolerance is the largest allowed absolute error of a squared distance. max_iter is the largest number of passes over the bond list.</p>
 <p>n_bonds of 0 returns 0, writes nothing, and does not read the arrays. iterations may be NULL. On success a non-NULL iterations receives the number of passes, or 0 when every bond was already inside tolerance. Returns -1 for a missing pointer, a negative count, a time step that is not finite and positive, a tolerance that is not finite and non-negative, max_iter below 1, a non-finite or non-positive mass, a non-finite coordinate, an index that is out of range or repeated, a distance that is not finite and positive, a pass that cannot form a finite multiplier, an allocation failure, or a list that is still outside tolerance after max_iter passes.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-rattle-8h-1a0324d9be565bab7cd020c6b9df5b0e1a"><span id="index-114"></span>int cpmdc_rattle_velocities(int n_atoms, const double* mass, const double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, int n_bonds, double tolerance, int max_iter, int* iterations)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-rattle-8h-1a0324d9be565bab7cd020c6b9df5b0e1a"><span id="index-116"></span>int cpmdc_rattle_velocities(int n_atoms, const double* mass, const double* x, double* v, const int32_t* atom_i, const int32_t* atom_j, int n_bonds, double tolerance, int max_iter, int* iterations)</pre>
 <p>Remove the relative velocity along each constrained separation.</p>
 <p>x is the constrained geometry and is not modified. v is updated in place. The arguments that also belong to cpmdc_rattle_positions have the same meaning. tolerance is the largest allowed absolute value of the separation dotted with the relative velocity. There is no time step: the projection does not depend on one.</p>
 <p>n_bonds of 0 returns 0 and writes nothing. On success a non-NULL iterations receives the number of passes, or 0 when every bond was already inside tolerance. Returns -1 for a missing pointer, a negative count, a tolerance that is not finite and non-negative, max_iter below 1, a non-finite or non-positive mass, a non-finite coordinate or velocity, an index that is out of range or repeated, a separation of zero length that still needs a correction, a non-finite multiplier, an allocation failure, or a list that is still outside tolerance after max_iter passes.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-rdf-8h-1ae3c1cfc0ea361e6016461821d5285914"><span id="index-115"></span>int cpmdc_rdf(int n_pos, const double* positions, int n_center, const int* center, int n_other, const int* other, const double* cell, double volume, double cutoff, int n_bins, double* radius, double* gr, double* coordination, double* counts)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-rdf-8h-1ae3c1cfc0ea361e6016461821d5285914"><span id="index-117"></span>int cpmdc_rdf(int n_pos, const double* positions, int n_center, const int* center, int n_other, const int* other, const double* cell, double volume, double cutoff, int n_bins, double* radius, double* gr, double* coordination, double* counts)</pre>
 <p>Histogram of pair distances, g(r), and the running coordination number.</p>
 <p>n_pos is the number of positions. positions has 3 * n_pos entries in xyz order. center has n_center indices into positions. other is NULL or has n_other indices. A NULL other list means the other set is the center set, and n_other is not read. cell is NULL or nine row-major entries, each row one cell edge. A NULL cell is an open boundary and reads volume. A cell does not read volume. cutoff and n_bins set uniform bins from 0 to cutoff. radius, gr, and coordination each receive n_bins entries. counts is NULL or receives the ordered pair count of each bin. Returns 0 and writes those arrays. Returns -1 when an argument is unusable, a buffer overlaps, the cell is singular, the cutoff does not fit in the cell, or a result is not finite. A failure writes nothing.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a1e19d95497523fab56a8a925479e35c3"><span id="index-116"></span><a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* cpmdc_restart_read_mem(const void* bytes, size_t nbytes, char* err, size_t err_cap)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a1e19d95497523fab56a8a925479e35c3"><span id="index-118"></span><a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* cpmdc_restart_read_mem(const void* bytes, size_t nbytes, char* err, size_t err_cap)</pre>
 <p>Read a RESTART image from a memory buffer.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -986,7 +996,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>The image, or NULL on failure with the reason in <code class="docutils literal notranslate"><span class="pre">err</span></code>.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ae60da20180f864c01b0333094886aff5"><span id="index-117"></span><a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* cpmdc_restart_read_path(const char* path, char* err, size_t err_cap)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ae60da20180f864c01b0333094886aff5"><span id="index-119"></span><a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* cpmdc_restart_read_path(const char* path, char* err, size_t err_cap)</pre>
 <p>Read a RESTART image from a filesystem path.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1010,7 +1020,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>The image, or NULL on failure with the reason in <code class="docutils literal notranslate"><span class="pre">err</span></code>.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1adaff751bb4bc4ef2d948d3e8bcc71466"><span id="index-118"></span>void cpmdc_restart_free(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1adaff751bb4bc4ef2d948d3e8bcc71466"><span id="index-120"></span>void cpmdc_restart_free(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
 <p>Release an image returned by the readers.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1026,7 +1036,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </tbody>
 </table>
 </div>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a0fde4ce066019771c69cbecd211c7d4a"><span id="index-119"></span>int cpmdc_restart_is_stream(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a0fde4ce066019771c69cbecd211c7d4a"><span id="index-121"></span>int cpmdc_restart_is_stream(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
 <p>Report whether the image uses the continuing-record stream layout.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1044,7 +1054,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>1 when <code class="docutils literal notranslate"><span class="pre">file</span></code> uses that layout, 0 otherwise or for a NULL image.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a2507f141729f1cbb9429ef4c8ebfdeb8"><span id="index-120"></span>const char* cpmdc_restart_header(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a2507f141729f1cbb9429ef4c8ebfdeb8"><span id="index-122"></span>const char* cpmdc_restart_header(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
 <p>Section 1 header text.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1062,7 +1072,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>The header, owned by the image, or NULL when the image has none or is NULL.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1aef72d987d58b0674258e02050f5f1c38"><span id="index-121"></span>int cpmdc_restart_section(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int section, int* count)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1aef72d987d58b0674258e02050f5f1c38"><span id="index-123"></span>int cpmdc_restart_section(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int section, int* count)</pre>
 <p>Report one section’s record count.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1086,7 +1096,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 when the section is present, -1 otherwise.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a2548b8f3f147b42a91961ead8a78e8ed"><span id="index-122"></span>int cpmdc_restart_cell(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int* ibrav, int* indpg, double celldm[6])</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a2548b8f3f147b42a91961ead8a78e8ed"><span id="index-124"></span>int cpmdc_restart_cell(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int* ibrav, int* indpg, double celldm[6])</pre>
 <p>Read the cell description.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1113,7 +1123,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 when the cell section is present, -1 otherwise.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a915685390abf1e5c9ba274deec9b970f"><span id="index-123"></span>int cpmdc_restart_species(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int* nsp, const int** na_per_species)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a915685390abf1e5c9ba274deec9b970f"><span id="index-125"></span>int cpmdc_restart_species(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int* nsp, const int** na_per_species)</pre>
 <p>Read the species counts.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1137,7 +1147,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 when the species section is present, -1 otherwise.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1aec55b7e98872c94bf07d5ff85b3c2c62"><span id="index-124"></span>int cpmdc_restart_expand_species_symbols(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const char*const* species_symbols, int nspecies, const char** atom_symbols, int n_atoms)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1aec55b7e98872c94bf07d5ff85b3c2c62"><span id="index-126"></span>int cpmdc_restart_expand_species_symbols(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const char*const* species_symbols, int nspecies, const char** atom_symbols, int n_atoms)</pre>
 <p>Expand one symbol per species into CPMD coordinate order.</p>
 <p><code class="docutils literal notranslate"><span class="pre">atom_symbols[i]</span></code> aliases <code class="docutils literal notranslate"><span class="pre">species_symbols[s]</span></code> for the species that owns coordinate <code class="docutils literal notranslate"><span class="pre">i</span></code>. The caller keeps <code class="docutils literal notranslate"><span class="pre">species_symbols</span></code> alive.</p>
 <p class="rubric">Parameters:</p>
@@ -1168,7 +1178,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument, a negative <code class="docutils literal notranslate"><span class="pre">n_atoms</span></code>, an image without a species section, a species count other than <code class="docutils literal notranslate"><span class="pre">nspecies</span></code>, an empty symbol, or an atom count other than <code class="docutils literal notranslate"><span class="pre">n_atoms</span></code>.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ac08e5dd06e4b2e39b2af9cda0eda07e5"><span id="index-125"></span>int cpmdc_restart_ncoords(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ac08e5dd06e4b2e39b2af9cda0eda07e5"><span id="index-127"></span>int cpmdc_restart_ncoords(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file)</pre>
 <p>Number of coordinate triples in section 4.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1186,7 +1196,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>The triple count, or 0 when that section is empty or the image is NULL.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1aba70cc61ff28b98e3fea67a14d565bc5"><span id="index-126"></span>int cpmdc_restart_coordinates(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* xyz, int n3)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1aba70cc61ff28b98e3fea67a14d565bc5"><span id="index-128"></span>int cpmdc_restart_coordinates(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* xyz, int n3)</pre>
 <p>Copy coordinates in Bohr.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1210,7 +1220,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument, another <code class="docutils literal notranslate"><span class="pre">n3</span></code>, or a malformed record.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a8a7d82b917f89f1cdedf47e7efd4c8a9"><span id="index-127"></span>int cpmdc_restart_velocities(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* xyz, int n3)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a8a7d82b917f89f1cdedf47e7efd4c8a9"><span id="index-129"></span>int cpmdc_restart_velocities(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* xyz, int n3)</pre>
 <p>Copy velocities in Bohr per atomic unit of time.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1234,7 +1244,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument, another <code class="docutils literal notranslate"><span class="pre">n3</span></code>, or a malformed record.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ab921128025d8f18e234eed7b0f91f48a"><span id="index-128"></span>int cpmdc_restart_initial_coordinates(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* xyz, int n3)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ab921128025d8f18e234eed7b0f91f48a"><span id="index-130"></span>int cpmdc_restart_initial_coordinates(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* xyz, int n3)</pre>
 <p>Copy the initial geometry in Bohr.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1258,7 +1268,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument, another <code class="docutils literal notranslate"><span class="pre">n3</span></code>, or a malformed record.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1af5f1492bdee75dac5d7d6997d2f92e42"><span id="index-129"></span>int cpmdc_restart_set_coordinates(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const double* xyz, int n3)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1af5f1492bdee75dac5d7d6997d2f92e42"><span id="index-131"></span>int cpmdc_restart_set_coordinates(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const double* xyz, int n3)</pre>
 <p>Replace coordinates, leaving every other record unchanged.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1282,7 +1292,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument, another <code class="docutils literal notranslate"><span class="pre">n3</span></code>, or a record that is not 24 bytes. Any of those leaves the image unchanged.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ad69003e9852d80dd05642e566489d37c"><span id="index-130"></span>int cpmdc_restart_set_velocities(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const double* xyz, int n3)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1ad69003e9852d80dd05642e566489d37c"><span id="index-132"></span>int cpmdc_restart_set_velocities(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const double* xyz, int n3)</pre>
 <p>Replace velocities, leaving every other record unchanged.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1306,7 +1316,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument, another <code class="docutils literal notranslate"><span class="pre">n3</span></code>, or a record that is not 24 bytes. Any of those leaves the image unchanged.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a5cdf11707dabc145181198bb18ac8b13"><span id="index-131"></span>int cpmdc_restart_set_cell(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const double celldm[6])</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a5cdf11707dabc145181198bb18ac8b13"><span id="index-133"></span>int cpmdc_restart_set_cell(<a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const double celldm[6])</pre>
 <p>Replace the cell lattice parameters.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1327,7 +1337,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success; -1 on a NULL argument or an image without a cell section.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a64eff0952ab59152f5e52b59d8c86088"><span id="index-132"></span>int cpmdc_restart_cutoff(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* ecut, double* cdual, int* dual_flag, int* nel, int* nr1s, int* nr2s, int* nr3s)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a64eff0952ab59152f5e52b59d8c86088"><span id="index-134"></span>int cpmdc_restart_cutoff(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, double* ecut, double* cdual, int* dual_flag, int* nel, int* nr1s, int* nr2s, int* nr3s)</pre>
 <p>Read the cutoff section.</p>
 <p><code class="docutils literal notranslate"><span class="pre">dual_flag</span></code> is the logical <code class="docutils literal notranslate"><span class="pre">dual</span></code> stored in section 7 (0 or 1), not the real dual factor. That factor is <code class="docutils literal notranslate"><span class="pre">cdual</span></code>.</p>
 <p class="rubric">Parameters:</p>
@@ -1367,7 +1377,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 when the section is present, -1 otherwise.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1adfcfe5d1c2bb52f7f056ae00a95cbf7e"><span id="index-133"></span>int cpmdc_restart_states(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int* n, int* nkpts, int* ngw, int* ngwl, int* nhg, int* nhgl)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1adfcfe5d1c2bb52f7f056ae00a95cbf7e"><span id="index-135"></span>int cpmdc_restart_states(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, int* n, int* nkpts, int* ngw, int* ngwl, int* nhg, int* nhgl)</pre>
 <p>Read the electronic-state counts.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1403,7 +1413,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 when the section is present, -1 otherwise.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a0d578abfe4158601d1e45725de86b9b0"><span id="index-134"></span>int cpmdc_restart_write_mem(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, void** bytes, size_t* nbytes, char* err, size_t err_cap)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1a0d578abfe4158601d1e45725de86b9b0"><span id="index-136"></span>int cpmdc_restart_write_mem(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, void** bytes, size_t* nbytes, char* err, size_t err_cap)</pre>
 <p>Write the image to a newly allocated buffer.</p>
 <p class="rubric">Parameters:</p>
 <div class="table-wrapper colwidths-given docutils container">
@@ -1433,7 +1443,7 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success, -1 with the reason in <code class="docutils literal notranslate"><span class="pre">err</span></code>.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1af8cf5a3c9d2d2c2c79eee22b8dc51ff9"><span id="index-135"></span>int cpmdc_restart_write_path(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const char* path, char* err, size_t err_cap)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1af8cf5a3c9d2d2c2c79eee22b8dc51ff9"><span id="index-137"></span>int cpmdc_restart_write_path(const <a class="reference internal" href="#doxid-cpmdc-restart-8h-1a34e3203b277ea436b77359e30d4339df"><span class="std std-ref">CPMDCRestart</span></a>* file, const char* path, char* err, size_t err_cap)</pre>
 <p>Write the image to a filesystem path.</p>
 <p>The bytes land in a temporary file in the same directory, which is flushed and synced to disk before it replaces <code class="docutils literal notranslate"><span class="pre">path</span></code> by rename (<code class="docutils literal notranslate"><span class="pre">MoveFileEx</span></code> with <code class="docutils literal notranslate"><span class="pre">MOVEFILE_REPLACE_EXISTING</span></code> on Windows). A reader sees the previous file or the finished one. On POSIX the directory is synced after the rename, so the new name survives a crash.</p>
 <p>On POSIX, when <code class="docutils literal notranslate"><span class="pre">path</span></code> is a symbolic link the link stays and the file it names is replaced, in that file’s directory: the temporary file and the directory sync are there too. A link whose target is absent gets the new file at that target. A replaced file keeps its permission bits, and a new file is created with mode 0666 under the umask.</p>
@@ -1463,12 +1473,12 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </div>
 <p class="rubric">Returns:</p>
 <p>0 on success, -1 with the reason in <code class="docutils literal notranslate"><span class="pre">err</span></code>.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-steep-8h-1a90886a9e4bc42ae4eb0b5deab7614d7f"><span id="index-136"></span>int cpmdc_steep_displace(int n, const double* x, const double* force, double max_step, double* x_trial)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-steep-8h-1a90886a9e4bc42ae4eb0b5deab7614d7f"><span id="index-138"></span>int cpmdc_steep_displace(int n, const double* x, const double* force, double max_step, double* x_trial)</pre>
 <p>One steepest-descent trial displacement.</p>
 <p>n is the atom count. x and force have 3n entries in xyz order. max_step is a positive length in the same unit as x. force is the Cartesian force, energy over length, and it points toward decreasing energy. x_trial receives 3n entries.</p>
 <p>The atomic force is the Euclidean norm of that atom’s three components. The largest of those norms is fmax. Each trial coordinate is the current coordinate plus max_step times the force component divided by fmax. The atom whose norm equals fmax moves a distance max_step. Every other atom moves by a smaller or equal amount, in the direction of its own force. x is not written.</p>
 <p>x, force, and x_trial must not overlap. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, the buffers overlap, a value is not finite, max_step is not positive, fmax is zero, the scale is not finite, or a trial coordinate is not finite. A failure writes nothing.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-steep-8h-1a5af2f7959b65de8fe2c4d553e11b5ed5"><span id="index-137"></span>int cpmdc_steep_resize(double* max_step, double energy, double energy_trial, double grow, double shrink, int* accepted)</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-steep-8h-1a5af2f7959b65de8fe2c4d553e11b5ed5"><span id="index-139"></span>int cpmdc_steep_resize(double* max_step, double energy, double energy_trial, double grow, double shrink, int* accepted)</pre>
 <p>Accept or reject one steepest-descent trial by resizing max_step.</p>
 <p>energy is the potential at the accepted positions. energy_trial is the potential at the trial positions. grow and shrink are positive dimensionless factors. accepted receives 1 or 0.</p>
 <p>When energy_trial is strictly below energy, max_step is multiplied by grow and accepted becomes 1. Otherwise max_step is multiplied by shrink and accepted becomes 0. This call does not move positions.</p>
@@ -1476,32 +1486,32 @@ int <a class="reference internal" href="#doxid-cpmdc-steep-8h-1a5af2f7959b65de8f
 </section>
 <section id="macros">
 <h3>Macros<a class="headerlink" href="#macros" title="Link to this heading">¶</a></h3>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-8h-1a3e1546a10c3fe2b968f3bfaffd048056"><span id="index-138"></span>#define CPMDC_ABI_VERSION</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-8h-1a3e1546a10c3fe2b968f3bfaffd048056"><span id="index-140"></span>#define CPMDC_ABI_VERSION</pre>
 <p>Numeric ABI generation of this header.</p>
 <p>Matches the shared-library soversion and <a class="reference internal" href="#doxid-cpmdc-8h-1aee86a30f2a724b354f33828938bf859c"><span class="std std-ref">cpmdc_abi_version()</span></a>; bumps only on an incompatible ABI change.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-gle-8h-1ae231a4b78c82c9ae7accc3eb1b8d35f1"><span id="index-139"></span>#define CPMDC_GLE_MAX</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-gle-8h-1ae231a4b78c82c9ae7accc3eb1b8d35f1"><span id="index-141"></span>#define CPMDC_GLE_MAX</pre>
 <p>Largest extended dimension, counting the physical momentum.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1ab9a65264d36a4e01979135f1141ead89"><span id="index-140"></span>#define CPMDC_PWSCALE_DIST_ATOMS</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1ab9a65264d36a4e01979135f1141ead89"><span id="index-142"></span>#define CPMDC_PWSCALE_DIST_ATOMS</pre>
 <p>Split the atom loop across workers.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a13fa481866d4a87b2d01c4782b84edea"><span id="index-141"></span>#define CPMDC_PWSCALE_DIST_PW</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a13fa481866d4a87b2d01c4782b84edea"><span id="index-143"></span>#define CPMDC_PWSCALE_DIST_PW</pre>
 <p>Split the plane-wave loop across workers.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1ac82f2f7b0f274823edcf64321259fba5"><span id="index-142"></span>#define CPMDC_PWSCALE_ERR_ARG</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1ac82f2f7b0f274823edcf64321259fba5"><span id="index-144"></span>#define CPMDC_PWSCALE_ERR_ARG</pre>
 <p>Argument or collective failure.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a9d6ec4477e408979ca4738158e65718c"><span id="index-143"></span>#define CPMDC_PWSCALE_ERR_CUDA</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a9d6ec4477e408979ca4738158e65718c"><span id="index-145"></span>#define CPMDC_PWSCALE_ERR_CUDA</pre>
 <p>A CUDA call failed.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a7653fa9f7c9c2722293fc358c4d72938"><span id="index-144"></span>#define CPMDC_PWSCALE_ERR_NOCUDA</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a7653fa9f7c9c2722293fc358c4d72938"><span id="index-146"></span>#define CPMDC_PWSCALE_ERR_NOCUDA</pre>
 <p>This build has no CUDA.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aa85759102bb88dc283a6beebbcab3c8d"><span id="index-145"></span>#define CPMDC_PWSCALE_ERR_NOFFTW</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aa85759102bb88dc283a6beebbcab3c8d"><span id="index-147"></span>#define CPMDC_PWSCALE_ERR_NOFFTW</pre>
 <p>Returned by the FFT timing driver <code class="docutils literal notranslate"><span class="pre">bench/pwscale_fft.c</span></code> when built without FFTW, when <code class="docutils literal notranslate"><span class="pre">fftw_init_threads()</span></code> fails, or when FFTW plan creation fails.</p>
 <p>No function declared here returns it.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aea31514313ceea46f63f47620ac1dba7"><span id="index-146"></span>#define CPMDC_PWSCALE_ERR_NOMPI</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1aea31514313ceea46f63f47620ac1dba7"><span id="index-148"></span>#define CPMDC_PWSCALE_ERR_NOMPI</pre>
 <p>This build has no MPI.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1af350559789b2f6fb9758366a716653de"><span id="index-147"></span>#define CPMDC_PWSCALE_OK</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1af350559789b2f6fb9758366a716653de"><span id="index-149"></span>#define CPMDC_PWSCALE_OK</pre>
 <p>Status and distribution codes for the scaffold.</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a017b29af432a392bcd7cf74b4aa3bed6"><span id="index-148"></span>#define CPMDC_PWSCALE_RTOL</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-pwscale-8h-1a017b29af432a392bcd7cf74b4aa3bed6"><span id="index-150"></span>#define CPMDC_PWSCALE_RTOL</pre>
 <p>Relative tolerance for energy and force agreement.</p>
 <p>A gap is accepted when it is at most this times max(1, fabs(got), fabs(reference)).</p>
-<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1af60c430255991bb5fe2489d84b051597"><span id="index-149"></span>#define CPMDC_RESTART_ANGSTROM_PER_BOHR</pre>
+<pre class="highlight doxyrest-title-code-block literal-block" id="doxid-cpmdc-restart-8h-1af60c430255991bb5fe2489d84b051597"><span id="index-151"></span>#define CPMDC_RESTART_ANGSTROM_PER_BOHR</pre>
 <p>Angstroms per Bohr.</p>
 <p>Multiply a Bohr coordinate by this macro.</p>
 </section>

@@ -20,6 +20,8 @@ is not part of this ABI; its contract is in the :doc:`generalized Langevin propa
 of this ABI; its contract is in the :doc:`Langevin step reference <langevin>`.
 ``include/cpmdc_baoab.h`` declares the opt-in BAOAB step, which is not part of
 this ABI; its contract is in the :doc:`BAOAB step reference <baoab>`.
+``include/cpmdc_neb.h`` declares the opt-in band force, which is not part of this
+ABI; its contract is in the :doc:`band force reference <neb>`.
 ``include/cpmdc_fire.h`` declares the opt-in FIRE relaxation, which is not part of
 this ABI; its contract is in the :doc:`FIRE reference <fire>`.
 ``include/cpmdc_lbfgs.h`` declares the opt-in L-BFGS step, which is not part of

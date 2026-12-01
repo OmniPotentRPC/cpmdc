@@ -147,6 +147,10 @@ The :doc:`C ABI page <../reference/c-abi>` names the BAOAB header
 ``include/cpmdc_baoab.h``.
 That page points at :doc:`the BAOAB reference <../reference/baoab>`.
 The function tables are not on that page.
+The :doc:`C ABI page <../reference/c-abi>` names the band force header
+``include/cpmdc_neb.h``.
+That page points at :doc:`the band force reference <../reference/neb>`.
+The function tables are not on that page.
 The :doc:`C ABI page <../reference/c-abi>` names the FIRE header
 ``include/cpmdc_fire.h``.
 That page points at :doc:`the FIRE reference <../reference/fire>`.
@@ -426,6 +430,8 @@ Source Layout
     | ``include/cpmdc_langevin.h``, ``src/cpmdc_langevin.c`` | ``libcpmdc_langevin``, the opt-in Langevin step                    |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_baoab.h``, ``src/cpmdc_baoab.c``       | ``libcpmdc_baoab``, the opt-in BAOAB step                          |
+    +--------------------------------------------------------+--------------------------------------------------------------------+
+    | ``include/cpmdc_neb.h``, ``src/cpmdc_neb.c``           | ``libcpmdc_neb``, the opt-in band force                            |
     +--------------------------------------------------------+--------------------------------------------------------------------+
     | ``include/cpmdc_fire.h``, ``src/cpmdc_fire.c``         | ``libcpmdc_fire``, the opt-in FIRE relaxation                      |
     +--------------------------------------------------------+--------------------------------------------------------------------+

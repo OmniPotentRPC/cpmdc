@@ -175,6 +175,8 @@ N
 NEB
     Nudged elastic band, a method that relaxes a chain of images between
     two minima to find the minimum energy path.
+    ``libcpmdc_neb`` projects one interior image when a host calls it.
+    A session does not call it.
 
 O
 -

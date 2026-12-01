@@ -140,6 +140,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/baoab.html">Thermostat ions with BAOAB</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/d3.html">Add a two-body DFT-D3 correction</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="howto/neb.html">Project a nudged elastic band force</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="howto/bfgs.html">Relax ions with BFGS</a></li>
@@ -159,6 +160,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/baoab.html">BAOAB step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/d3.html">Two-body DFT-D3 reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reference/neb.html">Nudged elastic band force reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="reference/bfgs.html">BFGS relaxation</a></li>
@@ -521,39 +523,43 @@ composition requires a new session.</p>
 <td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_steep</span></code>; a session evaluation does not call it</p></td>
 <td><p><a class="reference internal" href="howto/steep.html"><span class="doc">Relax ions with steepest descent</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
+<tr class="row-odd"><td><p>Project one image of a nudged elastic band</p></td>
+<td><p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_neb</span></code>; a session evaluation does not call it</p></td>
+<td><p><a class="reference internal" href="howto/neb.html"><span class="doc">Project a nudged elastic band force</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>Inspect the rendered CPMD <code class="docutils literal notranslate"><span class="pre">INPUT</span></code> deck</p></td>
 <td><p>Capture the generated deck with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> and compare sections</p></td>
 <td><p><a class="reference internal" href="howto/debug-deck.html"><span class="doc">Inspect the rendered CPMD deck</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Verify forces and stress numerically</p></td>
+<tr class="row-odd"><td><p>Verify forces and stress numerically</p></td>
 <td><p>Compare analytic forces and stress against central finite differences</p></td>
 <td><p><a class="reference internal" href="howto/check-forces.html"><span class="doc">Check forces and stress by finite differences</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Benchmark MPI rank scaling for a grid</p></td>
+<tr class="row-even"><td><p>Benchmark MPI rank scaling for a grid</p></td>
 <td><p>Measure structure-factor rank scaling with the opt-in <code class="docutils literal notranslate"><span class="pre">pwscale</span></code> scaffold</p></td>
 <td><p><a class="reference internal" href="howto/pwscale-ranks.html"><span class="doc">Choose an MPI rank count</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Find out why a call failed or an energy is off</p></td>
+<tr class="row-odd"><td><p>Find out why a call failed or an energy is off</p></td>
 <td><p>Match common error strings and failure modes to their fixes</p></td>
 <td><p><a class="reference internal" href="howto/troubleshooting.html"><span class="doc">Troubleshooting</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Understand what happens inside a call</p></td>
+<tr class="row-even"><td><p>Understand what happens inside a call</p></td>
 <td><p>Layers, the in-process route, orbitals between calls</p></td>
 <td><p><a class="reference internal" href="explanation/architecture.html"><span class="doc">Architecture</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>See which instruction sets cpmdc compiles for</p></td>
+<tr class="row-odd"><td><p>See which instruction sets cpmdc compiles for</p></td>
 <td><p>The force path has no hot kernel and nothing reads <code class="docutils literal notranslate"><span class="pre">CPMDC_SIMD</span></code></p></td>
 <td><p><a class="reference internal" href="explanation/simd-paths.html"><span class="doc">SIMD paths and dispatch</span></a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Edit these docs</p></td>
+<tr class="row-even"><td><p>Edit these docs</p></td>
 <td><p>Regenerate generated docs from <code class="docutils literal notranslate"><span class="pre">docs/orgmode</span></code> before building Sphinx</p></td>
 <td><p><a class="reference internal" href="contributing/index.html"><span class="doc">Contributing</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p>Ask a question or report a bug</p></td>
+<tr class="row-odd"><td><p>Ask a question or report a bug</p></td>
 <td><p>Open an issue with the version, the build options, and the failing deck</p></td>
 <td><p><a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/issues">GitHub issue tracker</a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Cite cpmdc in a paper</p></td>
+<tr class="row-even"><td><p>Cite cpmdc in a paper</p></td>
 <td><p>Use the record in <code class="docutils literal notranslate"><span class="pre">CITATION.cff</span></code>, and cite OpenCPMD for its energies</p></td>
 <td><p><a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/blob/main/CITATION.cff">CITATION.cff</a></p></td>
 </tr>
@@ -602,6 +608,9 @@ step.
 A session does not call it.
 <a class="reference internal" href="reference/d3.html"><span class="doc">The DFT-D3 reference</span></a> is the opt-in two-body
 dispersion correction.
+A session does not call it.
+<a class="reference internal" href="reference/neb.html"><span class="doc">The band force reference</span></a> is the opt-in climbing
+image projection.
 A session does not call it.
 <a class="reference internal" href="reference/fire.html"><span class="doc">The FIRE reference</span></a> is the opt-in ionic relaxation.
 A session does not call it.
@@ -655,6 +664,7 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/baoab.html">Thermostat ions with BAOAB</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/d3.html">Add a two-body DFT-D3 correction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howto/neb.html">Project a nudged elastic band force</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1"><a class="reference internal" href="howto/bfgs.html">Relax ions with BFGS</a></li>
@@ -676,6 +686,7 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 <li class="toctree-l1"><a class="reference internal" href="reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/baoab.html">BAOAB step reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/d3.html">Two-body DFT-D3 reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/neb.html">Nudged elastic band force reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1"><a class="reference internal" href="reference/bfgs.html">BFGS relaxation</a></li>

@@ -140,6 +140,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/langevin.html">Thermostat ions with Langevin</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/baoab.html">Thermostat ions with BAOAB</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/d3.html">Add a two-body DFT-D3 correction</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/neb.html">Project a nudged elastic band force</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/fire.html">Relax ions with FIRE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/bfgs.html">Relax ions with BFGS</a></li>
@@ -159,6 +160,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/langevin.html">Langevin step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/baoab.html">BAOAB step reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/d3.html">Two-body DFT-D3 reference</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../reference/neb.html">Nudged elastic band force reference</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/fire.html">FIRE relaxation</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/lbfgs.html">L-BFGS ionic step</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../reference/bfgs.html">BFGS relaxation</a></li>
@@ -531,6 +533,10 @@ The <a class="reference internal" href="../reference/c-abi.html"><span class="do
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_baoab.h</span></code>.
 That page points at <a class="reference internal" href="../reference/baoab.html"><span class="doc">the BAOAB reference</span></a>.
 The function tables are not on that page.
+The <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI page</span></a> names the band force header
+<code class="docutils literal notranslate"><span class="pre">include/cpmdc_neb.h</span></code>.
+That page points at <a class="reference internal" href="../reference/neb.html"><span class="doc">the band force reference</span></a>.
+The function tables are not on that page.
 The <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI page</span></a> names the FIRE header
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>.
 That page points at <a class="reference internal" href="../reference/fire.html"><span class="doc">the FIRE reference</span></a>.
@@ -825,34 +831,37 @@ the schema field renders the accepted deck form, such as
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_baoab.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_baoab.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_baoab</span></code>, the opt-in BAOAB step</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_fire.c</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_neb.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_neb.c</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_neb</span></code>, the opt-in band force</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_fire.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_fire</span></code>, the opt-in FIRE relaxation</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_lbfgs.c</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_lbfgs.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs</span></code>, the opt-in L-BFGS ionic step</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_bfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_bfgs.c</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_bfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_bfgs.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_bfgs</span></code>, the opt-in BFGS relaxation</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_cg.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_cg.c</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_cg.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_cg.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_cg</span></code>, the opt-in conjugate gradient step</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_steep.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_steep.c</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_steep.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_steep.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_steep</span></code>, the opt-in steepest-descent step</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_rdf.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_rdf.c</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_rdf.h</span></code>, <code class="docutils literal notranslate"><span class="pre">src/cpmdc_rdf.c</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_rdf</span></code>, the opt-in pair histogram</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_params.c</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_params.c</span></code></p></td>
 <td><p>Cap’n Proto decode, effective config, CPMD deck rendering</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc.c</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc.c</span></code></p></td>
 <td><p>session lifecycle, topology guard, unit conversion, result writing</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmd_embed_c_api.F90</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/cpmd_embed_c_api.F90</span></code></p></td>
 <td><p>Fortran <code class="docutils literal notranslate"><span class="pre">iso_c_binding</span></code> bridge and OpenCPMD archive path</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tests/</span></code></p></td>
 <td><p>encoded fixtures and C/cmocka contract tests</p></td>
 </tr>
 </tbody>
