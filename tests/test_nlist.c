@@ -219,6 +219,14 @@ static int basic_rows_and_guards(void) {
         fail("periodic row");
         return -1;
     }
+    const double open_x[6] = {0.0, 0.0, 0.0, 0.5, 0.0, 0.0};
+    if (cpmdc_nlist_pairs(2, open_x, NULL, 1.0, 1, index_i, index_j, shift, dist2, 2, &npairs) !=
+            0 ||
+        npairs != 1 || index_i[0] != 0 || index_j[0] != 1 || shift[0] != 0 || shift[1] != 0 ||
+        shift[2] != 0 || fabs(dist2[0] - 0.25) > 1e-15) {
+        fail("open row");
+        return -1;
+    }
     memset(index_i, 0x5a, sizeof(index_i));
     memset(index_j, 0x5a, sizeof(index_j));
     memset(shift, 0x5a, sizeof(shift));
@@ -233,7 +241,7 @@ static int basic_rows_and_guards(void) {
     bad |= cpmdc_nlist_pairs(2, NULL, cell, 1.0, 1, index_i, index_j, shift, dist2, 4, &npairs) !=
            -1;
     bad |= cpmdc_nlist_pairs(2, x, cell, 0.0, 1, index_i, index_j, shift, dist2, 4, &npairs) != -1;
-    bad |= cpmdc_nlist_pairs(2, x, NULL, 1.0, 1, index_i, index_j, shift, dist2, 4, &npairs) != -1;
+    bad |= cpmdc_nlist_pairs(2, x, NULL, 1.0, 0, index_i, index_j, shift, dist2, 4, &npairs) != -1;
     bad |= cpmdc_nlist_pairs(2, x, cell, 1.0, 1, index_i, NULL, shift, dist2, 4, &npairs) != -1;
     bad |= cpmdc_nlist_pairs(2, x, cell, 1.0, 1, index_i, index_j, shift, dist2, 0, &npairs) != -1;
     int overlap[4] = {3, 4, 5, 6};
@@ -250,10 +258,93 @@ static int basic_rows_and_guards(void) {
     return 0;
 }
 
+static int open_more(void) {
+    enum { n = 21, slots = 32 };
+    double x[n * 3];
+    pair_row lib[slots];
+    int index_i[slots], index_j[slots], shift[slots * 3], npairs = -1, query_n = -1;
+    double dist2[slots];
+    const double cutoff = 1.5;
+    const double cut2 = cutoff * cutoff;
+    for (int i = 0; i < n - 1; ++i) {
+        x[3 * i] = (double)i;
+        x[3 * i + 1] = x[3 * i + 2] = 0.0;
+    }
+    x[3 * (n - 1)] = x[3 * (n - 1) + 2] = 0.0;
+    x[3 * (n - 1) + 1] = cutoff;
+    if (cpmdc_nlist_pairs(n, x, NULL, cutoff, 1, NULL, NULL, NULL, NULL, -3, &query_n) != 0 ||
+        cpmdc_nlist_pairs(n, x, NULL, cutoff, 1, index_i, index_j, shift, dist2, slots, &npairs) !=
+            0 ||
+        query_n != npairs || npairs < 1) {
+        fail("open query");
+        return -1;
+    }
+    for (int row = 0; row < npairs; ++row) {
+        lib[row] = (pair_row){index_i[row], index_j[row],
+                              {shift[3 * row], shift[3 * row + 1], shift[3 * row + 2]},
+                              dist2[row]};
+    }
+    qsort(lib, (size_t)npairs, sizeof(pair_row), pair_row_cmp);
+    int cursor = 0;
+    int bad = 0;
+    for (int i = 0; i < n; ++i) {
+        for (int j = i + 1; j < n; ++j) {
+            double dx = x[3 * j] - x[3 * i];
+            double dy = x[3 * j + 1] - x[3 * i + 1];
+            double dz = x[3 * j + 2] - x[3 * i + 2];
+            double r2 = dx * dx + dy * dy + dz * dz;
+            if (!(r2 < cut2)) {
+                continue;
+            }
+            bad |= cursor >= npairs || lib[cursor].i != i || lib[cursor].j != j ||
+                   lib[cursor].shift[0] || lib[cursor].shift[1] || lib[cursor].shift[2] ||
+                   fabs(lib[cursor].dist2 - r2) > 1e-9;
+            cursor += 1;
+        }
+    }
+    if (bad || cursor != npairs) {
+        fail("open rows");
+        return -1;
+    }
+    memset(index_i, 0x5a, sizeof(index_i));
+    memset(index_j, 0x5a, sizeof(index_j));
+    memset(shift, 0x5a, sizeof(shift));
+    memset(dist2, 0x5a, sizeof(dist2));
+    unsigned char before[sizeof(index_i) + sizeof(index_j) + sizeof(shift) + sizeof(dist2)];
+    unsigned char after[sizeof(before)];
+    pack_out(before, index_i, index_j, shift, dist2, sizeof(index_i), sizeof(index_j),
+             sizeof(shift), sizeof(dist2));
+    const double far[6] = {0.0, 0.0, 0.0, 5.0, 0.0, 0.0};
+    int z_n = 4;
+    int overlap[slots];
+    int overlap_n = 9;
+    overlap[0] = 3;
+    if (cpmdc_nlist_pairs(2, far, NULL, 1.0, 1, index_i, index_j, shift, dist2, 2, &z_n) != 0 ||
+        z_n != 0) {
+        fail("open zero");
+        return -1;
+    }
+    npairs = 7;
+    bad = cpmdc_nlist_pairs(n, x, NULL, cutoff, 1, index_i, index_j, shift, dist2, 0, &npairs) !=
+          -1;
+    bad |= cpmdc_nlist_pairs(n, x, NULL, cutoff, 1, overlap, overlap, shift, dist2, slots,
+                             &overlap_n) != -1 ||
+           overlap_n != 9 || overlap[0] != 3;
+    pack_out(after, index_i, index_j, shift, dist2, sizeof(index_i), sizeof(index_j),
+             sizeof(shift), sizeof(dist2));
+    if (bad || npairs != 7 || memcmp(before, after, sizeof(before)) != 0) {
+        fail("open guard");
+        return -1;
+    }
+    printf("nlist-open brute=%d\n", cursor);
+    return 0;
+}
+
 int main(void) {
     negative_diagonal_rejected();
     sheared_matches_brute();
     basic_rows_and_guards();
+    open_more();
     if (g_failed) {
         return 1;
     }
