@@ -93,6 +93,7 @@ intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 html_theme = "shibuya"
 html_static_path = ["_static"]
 html_baseurl = "https://cpmdc.rgoswami.me/"
+html_extra_path = ["robots.txt", "../../llms.txt", "../../llms-full.txt"]
 # Sphinx sets language to "en". The default sitemap scheme is
 # {lang}{version}{link}, so every page would be published under /en/.
 sitemap_url_scheme = "{link}"
