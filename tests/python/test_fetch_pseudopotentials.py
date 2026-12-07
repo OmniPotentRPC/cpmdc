@@ -19,6 +19,8 @@ REGTESTS = (
     "H_CVB_BLYP.psp",
     "Si_MT_BLYP.psp",
     "N_MT_BLYP.psp",
+    "C_MT_BLYP.psp",
+    "Ge_MT_BLYP.psp",
 )
 
 
@@ -103,11 +105,44 @@ def _shim_dir(tmp_path: Path) -> Path:
 def _seed(tmp_path: Path) -> tuple[Path, Path]:
     clone = tmp_path / "regtests"
     library = clone / "tests" / "PP_LIBRARY"
-    library.mkdir(parents=True)
+    pseudo = library / "pseudo"
+    pseudo.mkdir(parents=True)
     (clone / ".git").mkdir()
     for name in REGTESTS:
-        (library / name).write_bytes(b"regtest\n")
+        target_dir = pseudo if name in ("Si_MT_BLYP.psp", "Ge_MT_BLYP.psp") else library
+        (target_dir / name).write_bytes(b"regtest\n")
     return tmp_path / "pp", clone
+
+
+def test_regtests_requires_carbon_and_germanium_pseudopotentials(tmp_path: Path) -> None:
+    dest, clone = _seed(tmp_path)
+    env = os.environ.copy()
+    env["PATH"] = f"{_shim_dir(tmp_path)}:{env['PATH']}"
+    done = subprocess.run(
+        ["bash", str(SCRIPT), str(dest), str(clone)],
+        capture_output=True, text=True, check=False, env=env,
+    )
+    assert done.returncode == 0, done.stderr
+    for name in REGTESTS:
+        assert (dest / name).is_file(), f"missing {name}"
+
+    for missing in ("C_MT_BLYP.psp", "Ge_MT_BLYP.psp"):
+        bad_root = tmp_path / f"missing_{missing}"
+        bad_dest, bad_clone = _seed(bad_root)
+        for p in (
+            bad_clone / "tests" / "PP_LIBRARY" / missing,
+            bad_clone / "tests" / "PP_LIBRARY" / "pseudo" / missing,
+        ):
+            if p.exists():
+                p.unlink()
+        bad_env = os.environ.copy()
+        bad_env["PATH"] = f"{_shim_dir(bad_root)}:{bad_env['PATH']}"
+        fail = subprocess.run(
+            ["bash", str(SCRIPT), str(bad_dest), str(bad_clone)],
+            capture_output=True, text=True, check=False, env=bad_env,
+        )
+        assert fail.returncode == 1
+        assert f"{missing} missing" in fail.stderr
 
 
 def _run(tmp_path: Path, flag: str) -> subprocess.CompletedProcess[str]:
