@@ -5642,7 +5642,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
     struct CPMDCpmdSection def;
     memset(&def, 0, sizeof(def));
     def.optimizeWavefunction = 1;
-    def.convergenceOrbitals = 1.0e-5;
+    def.convergenceOrbitals = 1.0e-6;
     if (overrides && overrides->free_energy) {
       def.freeEnergy = 1;
       if (overrides->temperature_electron > 0.0)
