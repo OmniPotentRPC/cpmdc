@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,9 +361,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="feature-inventory">
-<h1>Feature inventory<a class="headerlink" href="#feature-inventory" title="Link to this heading">¶</a></h1>
+<h1>Feature inventory<a class="headerlink" href="#feature-inventory" title="Link to this heading">#</a></h1>
 <section id="two-copies-of-one-list">
-<h2>Two copies of one list<a class="headerlink" href="#two-copies-of-one-list" title="Link to this heading">¶</a></h2>
+<h2>Two copies of one list<a class="headerlink" href="#two-copies-of-one-list" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> keeps its capability list twice.
 <code class="docutils literal notranslate"><span class="pre">src/cpmdc_features.c</span></code> compiles it into the library, where <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_count()</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_table()</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_find()</span></code>
 serve it at run time.
@@ -373,7 +373,7 @@ The Meson suite fails when the two copies, the schema, the headers, or the docs
 drift apart.</p>
 </section>
 <section id="feature-ids">
-<h2>Feature IDs<a class="headerlink" href="#feature-ids" title="Link to this heading">¶</a></h2>
+<h2>Feature IDs<a class="headerlink" href="#feature-ids" title="Link to this heading">#</a></h2>
 <p>The inventory describes the cpmdc engine boundary, not transport protocols.
 i-PI is an optional rgpot frontend over <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code> and other potentials; protocol
 frontends are not <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_*</span></code> rows.
@@ -436,8 +436,8 @@ through a text field of a typed section rather than a field of its own.
 OpenCPMD build expose the row.</p>
 </section>
 <section id="query-it-from-c">
-<h2>Query it from C<a class="headerlink" href="#query-it-from-c" title="Link to this heading">¶</a></h2>
-<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">const</span> <span class="n">CPMDCFeatureEntry</span> <span class="o">*</span><span class="n">e</span> <span class="o">=</span> <span class="n">cpmdc_feature_find</span><span class="p">(</span><span class="s">&quot;params.inputSections.cpmd.odiisVectors&quot;</span><span class="p">);</span>
+<h2>Query it from C<a class="headerlink" href="#query-it-from-c" title="Link to this heading">#</a></h2>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">const</span> <span class="n">CPMDCFeatureEntry</span> <span class="o">*</span><span class="n">e</span> <span class="o">=</span> <span class="n">cpmdc_feature_find</span><span class="p">(</span><span class="s">"params.inputSections.cpmd.odiisVectors"</span><span class="p">);</span>
 </span><span data-line="2"><span class="k">if</span> <span class="p">(</span><span class="n">e</span> <span class="o">!=</span> <span class="nb">NULL</span> <span class="o">&amp;&amp;</span> <span class="n">e</span><span class="o">-&gt;</span><span class="n">embed_applicable</span><span class="p">)</span> <span class="p">{</span>
 </span><span data-line="3">  <span class="cm">/* this library renders ODIIS with a vector count */</span>
 </span><span data-line="4"><span class="p">}</span>
@@ -449,7 +449,7 @@ OpenCPMD build expose the row.</p>
 </div>
 </section>
 <section id="the-inventory-file">
-<h2>The inventory file<a class="headerlink" href="#the-inventory-file" title="Link to this heading">¶</a></h2>
+<h2>The inventory file<a class="headerlink" href="#the-inventory-file" title="Link to this heading">#</a></h2>
 <p>Top-level keys of <code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_features.json</span></code>:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -495,7 +495,7 @@ and <code class="docutils literal notranslate"><span class="pre">surface_map_abi
 <code class="docutils literal notranslate"><span class="pre">scripts/abi_inventory.py</span></code>; see the <a class="reference internal" href="surface-map.html"><span class="doc">surface map</span></a>).</p>
 </section>
 <section id="the-checks">
-<h2>The checks<a class="headerlink" href="#the-checks" title="Link to this heading">¶</a></h2>
+<h2>The checks<a class="headerlink" href="#the-checks" title="Link to this heading">#</a></h2>
 <p>All run in the default Meson suite.
 The <code class="docutils literal notranslate"><span class="pre">inventory</span></code> suite selects the first twelve and <code class="docutils literal notranslate"><span class="pre">inventory-docs</span></code>; the <code class="docutils literal notranslate"><span class="pre">docs</span></code>
 suite selects the last five.</p>
@@ -579,7 +579,7 @@ suite selects the last five.</p>
 Without <code class="docutils literal notranslate"><span class="pre">CPMD_ROOT</span></code> the test prints a warning and skips that part.</p>
 </section>
 <section id="add-a-row">
-<h2>Add a row<a class="headerlink" href="#add-a-row" title="Link to this heading">¶</a></h2>
+<h2>Add a row<a class="headerlink" href="#add-a-row" title="Link to this heading">#</a></h2>
 <p>Adding a typed keyword touches the schema, the renderer, the C table, the
 inventory file, and the option docs in one change; the <a class="reference internal" href="../contributing/index.html"><span class="doc">contributing guide</span></a>
 lists the files and the focused test command.</p>
@@ -687,9 +687,9 @@ lists the files and the focused test command.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -358,7 +358,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="nudged-elastic-band-force-reference">
-<h1>Nudged elastic band force reference<a class="headerlink" href="#nudged-elastic-band-force-reference" title="Link to this heading">¶</a></h1>
+<h1>Nudged elastic band force reference<a class="headerlink" href="#nudged-elastic-band-force-reference" title="Link to this heading">#</a></h1>
 <p>The climbing-image band force is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_neb.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_neb.c</span></code>.
 It is a separate static library, <code class="docutils literal notranslate"><span class="pre">libcpmdc_neb</span></code>, and it is not part of
@@ -374,7 +374,7 @@ The climbing inversion is Henkelman, Uberuaga, and Jónsson, J. Chem. Phys. 113,
 Energy-weighted springs are not applied.
 The host passes the two spring constants it wants.</p>
 <section id="update">
-<h2>Update<a class="headerlink" href="#update" title="Link to this heading">¶</a></h2>
+<h2>Update<a class="headerlink" href="#update" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">n</span></code> is the coordinate count.
 <code class="docutils literal notranslate"><span class="pre">r_prev</span></code>, <code class="docutils literal notranslate"><span class="pre">r</span></code>, and <code class="docutils literal notranslate"><span class="pre">r_next</span></code> are three images in one coordinate order.
 <code class="docutils literal notranslate"><span class="pre">energy_prev</span></code>, <code class="docutils literal notranslate"><span class="pre">energy</span></code>, and <code class="docutils literal notranslate"><span class="pre">energy_next</span></code> are their potential energies.
@@ -430,7 +430,7 @@ The library draws no random numbers, moves no coordinate, and does not change
 the cell.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -457,7 +457,7 @@ The installed header is <code class="docutils literal notranslate"><span class="
 The archive is <code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_neb.a</span></code> and the pkg-config file is <code class="docutils literal notranslate"><span class="pre">cpmdc-neb.pc</span></code>.</p>
 </section>
 <section id="other-codes">
-<h2>Other codes<a class="headerlink" href="#other-codes" title="Link to this heading">¶</a></h2>
+<h2>Other codes<a class="headerlink" href="#other-codes" title="Link to this heading">#</a></h2>
 <p>ASE 3.30.0 <code class="docutils literal notranslate"><span class="pre">NEB</span></code> with method <code class="docutils literal notranslate"><span class="pre">improvedtangent</span></code> uses this tangent and this
 spring, including a separate constant on each gap.
 Its climbing image subtracts twice the parallel part of the true force.
@@ -581,9 +581,9 @@ The session path is unchanged.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

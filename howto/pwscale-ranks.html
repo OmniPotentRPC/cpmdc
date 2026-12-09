@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,9 +361,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="time-the-plane-wave-scaffold-on-ranks">
-<h1>Time the plane-wave scaffold on ranks<a class="headerlink" href="#time-the-plane-wave-scaffold-on-ranks" title="Link to this heading">¶</a></h1>
+<h1>Time the plane-wave scaffold on ranks<a class="headerlink" href="#time-the-plane-wave-scaffold-on-ranks" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Time the rank path of the opt-in plane-wave scaffold, <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_mpi</span></code>,
 without measuring the scheduler instead.
 The scaffold is built by <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">-C</span> <span class="pre">bench</span></code> or by
@@ -373,7 +373,7 @@ The <a class="reference internal" href="../reference/pwscale.html"><span class="
 units, array layout, ownership, and return codes of every call.</p>
 </section>
 <section id="give-every-rank-its-own-core">
-<h2>Give every rank its own core<a class="headerlink" href="#give-every-rank-its-own-core" title="Link to this heading">¶</a></h2>
+<h2>Give every rank its own core<a class="headerlink" href="#give-every-rank-its-own-core" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">bench/run_pwscale.sh</span></code> exports <code class="docutils literal notranslate"><span class="pre">OMP_PROC_BIND=close</span></code> and passes <code class="docutils literal notranslate"><span class="pre">BIND</span></code> to
 <code class="docutils literal notranslate"><span class="pre">mpirun</span> <span class="pre">--bind-to</span></code>.
 <code class="docutils literal notranslate"><span class="pre">BIND</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">none</span></code>, as before.
@@ -392,7 +392,7 @@ were 0.0960, 0.180, and 0.416 s, against 0.0747 s for one thread without MPI.
 With <code class="docutils literal notranslate"><span class="pre">BIND=core</span></code> the same build gave 0.0380, 0.0211, and 0.0143 s.</p>
 </section>
 <section id="bind-a-problem-once">
-<h2>Bind a problem once<a class="headerlink" href="#bind-a-problem-once" title="Link to this heading">¶</a></h2>
+<h2>Bind a problem once<a class="headerlink" href="#bind-a-problem-once" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_mpi</span></code> checks on every call that the ranks agree on the
 problem.
 A caller that evaluates one problem many times binds it once:</p>
@@ -442,7 +442,7 @@ The shim also builds as
 <code class="docutils literal notranslate"><span class="pre">bench/build/libpmpi_count.so</span></code>; preload it and set <code class="docutils literal notranslate"><span class="pre">PMPI_COUNT_REPORT=1</span></code> to print each rank’s totals at <code class="docutils literal notranslate"><span class="pre">MPI_Finalize</span></code>.</p>
 </section>
 <section id="same-bytes-on-every-run">
-<h2>Same bytes on every run<a class="headerlink" href="#same-bytes-on-every-run" title="Link to this heading">¶</a></h2>
+<h2>Same bytes on every run<a class="headerlink" href="#same-bytes-on-every-run" title="Link to this heading">#</a></h2>
 <p>A bound call runs one <code class="docutils literal notranslate"><span class="pre">MPI_Allgather</span></code> of each rank’s energy, forces, visit
 counts, and return code.
 Every rank then sums the partials in rank order, the order rank 0 used before.
@@ -462,7 +462,7 @@ The harness column <code class="docutils literal notranslate"><span class="pre">
 a barrier together, so it compares builds whose library timers differ.</p>
 </section>
 <section id="compare-two-builds">
-<h2>Compare two builds<a class="headerlink" href="#compare-two-builds" title="Link to this heading">¶</a></h2>
+<h2>Compare two builds<a class="headerlink" href="#compare-two-builds" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">bench/run_pwscale_abba.sh</span> <span class="pre">A</span> <span class="pre">B</span> <span class="pre">OUT</span></code> runs the rank sweeps of two harness builds
 in ABBA order, one pass after another, with <code class="docutils literal notranslate"><span class="pre">--bind-to</span> <span class="pre">core</span></code> and no
 oversubscription.
@@ -475,7 +475,7 @@ Run the script with the same binary as A and B to see how far two equal builds
 drift on the host.</p>
 </section>
 <section id="figures-from-one-host">
-<h2>Figures from one host<a class="headerlink" href="#figures-from-one-host" title="Link to this heading">¶</a></h2>
+<h2>Figures from one host<a class="headerlink" href="#figures-from-one-host" title="Link to this heading">#</a></h2>
 <p>These come from an 8-core KVM guest (Intel Xeon, one thread per core, Linux
 6.12, Open MPI 4.1.6) with 3 ABBA blocks of 9 samples per pass, 54 samples per
 side.
@@ -659,9 +659,9 @@ pairs, and the run of one binary on both sides gave 0.99 and 4 of</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

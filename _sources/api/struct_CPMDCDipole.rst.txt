@@ -31,7 +31,7 @@ Detailed Documentation
 
 Molecular dipole after a successful evaluation.
 
-``valid`` is set only when OpenCPMD recomputed the dipole from the converged wavefunction for the current geometry. Values are electron Bohr.
+``:ref:`valid <doxid-struct_c_p_m_d_c_dipole_1ab0af10f011cd161781fe29b28dbf603d>``` is set only when OpenCPMD recomputed the dipole from the converged wavefunction for the current geometry. Values are electron Bohr.
 
 Fields
 ------

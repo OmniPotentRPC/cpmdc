@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -369,9 +369,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="run-under-mpirun">
-<h1>Run under mpirun<a class="headerlink" href="#run-under-mpirun" title="Link to this heading">¶</a></h1>
+<h1>Run under mpirun<a class="headerlink" href="#run-under-mpirun" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Run a host that embeds <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> on several MPI (Message Passing Interface) ranks,
 so that CPMD parallelises each self-consistent field (SCF) calculation over the
 ranks, and keep every rank’s view of the result consistent.
@@ -379,7 +379,7 @@ This page needs an OpenCPMD build of <code class="docutils literal notranslate">
 reference evaluator on each rank independently.</p>
 </section>
 <section id="the-rules">
-<h2>The rules<a class="headerlink" href="#the-rules" title="Link to this heading">¶</a></h2>
+<h2>The rules<a class="headerlink" href="#the-rules" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Start every rank of the host under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>.
 CPMD initialises MPI on the first evaluation when the host has not.</p></li>
@@ -401,7 +401,7 @@ and only rank 0’s results matched an independent <code class="docutils literal
 </ol>
 </section>
 <section id="one-calculator-over-all-ranks">
-<h2>One calculator over all ranks<a class="headerlink" href="#one-calculator-over-all-ranks" title="Link to this heading">¶</a></h2>
+<h2>One calculator over all ranks<a class="headerlink" href="#one-calculator-over-all-ranks" title="Link to this heading">#</a></h2>
 <p>Without further setup, CPMD uses <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code>, so all ranks form one
 calculator:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span>/path/to/pseudopotentials
@@ -411,7 +411,7 @@ calculator:</p>
 <p>Rank 0 of <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code> is then CPMD’s parent rank.</p>
 </section>
 <section id="several-calculators-in-one-job">
-<h2>Several calculators in one job<a class="headerlink" href="#several-calculators-in-one-job" title="Link to this heading">¶</a></h2>
+<h2>Several calculators in one job<a class="headerlink" href="#several-calculators-in-one-job" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator(ranks_per_calc)</span></code> splits <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code> into groups of
 <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> consecutive ranks.
 Each group becomes one CPMD calculator with its own communicator and its own
@@ -432,7 +432,7 @@ Call it on every rank, before the first evaluation:</p>
 </span><span data-line="13">  <span class="kt">int</span> <span class="n">is_parent</span> <span class="o">=</span> <span class="p">(</span><span class="n">world_rank</span> <span class="o">%</span> <span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">;</span>
 </span><span data-line="14">
 </span><span data-line="15">  <span class="cm">/* group 0 evaluates image 0, group 1 image 1, ... */</span>
-</span><span data-line="16">  <span class="cm">/* ... create one session, evaluate, share the parent&#39;s result ... */</span>
+</span><span data-line="16">  <span class="cm">/* ... create one session, evaluate, share the parent's result ... */</span>
 </span><span data-line="17">
 </span><span data-line="18">  <span class="n">cpmdc_finalize</span><span class="p">();</span>
 </span><span data-line="19">  <span class="n">MPI_Finalize</span><span class="p">();</span>
@@ -441,7 +441,7 @@ Call it on every rank, before the first evaluation:</p>
 </span></pre></div>
 </div>
 <section id="how-the-ranks-are-divided">
-<h3>How the ranks are divided<a class="headerlink" href="#how-the-ranks-are-divided" title="Link to this heading">¶</a></h3>
+<h3>How the ranks are divided<a class="headerlink" href="#how-the-ranks-are-divided" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> is the number of ranks in each group.
 The world size must be a multiple of it.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> makes no group of a different size: there is no remainder group and no
@@ -486,7 +486,7 @@ a valid value can still split.
 <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> gives the reason.</p>
 </section>
 <section id="calls-after-the-first">
-<h3>Calls after the first<a class="headerlink" href="#calls-after-the-first" title="Link to this heading">¶</a></h3>
+<h3>Calls after the first<a class="headerlink" href="#calls-after-the-first" title="Link to this heading">#</a></h3>
 <p>The first call that is not refused splits <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code>.
 A later call does not split again, also when the communicator in use came from
 <code class="docutils literal notranslate"><span class="pre">cpmdc_adopt_calculator_comm</span></code> instead of an earlier bind.
@@ -499,7 +499,7 @@ rank, as it does on the first call, and the split already in use stays as it
 was.</p>
 </section>
 <section id="mpi-start">
-<h3>MPI start<a class="headerlink" href="#mpi-start" title="Link to this heading">¶</a></h3>
+<h3>MPI start<a class="headerlink" href="#mpi-start" title="Link to this heading">#</a></h3>
 <p>On an OpenCPMD build, <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code> calls
 <code class="docutils literal notranslate"><span class="pre">MPI_Init</span></code> when MPI is not running, before it looks at <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code>, so the
 call starts MPI even when it then refuses the value.
@@ -516,7 +516,7 @@ communicator by the time setup reaches <code class="docutils literal notranslate
 </section>
 </section>
 <section id="a-communicator-the-host-already-split">
-<h2>A communicator the host already split<a class="headerlink" href="#a-communicator-the-host-already-split" title="Link to this heading">¶</a></h2>
+<h2>A communicator the host already split<a class="headerlink" href="#a-communicator-the-host-already-split" title="Link to this heading">#</a></h2>
 <p>A host that has already split its ranks passes that communicator to
 <code class="docutils literal notranslate"><span class="pre">cpmdc_adopt_calculator_comm(comm,</span> <span class="pre">nbytes,</span> <span class="pre">ranks_per_calc)</span></code>.
 <a class="reference external" href="https://rgpot.rgoswami.me">rgpot</a> does this when it binds calculator groups.
@@ -565,7 +565,7 @@ The index is the same rule for 1 group of 4 ranks, 2 groups of 2, and 4 groups
 of 1.</p>
 </section>
 <section id="share-the-parent-s-result">
-<h2>Share the parent’s result<a class="headerlink" href="#share-the-parent-s-result" title="Link to this heading">¶</a></h2>
+<h2>Share the parent’s result<a class="headerlink" href="#share-the-parent-s-result" title="Link to this heading">#</a></h2>
 <p>The host owns the broadcast.
 With one calculator over the whole world, broadcast from world rank 0:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kt">double</span> <span class="n">buf</span><span class="p">[</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">N_ATOMS</span><span class="p">];</span>
@@ -591,14 +591,14 @@ After an evaluation, <code class="docutils literal notranslate"><span class="pre
 gradient difference from the parent before the broadcast, and the rank count:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">CPMDCRankSpread</span> <span class="n">spread</span><span class="p">;</span>
 </span><span data-line="2"><span class="k">if</span> <span class="p">(</span><span class="n">cpmdc_last_rank_spread</span><span class="p">(</span><span class="o">&amp;</span><span class="n">spread</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="o">&amp;&amp;</span> <span class="n">world_rank</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span>
-</span><span data-line="3">  <span class="n">printf</span><span class="p">(</span><span class="s">&quot;%d ranks, dE %.3g Ha, dG %.3g Ha/Bohr</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span> <span class="n">spread</span><span class="p">.</span><span class="n">ranks</span><span class="p">,</span>
+</span><span data-line="3">  <span class="n">printf</span><span class="p">(</span><span class="s">"%d ranks, dE %.3g Ha, dG %.3g Ha/Bohr</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">spread</span><span class="p">.</span><span class="n">ranks</span><span class="p">,</span>
 </span><span data-line="4">         <span class="n">spread</span><span class="p">.</span><span class="n">energy_h</span><span class="p">,</span> <span class="n">spread</span><span class="p">.</span><span class="n">gradient_h_bohr</span><span class="p">);</span>
 </span></pre></div>
 </div>
 <p>Both differences are 0 when the ranks agreed bit for bit.</p>
 </section>
 <section id="one-session-per-calculator">
-<h2>One session per calculator<a class="headerlink" href="#one-session-per-calculator" title="Link to this heading">¶</a></h2>
+<h2>One session per calculator<a class="headerlink" href="#one-session-per-calculator" title="Link to this heading">#</a></h2>
 <p>The OpenCPMD module state and the stored orbitals belong to the process, not to
 a <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code>.
 A second session keeps those orbitals when its functional, deck, cutoff, cell,
@@ -608,7 +608,7 @@ Run independent calculations, such as the images of a nudged elastic band, on
 separate calculators, one session each.</p>
 </section>
 <section id="finalize-mpi">
-<h2>Finalize MPI<a class="headerlink" href="#finalize-mpi" title="Link to this heading">¶</a></h2>
+<h2>Finalize MPI<a class="headerlink" href="#finalize-mpi" title="Link to this heading">#</a></h2>
 <p>CPMD calls
 <code class="docutils literal notranslate"><span class="pre">MPI_Init</span></code> during its setup, and nothing in <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> calls <code class="docutils literal notranslate"><span class="pre">MPI_Finalize</span></code>.
 Open MPI 5 treats a rank that exits without <code class="docutils literal notranslate"><span class="pre">MPI_Finalize</span></code> as an abnormal
@@ -621,7 +621,7 @@ that calls <code class="docutils literal notranslate"><span class="pre">MPI_Fina
 <code class="docutils literal notranslate"><span class="pre">MPI_Finalized</span></code> reports false.</p>
 </section>
 <section id="threads">
-<h2>Threads<a class="headerlink" href="#threads" title="Link to this heading">¶</a></h2>
+<h2>Threads<a class="headerlink" href="#threads" title="Link to this heading">#</a></h2>
 <p>CPMD also runs OpenMP threads inside each rank when OpenCPMD was built with
 <code class="docutils literal notranslate"><span class="pre">-omp</span></code>.
 Set <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS</span></code> per rank so that ranks times threads matches the cores the
@@ -730,9 +730,9 @@ job holds.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,9 +368,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="embedding-cpmdc">
-<h1>Embedding cpmdc<a class="headerlink" href="#embedding-cpmdc" title="Link to this heading">¶</a></h1>
+<h1>Embedding cpmdc<a class="headerlink" href="#embedding-cpmdc" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Call <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> from a host program: pick an entry point, send the method
 message and one geometry message per step, step a session, read the result, and
 keep orbitals, RESTART files, and MPI ranks consistent between steps.
@@ -380,7 +380,7 @@ promises (arguments, return codes, size rules, units), and <a class="reference i
 adds ownership, thread and MPI behaviour, errors, and defaults.</p>
 </section>
 <section id="pick-the-entry-point">
-<h2>Pick the entry point<a class="headerlink" href="#pick-the-entry-point" title="Link to this heading">¶</a></h2>
+<h2>Pick the entry point<a class="headerlink" href="#pick-the-entry-point" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -443,16 +443,16 @@ and the section for its call family
 (<a class="reference internal" href="../reference/c-abi.html"><span class="doc">global array calls</span></a>, <a class="reference internal" href="../reference/c-abi.html"><span class="doc">sessions</span></a>, <a class="reference internal" href="../reference/c-abi.html"><span class="doc">one-shot calls</span></a>, <a class="reference internal" href="../reference/c-abi.html"><span class="doc">discovery</span></a>).</p>
 </section>
 <section id="check-what-the-build-supports">
-<h2>Check what the build supports<a class="headerlink" href="#check-what-the-build-supports" title="Link to this heading">¶</a></h2>
+<h2>Check what the build supports<a class="headerlink" href="#check-what-the-build-supports" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc.h</span></code> also exposes a small feature table.
 Inspect it before building inputs, hiding unsupported controls, or deciding
 whether a stub build is sufficient for a workflow.</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kt">size_t</span> <span class="n">feature_count</span> <span class="o">=</span> <span class="n">cpmdc_feature_count</span><span class="p">();</span>
 </span><span data-line="2"><span class="k">const</span> <span class="n">CPMDCFeatureEntry</span> <span class="o">*</span><span class="n">features</span> <span class="o">=</span> <span class="n">cpmdc_feature_table</span><span class="p">();</span>
 </span><span data-line="3"><span class="k">const</span> <span class="n">CPMDCFeatureEntry</span> <span class="o">*</span><span class="n">pimd</span> <span class="o">=</span>
-</span><span data-line="4">    <span class="n">cpmdc_feature_find</span><span class="p">(</span><span class="s">&quot;catalog.section.PIMD&quot;</span><span class="p">);</span>
+</span><span data-line="4">    <span class="n">cpmdc_feature_find</span><span class="p">(</span><span class="s">"catalog.section.PIMD"</span><span class="p">);</span>
 </span><span data-line="5"><span class="k">const</span> <span class="n">CPMDCFeatureEntry</span> <span class="o">*</span><span class="n">result_call</span> <span class="o">=</span>
-</span><span data-line="6">    <span class="n">cpmdc_feature_find</span><span class="p">(</span><span class="s">&quot;abi.cpmdc_session_calculate_result&quot;</span><span class="p">);</span>
+</span><span data-line="6">    <span class="n">cpmdc_feature_find</span><span class="p">(</span><span class="s">"abi.cpmdc_session_calculate_result"</span><span class="p">);</span>
 </span><span data-line="7">
 </span><span data-line="8"><span class="k">if</span> <span class="p">(</span><span class="n">pimd</span> <span class="o">!=</span> <span class="nb">NULL</span> <span class="o">&amp;&amp;</span> <span class="n">pimd</span><span class="o">-&gt;</span><span class="n">embed_applicable</span><span class="p">)</span> <span class="p">{</span>
 </span><span data-line="9">  <span class="cm">/* The embedded OpenCPMD build can render a &amp;PIMD section. */</span>
@@ -502,7 +502,7 @@ allocating Cap’n Proto buffers:</p>
 </div>
 </section>
 <section id="send-the-message">
-<h2>Send the message<a class="headerlink" href="#send-the-message" title="Link to this heading">¶</a></h2>
+<h2>Send the message<a class="headerlink" href="#send-the-message" title="Link to this heading">#</a></h2>
 <p>There are two wire messages in a normal embedded driver:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -557,7 +557,7 @@ directly, the scalar calls take the arrays and the <code class="docutils literal
 and <a class="reference internal" href="../reference/c-abi.html"><span class="doc">session array steps</span></a>.</p>
 </section>
 <section id="step-a-session">
-<h2>Step a session<a class="headerlink" href="#step-a-session" title="Link to this heading">¶</a></h2>
+<h2>Step a session<a class="headerlink" href="#step-a-session" title="Link to this heading">#</a></h2>
 <p>Callers that drive multiple geometry steps keep method state in a session and
 pass a serialized <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> for each step.
 The result-carrier entry point writes an unpacked flat <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> for
@@ -618,7 +618,7 @@ fixture bytes and expects output shaped like:</p>
 </div>
 </section>
 <section id="handle-status-and-errors">
-<h2>Handle status and errors<a class="headerlink" href="#handle-status-and-errors" title="Link to this heading">¶</a></h2>
+<h2>Handle status and errors<a class="headerlink" href="#handle-status-and-errors" title="Link to this heading">#</a></h2>
 <p>Check every call before using its outputs.
 A call that returns <code class="docutils literal notranslate"><span class="pre">CPMDCResult</span></code> reports success in <code class="docutils literal notranslate"><span class="pre">ok</span></code> and carries the status
 or error text in <code class="docutils literal notranslate"><span class="pre">message</span></code>.
@@ -636,7 +636,7 @@ From Python the same failures arrive as <code class="docutils literal notranslat
 on the i-PI driver, and ASE’s <code class="docutils literal notranslate"><span class="pre">CalculationFailed</span></code>; see <a class="reference internal" href="../reference/python.html"><span class="doc">the Python reference</span></a>.</p>
 </section>
 <section id="keep-orbitals-between-steps">
-<h2>Keep orbitals between steps<a class="headerlink" href="#keep-orbitals-between-steps" title="Link to this heading">¶</a></h2>
+<h2>Keep orbitals between steps<a class="headerlink" href="#keep-orbitals-between-steps" title="Link to this heading">#</a></h2>
 <p>OpenCPMD keeps one set of converged orbitals for the whole process, not inside a
 <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code>, and starts the next step from it when the functional, deck,
 cutoff, cell, charge, multiplicity, atom count, and elemental composition match.
@@ -661,7 +661,7 @@ OpenCPMD build; the reference build counts parked keys only.
 A new park past the cap fails without discarding the ones already stored; see <a class="reference internal" href="../reference/environment.html"><span class="doc">environment variables</span></a>.</p>
 </section>
 <section id="choose-a-cpmdparams-carrier">
-<h2>Choose a CPMDParams carrier<a class="headerlink" href="#choose-a-cpmdparams-carrier" title="Link to this heading">¶</a></h2>
+<h2>Choose a CPMDParams carrier<a class="headerlink" href="#choose-a-cpmdparams-carrier" title="Link to this heading">#</a></h2>
 <p>Structured <code class="docutils literal notranslate"><span class="pre">inputSections</span></code> should be preferred over raw blocks when a typed arm
 exists:</p>
 <ul class="simple">
@@ -742,7 +742,7 @@ N, O, Si, and Ge, and an element in neither is an error
 (<a class="reference internal" href="write-cpmdparams.html"><span class="doc">writing a CPMDParams message</span></a>).</p>
 </section>
 <section id="keep-the-wavefunction-from-a-restart-file">
-<h2>Keep the wavefunction from a RESTART file<a class="headerlink" href="#keep-the-wavefunction-from-a-restart-file" title="Link to this heading">¶</a></h2>
+<h2>Keep the wavefunction from a RESTART file<a class="headerlink" href="#keep-the-wavefunction-from-a-restart-file" title="Link to this heading">#</a></h2>
 <p>The binary <code class="docutils literal notranslate"><span class="pre">RESTART</span></code> file is a separate object from the deck keyword.
 Read and rewrite it with <code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span></code> or
 <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code> (<code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code>).
@@ -763,7 +763,7 @@ file; the OpenCPMD path ignores restarted coordinates, velocities, and geometry,
 because each step supplies them.</p>
 </section>
 <section id="adopt-an-mpi-communicator">
-<h2>Adopt an MPI communicator<a class="headerlink" href="#adopt-an-mpi-communicator" title="Link to this heading">¶</a></h2>
+<h2>Adopt an MPI communicator<a class="headerlink" href="#adopt-an-mpi-communicator" title="Link to this heading">#</a></h2>
 <p>When a host already split <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code> into calculator groups, call
 <code class="docutils literal notranslate"><span class="pre">cpmdc_adopt_calculator_comm()</span></code> before the first session evaluates, instead of <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator()</span></code>.
 The call borrows the communicator: keep it alive until the last session is
@@ -776,7 +776,7 @@ scaffold reference</span></a> and <a class="reference internal" href="pwscale-ra
 <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_cuda()</span></code> runs the CUDA kernel when the build uses <code class="docutils literal notranslate"><span class="pre">-Dwith_pwscale_cuda=true</span></code>.</p>
 </section>
 <section id="set-the-opencpmd-runtime-inputs">
-<h2>Set the OpenCPMD runtime inputs<a class="headerlink" href="#set-the-opencpmd-runtime-inputs" title="Link to this heading">¶</a></h2>
+<h2>Set the OpenCPMD runtime inputs<a class="headerlink" href="#set-the-opencpmd-runtime-inputs" title="Link to this heading">#</a></h2>
 <p>Archive builds require <code class="docutils literal notranslate"><span class="pre">-Dwith_cpmd=true</span></code> and <code class="docutils literal notranslate"><span class="pre">-Dcpmd_root=/path/to/OpenCPMD</span></code>.
 That tree must contain <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code> and the OpenCPMD object/include files
 from a completed executable build with the patches in <code class="docutils literal notranslate"><span class="pre">tools/</span></code>; see <a class="reference internal" href="opencpmd-archive.html"><span class="doc">building the archive</span></a>.</p>
@@ -805,7 +805,7 @@ species-block gradients back to atom order.
 <a class="reference internal" href="../explanation/architecture.html"><span class="doc">Architecture</span></a> walks the layer list.</p>
 </section>
 <section id="drive-cpmdc-through-rgpot-or-a-socket">
-<h2>Drive cpmdc through rgpot or a socket<a class="headerlink" href="#drive-cpmdc-through-rgpot-or-a-socket" title="Link to this heading">¶</a></h2>
+<h2>Drive cpmdc through rgpot or a socket<a class="headerlink" href="#drive-cpmdc-through-rgpot-or-a-socket" title="Link to this heading">#</a></h2>
 <p><a class="reference external" href="https://github.com/OmniPotentRPC/rgpot">rgpot</a> loads <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> in
 <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code>, maps host coordinates into <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>, and reads a serialized
 <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> from <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code>.
@@ -821,7 +821,7 @@ result when <code class="docutils literal notranslate"><span class="pre">GETFORC
 The page also names the C ABI call that <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> makes for each step.</p>
 </section>
 <section id="check-forces-from-a-live-link">
-<h2>Check forces from a live link<a class="headerlink" href="#check-forces-from-a-live-link" title="Link to this heading">¶</a></h2>
+<h2>Check forces from a live link<a class="headerlink" href="#check-forces-from-a-live-link" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../explanation/opencpmd-patches.html"><span class="doc">Nuclear forces from repeated SCF calls</span></a>
 explains how a live OpenCPMD link exports forces and what makes a call warm.
 <a class="reference internal" href="check-forces.html"><span class="doc">Check forces and stress by finite differences</span></a>
@@ -940,9 +940,9 @@ the forces are right.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

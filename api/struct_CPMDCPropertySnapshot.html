@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,11 +368,11 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="struct-cpmdcpropertysnapshot">
-<span id="doxid-struct-c-p-m-d-c-property-snapshot"></span><span id="index-0"></span><h1>struct CPMDCPropertySnapshot<a class="headerlink" href="#struct-cpmdcpropertysnapshot" title="Link to this heading">¶</a></h1>
+<span id="doxid-struct-c-p-m-d-c-property-snapshot"></span><span id="index-0"></span><h1>struct CPMDCPropertySnapshot<a class="headerlink" href="#struct-cpmdcpropertysnapshot" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 </div>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p>PROP-style property snapshot after a successful evaluation. <a class="reference internal" href="#details-struct-c-p-m-d-c-property-snapshot"><span class="std std-ref">More…</span></a></p>
 <pre class="highlight doxyrest-overview-code-block literal-block">#include <cpmdc.h>
 
@@ -389,29 +389,29 @@ struct CPMDCPropertySnapshot {
 };</pre>
 </section>
 <section id="detailed-documentation">
-<span id="details-struct-c-p-m-d-c-property-snapshot"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">¶</a></h2>
+<span id="details-struct-c-p-m-d-c-property-snapshot"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">#</a></h2>
 <p>PROP-style property snapshot after a successful evaluation.</p>
 <ul class="simple">
-<li><p>dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when <code class="docutils literal notranslate"><span class="pre">dipole_count</span> <span class="pre">==</span> <span class="pre">3</span></code></p></li>
+<li><p>dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1af22f800017ca74f8ac3d58766c0c7d7e"><span class="std std-ref"><span class="pre">dipole_count</span></span></a> <span class="pre">==</span> <span class="pre">3</span></code></p></li>
 <li><p>polarizability[9]: always zeros, with count 9; no build computes it</p></li>
-<li><p>hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms*3]. Use <a class="reference internal" href="global.html#doxid-cpmdc-8h-1adb7640bfa6ef86e8f509e91fd5dfcf7e"><span class="std std-ref">cpmdc_last_gradient()</span></a> or <a class="reference internal" href="global.html#doxid-cpmdc-8h-1aafd3421da0bedb4742331d904dcb9cdb"><span class="std std-ref">cpmdc_session_last_gradient()</span></a> instead. A full Hessian needs a dedicated PROP/Hessian run.</p></li>
+<li><p>hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms*3]. Use <a class="reference internal" href="global.html#doxid-cpmdc-8h-1a61b71d4bf82e61693f2b29bb54d10f76"><span class="std std-ref">cpmdc_last_gradient()</span></a> or <a class="reference internal" href="global.html#doxid-cpmdc-8h-1aa14e6cb84dd27ff65ec420b9116a3b38"><span class="std std-ref">cpmdc_session_last_gradient()</span></a> instead. A full Hessian needs a dedicated PROP/Hessian run.</p></li>
 </ul>
 <p>The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a larger system instead of truncating its gradient.</p>
 <section id="fields">
-<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h3>
+<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">#</a></h3>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1ab26d1b54dbe94a3381bd01ef061f2c87"><span id="index-1"></span>int valid</pre>
 <p>Non-zero when the snapshot was written.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1a219308dd9232cb5340fc99466db536a5"><span id="index-2"></span>size_t hessian_count</pre>
-<p>Deprecated: number of doubles copied into <code class="docutils literal notranslate"><span class="pre">hessian</span></code>.</p>
+<p>Deprecated: number of doubles copied into <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1af26b4dd2e4fbde6ebf3605d6eb778f2e"><span class="std std-ref"><span class="pre">hessian</span></span></a></code>.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1af26b4dd2e4fbde6ebf3605d6eb778f2e"><span id="index-3"></span>double hessian[4096]</pre>
 <p>Deprecated: nuclear gradient dE/dR.</p>
 <p>Use the gradient accessors.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1af22f800017ca74f8ac3d58766c0c7d7e"><span id="index-4"></span>size_t dipole_count</pre>
-<p>Number of doubles copied into <code class="docutils literal notranslate"><span class="pre">dipole</span></code>.</p>
+<p>Number of doubles copied into <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1a29b033740147bb25af1b397e20bc7aa9"><span class="std std-ref"><span class="pre">dipole</span></span></a></code>.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1a29b033740147bb25af1b397e20bc7aa9"><span id="index-5"></span>double dipole[3]</pre>
 <p>Molecular dipole in electron Bohr; meaningful only when count is 3.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1aa375aea8f4d2476b4d3e8857e1c1e128"><span id="index-6"></span>size_t polarizability_count</pre>
-<p>Number of doubles copied into <code class="docutils literal notranslate"><span class="pre">polarizability</span></code>.</p>
+<p>Number of doubles copied into <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1a0165ad7c4fe23bd81b91210082cf75cd"><span class="std std-ref"><span class="pre">polarizability</span></span></a></code>.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1a0165ad7c4fe23bd81b91210082cf75cd"><span id="index-7"></span>double polarizability[9]</pre>
 <p>Always zeros: no build computes the polarizability.</p>
 </section>
@@ -519,9 +519,9 @@ struct CPMDCPropertySnapshot {
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

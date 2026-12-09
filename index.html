@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="_static/custom.css?v=eba7a9a6" />
@@ -360,13 +360,13 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="cpmdc">
-<h1>cpmdc<a class="headerlink" href="#cpmdc" title="Link to this heading">¶</a></h1>
+<h1>cpmdc<a class="headerlink" href="#cpmdc" title="Link to this heading">#</a></h1>
 <a class="light-only reference internal image-reference" href="_images/logo-light.svg"><img alt="_images/logo-light.svg" class="light-only align-center" src="_images/logo-light.svg" style="width: 320px;" />
 </a>
 <a class="dark-only reference internal image-reference" href="_images/logo-dark.svg"><img alt="_images/logo-dark.svg" class="dark-only align-center" src="_images/logo-dark.svg" style="width: 320px;" />
 </a>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> is the C ABI layer for embedding <a class="reference external" href="https://github.com/OpenCPMD/CPMD">OpenCPMD</a>
 in OmniPotentRPC tools.
 It keeps the public boundary small and language-neutral.
@@ -413,7 +413,7 @@ Later steps may change coordinates, units, and the 3 by 3 cell; a different
 composition requires a new session.</p>
 </section>
 <section id="start-here">
-<h2>Start Here<a class="headerlink" href="#start-here" title="Link to this heading">¶</a></h2>
+<h2>Start Here<a class="headerlink" href="#start-here" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -568,14 +568,14 @@ composition requires a new session.</p>
 </div>
 </section>
 <section id="questions-and-bug-reports">
-<h2>Questions and bug reports<a class="headerlink" href="#questions-and-bug-reports" title="Link to this heading">¶</a></h2>
+<h2>Questions and bug reports<a class="headerlink" href="#questions-and-bug-reports" title="Link to this heading">#</a></h2>
 <p>Ask questions and report bugs on the <a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/issues">GitHub issue tracker</a>.
 Check <a class="reference internal" href="howto/troubleshooting.html"><span class="doc">Troubleshooting</span></a> first, because it
 lists known failures with their fixes.
 Its last section lists what to put in a new report.</p>
 </section>
 <section id="build-and-test">
-<h2>Build and Test<a class="headerlink" href="#build-and-test" title="Link to this heading">¶</a></h2>
+<h2>Build and Test<a class="headerlink" href="#build-and-test" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">true</span>
 </span><span data-line="2">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build
 </span><span data-line="3">meson<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-C<span class="w"> </span>build<span class="w"> </span>--print-errorlogs
@@ -586,7 +586,7 @@ It uses a deterministic reference evaluator to test the public ABI, parser,
 feature table, sessions, result sizing, and unit conversion.</p>
 </section>
 <section id="reference-at-a-glance">
-<h2>Reference at a glance<a class="headerlink" href="#reference-at-a-glance" title="Link to this heading">¶</a></h2>
+<h2>Reference at a glance<a class="headerlink" href="#reference-at-a-glance" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="reference/c-abi.html"><span class="doc">The C ABI reference</span></a> lists every public call with
 its contract, <a class="reference internal" href="reference/pwscale.html"><span class="doc">the plane-wave scaffold reference</span></a>
 does the same for the opt-in scaffold,
@@ -739,7 +739,7 @@ An OpenCPMD archive build links the same C ABI against <code class="docutils lit
 </div>
 </section>
 <section id="citation">
-<h2>Citation<a class="headerlink" href="#citation" title="Link to this heading">¶</a></h2>
+<h2>Citation<a class="headerlink" href="#citation" title="Link to this heading">#</a></h2>
 <p>Cite cpmdc with the record in
 <a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/blob/main/CITATION.cff">CITATION.cff</a>
 at the root of the repository.
@@ -769,7 +769,7 @@ OpenCPMD ships no citation file; name it with its repository, <a class="referenc
 and the version or commit that the archive was built from.</p>
 </section>
 <section id="license">
-<h2>License<a class="headerlink" href="#license" title="Link to this heading">¶</a></h2>
+<h2>License<a class="headerlink" href="#license" title="Link to this heading">#</a></h2>
 <p>cpmdc is released under the <code class="docutils literal notranslate"><span class="pre">MIT</span> <span class="pre">License</span></code>.
 The full terms are in <a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/blob/main/LICENSE">LICENSE</a>
 at the root of the repository.</p>
@@ -871,9 +871,9 @@ at the root of the repository.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

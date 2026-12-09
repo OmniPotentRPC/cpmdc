@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,16 +368,16 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="cpmd-option-mapping">
-<h1>CPMD option mapping<a class="headerlink" href="#cpmd-option-mapping" title="Link to this heading">¶</a></h1>
+<h1>CPMD option mapping<a class="headerlink" href="#cpmd-option-mapping" title="Link to this heading">#</a></h1>
 <section id="contract">
-<h2>Contract<a class="headerlink" href="#contract" title="Link to this heading">¶</a></h2>
+<h2>Contract<a class="headerlink" href="#contract" title="Link to this heading">#</a></h2>
 <p>All method knobs for the OpenCPMD backend are fields of <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> in
 <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code>.
 Geometry is never part of <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>; it is always a <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> step message
 (or the raw C array entry points that take positions and atomic numbers).</p>
 </section>
 <section id="top-level-cpmdparams-fields">
-<h2>Top-level <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> fields<a class="headerlink" href="#top-level-cpmdparams-fields" title="Link to this heading">¶</a></h2>
+<h2>Top-level <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> fields<a class="headerlink" href="#top-level-cpmdparams-fields" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -452,7 +452,7 @@ Structured fields use <code class="docutils literal notranslate"><span class="pr
 <code class="docutils literal notranslate"><span class="pre">params.inputSections.system.cell</span></code>, and <code class="docutils literal notranslate"><span class="pre">params.inputSections.pimd.directives</span></code>.</p>
 </section>
 <section id="feature-id-namespaces">
-<h2>Feature ID namespaces<a class="headerlink" href="#feature-id-namespaces" title="Link to this heading">¶</a></h2>
+<h2>Feature ID namespaces<a class="headerlink" href="#feature-id-namespaces" title="Link to this heading">#</a></h2>
 <p>Feature IDs separate writable schema fields from parser/catalog capability rows.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -528,7 +528,7 @@ Use <code class="docutils literal notranslate"><span class="pre">inputSections.r
 accepts it.</p>
 </section>
 <section id="mapping-a-cpmd-manual-line">
-<h2>Mapping a CPMD manual line<a class="headerlink" href="#mapping-a-cpmd-manual-line" title="Link to this heading">¶</a></h2>
+<h2>Mapping a CPMD manual line<a class="headerlink" href="#mapping-a-cpmd-manual-line" title="Link to this heading">#</a></h2>
 <p>Use this order when turning a CPMD manual line into an ABI input:</p>
 <ol class="arabic simple">
 <li><p>Search this page for the literal keyword spelling.</p></li>
@@ -590,7 +590,7 @@ field or catalog row represents the required deck text.</p></li>
 </div>
 </section>
 <section id="inventory-guardrails">
-<h2>Inventory guardrails<a class="headerlink" href="#inventory-guardrails" title="Link to this heading">¶</a></h2>
+<h2>Inventory guardrails<a class="headerlink" href="#inventory-guardrails" title="Link to this heading">#</a></h2>
 <p>The inventory files are part of the public compatibility contract, not only
 generated lookup data.
 <code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_cp_keywords.txt</span></code> lists base <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> controls that must
@@ -646,7 +646,7 @@ carriers to stay covered by schema, fixtures, render tests, and this reference
 page.</p>
 </section>
 <section id="cpmdinputsection-kinds">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDInputSection</span></code> kinds<a class="headerlink" href="#cpmdinputsection-kinds" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDInputSection</span></code> kinds<a class="headerlink" href="#cpmdinputsection-kinds" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -815,7 +815,7 @@ those H/O defaults while still carrying <code class="docutils literal notranslat
 <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code> keywords.</p>
 </section>
 <section id="escape-hatches">
-<h2>Escape hatches<a class="headerlink" href="#escape-hatches" title="Link to this heading">¶</a></h2>
+<h2>Escape hatches<a class="headerlink" href="#escape-hatches" title="Link to this heading">#</a></h2>
 <p>Long-tail CPMD keywords go in <code class="docutils literal notranslate"><span class="pre">CPMDDirective</span></code> lists or <code class="docutils literal notranslate"><span class="pre">subsections</span></code> inside the
 matching typed section, <code class="docutils literal notranslate"><span class="pre">CPMDSetDirective</span></code> dotted keys, <code class="docutils literal notranslate"><span class="pre">CPMDInputSection.raw</span></code>,
 or <code class="docutils literal notranslate"><span class="pre">inputBlocks</span></code>.
@@ -827,7 +827,7 @@ Prefer new structured fields in the schema over inventing a second config file
 format.</p>
 </section>
 <section id="choosing-an-input-carrier">
-<h2>Choosing an input carrier<a class="headerlink" href="#choosing-an-input-carrier" title="Link to this heading">¶</a></h2>
+<h2>Choosing an input carrier<a class="headerlink" href="#choosing-an-input-carrier" title="Link to this heading">#</a></h2>
 <p>Use the most structured carrier that represents the deck intent.
 The usual path is:</p>
 <ol class="arabic simple">
@@ -874,10 +874,10 @@ alias, and <code class="docutils literal notranslate"><span class="pre">raw</spa
 </div>
 <p>For example, a compact typed setup with one extra <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> keyword looks like:</p>
 <div class="highlight-capnp notranslate"><div class="highlight"><pre><span></span><span data-line="1">(
-</span><span data-line="2"><span class="w">  </span><span class="n">functional</span><span class="w"> </span><span class="l">= &quot;PBE0&quot;</span>,
+</span><span data-line="2"><span class="w">  </span><span class="n">functional</span><span class="w"> </span><span class="l">= "PBE0"</span>,
 </span><span data-line="3"><span class="w">  </span><span class="n">cutOffRy</span><span class="w"> </span><span class="l">= 85.0</span>,
 </span><span data-line="4"><span class="w">  </span><span class="n">multiplicity</span><span class="w"> </span><span class="l">= 2</span>,
-</span><span data-line="5"><span class="w">  </span><span class="n">task</span><span class="w"> </span><span class="l">= &quot;gradient&quot;</span>,
+</span><span data-line="5"><span class="w">  </span><span class="n">task</span><span class="w"> </span><span class="l">= "gradient"</span>,
 </span><span data-line="6"><span class="w">  </span><span class="n">inputSections</span><span class="w"> </span><span class="l">= [</span>
 </span><span data-line="7"><span class="l">    ( system = (</span>
 </span><span data-line="8"><span class="l">        symmetry = 0,</span>
@@ -892,23 +892,23 @@ alias, and <code class="docutils literal notranslate"><span class="pre">raw</spa
 </span><span data-line="17"><span class="l">        electronMass = 450.0</span>
 </span><span data-line="18"><span class="l">      ) ),</span>
 </span><span data-line="19"><span class="l">    ( dft = (</span>
-</span><span data-line="20"><span class="l">        functional = &quot;PBE0&quot;,</span>
+</span><span data-line="20"><span class="l">        functional = "PBE0",</span>
 </span><span data-line="21"><span class="l">        lsd = true,</span>
 </span><span data-line="22"><span class="l">        hfx = true,</span>
-</span><span data-line="23"><span class="l">        hfxScreening = &quot;0.2&quot;</span>
+</span><span data-line="23"><span class="l">        hfxScreening = "0.2"</span>
 </span><span data-line="24"><span class="l">      ) ),</span>
 </span><span data-line="25"><span class="l">    ( atoms = ( pseudopotentials = [</span>
-</span><span data-line="26"><span class="l">        ( element = &quot;O&quot;, path = &quot;O_MT_BLYP.psp&quot;, lmax = 1 ),</span>
-</span><span data-line="27"><span class="l">        ( element = &quot;H&quot;, path = &quot;H_CVB_BLYP.psp&quot;, lmax = 0 )</span>
+</span><span data-line="26"><span class="l">        ( element = "O", path = "O_MT_BLYP.psp", lmax = 1 ),</span>
+</span><span data-line="27"><span class="l">        ( element = "H", path = "H_CVB_BLYP.psp", lmax = 0 )</span>
 </span><span data-line="28"><span class="l">      ] ) ),</span>
-</span><span data-line="29"><span class="l">    ( set = ( key = &quot;SYSTEM.POISSON SOLVER&quot;, value = &quot;HOCKNEY&quot; ) )</span>
+</span><span data-line="29"><span class="l">    ( set = ( key = "SYSTEM.POISSON SOLVER", value = "HOCKNEY" ) )</span>
 </span><span data-line="30"><span class="l">  ]</span>
 </span><span data-line="31">)
 </span></pre></div>
 </div>
 </section>
 <section id="catalog-section-exposure">
-<h2>Catalog section exposure<a class="headerlink" href="#catalog-section-exposure" title="Link to this heading">¶</a></h2>
+<h2>Catalog section exposure<a class="headerlink" href="#catalog-section-exposure" title="Link to this heading">#</a></h2>
 <p>The public feature table advertises every OpenCPMD <code class="docutils literal notranslate"><span class="pre">inscan('&amp;SECTION')</span></code> name as
 a <code class="docutils literal notranslate"><span class="pre">catalog.section.&lt;NAME&gt;</span></code> feature ID.
 Typed sections have dedicated schema arms; every section can still be rendered
@@ -1028,7 +1028,7 @@ unnecessary.</p>
 </div>
 </section>
 <section id="other-structured-parameter-features">
-<h2>Other structured parameter features<a class="headerlink" href="#other-structured-parameter-features" title="Link to this heading">¶</a></h2>
+<h2>Other structured parameter features<a class="headerlink" href="#other-structured-parameter-features" title="Link to this heading">#</a></h2>
 <p>These <code class="docutils literal notranslate"><span class="pre">params.inputSections.*</span></code>
 IDs cover carriers and fields that are not single CPMD/DFT catalog keyword rows
 in the typed tables below.</p>
@@ -1667,7 +1667,7 @@ The vector qualifier also requires nine values and excludes <code class="docutil
 </div>
 </section>
 <section id="typed-cpmd-controls">
-<h2>Typed <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> controls<a class="headerlink" href="#typed-cpmd-controls" title="Link to this heading">¶</a></h2>
+<h2>Typed <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> controls<a class="headerlink" href="#typed-cpmd-controls" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">CPMDCpmdSection</span></code> exposes these driver controls directly; parser-accepted
 escape-hatch rows use <code class="docutils literal notranslate"><span class="pre">directives</span></code>.
 The feature IDs are the stable discovery keys returned by
@@ -4350,7 +4350,7 @@ message and the check.</p>
 </div>
 </section>
 <section id="typed-dft-controls">
-<h2>Typed <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> controls<a class="headerlink" href="#typed-dft-controls" title="Link to this heading">¶</a></h2>
+<h2>Typed <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> controls<a class="headerlink" href="#typed-dft-controls" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">CPMDDftSection</span></code> exposes common DFT scalars directly.
 Parser-accepted escape-hatch rows use <code class="docutils literal notranslate"><span class="pre">directives</span></code> so callers can still discover
 the catalog ID without a dedicated scalar field.</p>
@@ -4801,7 +4801,7 @@ the catalog ID without a dedicated scalar field.</p>
 </div>
 </section>
 <section id="potentialconfig">
-<h2><code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code><a class="headerlink" href="#potentialconfig" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code><a class="headerlink" href="#potentialconfig" title="Link to this heading">#</a></h2>
 <p>For rgpot / multi-backend configure RPCs, <code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code> is a tagged union
 with <code class="docutils literal notranslate"><span class="pre">cpmd</span> <span class="pre">&#64;2</span> <span class="pre">:CPMDParams</span></code> (ordinal aligned with the shared schema; <code class="docutils literal notranslate"><span class="pre">nwchem</span> <span class="pre">&#64;1</span></code>
 is reserved void in this package).</p>
@@ -4909,9 +4909,9 @@ is reserved void in this package).</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

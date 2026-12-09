@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,11 +368,11 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="struct-cpmdcrankspread">
-<span id="doxid-struct-c-p-m-d-c-rank-spread"></span><span id="index-0"></span><h1>struct CPMDCRankSpread<a class="headerlink" href="#struct-cpmdcrankspread" title="Link to this heading">¶</a></h1>
+<span id="doxid-struct-c-p-m-d-c-rank-spread"></span><span id="index-0"></span><h1>struct CPMDCRankSpread<a class="headerlink" href="#struct-cpmdcrankspread" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 </div>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p>How far the ranks of one calculator were from its rank 0. <a class="reference internal" href="#details-struct-c-p-m-d-c-rank-spread"><span class="std std-ref">More…</span></a></p>
 <pre class="highlight doxyrest-overview-code-block literal-block">#include <cpmdc.h>
 
@@ -386,11 +386,11 @@ struct CPMDCRankSpread {
 };</pre>
 </section>
 <section id="detailed-documentation">
-<span id="details-struct-c-p-m-d-c-rank-spread"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">¶</a></h2>
+<span id="details-struct-c-p-m-d-c-rank-spread"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">#</a></h2>
 <p>How far the ranks of one calculator were from its rank 0.</p>
 <p>Written by an evaluation that ran with <code class="docutils literal notranslate"><span class="pre">CPMDC_RANK_CONSENSUS=1</span></code> under a running MPI. The differences are taken before every rank receives rank 0’s energy and gradient. A NaN difference is reported as infinity. Both are 0 when every rank held the same values.</p>
 <section id="fields">
-<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h3>
+<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">#</a></h3>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-rank-spread-1a38f49e841fbb0cae61296b9a88fd4447"><span id="index-1"></span>int valid</pre>
 <p>Non-zero when the last evaluation ran the consensus step.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-rank-spread-1a9e7fa327fc3dc51382cf422afb830d28"><span id="index-2"></span>int ranks</pre>
@@ -504,9 +504,9 @@ struct CPMDCRankSpread {
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

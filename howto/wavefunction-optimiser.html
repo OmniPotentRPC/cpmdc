@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,9 +361,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="choose-the-wavefunction-optimiser">
-<h1>Choose the wavefunction optimiser<a class="headerlink" href="#choose-the-wavefunction-optimiser" title="Link to this heading">¶</a></h1>
+<h1>Choose the wavefunction optimiser<a class="headerlink" href="#choose-the-wavefunction-optimiser" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Pick the CPMD wavefunction optimiser for a session that evaluates many nearby
 geometries, such as a minimisation, a saddle search, or a nudged elastic band.
 Every call after the first starts from the orbitals of the previous call, so the
@@ -371,7 +371,7 @@ optimiser that suits a cold start from atomic orbitals is not always the
 cheapest for the warm calls that follow.</p>
 </section>
 <section id="measured-on-the-si3n4-cluster">
-<h2>Measured on the Si3N4 cluster<a class="headerlink" href="#measured-on-the-si3n4-cluster" title="Link to this heading">¶</a></h2>
+<h2>Measured on the Si3N4 cluster<a class="headerlink" href="#measured-on-the-si3n4-cluster" title="Link to this heading">#</a></h2>
 <p>One minimisation of a 7-atom Si3N4 cluster, BLYP at 70 Ry in a 14 Angstrom cube
 with Kleinman-Bylander pseudopotentials, library route on 16 MPI ranks, orbital
 convergence 1e-5.
@@ -413,7 +413,7 @@ PCG (preconditioned conjugate gradient) with <code class="docutils literal notra
 that costs about two energy evaluations per step.</p>
 </section>
 <section id="set-odiis-in-the-message">
-<h2>Set ODIIS in the message<a class="headerlink" href="#set-odiis-in-the-message" title="Link to this heading">¶</a></h2>
+<h2>Set ODIIS in the message<a class="headerlink" href="#set-odiis-in-the-message" title="Link to this heading">#</a></h2>
 <div class="highlight-capnp notranslate"><div class="highlight"><pre><span></span><span data-line="1">(<span class="w"> </span><span class="n">cpmd</span><span class="w"> </span><span class="l">= ( optimizeWavefunction = true,</span>
 </span><span data-line="2"><span class="l">           convergenceOrbitals = 1.0e-5,</span>
 </span><span data-line="3"><span class="l">           maxIter = 400,</span>
@@ -432,14 +432,14 @@ To keep the deck’s PCG line instead, use a directive:</p>
 <div class="highlight-capnp notranslate"><div class="highlight"><pre><span></span><span data-line="1">(<span class="w"> </span><span class="n">cpmd</span><span class="w"> </span><span class="l">= ( optimizeWavefunction = true,</span>
 </span><span data-line="2"><span class="l">           convergenceOrbitals = 1.0e-5,</span>
 </span><span data-line="3"><span class="l">           maxIter = 400,</span>
-</span><span data-line="4"><span class="l">           directives = [ ( keyword = &quot;PCG MINIMIZE&quot;, args = [] ) ] ) </span>)
+</span><span data-line="4"><span class="l">           directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) </span>)
 </span></pre></div>
 </div>
 <p>Set only one optimiser in a message.
 Check the rendered <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> section with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> (see <a class="reference internal" href="debug-deck.html"><span class="doc">debugging a deck</span></a>).</p>
 </section>
 <section id="odiis-continuation-and-when-to-keep-pcg">
-<h2>ODIIS continuation and when to keep PCG<a class="headerlink" href="#odiis-continuation-and-when-to-keep-pcg" title="Link to this heading">¶</a></h2>
+<h2>ODIIS continuation and when to keep PCG<a class="headerlink" href="#odiis-continuation-and-when-to-keep-pcg" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> applies one deck to every call of a session, so the optimiser chosen for
 the warm calls also runs the cold first call from atomic orbitals.</p>
 <p>On the OpenCPMD path the first pass of a call is one <code class="docutils literal notranslate"><span class="pre">wfopts</span></code> with the deck’s
@@ -464,13 +464,13 @@ when the first pass hits <code class="docutils literal notranslate"><span class=
 The optimiser choice does not change the converged state, only the path to it.</p>
 </section>
 <section id="always-set-maxiter">
-<h2>Always set MAXITER<a class="headerlink" href="#always-set-maxiter" title="Link to this heading">¶</a></h2>
+<h2>Always set MAXITER<a class="headerlink" href="#always-set-maxiter" title="Link to this heading">#</a></h2>
 <p>Without <code class="docutils literal notranslate"><span class="pre">maxIter</span></code>, the OpenCPMD path inserts <code class="docutils literal notranslate"><span class="pre">MAXITER</span> <span class="pre">40</span></code> into the first deck.
 A warm call on a geometry that moved far from the previous one can need more
 steps than that, and an SCF that stops at the limit fails the call.</p>
 </section>
 <section id="strict-pcg-line-minimization">
-<h2>Strict PCG line minimization<a class="headerlink" href="#strict-pcg-line-minimization" title="Link to this heading">¶</a></h2>
+<h2>Strict PCG line minimization<a class="headerlink" href="#strict-pcg-line-minimization" title="Link to this heading">#</a></h2>
 <p>For strict orbital targets, apply <code class="docutils literal notranslate"><span class="pre">tools/opencpmd_pcg_step.patch</span></code> to the
 OpenCPMD source linked into the native archive.
 The directional slope and curvature both scale with the square of the orbital
@@ -482,7 +482,7 @@ root; equal derivatives retain the supplied trial step.
 It does not change the convergence target.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">cd</span><span class="w"> </span>/path/to/OpenCPMD
 </span><span data-line="2">patch<span class="w"> </span>-p1<span class="w"> </span>&lt;<span class="w"> </span>/path/to/cpmdc/tools/opencpmd_pcg_step.patch
-</span><span data-line="3">/path/to/cpmdc/tools/check_opencpmd_pcg_step.sh<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">&quot;</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/build/pcg-step-test&quot;</span>
+</span><span data-line="3">/path/to/cpmdc/tools/check_opencpmd_pcg_step.sh<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/build/pcg-step-test"</span>
 </span><span data-line="4">/path/to/cpmdc/tools/rebuild_opencpmd_pcg_step.sh<span class="w"> </span>/path/to/cpmd-root
 </span></pre></div>
 </div>
@@ -603,9 +603,9 @@ also be checked on the requested system and orbital target.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -364,14 +364,14 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="density-of-water-at-a-constant-cutoff">
-<h1>Density of water at a constant cutoff<a class="headerlink" href="#density-of-water-at-a-constant-cutoff" title="Link to this heading">¶</a></h1>
+<h1>Density of water at a constant cutoff<a class="headerlink" href="#density-of-water-at-a-constant-cutoff" title="Link to this heading">#</a></h1>
 <p>This page explains why NPT dynamics on a fixed plane-wave cutoff gives liquid
 water the wrong density, and measures the density that <code class="docutils literal notranslate"><span class="pre">CPMDCCalculator</span></code> gives
 with and without the constant-cutoff functional.
 The steps that turn the functional on are in <a class="reference internal" href="../howto/constant-cutoff.html"><span class="doc">Relax a cell at a constant cutoff</span></a>;
 the GROMACS NPT runs of a QM water in classical water are in <a class="reference internal" href="md-engines.html"><span class="doc">cpmdc inside MD engines</span></a>.</p>
 <section id="why-a-fixed-cutoff-compresses-the-liquid">
-<h2>Why a fixed cutoff compresses the liquid<a class="headerlink" href="#why-a-fixed-cutoff-compresses-the-liquid" title="Link to this heading">¶</a></h2>
+<h2>Why a fixed cutoff compresses the liquid<a class="headerlink" href="#why-a-fixed-cutoff-compresses-the-liquid" title="Link to this heading">#</a></h2>
 <p>Without the functional, every new cell is a new setup of the deck at its cutoff,
 and the stress is the derivative of the energy at the plane waves of that setup.
 A larger cell holds more plane waves at the same cutoff, so the energy of the
@@ -390,7 +390,7 @@ the deck in every cell that the run visits, and the stress is the derivative of
 that energy.</p>
 </section>
 <section id="the-runs">
-<h2>The runs<a class="headerlink" href="#the-runs" title="Link to this heading">¶</a></h2>
+<h2>The runs<a class="headerlink" href="#the-runs" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">bench/constant_cutoff_npt.py</span></code> integrates hydrostatic NPT with ASE’s
 <code class="docutils literal notranslate"><span class="pre">LangevinBAOAB</span></code>, whose cell follows the Langevin-Hoover equations of Quigley and
 Probert (reference 2): the Martyna-Tobias-Klein barostat with a Langevin piston,
@@ -483,7 +483,7 @@ they draw the same noise for the thermostat and the piston, and the differences
 between them come from the basis.</p>
 </section>
 <section id="the-stress-of-one-configuration">
-<h2>The stress of one configuration<a class="headerlink" href="#the-stress-of-one-configuration" title="Link to this heading">¶</a></h2>
+<h2>The stress of one configuration<a class="headerlink" href="#the-stress-of-one-configuration" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">constant_cutoff_npt.py</span> <span class="pre">pressure</span></code> evaluated the last state of <code class="docutils literal notranslate"><span class="pre">cc100</span></code>, at 763.9
 kg/m<sup>3</sup>  (1253.21 Angstrom<sup>3</sup>), at six bases with orbital convergence 1e-6 and wrote <code class="docutils literal notranslate"><span class="pre">bench/results/constant_cutoff_pressure.org</span></code>.
 The atomic pressure is the virial of the forces on the atoms; the molecular
@@ -578,7 +578,7 @@ pressures, each with its kinetic term, are equal and the density follows the
 molecular one.</p>
 </section>
 <section id="density">
-<h2>Density<a class="headerlink" href="#density" title="Link to this heading">¶</a></h2>
+<h2>Density<a class="headerlink" href="#density" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">table</span></code> discards the start of each run that Chodera’s method detects (reference
 4), at least 0.05 ps of a run that starts from a state, and gives the
 Flyvbjerg-Petersen standard error of the mean (reference 5) at the coarsest
@@ -774,14 +774,14 @@ band is the mean of cc100 with one standard error over the frames it
 averages. Right, every step of the runs from the last state of cc100,
 1.17 ps after the start of relax100; a dashed line is a run without the
 constant cutoff. The dotted line is the PBE density of Miceli et al.
-(2015).</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+(2015).</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <p><code class="docutils literal notranslate"><span class="pre">docs/render_constant_cutoff_npt.py</span></code> draws the figure from <code class="docutils literal notranslate"><span class="pre">bench/results/constant_cutoff_npt.json</span></code>
 when the docs build.</p>
 </section>
 <section id="against-a-published-pbe-density">
-<h2>Against a published PBE density<a class="headerlink" href="#against-a-published-pbe-density" title="Link to this heading">¶</a></h2>
+<h2>Against a published PBE density<a class="headerlink" href="#against-a-published-pbe-density" title="Link to this heading">#</a></h2>
 <p>Miceli, de Gironcoli, and Pasquarello (reference 6) ran isobaric dynamics of 64
 waters with PBE in Quantum ESPRESSO: Troullier-Martins pseudopotentials,
 Parrinello-Rahman cell dynamics at zero pressure, 0.48 fs steps, and velocities
@@ -812,7 +812,7 @@ runs the 32 waters for longer and measures what their pseudopotentials and basis
 change.</p>
 </section>
 <section id="cost">
-<h2>Cost<a class="headerlink" href="#cost" title="Link to this heading">¶</a></h2>
+<h2>Cost<a class="headerlink" href="#cost" title="Link to this heading">#</a></h2>
 <p>The records time every step and count its SCF iterations and new setups:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -880,7 +880,7 @@ The six single points took 6 minutes, and the runs 5.7 hours on the 8 cores of
 one VM.</p>
 </section>
 <section id="tests-that-keep-the-stress">
-<h2>Tests that keep the stress<a class="headerlink" href="#tests-that-keep-the-stress" title="Link to this heading">¶</a></h2>
+<h2>Tests that keep the stress<a class="headerlink" href="#tests-that-keep-the-stress" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">test_the_constant_cutoff_stress_is_the_volume_derivative_of_the_energy</span></code> in <code class="docutils literal notranslate"><span class="pre">tests/python/test_ase_calculator.py</span></code>
 integrates the pressure of the one-water deck at E0 = 30 Ry over a 2% stretch
@@ -906,14 +906,14 @@ that it quotes.</p></li>
 </ul>
 </section>
 <section id="run-it">
-<h2>Run it<a class="headerlink" href="#run-it" title="Link to this heading">¶</a></h2>
+<h2>Run it<a class="headerlink" href="#run-it" title="Link to this heading">#</a></h2>
 <p>With an OpenCPMD build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> in <code class="docutils literal notranslate"><span class="pre">build-cpmd</span></code>, <code class="docutils literal notranslate"><span class="pre">capnp</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, and the
 pseudopotentials of the CPMD regression tests:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span><span class="nv">$CPMD_ROOT</span>/../Regtests/tests/PP_LIBRARY<span class="w"> </span><span class="nv">CPMDC_CELL_IN_PLACE</span><span class="o">=</span><span class="m">0</span>.01
 </span><span data-line="2">python<span class="w"> </span>bench/constant_cutoff_npt.py<span class="w"> </span>start<span class="w"> </span>--out<span class="w"> </span>box32.xyz
 </span><span data-line="3">npt<span class="o">()</span><span class="w"> </span><span class="o">{</span>
 </span><span data-line="4"><span class="w">  </span>mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">7</span><span class="w"> </span>-x<span class="w"> </span><span class="nv">CPMDC_RANK_CONSENSUS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-x<span class="w"> </span>CPMDC_PSEUDO_DIR<span class="w"> </span>-x<span class="w"> </span>CPMDC_CELL_IN_PLACE<span class="w"> </span><span class="se">\</span>
-</span><span data-line="5"><span class="w">    </span>python<span class="w"> </span>bench/constant_cutoff_npt.py<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$@</span><span class="s2">&quot;</span><span class="w"> </span>--library<span class="w"> </span>build-cpmd/libcpmdc.so
+</span><span data-line="5"><span class="w">    </span>python<span class="w"> </span>bench/constant_cutoff_npt.py<span class="w"> </span><span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span><span class="w"> </span>--library<span class="w"> </span>build-cpmd/libcpmdc.so
 </span><span data-line="6"><span class="o">}</span>
 </span><span data-line="7">npt<span class="w"> </span>run<span class="w"> </span>--start<span class="w"> </span>box32.xyz<span class="w"> </span>--cutoff<span class="w"> </span><span class="m">100</span><span class="w"> </span>--e0<span class="w"> </span><span class="m">85</span><span class="w"> </span>--width<span class="w"> </span><span class="m">4</span>.25<span class="w"> </span>--conv<span class="w"> </span>1e-5<span class="w"> </span>--p-tau<span class="w"> </span><span class="m">500</span><span class="w"> </span><span class="se">\</span>
 </span><span data-line="8"><span class="w">  </span>--steps<span class="w"> </span><span class="m">470</span><span class="w"> </span>--out<span class="w"> </span>runs/relax100.json
@@ -941,7 +941,7 @@ figure come from them:</p>
 </div>
 </section>
 <section id="references">
-<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>M. Bernasconi, G. L. Chiarotti, P. Focher, S. Scandolo, E. Tosatti, M.
 Parrinello, “First-principle-constant pressure molecular dynamics”, <em>J. Phys. Chem. Solids</em> <strong>56</strong>, 501-505 (1995), <a class="reference external" href="https://doi.org/10.1016/0022-3697(94)00228-2">doi:10.1016/0022-3697(94)00228-2</a>.</p></li>
@@ -1061,9 +1061,9 @@ molecular dynamics of liquid water with nonlocal van der Waals interactions”,
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

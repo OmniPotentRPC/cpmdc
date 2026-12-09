@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="steepest-descent">
-<h1>Steepest descent<a class="headerlink" href="#steepest-descent" title="Link to this heading">¶</a></h1>
+<h1>Steepest descent<a class="headerlink" href="#steepest-descent" title="Link to this heading">#</a></h1>
 <p>The steepest-descent step is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_steep.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_steep.c</span></code>.
 It is a separate static library,
@@ -376,7 +376,7 @@ The return code is the whole report.
 A return of 0 writes the outputs of that call.
 A return of -1 writes nothing.</p>
 <section id="source-of-the-update">
-<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">¶</a></h2>
+<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">#</a></h2>
 <p>The displacement is equation (120) of the GROMACS 2026.4 energy minimization
 manual.
 <code class="docutils literal notranslate"><span class="pre">max_step</span></code> is the manual’s maximum displacement <code class="docutils literal notranslate"><span class="pre">h_n</span></code>.
@@ -415,7 +415,7 @@ tolerance.
 Those stops stay with the host.</p>
 </section>
 <section id="units">
-<h2>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h2>
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h2>
 <p>The caller picks one consistent system.
 <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">x_trial</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> share a length.
 <code class="docutils literal notranslate"><span class="pre">force</span></code> is energy over length, the Cartesian force <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">=</span> <span class="pre">-dE/dx</span></code>.
@@ -428,7 +428,7 @@ in those units.
 The default <code class="docutils literal notranslate"><span class="pre">emstep</span></code> on the GROMACS 2026.4 mdp page is 0.01 nm.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -448,13 +448,13 @@ The default <code class="docutils literal notranslate"><span class="pre">emstep<
 </div>
 </section>
 <section id="ranges">
-<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">¶</a></h2>
+<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">max_step</span></code>, <code class="docutils literal notranslate"><span class="pre">grow</span></code>, and <code class="docutils literal notranslate"><span class="pre">shrink</span></code> must be positive and finite.
 <code class="docutils literal notranslate"><span class="pre">n</span></code> must be at least 1 and at most <code class="docutils literal notranslate"><span class="pre">INT_MAX</span> <span class="pre">/</span> <span class="pre">3</span></code>.
 Every position, force, and energy must be finite.</p>
 </section>
 <section id="what-this-step-does-not-copy">
-<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">¶</a></h2>
+<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">#</a></h2>
 <p>The GROMACS 2026.4 manual, fetched for this page, writes the rejected factor as
 0.2.
 The <code class="docutils literal notranslate"><span class="pre">do_steep</span></code> source of that release multiplies by 0.5.
@@ -586,9 +586,9 @@ Rendering that line does not call <code class="docutils literal notranslate"><sp
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

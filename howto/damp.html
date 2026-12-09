@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -358,9 +358,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="step-fictitious-orbitals-with-damping">
-<h1>Step fictitious orbitals with damping<a class="headerlink" href="#step-fictitious-orbitals-with-damping" title="Link to this heading">¶</a></h1>
+<h1>Step fictitious orbitals with damping<a class="headerlink" href="#step-fictitious-orbitals-with-damping" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Move fictitious electronic coefficients with the damped Verlet step that Quantum
 ESPRESSO uses when <code class="docutils literal notranslate"><span class="pre">electron_dynamics</span></code> is <code class="docutils literal notranslate"><span class="pre">damp</span></code>.
 Use it when the host integrates those coefficients itself.
@@ -368,7 +368,7 @@ A session evaluation does not call the step.
 Default energies and forces stay the ones that evaluation already returns.</p>
 </section>
 <section id="link-the-library">
-<h2>Link the library<a class="headerlink" href="#link-the-library" title="Link to this heading">¶</a></h2>
+<h2>Link the library<a class="headerlink" href="#link-the-library" title="Link to this heading">#</a></h2>
 <p>The default build installs three files for this step.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -397,7 +397,7 @@ rendered deck text.
 This library does not read them.</p>
 </section>
 <section id="take-one-step">
-<h2>Take one step<a class="headerlink" href="#take-one-step" title="Link to this heading">¶</a></h2>
+<h2>Take one step<a class="headerlink" href="#take-one-step" title="Link to this heading">#</a></h2>
 <p>Keep two copies of each coefficient: <code class="docutils literal notranslate"><span class="pre">c0</span></code> at time t, and <code class="docutils literal notranslate"><span class="pre">cm</span></code> at the previous
 time.
 Pass the electronic force in the same layout.
@@ -519,9 +519,9 @@ weights.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

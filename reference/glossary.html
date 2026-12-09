@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -373,9 +373,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="glossary">
-<h1>Glossary<a class="headerlink" href="#glossary" title="Link to this heading">¶</a></h1>
+<h1>Glossary<a class="headerlink" href="#glossary" title="Link to this heading">#</a></h1>
 <section id="a">
-<h2>A<a class="headerlink" href="#a" title="Link to this heading">¶</a></h2>
+<h2>A<a class="headerlink" href="#a" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>ABI</dt><dd><p>Application binary interface: the functions, types, and calling
 conventions of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> as a compiled library.
@@ -387,7 +387,7 @@ gradient density functional; the default <code class="docutils literal notransla
 </dl>
 </section>
 <section id="b">
-<h2>B<a class="headerlink" href="#b" title="Link to this heading">¶</a></h2>
+<h2>B<a class="headerlink" href="#b" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>BAOAB</dt><dd><p>A Langevin splitting: half kick, half drift, one Ornstein-Uhlenbeck
 step, half drift, and a closing half kick.
@@ -403,7 +403,7 @@ A session does not call it.</p>
 </dl>
 </section>
 <section id="c">
-<h2>C<a class="headerlink" href="#c" title="Link to this heading">¶</a></h2>
+<h2>C<a class="headerlink" href="#c" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Calculator</dt><dd><p>A group of MPI ranks that runs one CPMD calculation with its own
 communicator and orbitals.
@@ -438,7 +438,7 @@ and the results of its last evaluation.</p>
 </dl>
 </section>
 <section id="d">
-<h2>D<a class="headerlink" href="#d" title="Link to this heading">¶</a></h2>
+<h2>D<a class="headerlink" href="#d" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Deck</dt><dd><p>A CPMD input file of <code class="docutils literal notranslate"><span class="pre">&amp;SECTION</span> <span class="pre">...</span> <span class="pre">&amp;END</span></code> blocks.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> renders one from <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> and hands it to CPMD in memory.</p>
@@ -452,7 +452,7 @@ can be tested anywhere.</p>
 </dl>
 </section>
 <section id="e">
-<h2>E<a class="headerlink" href="#e" title="Link to this heading">¶</a></h2>
+<h2>E<a class="headerlink" href="#e" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">ener_com</span></code></dt><dd><p>The OpenCPMD module that holds the energy terms of the last SCF;
 <code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components()</span></code> copies it.</p>
@@ -460,7 +460,7 @@ can be tested anywhere.</p>
 </dl>
 </section>
 <section id="f">
-<h2>F<a class="headerlink" href="#f" title="Link to this heading">¶</a></h2>
+<h2>F<a class="headerlink" href="#f" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Feature ID</dt><dd><p>A stable string naming a capability, such as
 <code class="docutils literal notranslate"><span class="pre">abi.cpmdc_session_calculate_result</span></code> or
@@ -485,7 +485,7 @@ an optional cell, and output units.</p>
 </dl>
 </section>
 <section id="g">
-<h2>G<a class="headerlink" href="#g" title="Link to this heading">¶</a></h2>
+<h2>G<a class="headerlink" href="#g" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Gauss-Hermite integration</dt><dd><p>CPMD’s default numerical treatment of the
 nonlocal pseudopotential projectors, used when
@@ -495,7 +495,7 @@ file line.</p>
 </dl>
 </section>
 <section id="h">
-<h2>H<a class="headerlink" href="#h" title="Link to this heading">¶</a></h2>
+<h2>H<a class="headerlink" href="#h" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Hockney solver</dt><dd><p><code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code>, CPMD’s Poisson solver for an
 isolated system in a box.
@@ -504,7 +504,7 @@ Added by <code class="docutils literal notranslate"><span class="pre">cpmdc</spa
 </dl>
 </section>
 <section id="k">
-<h2>K<a class="headerlink" href="#k" title="Link to this heading">¶</a></h2>
+<h2>K<a class="headerlink" href="#k" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Kleinman-Bylander form</dt><dd><p>A separable form of the nonlocal pseudopotential,
 selected per species with <code class="docutils literal notranslate"><span class="pre">KLEINMAN-BYLANDER</span></code> on the
@@ -514,7 +514,7 @@ selected per species with <code class="docutils literal notranslate"><span class
 </dl>
 </section>
 <section id="l">
-<h2>L<a class="headerlink" href="#l" title="Link to this heading">¶</a></h2>
+<h2>L<a class="headerlink" href="#l" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>L-BFGS</dt><dd><p>Limited-memory BFGS.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_lbfgs</span></code> takes one downhill step from the stored pairs when
@@ -524,7 +524,7 @@ A session does not call it.</p>
 </dl>
 </section>
 <section id="m">
-<h2>M<a class="headerlink" href="#m" title="Link to this heading">¶</a></h2>
+<h2>M<a class="headerlink" href="#m" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">memfd</span></code></dt><dd><p>An anonymous in-memory file.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> writes the composed deck to one and passes CPMD its
@@ -536,7 +536,7 @@ several processes (ranks).</p>
 </dl>
 </section>
 <section id="n">
-<h2>N<a class="headerlink" href="#n" title="Link to this heading">¶</a></h2>
+<h2>N<a class="headerlink" href="#n" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>NEB</dt><dd><p>Nudged elastic band, a method that relaxes a chain of images between
 two minima to find the minimum energy path.
@@ -546,7 +546,7 @@ A session does not call it.</p>
 </dl>
 </section>
 <section id="o">
-<h2>O<a class="headerlink" href="#o" title="Link to this heading">¶</a></h2>
+<h2>O<a class="headerlink" href="#o" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>ODIIS</dt><dd><p>Orbital direct inversion in the iterative subspace, CPMD’s
 preconditioned DIIS wavefunction optimiser and its default.</p>
@@ -556,7 +556,7 @@ preconditioned DIIS wavefunction optimiser and its default.</p>
 </dl>
 </section>
 <section id="p">
-<h2>P<a class="headerlink" href="#p" title="Link to this heading">¶</a></h2>
+<h2>P<a class="headerlink" href="#p" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Parent rank</dt><dd><p>Rank 0 of CPMD’s communicator; it writes CPMD’s output and
 holds the result the host should use.</p>
@@ -577,7 +577,7 @@ electrons of an element; found through <code class="docutils literal notranslate
 </dl>
 </section>
 <section id="r">
-<h2>R<a class="headerlink" href="#r" title="Link to this heading">¶</a></h2>
+<h2>R<a class="headerlink" href="#r" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>RATTLE</dt><dd><p>Andersen’s velocity-Verlet form of a distance constraint.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_rattle</span></code> applies it when a host calls it.
@@ -601,7 +601,7 @@ cell; read and patched by <code class="docutils literal notranslate"><span class
 </dl>
 </section>
 <section id="s">
-<h2>S<a class="headerlink" href="#s" title="Link to this heading">¶</a></h2>
+<h2>S<a class="headerlink" href="#s" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>SCF</dt><dd><p>Self-consistent field: the iterative optimisation of the orbitals for
 fixed nuclei that each force call runs.</p>
@@ -618,7 +618,7 @@ is 0.</p>
 </dl>
 </section>
 <section id="t">
-<h2>T<a class="headerlink" href="#t" title="Link to this heading">¶</a></h2>
+<h2>T<a class="headerlink" href="#t" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">tau0</span></code></dt><dd><p>OpenCPMD’s array of ionic positions in Bohr, <code class="docutils literal notranslate"><span class="pre">coor%tau0</span></code>, written by
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> from each step’s positions.</p>
@@ -633,7 +633,7 @@ A reordering of those elements stays on the session.</p>
 </dl>
 </section>
 <section id="w">
-<h2>W<a class="headerlink" href="#w" title="Link to this heading">¶</a></h2>
+<h2>W<a class="headerlink" href="#w" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Warm call</dt><dd><p>An evaluation that reuses CPMD’s setup and starts the SCF from
 the orbitals of a previous successful call in the same process.</p>
@@ -743,9 +743,9 @@ the orbitals of a previous successful call in the same process.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

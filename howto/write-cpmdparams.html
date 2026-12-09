@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,22 +361,22 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="write-a-cpmdparams-message">
-<h1>Write a CPMDParams message<a class="headerlink" href="#write-a-cpmdparams-message" title="Link to this heading">¶</a></h1>
+<h1>Write a CPMDParams message<a class="headerlink" href="#write-a-cpmdparams-message" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Turn a CPMD input deck into a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message file that
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_create()</span></code>, <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>, or eOn’s <code class="docutils literal notranslate"><span class="pre">params_path</span></code> can load.
 The message carries method setup only.
 Coordinates, species, and the cell of each step travel in <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>.</p>
 </section>
 <section id="write-the-message-as-cap-n-proto-text">
-<h2>Write the message as Cap’n Proto text<a class="headerlink" href="#write-the-message-as-cap-n-proto-text" title="Link to this heading">¶</a></h2>
+<h2>Write the message as Cap’n Proto text<a class="headerlink" href="#write-the-message-as-cap-n-proto-text" title="Link to this heading">#</a></h2>
 <p>Cap’n Proto text is the shortest way to write a message by hand, and the <code class="docutils literal notranslate"><span class="pre">capnp</span></code>
 tool encodes it without any code.
 This message describes a closed-shell Si and N cluster in a 14 Angstrom cube,
 BLYP at 70 Ry, with Kleinman-Bylander pseudopotentials:</p>
 <div class="highlight-capnp notranslate"><div class="highlight"><pre><span></span><span data-line="1">(
-</span><span data-line="2"><span class="w">  </span><span class="n">functional</span><span class="w"> </span><span class="l">= &quot;BLYP&quot;</span>,
+</span><span data-line="2"><span class="w">  </span><span class="n">functional</span><span class="w"> </span><span class="l">= "BLYP"</span>,
 </span><span data-line="3"><span class="w">  </span><span class="n">cutOffRy</span><span class="w"> </span><span class="l">= 70.0</span>,
 </span><span data-line="4"><span class="w">  </span><span class="n">inputSections</span><span class="w"> </span><span class="l">= [</span>
 </span><span data-line="5"><span class="l">    ( cpmd = ( optimizeWavefunction = true,</span>
@@ -386,11 +386,11 @@ BLYP at 70 Ry, with Kleinman-Bylander pseudopotentials:</p>
 </span><span data-line="9"><span class="l">               centerMoleculeOff = true ) ),</span>
 </span><span data-line="10"><span class="l">    ( system = ( symmetry = 1, angstrom = true, cutOffRy = 70.0,</span>
 </span><span data-line="11"><span class="l">                 cell = [14.0, 1.0, 1.0, 0.0, 0.0, 0.0] ) ),</span>
-</span><span data-line="12"><span class="l">    ( dft = ( functional = &quot;BLYP&quot;, gcCutoff = 1.0e-7, newCode = true ) ),</span>
+</span><span data-line="12"><span class="l">    ( dft = ( functional = "BLYP", gcCutoff = 1.0e-7, newCode = true ) ),</span>
 </span><span data-line="13"><span class="l">    ( atoms = ( pseudopotentials = [</span>
-</span><span data-line="14"><span class="l">        ( element = &quot;Si&quot;, path = &quot;Si_MT_BLYP.psp&quot;, lmax = 2, loc = 2,</span>
+</span><span data-line="14"><span class="l">        ( element = "Si", path = "Si_MT_BLYP.psp", lmax = 2, loc = 2,</span>
 </span><span data-line="15"><span class="l">          kleinmanBylander = true ),</span>
-</span><span data-line="16"><span class="l">        ( element = &quot;N&quot;, path = &quot;N_MT_BLYP.psp&quot;, lmax = 1, loc = 1,</span>
+</span><span data-line="16"><span class="l">        ( element = "N", path = "N_MT_BLYP.psp", lmax = 1, loc = 1,</span>
 </span><span data-line="17"><span class="l">          kleinmanBylander = true )</span>
 </span><span data-line="18"><span class="l">      ] ) )</span>
 </span><span data-line="19"><span class="l">  ]</span>
@@ -409,7 +409,7 @@ It rejects a field name that is not in the schema, so a typo fails here and not
 inside CPMD.</p>
 </section>
 <section id="map-deck-lines-to-fields">
-<h2>Map deck lines to fields<a class="headerlink" href="#map-deck-lines-to-fields" title="Link to this heading">¶</a></h2>
+<h2>Map deck lines to fields<a class="headerlink" href="#map-deck-lines-to-fields" title="Link to this heading">#</a></h2>
 <p>Each deck line has one preferred carrier.
 Look for a typed field first; the <a class="reference internal" href="../reference/cpmd-options.html"><span class="doc">option mapping</span></a>
 lists every one of them with its feature ID.</p>
@@ -488,7 +488,7 @@ A keyword without a typed field goes into that section’s <code class="docutils
 it.</p>
 </section>
 <section id="defaults-that-change-the-physics">
-<h2>Defaults that change the physics<a class="headerlink" href="#defaults-that-change-the-physics" title="Link to this heading">¶</a></h2>
+<h2>Defaults that change the physics<a class="headerlink" href="#defaults-that-change-the-physics" title="Link to this heading">#</a></h2>
 <p>Four defaults decide what CPMD computes when the message leaves them out.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -538,7 +538,7 @@ An all-zero box is a system without a cell: the deck’s <code class="docutils l
 Angstrom cube when the deck has none.</p>
 </section>
 <section id="check-the-rendered-deck">
-<h2>Check the rendered deck<a class="headerlink" href="#check-the-rendered-deck" title="Link to this heading">¶</a></h2>
+<h2>Check the rendered deck<a class="headerlink" href="#check-the-rendered-deck" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> writes the deck <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> renders from the message, so the check
 needs no OpenCPMD:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">CPMDC_DECK_OUT</span><span class="o">=</span>cluster.inp<span class="w"> </span>build/example_host_step<span class="w"> </span><span class="se">\</span>
@@ -555,7 +555,7 @@ that is not written; the <a class="reference internal" href="debug-deck.html"><s
 what that path changes.</p>
 </section>
 <section id="where-the-geometry-dependent-lines-go">
-<h2>Where the geometry-dependent lines go<a class="headerlink" href="#where-the-geometry-dependent-lines-go" title="Link to this heading">¶</a></h2>
+<h2>Where the geometry-dependent lines go<a class="headerlink" href="#where-the-geometry-dependent-lines-go" title="Link to this heading">#</a></h2>
 <p>The OpenCPMD path writes <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code> itself from each step’s atomic numbers and
 positions.
 An element listed in <code class="docutils literal notranslate"><span class="pre">atoms.pseudopotentials</span></code> takes its pseudopotential file,
@@ -710,9 +710,9 @@ the positions.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

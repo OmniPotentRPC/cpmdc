@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -364,7 +364,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="wavefunction-state-between-calls">
-<h1>Wavefunction state between calls<a class="headerlink" href="#wavefunction-state-between-calls" title="Link to this heading">¶</a></h1>
+<h1>Wavefunction state between calls<a class="headerlink" href="#wavefunction-state-between-calls" title="Link to this heading">#</a></h1>
 <p>A force call on a geometry close to the previous one should not start its
 self-consistent field (SCF) from scratch.
 The converged orbitals of the last call, <code class="docutils literal notranslate"><span class="pre">c0</span></code> in OpenCPMD, are a far better
@@ -372,7 +372,7 @@ starting point than atomic orbitals, and keeping them in memory is the main
 reason to run CPMD inside the host.
 This page follows <code class="docutils literal notranslate"><span class="pre">c0</span></code> from call to call.</p>
 <section id="cold-and-warm-calls">
-<h2>Cold and warm calls<a class="headerlink" href="#cold-and-warm-calls" title="Link to this heading">¶</a></h2>
+<h2>Cold and warm calls<a class="headerlink" href="#cold-and-warm-calls" title="Link to this heading">#</a></h2>
 <p>The process keeps the converged orbitals, the cell, and the method that produced
 them.
 Each session keeps a counter of its own successful calls.</p>
@@ -460,7 +460,7 @@ A rank already waiting in a different collective is not reached by that
 agreement.</p>
 </section>
 <section id="where-the-orbitals-are-kept">
-<h2>Where the orbitals are kept<a class="headerlink" href="#where-the-orbitals-are-kept" title="Link to this heading">¶</a></h2>
+<h2>Where the orbitals are kept<a class="headerlink" href="#where-the-orbitals-are-kept" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">opencpmd_embed_rwfopt.patch</span></code> adds a module-level copy of <code class="docutils literal notranslate"><span class="pre">c0</span></code> to
 <code class="docutils literal notranslate"><span class="pre">rwfopt_utils</span></code>.
 At the end of <code class="docutils literal notranslate"><span class="pre">rwfopt</span></code>, every rank saves its own slice of <code class="docutils literal notranslate"><span class="pre">c0</span></code> when
@@ -494,7 +494,7 @@ Steepest descent with <code class="docutils literal notranslate"><span class="pr
 check: those steps do not converge on <code class="docutils literal notranslate"><span class="pre">gemax</span></code>.</p>
 </section>
 <section id="orbitals-per-key">
-<h2>Orbitals per key<a class="headerlink" href="#orbitals-per-key" title="Link to this heading">¶</a></h2>
+<h2>Orbitals per key<a class="headerlink" href="#orbitals-per-key" title="Link to this heading">#</a></h2>
 <p>One calculator often evaluates several calculations in turn: the images of a
 band on fewer calculators than images, or the beads of a ring polymer.
 With one stored copy, each SCF starts from the orbitals of whichever calculation
@@ -547,7 +547,7 @@ basis filled does not refuse the first key of the new one.
 A session that never selects a key keeps one stored copy.</p>
 </section>
 <section id="distance-limit">
-<h2>Distance limit<a class="headerlink" href="#distance-limit" title="Link to this heading">¶</a></h2>
+<h2>Distance limit<a class="headerlink" href="#distance-limit" title="Link to this heading">#</a></h2>
 <p>Every stored and parked <code class="docutils literal notranslate"><span class="pre">c0</span></code> carries the geometry it converged at, the Angstrom
 positions the caller passed.
 Before each SCF, <code class="docutils literal notranslate"><span class="pre">embed_choose_warm_start_metric_v2</span></code> measures the
@@ -645,7 +645,7 @@ that returns to its own key is warm.
 <code class="docutils literal notranslate"><span class="pre">CPMDC_SCF_STEPS=1</span></code> prints the start of every call.</p>
 </section>
 <section id="extrapolation-between-calls">
-<h2>Extrapolation between calls<a class="headerlink" href="#extrapolation-between-calls" title="Link to this heading">¶</a></h2>
+<h2>Extrapolation between calls<a class="headerlink" href="#extrapolation-between-calls" title="Link to this heading">#</a></h2>
 <p>A warm start is a zeroth-order guess: the next SCF starts from the last
 converged orbitals as they are.
 Along a trajectory with equal time steps, a combination of the orbitals of the
@@ -732,7 +732,7 @@ and one fewer without, while the energies of the two routes differ from the
 tenth decimal on.</p>
 </section>
 <section id="cell-changes-at-a-constant-cutoff">
-<h2>Cell changes at a constant cutoff<a class="headerlink" href="#cell-changes-at-a-constant-cutoff" title="Link to this heading">¶</a></h2>
+<h2>Cell changes at a constant cutoff<a class="headerlink" href="#cell-changes-at-a-constant-cutoff" title="Link to this heading">#</a></h2>
 <p>A plane wave is a reciprocal lattice vector G(m) = 2 pi m H<sup>-1</sup>  for integer m and
 lattice rows H, so the set of m inside the cutoff sphere, and with it the layout
 of <code class="docutils literal notranslate"><span class="pre">c0</span></code>, belongs to the cell of the setup.
@@ -770,7 +770,7 @@ whose derivative is the stress, which the <code class="docutils literal notransl
 <code class="docutils literal notranslate"><span class="pre">test_the_constant_cutoff_stress_is_the_volume_derivative_of_the_energy</span></code> checks.</p>
 </section>
 <section id="what-clears-the-orbitals">
-<h2>What clears the orbitals<a class="headerlink" href="#what-clears-the-orbitals" title="Link to this heading">¶</a></h2>
+<h2>What clears the orbitals<a class="headerlink" href="#what-clears-the-orbitals" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -835,7 +835,7 @@ Resetting the embed after a failed call tears down the same way.
 <code class="docutils literal notranslate"><span class="pre">tistart</span></code> runs once per process: OpenCPMD executes <code class="docutils literal notranslate"><span class="pre">STOP</span></code> on a second call.</p>
 </section>
 <section id="the-restart-file">
-<h2>The RESTART file<a class="headerlink" href="#the-restart-file" title="Link to this heading">¶</a></h2>
+<h2>The RESTART file<a class="headerlink" href="#the-restart-file" title="Link to this heading">#</a></h2>
 <p>A library force call writes no <code class="docutils literal notranslate"><span class="pre">RESTART.1</span></code>, <code class="docutils literal notranslate"><span class="pre">LATEST</span></code>, <code class="docutils literal notranslate"><span class="pre">GEOMETRY</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">GEOMETRY.xyz</span></code>.
 The orbitals for the next call stay in memory.
@@ -903,7 +903,7 @@ Only a crash before the rename leaves a <code class="docutils literal notranslat
 deleted.</p>
 </section>
 <section id="the-optimiser-on-a-warm-start">
-<h2>The optimiser on a warm start<a class="headerlink" href="#the-optimiser-on-a-warm-start" title="Link to this heading">¶</a></h2>
+<h2>The optimiser on a warm start<a class="headerlink" href="#the-optimiser-on-a-warm-start" title="Link to this heading">#</a></h2>
 <p>A warm start changes how far the SCF has to go, not how it gets there.
 CPMD’s optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> runs a line minimisation per step.
@@ -1014,9 +1014,9 @@ minimisation took 515 SCF steps at 1.26 s with <code class="docutils literal not
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

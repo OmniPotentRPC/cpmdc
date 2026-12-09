@@ -30,7 +30,7 @@ Detailed Documentation
 
 Machine-readable reason for the most recent failing public call.
 
-The text from ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` remains the detailed diagnostic.
+The text from ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` remains the detailed diagnostic.
 
 Enum Values
 -----------

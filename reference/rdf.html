@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -358,7 +358,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="radial-distribution-reference">
-<h1>Radial distribution reference<a class="headerlink" href="#radial-distribution-reference" title="Link to this heading">¶</a></h1>
+<h1>Radial distribution reference<a class="headerlink" href="#radial-distribution-reference" title="Link to this heading">#</a></h1>
 <p>The pair-distance histogram is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_rdf.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_rdf.c</span></code>.
 It is a separate static library, <code class="docutils literal notranslate"><span class="pre">libcpmdc_rdf</span></code>, and it is not part of
@@ -372,7 +372,7 @@ g(r) is dimensionless.
 The coordination number is a count.
 The optional bin counts are ordered pair counts.</p>
 <section id="histogram">
-<h2>Histogram<a class="headerlink" href="#histogram" title="Link to this heading">¶</a></h2>
+<h2>Histogram<a class="headerlink" href="#histogram" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">n_pos</span></code> positions are stored in xyz order.
 <code class="docutils literal notranslate"><span class="pre">center</span></code> selects the atoms the histogram is taken around.
 A NULL <code class="docutils literal notranslate"><span class="pre">other</span></code> pointer means the second set is that same center set, and
@@ -424,7 +424,7 @@ The minimum-image distance is 0.5477225575051657 and g(r) of bin 1 is
 The same cell with cutoff 4 is rejected, because the height 4 is below 8.</p>
 </section>
 <section id="call">
-<h2>Call<a class="headerlink" href="#call" title="Link to this heading">¶</a></h2>
+<h2>Call<a class="headerlink" href="#call" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -448,7 +448,7 @@ The installed header is <code class="docutils literal notranslate"><span class="
 The archive is <code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_rdf.a</span></code> and the pkg-config file is <code class="docutils literal notranslate"><span class="pre">cpmdc-rdf.pc</span></code>.</p>
 </section>
 <section id="other-codes">
-<h2>Other codes<a class="headerlink" href="#other-codes" title="Link to this heading">¶</a></h2>
+<h2>Other codes<a class="headerlink" href="#other-codes" title="Link to this heading">#</a></h2>
 <p>LAMMPS <code class="docutils literal notranslate"><span class="pre">compute</span> <span class="pre">rdf</span></code> in <code class="docutils literal notranslate"><span class="pre">src/compute_rdf.cpp</span></code> at develop commit
 30020142e47377840fdf72d83053f1c01926c12f uses this three-dimensional shell, this
 truncation, and this <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">-</span> <span class="pre">1)</span></code> factor for a set paired with itself.
@@ -586,9 +586,9 @@ The session path is unchanged.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

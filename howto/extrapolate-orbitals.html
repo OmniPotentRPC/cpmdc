@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,9 +360,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="extrapolate-the-orbitals-along-a-trajectory">
-<h1>Extrapolate the orbitals along a trajectory<a class="headerlink" href="#extrapolate-the-orbitals-along-a-trajectory" title="Link to this heading">¶</a></h1>
+<h1>Extrapolate the orbitals along a trajectory<a class="headerlink" href="#extrapolate-the-orbitals-along-a-trajectory" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Start each self-consistent field (SCF) of a host-driven trajectory from a
 prediction over the orbitals of the previous steps.
 Car-Parrinello molecular dynamics (CPMD) does this in its own Born-Oppenheimer
@@ -377,7 +377,7 @@ name every trajectory with <code class="docutils literal notranslate"><span clas
 extrapolates from its own earlier converged orbitals.</p>
 </section>
 <section id="apply-the-patch">
-<h2>Apply the patch<a class="headerlink" href="#apply-the-patch" title="Link to this heading">¶</a></h2>
+<h2>Apply the patch<a class="headerlink" href="#apply-the-patch" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tools/opencpmd_embed_extrapolate.patch</span></code> goes onto the OpenCPMD tree after
 <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_teardown.patch</span></code>, as the <a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a>
 lists.
@@ -388,11 +388,11 @@ A <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></
 <code class="docutils literal notranslate"><span class="pre">embed_extrapolation_used</span></code> from the archive.</p>
 </section>
 <section id="ask-for-it-in-the-message">
-<h2>Ask for it in the message<a class="headerlink" href="#ask-for-it-in-the-message" title="Link to this heading">¶</a></h2>
+<h2>Ask for it in the message<a class="headerlink" href="#ask-for-it-in-the-message" title="Link to this heading">#</a></h2>
 <div class="highlight-capnp notranslate"><div class="highlight"><pre><span></span><span data-line="1">(<span class="w"> </span><span class="n">cpmd</span><span class="w"> </span><span class="l">= ( optimizeWavefunction = true,</span>
 </span><span data-line="2"><span class="l">           convergenceOrbitals = 1.0e-6,</span>
 </span><span data-line="3"><span class="l">           maxIter = 200,</span>
-</span><span data-line="4"><span class="l">           extrapolateWfnOptions = &quot;ASPC&quot;,</span>
+</span><span data-line="4"><span class="l">           extrapolateWfnOptions = "ASPC",</span>
 </span><span data-line="5"><span class="l">           extrapolateWfnOrder = 4 ) </span>)
 </span></pre></div>
 </div>
@@ -432,7 +432,7 @@ OpenCPMD still prints its warning, because
 instead.</p>
 </section>
 <section id="check-that-it-runs">
-<h2>Check that it runs<a class="headerlink" href="#check-that-it-runs" title="Link to this heading">¶</a></h2>
+<h2>Check that it runs<a class="headerlink" href="#check-that-it-runs" title="Link to this heading">#</a></h2>
 <p>Run the host with <code class="docutils literal notranslate"><span class="pre">CPMDC_SCF_STEPS=1</span></code>.
 A call that starts from a prediction writes <code class="docutils literal notranslate"><span class="pre">cpmdc_wfn_extrapolated</span> <span class="pre">K</span></code> before
 its <code class="docutils literal notranslate"><span class="pre">cpmdc_scf_steps</span> <span class="pre">N</span></code> line, with <code class="docutils literal notranslate"><span class="pre">K</span></code> the number of orbital sets combined.
@@ -454,7 +454,7 @@ The second starts from the first call’s orbitals.
 From the third call on, <code class="docutils literal notranslate"><span class="pre">K</span></code> grows to the order.</p>
 </section>
 <section id="know-when-the-history-restarts">
-<h2>Know when the history restarts<a class="headerlink" href="#know-when-the-history-restarts" title="Link to this heading">¶</a></h2>
+<h2>Know when the history restarts<a class="headerlink" href="#know-when-the-history-restarts" title="Link to this heading">#</a></h2>
 <p>The prediction is valid only when the stored orbitals come from the previous
 calls of one trajectory.
 Without a key, the process keeps the single history it always did.
@@ -602,9 +602,9 @@ iterations changes.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

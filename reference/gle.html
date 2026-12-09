@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -359,7 +359,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="generalized-langevin-propagator-reference">
-<h1>Generalized Langevin propagator reference<a class="headerlink" href="#generalized-langevin-propagator-reference" title="Link to this heading">¶</a></h1>
+<h1>Generalized Langevin propagator reference<a class="headerlink" href="#generalized-langevin-propagator-reference" title="Link to this heading">#</a></h1>
 <p>The generalized Langevin propagator is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_gle.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_gle.c</span></code>.
 It is a separate static library,
@@ -377,7 +377,7 @@ The same propagator is the colored-noise thermostat of Ceriotti, Bussi, and
 Parrinello, Phys. Rev. Lett. 102, 020601 (2009), <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.102.020601">PRL 102, 020601</a>.
 The <a class="reference internal" href="../howto/gle.html"><span class="doc">how-to</span></a> shows when a host calls it.</p>
 <section id="update">
-<h2>Update<a class="headerlink" href="#update" title="Link to this heading">¶</a></h2>
+<h2>Update<a class="headerlink" href="#update" title="Link to this heading">#</a></h2>
 <p>The host passes the drift matrix <code class="docutils literal notranslate"><span class="pre">a</span></code> and the stationary covariance, both
 row-major and of dimension <code class="docutils literal notranslate"><span class="pre">n</span></code> by <code class="docutils literal notranslate"><span class="pre">n</span></code>.
 <code class="docutils literal notranslate"><span class="pre">n</span></code> counts the physical momentum and the auxiliary momenta.
@@ -418,7 +418,7 @@ The host supplies the standard normal samples and integrates the force.
 covariance is positive semidefinite.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -448,7 +448,7 @@ Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_gle</
 The installed header is <code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_gle.h</span></code>.</p>
 </section>
 <section id="arguments">
-<h2>Arguments<a class="headerlink" href="#arguments" title="Link to this heading">¶</a></h2>
+<h2>Arguments<a class="headerlink" href="#arguments" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -524,7 +524,7 @@ When that sum is not finite, the call returns -1 and the momentum buffer is left
 unchanged.</p>
 </section>
 <section id="one-dimension">
-<h2>One dimension<a class="headerlink" href="#one-dimension" title="Link to this heading">¶</a></h2>
+<h2>One dimension<a class="headerlink" href="#one-dimension" title="Link to this heading">#</a></h2>
 <p>For <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">=</span> <span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">covariance</span> <span class="pre">=</span> <span class="pre">1</span></code>, and <code class="docutils literal notranslate"><span class="pre">dt</span> <span class="pre">=</span> <span class="pre">1</span></code>, the drift factor is
 <code class="docutils literal notranslate"><span class="pre">3.6787944117144233e-01</span></code> and the noise factor is <code class="docutils literal notranslate"><span class="pre">9.2987349503219374e-01</span></code>.
 Those are <code class="docutils literal notranslate"><span class="pre">exp(-1)</span></code> and the square root of <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">-</span> <span class="pre">exp(-2)</span></code>.
@@ -642,9 +642,9 @@ become <code class="docutils literal notranslate"><span class="pre">(5.671559123
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

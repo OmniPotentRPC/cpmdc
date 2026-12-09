@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=eba7a9a6" />
@@ -361,9 +361,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="release">
-<h1>Release<a class="headerlink" href="#release" title="Link to this heading">¶</a></h1>
+<h1>Release<a class="headerlink" href="#release" title="Link to this heading">#</a></h1>
 <section id="versioning">
-<h2>Versioning<a class="headerlink" href="#versioning" title="Link to this heading">¶</a></h2>
+<h2>Versioning<a class="headerlink" href="#versioning" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> uses semantic versioning on the public C ABI and Cap’n Proto schema
 fields.
 Additive Cap’n Proto fields and new ABI entry points are minor; breaking field
@@ -389,7 +389,7 @@ The first cocogitto pre-bump hook writes the new version to <code class="docutil
 then regenerates the copies.</p>
 </section>
 <section id="checklist">
-<h2>Checklist<a class="headerlink" href="#checklist" title="Link to this heading">¶</a></h2>
+<h2>Checklist<a class="headerlink" href="#checklist" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>Run <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">build</span> <span class="pre">--print-errorlogs</span></code> on the default parser/session
 configuration.</p></li>
@@ -511,9 +511,9 @@ base branch.</p></li>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

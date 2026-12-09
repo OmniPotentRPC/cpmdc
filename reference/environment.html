@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -359,9 +359,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="environment-variables">
-<h1>Environment variables<a class="headerlink" href="#environment-variables" title="Link to this heading">¶</a></h1>
+<h1>Environment variables<a class="headerlink" href="#environment-variables" title="Link to this heading">#</a></h1>
 <section id="read-by-libcpmdc-at-run-time">
-<h2>Read by libcpmdc at run time<a class="headerlink" href="#read-by-libcpmdc-at-run-time" title="Link to this heading">¶</a></h2>
+<h2>Read by libcpmdc at run time<a class="headerlink" href="#read-by-libcpmdc-at-run-time" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -557,7 +557,7 @@ Set it to the same value on every rank.
 A build without MPI ignores it.</p>
 </section>
 <section id="test-hooks-in-libcpmdc">
-<h2>Test hooks in libcpmdc<a class="headerlink" href="#test-hooks-in-libcpmdc" title="Link to this heading">¶</a></h2>
+<h2>Test hooks in libcpmdc<a class="headerlink" href="#test-hooks-in-libcpmdc" title="Link to this heading">#</a></h2>
 <p>These change results on purpose and must be unset in ordinary runs.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -577,7 +577,7 @@ A build without MPI ignores it.</p>
 </div>
 </section>
 <section id="read-by-the-tests-and-tools">
-<h2>Read by the tests and tools<a class="headerlink" href="#read-by-the-tests-and-tools" title="Link to this heading">¶</a></h2>
+<h2>Read by the tests and tools<a class="headerlink" href="#read-by-the-tests-and-tools" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -658,7 +658,7 @@ A build without MPI ignores it.</p>
 so they need <code class="docutils literal notranslate"><span class="pre">CPMDC_PSEUDO_DIR</span></code> like any other host.</p>
 </section>
 <section id="read-by-hosts-that-load-libcpmdc">
-<h2>Read by hosts that load libcpmdc<a class="headerlink" href="#read-by-hosts-that-load-libcpmdc" title="Link to this heading">¶</a></h2>
+<h2>Read by hosts that load libcpmdc<a class="headerlink" href="#read-by-hosts-that-load-libcpmdc" title="Link to this heading">#</a></h2>
 <p>These belong to the host, not to <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code>, and are listed here because they
 decide which <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> a host loads.</p>
 <div class="table-wrapper docutils container">
@@ -801,9 +801,9 @@ decide which <code class="docutils literal notranslate"><span class="pre">libcpm
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

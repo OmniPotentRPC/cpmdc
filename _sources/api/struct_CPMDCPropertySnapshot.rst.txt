@@ -36,11 +36,11 @@ Detailed Documentation
 
 PROP-style property snapshot after a successful evaluation.
 
-* dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when ``dipole_count == 3``
+* dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when ``:ref:`dipole_count <doxid-struct_c_p_m_d_c_property_snapshot_1af22f800017ca74f8ac3d58766c0c7d7e>` == 3``
 
 * polarizability[9]: always zeros, with count 9; no build computes it
 
-* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1adb7640bfa6ef86e8f509e91fd5dfcf7e>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aafd3421da0bedb4742331d904dcb9cdb>` instead. A full Hessian needs a dedicated PROP/Hessian run.
+* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>` instead. A full Hessian needs a dedicated PROP/Hessian run.
 
 The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a larger system instead of truncating its gradient.
 
@@ -65,7 +65,7 @@ Non-zero when the snapshot was written.
 
 	size_t hessian_count
 
-Deprecated: number of doubles copied into ``hessian``.
+Deprecated: number of doubles copied into ``:ref:`hessian <doxid-struct_c_p_m_d_c_property_snapshot_1af26b4dd2e4fbde6ebf3605d6eb778f2e>```.
 
 .. index:: pair: variable; hessian
 .. _doxid-struct_c_p_m_d_c_property_snapshot_1af26b4dd2e4fbde6ebf3605d6eb778f2e:
@@ -87,7 +87,7 @@ Use the gradient accessors.
 
 	size_t dipole_count
 
-Number of doubles copied into ``dipole``.
+Number of doubles copied into ``:ref:`dipole <doxid-struct_c_p_m_d_c_property_snapshot_1a29b033740147bb25af1b397e20bc7aa9>```.
 
 .. index:: pair: variable; dipole
 .. _doxid-struct_c_p_m_d_c_property_snapshot_1a29b033740147bb25af1b397e20bc7aa9:
@@ -107,7 +107,7 @@ Molecular dipole in electron Bohr; meaningful only when count is 3.
 
 	size_t polarizability_count
 
-Number of doubles copied into ``polarizability``.
+Number of doubles copied into ``:ref:`polarizability <doxid-struct_c_p_m_d_c_property_snapshot_1a0165ad7c4fe23bd81b91210082cf75cd>```.
 
 .. index:: pair: variable; polarizability
 .. _doxid-struct_c_p_m_d_c_property_snapshot_1a0165ad7c4fe23bd81b91210082cf75cd:

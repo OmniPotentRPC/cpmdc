@@ -84,60 +84,60 @@ Overview
 
 	// global functions
 
-	CPMDC_API int :ref:`cpmdc_params_method<doxid-cpmdc_8h_1a984e13cd741a7b572cb26e07dd4ed249>`(const void* params_capnp, size_t params_capnp_size_bytes, :ref:`CPMDCMethodInfo<doxid-struct_c_p_m_d_c_method_info>`* out);
-	CPMDC_API int :ref:`cpmdc_set_params<doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12>`(const void* params_capnp, size_t params_capnp_size_bytes);
-	CPMDC_API int :ref:`cpmdc_configure<doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>`(const void* config_capnp, size_t config_capnp_size_bytes);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_energy_gradient<doxid-cpmdc_8h_1aaa45146d41dccf27daee54e9ea5855d1>`(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* grad_h_bohr);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_energy<doxid-cpmdc_8h_1aa75a9ff4660e780e32a8fcca0d57074d>`(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_energy_forces<doxid-cpmdc_8h_1a61e3c6a4a0da4621b9d71778b330570f>`(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* forces_h_bohr);
-	CPMDC_API int :ref:`cpmdc_bind_calculator<doxid-cpmdc_8h_1a1d186f78a2871edca68f954e3cdd1055>`(int ranks_per_calc);
-	CPMDC_API int :ref:`cpmdc_adopt_calculator_comm<doxid-cpmdc_8h_1a3248bc3610324ebe2d7709f1b6e1c212>`(const void* comm, size_t comm_bytes, int ranks_per_calc);
-	CPMDC_API int :ref:`cpmdc_adopted_comm<doxid-cpmdc_8h_1a877e3fb355229e5305acd8d113bec1af>`(void* out, size_t nbytes);
-	CPMDC_API :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* :ref:`cpmdc_session_create<doxid-cpmdc_8h_1ab23467cf922312d417497493f78b93ad>`(const void* params_capnp, size_t params_capnp_size_bytes);
-	CPMDC_API int :ref:`cpmdc_session_set_params<doxid-cpmdc_8h_1a98afe31cb8ae1b9e2c53d80c2ffabd42>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* params_capnp, size_t params_capnp_size_bytes);
-	CPMDC_API int :ref:`cpmdc_session_set_constant_cutoff<doxid-cpmdc_8h_1aeeea42852294c2c9de4d1958de04ee84>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double cutoff_ry, double height_ry, double width_ry);
-	CPMDC_API int :ref:`cpmdc_session_set_external_charges<doxid-cpmdc_8h_1acd2f51daf63bc90f593bd1b1c52667e4>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, size_t n_charges, const double* positions_ang, const double* charges_e, const double* widths_ang);
-	CPMDC_API int :ref:`cpmdc_session_last_external_charge_forces<doxid-cpmdc_8h_1a3c8f6bb4736b856034472e8b0d24f51a>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* forces_h_bohr, size_t forces_len);
-	CPMDC_API :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* :ref:`cpmdc_session_create_from_config<doxid-cpmdc_8h_1a65402554e1821ffb4c432d96455ef16c>`(const void* config_capnp, size_t config_capnp_size_bytes);
-	CPMDC_API int :ref:`cpmdc_session_configure<doxid-cpmdc_8h_1a85d433de4dee32e3a3cec05587b3448d>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* config_capnp, size_t config_capnp_size_bytes);
-	CPMDC_API void :ref:`cpmdc_session_destroy<doxid-cpmdc_8h_1afe5e6b952ebf9700dd383786a37be58c>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session);
-	CPMDC_API int :ref:`cpmdc_session_select_orbitals<doxid-cpmdc_8h_1a23e2405fce3175f46695bdb6030b05e4>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key);
-	CPMDC_API int :ref:`cpmdc_session_copy_orbitals<doxid-cpmdc_8h_1a585f05a2f8a6a2a62994e841c1cab573>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long from_key, long long to_key);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_gradient<doxid-cpmdc_8h_1aac8438148c740fa12bd25253c492b4a1>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* grad_h_bohr);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy<doxid-cpmdc_8h_1ae70eb102070bfd38fb3beeb6994cbdfe>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_forces<doxid-cpmdc_8h_1a7b6929d9895b1c83b532af6ef8a8f318>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* forces_h_bohr);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_forces<doxid-cpmdc_8h_1a63ecc6a15db4ddd8aaeb021060327d98>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, double* forces_h_bohr, size_t forces_len);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_result<doxid-cpmdc_8h_1a6981f28db92bd13bbb72da827b4beb79>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
-	CPMDC_API int :ref:`cpmdc_session_calculate_au<doxid-cpmdc_8h_1a091584d601b5f5d8a5586278921f507c>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double* energy_h, double* forces_h_bohr, double* virial_h);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_calculate_result<doxid-cpmdc_8h_1a6593b7d0a1dfe139b549c79a36a283a2>`(const void* params_capnp, size_t params_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_calculate_result_from_config<doxid-cpmdc_8h_1a8d9484b04ab3dd2ec72a40429e4f6721>`(const void* config_capnp, size_t config_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
-	CPMDC_API size_t :ref:`cpmdc_potential_result_size_for_force_input<doxid-cpmdc_8h_1a1761e5bac8d880d8752e94479ba635a3>`(const void* force_input_capnp, size_t force_input_capnp_size_bytes);
-	CPMDC_API int :ref:`cpmdc_capabilities_result<doxid-cpmdc_8h_1a34fb88fb7ba45f57249e29346ffb5d32>`(void* capabilities_capnp, size_t capabilities_capnp_capacity_bytes, size_t* capabilities_capnp_size_bytes);
-	CPMDC_API const char* :ref:`cpmdc_version<doxid-cpmdc_8h_1a2de0f095eaf5d32c0a2e6aa5449f8903>`(void);
-	CPMDC_API const char* :ref:`cpmdc_last_error<doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>`(void);
-	CPMDC_API :ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1>` :ref:`cpmdc_last_error_code<doxid-cpmdc_8h_1a32d6b7bee5276b4bbafdce4b83faf40a>`(void);
-	CPMDC_API int :ref:`cpmdc_abi_version<doxid-cpmdc_8h_1aee86a30f2a724b354f33828938bf859c>`(void);
-	CPMDC_API int :ref:`cpmdc_available<doxid-cpmdc_8h_1a190d73a25d3f2b3f3dd040c9992d43c4>`(void);
-	CPMDC_API void :ref:`cpmdc_finalize<doxid-cpmdc_8h_1a9274ea8eda586f5f73f2272dd45bc6ed>`(void);
-	CPMDC_API int :ref:`cpmdc_last_energy_components<doxid-cpmdc_8h_1a70beaf52aa7e4d7d9aa6da558b131779>`(:ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_energy_components<doxid-cpmdc_8h_1acc0f93a4a55d652fa379a0aeaa35c932>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out);
-	CPMDC_API int :ref:`cpmdc_last_charge_integrals<doxid-cpmdc_8h_1ab08894812882b38bb81f3155981d3a86>`(:ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_charge_integrals<doxid-cpmdc_8h_1adb4290ff74eefffb9d92410cb629fd5e>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out);
-	CPMDC_API int :ref:`cpmdc_last_multi_state_energies<doxid-cpmdc_8h_1a5fe0499169d2d77d37b76dcfe3065db1>`(:ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_multi_state_energies<doxid-cpmdc_8h_1a53bb833fbf81abf10612c0c91768d59f>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out);
-	CPMDC_API int :ref:`cpmdc_last_md_trajectory_row<doxid-cpmdc_8h_1af3ab33e43fa8ce9cebddb3acc9d6c7be>`(:ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_md_trajectory_row<doxid-cpmdc_8h_1ab234ee11cc5dee452a58095a65fee75c>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out);
-	CPMDC_API int :ref:`cpmdc_last_property_snapshot<doxid-cpmdc_8h_1a8e35a519e0617f744c91efb69d3aaeb1>`(:ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_property_snapshot<doxid-cpmdc_8h_1ad2b22eb96223beb60cd7171b780d3840>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out);
-	CPMDC_API int :ref:`cpmdc_last_gradient<doxid-cpmdc_8h_1adb7640bfa6ef86e8f509e91fd5dfcf7e>`(double* out, size_t capacity, size_t* count);
-	CPMDC_API int :ref:`cpmdc_session_last_gradient<doxid-cpmdc_8h_1aafd3421da0bedb4742331d904dcb9cdb>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* out, size_t capacity, size_t* count);
-	CPMDC_API int :ref:`cpmdc_last_dipole<doxid-cpmdc_8h_1acf0374bb73ca2908c152260a685c4b25>`(:ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_dipole<doxid-cpmdc_8h_1a1994564df1c8549f9a1fc71af0067ee7>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out);
-	CPMDC_API int :ref:`cpmdc_last_charges<doxid-cpmdc_8h_1a8fb7b85eb906f674b66969cc2a06921b>`(double* charges, size_t length);
-	CPMDC_API int :ref:`cpmdc_session_last_charges<doxid-cpmdc_8h_1add39fc28aa02303967418258ce2e9e24>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* charges, size_t length);
-	CPMDC_API int :ref:`cpmdc_last_stress<doxid-cpmdc_8h_1a635aba34d208f35ec69ac9f6f61aee0f>`(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
-	CPMDC_API int :ref:`cpmdc_session_last_stress<doxid-cpmdc_8h_1a2c30dd4c1719f0957c5befefa668d98d>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
-	CPMDC_API int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1ae23c55812ac6c2d03fb6489951732fc3>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
+	int :ref:`cpmdc_params_method<doxid-cpmdc_8h_1a71d022a7686c1a4490c121f547e2bb93>`(const void* params_capnp, size_t params_capnp_size_bytes, :ref:`CPMDCMethodInfo<doxid-struct_c_p_m_d_c_method_info>`* out);
+	int :ref:`cpmdc_set_params<doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>`(const void* params_capnp, size_t params_capnp_size_bytes);
+	int :ref:`cpmdc_configure<doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>`(const void* config_capnp, size_t config_capnp_size_bytes);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_energy_gradient<doxid-cpmdc_8h_1a525b75c1e47dd8595be42d2175f9f64f>`(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* grad_h_bohr);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_energy<doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>`(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_energy_forces<doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>`(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* forces_h_bohr);
+	int :ref:`cpmdc_bind_calculator<doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953>`(int ranks_per_calc);
+	int :ref:`cpmdc_adopt_calculator_comm<doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275>`(const void* comm, size_t comm_bytes, int ranks_per_calc);
+	int :ref:`cpmdc_adopted_comm<doxid-cpmdc_8h_1a88b631a01e268dfef527641fb8b3ce32>`(void* out, size_t nbytes);
+	:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* :ref:`cpmdc_session_create<doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>`(const void* params_capnp, size_t params_capnp_size_bytes);
+	int :ref:`cpmdc_session_set_params<doxid-cpmdc_8h_1a0ffb70752daab4a244e5ffd58eaa6db5>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* params_capnp, size_t params_capnp_size_bytes);
+	int :ref:`cpmdc_session_set_constant_cutoff<doxid-cpmdc_8h_1aebb451479c6e268114b8c9ab4917102b>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double cutoff_ry, double height_ry, double width_ry);
+	int :ref:`cpmdc_session_set_external_charges<doxid-cpmdc_8h_1a2c03e90379e25711ea9921382d628e7f>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, size_t n_charges, const double* positions_ang, const double* charges_e, const double* widths_ang);
+	int :ref:`cpmdc_session_last_external_charge_forces<doxid-cpmdc_8h_1ac87de3093f5b55ffb432500ca78fa4b4>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* forces_h_bohr, size_t forces_len);
+	:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* :ref:`cpmdc_session_create_from_config<doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>`(const void* config_capnp, size_t config_capnp_size_bytes);
+	int :ref:`cpmdc_session_configure<doxid-cpmdc_8h_1a9390ba94fbc7816b7badeeaedbbffb55>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* config_capnp, size_t config_capnp_size_bytes);
+	void :ref:`cpmdc_session_destroy<doxid-cpmdc_8h_1a6d07b0b1700b5352f1ce33f396a9f578>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session);
+	int :ref:`cpmdc_session_select_orbitals<doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key);
+	int :ref:`cpmdc_session_copy_orbitals<doxid-cpmdc_8h_1ac144893b743198b08c26fdf5e52aaf4c>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long from_key, long long to_key);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_gradient<doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* grad_h_bohr);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy<doxid-cpmdc_8h_1a3c36a0c86b25223e47eb139ec2d89a33>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_forces<doxid-cpmdc_8h_1ab94170b806559374915fb2510fd46d6b>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* forces_h_bohr);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_forces<doxid-cpmdc_8h_1a9f5e4a955e689dcf3e06b52e68b6adb1>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, double* forces_h_bohr, size_t forces_len);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_result<doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
+	int :ref:`cpmdc_session_calculate_au<doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double* energy_h, double* forces_h_bohr, double* virial_h);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_calculate_result<doxid-cpmdc_8h_1a9b206e2d2173eafb39c00977101da25b>`(const void* params_capnp, size_t params_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_calculate_result_from_config<doxid-cpmdc_8h_1ae25fc395d2c702ceb3604b211c31101c>`(const void* config_capnp, size_t config_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
+	size_t :ref:`cpmdc_potential_result_size_for_force_input<doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>`(const void* force_input_capnp, size_t force_input_capnp_size_bytes);
+	int :ref:`cpmdc_capabilities_result<doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>`(void* capabilities_capnp, size_t capabilities_capnp_capacity_bytes, size_t* capabilities_capnp_size_bytes);
+	const char* :ref:`cpmdc_version<doxid-cpmdc_8h_1a4d5a0eade3deceabe9f7e48e7a45d430>`(void);
+	const char* :ref:`cpmdc_last_error<doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>`(void);
+	:ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1>` :ref:`cpmdc_last_error_code<doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>`(void);
+	int :ref:`cpmdc_abi_version<doxid-cpmdc_8h_1a32d9936fa0bb1380d6da4b8c34c4be44>`(void);
+	int :ref:`cpmdc_available<doxid-cpmdc_8h_1a25f2bc651370d207f2049574e7073e0d>`(void);
+	void :ref:`cpmdc_finalize<doxid-cpmdc_8h_1afae0c7a27c94036223f7a0cf60488f56>`(void);
+	int :ref:`cpmdc_last_energy_components<doxid-cpmdc_8h_1a0d2884a4f1288d9f5e76ec4abb505246>`(:ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out);
+	int :ref:`cpmdc_session_last_energy_components<doxid-cpmdc_8h_1a6de74b0ee488509c061fcbbdab84701e>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out);
+	int :ref:`cpmdc_last_charge_integrals<doxid-cpmdc_8h_1a730ce53f4a99387b5f1ebe03e23f3883>`(:ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out);
+	int :ref:`cpmdc_session_last_charge_integrals<doxid-cpmdc_8h_1a16b278145c1a0ebe3d1b6da8e0c3b2a2>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out);
+	int :ref:`cpmdc_last_multi_state_energies<doxid-cpmdc_8h_1a81e70c2ce3ed9bf5ea9d85ca8dcf2c12>`(:ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out);
+	int :ref:`cpmdc_session_last_multi_state_energies<doxid-cpmdc_8h_1ada692b66033d04c0a292173540ea8ba3>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out);
+	int :ref:`cpmdc_last_md_trajectory_row<doxid-cpmdc_8h_1a79b53381ce1bfa4271eb3f0236e4c933>`(:ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out);
+	int :ref:`cpmdc_session_last_md_trajectory_row<doxid-cpmdc_8h_1ac74b43e1abe4f7a80fc6b1d17b6cd24a>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out);
+	int :ref:`cpmdc_last_property_snapshot<doxid-cpmdc_8h_1a82c93318bc595fe735d8551cf0c2065b>`(:ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out);
+	int :ref:`cpmdc_session_last_property_snapshot<doxid-cpmdc_8h_1a1bbb45afce5cebb9f5141109fbe2f6d1>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out);
+	int :ref:`cpmdc_last_gradient<doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>`(double* out, size_t capacity, size_t* count);
+	int :ref:`cpmdc_session_last_gradient<doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* out, size_t capacity, size_t* count);
+	int :ref:`cpmdc_last_dipole<doxid-cpmdc_8h_1a7522b2935f87e2cdb873ed3621d1b146>`(:ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out);
+	int :ref:`cpmdc_session_last_dipole<doxid-cpmdc_8h_1a65a71c813655ba22dd794b94edb3150a>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out);
+	int :ref:`cpmdc_last_charges<doxid-cpmdc_8h_1a823f52b5014f5162644457b33caf8132>`(double* charges, size_t length);
+	int :ref:`cpmdc_session_last_charges<doxid-cpmdc_8h_1a0cc34a026247fa0d0c21339765f1bc01>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* charges, size_t length);
+	int :ref:`cpmdc_last_stress<doxid-cpmdc_8h_1ad1997ec438a489fa8321c36bcf5ec0b7>`(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
+	int :ref:`cpmdc_session_last_stress<doxid-cpmdc_8h_1a213829ea7a748a92923d6de4c20e9e50>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
+	int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1a8887106fa9386467d98b12ca2d1835c1>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
 	int :ref:`cpmdc_baoab_coefficients<doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a>`(double dt, double kT, double friction, double mass, double* decay, double* noise);
 	int :ref:`cpmdc_baoab_advance<doxid-cpmdc__baoab_8h_1a56fe9a40e0327851989a909001f5697a>`(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* normal);
 	int :ref:`cpmdc_baoab_complete<doxid-cpmdc__baoab_8h_1a41393cbb01be1959ef4864ba5d4f49af>`(int n, double dt, const double* mass, const double* force, double* v);
@@ -166,6 +166,7 @@ Overview
 	int :ref:`cpmdc_lbfgs_step<doxid-cpmdc__lbfgs_8h_1af2c4b34f88ab6c3f8551890192accf19>`(int n, int memory, const double* force, double* x, double* s, double* y, double* rho, int* stored, double* x_prev, double* g_prev, int* have_prev, double max_step, double h0);
 	int :ref:`cpmdc_neb_tangent<doxid-cpmdc__neb_8h_1a5d8903b9568d1054f8437d59262f96c0>`(int n, const double* r_prev, const double* r, const double* r_next, double energy_prev, double energy, double energy_next, double* tangent);
 	int :ref:`cpmdc_neb_force<doxid-cpmdc__neb_8h_1a6a30177c7ceeb60d68f750d2396309fd>`(int n, const double* r_prev, const double* r, const double* r_next, double energy_prev, double energy, double energy_next, const double* force, double k_prev, double k_next, int climbing, double* neb_force, double* tangent);
+	int :ref:`cpmdc_nlist_pairs<doxid-cpmdc__nlist_8h_1ae131eb45950988b99070c6e9514f39b3>`(int n, const double* x, const double* cell, double cutoff, int half, int* index_i, int* index_j, int* shift, double* dist2, int capacity, int* npairs);
 	void :ref:`cpmdc_pwscale_fill_geometry<doxid-cpmdc__pwscale_8h_1aeeedb48279f3808b778dbaa73e0c794d>`(const :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`* prob, double* positions_bohr, int* atomic_numbers);
 	int :ref:`cpmdc_pwscale_within<doxid-cpmdc__pwscale_8h_1a0ec43d7c5364ec724ad18c808e8bac1b>`(double got, double ref);
 	int :ref:`cpmdc_pwscale_sample_check<doxid-cpmdc__pwscale_8h_1af1f7a704c5b99826efc35782bf1e7cea>`(double got_energy, const double* got_forces, double ref_energy, const double* ref_forces, int n3, long long g_got, long long g_ref, long long a_got, long long a_ref, double* max_abs_dE, double* max_abs_dF, int* counts_match);
@@ -249,7 +250,7 @@ Result returned by energy / gradient / forces entry points.
 
 Machine-readable reason for the most recent failing public call.
 
-The text from ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` remains the detailed diagnostic.
+The text from ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` remains the detailed diagnostic.
 
 .. index:: pair: typedef; CPMDCEnergyComponents
 .. _doxid-cpmdc_8h_1aedc8eb0071a1f153ea4db9c0d96bce19:
@@ -261,7 +262,7 @@ The text from ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b2
 
 In-process snapshot of OpenCPMD ``ener_com`` scalars (Hartree a.u.).
 
-Filled after a successful embed SCF (``wfopts``) or reference PEF evaluation. Hosts read this via ``:ref:`cpmdc_last_energy_components() <doxid-cpmdc_8h_1a70beaf52aa7e4d7d9aa6da558b131779>``` without parsing CLI ENERGY files or opening a network socket. Field names mirror ``ener_com_t`` in OpenCPMD ``ener.mod.F90``. Zero fields are valid (not set for that run).
+Filled after a successful embed SCF (``wfopts``) or reference PEF evaluation. Hosts read this via ``:ref:`cpmdc_last_energy_components() <doxid-cpmdc_8h_1a0d2884a4f1288d9f5e76ec4abb505246>``` without parsing CLI ENERGY files or opening a network socket. Field names mirror ``ener_com_t`` in OpenCPMD ``ener.mod.F90``. Zero fields are valid (not set for that run).
 
 .. index:: pair: typedef; CPMDCChargeIntegrals
 .. _doxid-cpmdc_8h_1aae00229c7649a90a8da6e23113d367dd:
@@ -311,7 +312,7 @@ PROP-style property snapshot after a successful evaluation.
 
 * polarizability[9]: always zeros, with count 9; no build computes it
 
-* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1adb7640bfa6ef86e8f509e91fd5dfcf7e>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aafd3421da0bedb4742331d904dcb9cdb>` instead. A full Hessian needs a dedicated PROP/Hessian run.
+* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>` instead. A full Hessian needs a dedicated PROP/Hessian run.
 
 The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a larger system instead of truncating its gradient.
 
@@ -475,12 +476,12 @@ Global Functions
 ----------------
 
 .. index:: pair: function; cpmdc_params_method
-.. _doxid-cpmdc_8h_1a984e13cd741a7b572cb26e07dd4ed249:
+.. _doxid-cpmdc_8h_1a71d022a7686c1a4490c121f547e2bb93:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_params_method(const void* params_capnp, size_t params_capnp_size_bytes, :ref:`CPMDCMethodInfo<doxid-struct_c_p_m_d_c_method_info>`* out)
+	int cpmdc_params_method(const void* params_capnp, size_t params_capnp_size_bytes, :ref:`CPMDCMethodInfo<doxid-struct_c_p_m_d_c_method_info>`* out)
 
 Decode the effective functional, charge, and multiplicity.
 
@@ -490,23 +491,23 @@ This validates and reads the message without applying it or initializing OpenCPM
 
 .. rubric:: Returns:
 
-0 on success, -1 on a null output or an invalid message. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+0 on success, -1 on a null output or an invalid message. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_set_params
-.. _doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12:
+.. _doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_set_params(const void* params_capnp, size_t params_capnp_size_bytes)
+	int cpmdc_set_params(const void* params_capnp, size_t params_capnp_size_bytes)
 
 Apply CPMD method parameters from a Cap'n Proto message.
 
-Callers do not need C setter functions for individual CPMD keywords. Build one ``CPMDParams`` message with top-level fields, structured ``inputSections``, and literal ``inputBlocks``, then pass its bytes to this function or to ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1ab23467cf922312d417497493f78b93ad>```.
+Callers do not need C setter functions for individual CPMD keywords. Build one ``CPMDParams`` message with top-level fields, structured ``inputSections``, and literal ``inputBlocks``, then pass its bytes to this function or to ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>```.
 
-Feature discovery mirrors the schema carriers: typed fields such as ``params.inputSections.cpmd.maxIter``, ``params.inputSections.system.cell``, ``params.inputSections.dft.hfxScreening``, and ``params.inputSections.atoms.pseudopotentials``; catalog sections such as ``catalog.section.VDW``; and escape hatches such as ``params.inputSections.raw``. The same serialized params buffer is accepted by ``:ref:`cpmdc_calculate_result() <doxid-cpmdc_8h_1a6593b7d0a1dfe139b549c79a36a283a2>``` for one-shot calls.
+Feature discovery mirrors the schema carriers: typed fields such as ``params.inputSections.cpmd.maxIter``, ``params.inputSections.system.cell``, ``params.inputSections.dft.hfxScreening``, and ``params.inputSections.atoms.pseudopotentials``; catalog sections such as ``catalog.section.VDW``; and escape hatches such as ``params.inputSections.raw``. The same serialized params buffer is accepted by ``:ref:`cpmdc_calculate_result() <doxid-cpmdc_8h_1a9b206e2d2173eafb39c00977101da25b>``` for one-shot calls.
 
-The call replaces the process-wide parameters that ``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1aa75a9ff4660e780e32a8fcca0d57074d>```, ``:ref:`cpmdc_energy_gradient() <doxid-cpmdc_8h_1aaa45146d41dccf27daee54e9ea5855d1>```, and ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1a61e3c6a4a0da4621b9d71778b330570f>``` evaluate with, and makes the process-wide calculator the active one, which the no-session ``cpmdc_last_*`` getters read. No ``:ref:`CPMDCSession <doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>``` is modified.
+The call replaces the process-wide parameters that ``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>```, ``:ref:`cpmdc_energy_gradient() <doxid-cpmdc_8h_1a525b75c1e47dd8595be42d2175f9f64f>```, and ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>``` evaluate with, and makes the process-wide calculator the active one, which the no-session ``cpmdc_last_*`` getters read. No ``:ref:`CPMDCSession <doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>``` is modified.
 
 
 
@@ -529,19 +530,19 @@ The call replaces the process-wide parameters that ``:ref:`cpmdc_energy() <doxid
 
 .. rubric:: Returns:
 
-0 on success, -1 on a NULL or empty buffer, a parse, render, or configuration failure, an embed that is not available, or an allocation failure. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+0 on success, -1 on a NULL or empty buffer, a parse, render, or configuration failure, an embed that is not available, or an allocation failure. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_configure
-.. _doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e:
+.. _doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_configure(const void* config_capnp, size_t config_capnp_size_bytes)
+	int cpmdc_configure(const void* config_capnp, size_t config_capnp_size_bytes)
 
 Apply configuration from a ``PotentialConfig`` message.
 
-The ``cpmd`` union arm carries ``CPMDParams``. With ``common`` unset, the arm is applied as given. A set ``common`` overlay (``CommonMethodSpec``) is merged over that arm. The arm bytes stay, and the deck renderers and the recorded settings apply the same precedence to the functional, cutoff, charge, and multiplicity lines cpmdc writes. A value a typed field sets beats the overlay, the overlay beats a schema default, and a typed ``dft`` or ``system`` section beats the top-level field. A field that is omitted or holds its schema default (functional ``BLYP``, cutoff 70 Ry, charge 0 with ``hasCharge`` false, multiplicity 1) is unset, so it replaces neither the top-level arm value nor a merged overlay value; a typed ``system`` charge of 0 with ``hasCharge`` false is unset, and a non-zero charge or zero ``system.charge`` with ``system.hasCharge`` true is explicit. ``planewaveCutoffEv`` is in eV and is converted to Ry. ``spinMultiplicity`` 0 is unset, and any other value, an explicit singlet included, is set. An ``xcFunctionals`` list is mapped before that precedence, and an unmapped token is rejected for every arm functional. Those opaque carriers are rendered as given and are not read back into the recorded settings, so the carrier check runs for every set overlay field, whether or not a typed field also sets it, including zero ``charge`` with ``hasCharge`` true and an explicit singlet ``spinMultiplicity`` of 1: the overlay field is rejected when ``inputBlocks``, a raw section, or a generic section opens the owning section (``&DFT`` for ``xcFunctionals``, ``&SYSTEM`` for the cutoff, charge, and multiplicity), when a set directive names ``DFT.FUNCTIONAL``, ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY``, or when the ``directives`` list of the typed ``dft`` section holds ``FUNCTIONAL`` or that of the typed ``system`` section holds ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY``. Without an overlay, a ``FUNCTIONAL`` directive in the typed ``dft`` section or a ``DFT.FUNCTIONAL`` set directive is rejected when the deck is rendered, because the rendered ``&DFT`` section already carries the functional. The same render rejects a ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY`` directive in the typed ``system`` section, and a ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY`` set directive. ``CUTOFF`` is written on every deck, including the default 70 Ry. ``CHARGE`` is written only when it is not 0 and ``MULTIPLICITY`` only when it is greater than 1; an omitted line is the schema default the recorded configuration carries. Those directives are rejected for a default value and for any other value alike. A default leaves the directive as a value the recorded configuration does not carry, and any other value leaves two lines. The render does not keep one and drop the other. Fermi ``smearing`` is copied as ``FREE-ENERGY`` and ``TEMPERATURE ELECTRON`` when ``&CPMD`` sets no free-energy or electron-temperature control (including split ``TEMPERATURE`` and ``ELECTRON`` arguments in ``cpmd.directives`` or ``CPMD.TEMPERATURE`` set directives) and the arm has no raw or generic ``&CPMD`` block. ``vanDerWaalsS6`` is copied into a ``vdwParams`` section whose ``s6`` is unset. ``basisSet`` must be unset or ``"planewave"``. Next to the arm, ``kMesh``, ``scfMaxIterations``, ``scfEnergyToleranceEv``, ``vanDerWaalsMethod``, and ``relativityMethod`` are rejected, as are already-set smearing or ``s6``, ``vanDerWaalsS6`` without ``vdwParams``, a non-plane-wave ``basisSet``, and a negative or non-finite overlay scalar. With the arm unset, the overlay lowers to synthesized ``CPMDParams`` : functional, basis set, plane-wave cutoff, charge and ``hasCharge``, multiplicity, SCF energy tolerance, MAXITER, the Monkhorst-Pack kMesh, smearing, and the van der Waals method and S6, the fields ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a34fb88fb7ba45f57249e29346ffb5d32>``` lists. That overlay-only lowering also rejects ``vanDerWaalsS6`` without ``vanDerWaalsMethod`` and a non-zero ``smearing.widthEv`` with ``kind = none``. Overlay fields without a CPMD lowering are rejected. Every rejection leaves a ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` that names its cause. An arm ``inputBlocks``, ``inputSections``, or ``directives`` list the merge cannot read is reported with the overlay field that needed it and the list, as in ``charge cannot merge: the cpmd arm has an invalid inputBlocks list``.
+The ``cpmd`` union arm carries ``CPMDParams``. With ``common`` unset, the arm is applied as given. A set ``common`` overlay (``CommonMethodSpec``) is merged over that arm. The arm bytes stay, and the deck renderers and the recorded settings apply the same precedence to the functional, cutoff, charge, and multiplicity lines cpmdc writes. A value a typed field sets beats the overlay, the overlay beats a schema default, and a typed ``dft`` or ``system`` section beats the top-level field. A field that is omitted or holds its schema default (functional ``BLYP``, cutoff 70 Ry, charge 0 with ``hasCharge`` false, multiplicity 1) is unset, so it replaces neither the top-level arm value nor a merged overlay value; a typed ``system`` charge of 0 with ``hasCharge`` false is unset, and a non-zero charge or zero ``system.charge`` with ``system.hasCharge`` true is explicit. ``planewaveCutoffEv`` is in eV and is converted to Ry. ``spinMultiplicity`` 0 is unset, and any other value, an explicit singlet included, is set. An ``xcFunctionals`` list is mapped before that precedence, and an unmapped token is rejected for every arm functional. Those opaque carriers are rendered as given and are not read back into the recorded settings, so the carrier check runs for every set overlay field, whether or not a typed field also sets it, including zero ``charge`` with ``hasCharge`` true and an explicit singlet ``spinMultiplicity`` of 1: the overlay field is rejected when ``inputBlocks``, a raw section, or a generic section opens the owning section (``&DFT`` for ``xcFunctionals``, ``&SYSTEM`` for the cutoff, charge, and multiplicity), when a set directive names ``DFT.FUNCTIONAL``, ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY``, or when the ``directives`` list of the typed ``dft`` section holds ``FUNCTIONAL`` or that of the typed ``system`` section holds ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY``. Without an overlay, a ``FUNCTIONAL`` directive in the typed ``dft`` section or a ``DFT.FUNCTIONAL`` set directive is rejected when the deck is rendered, because the rendered ``&DFT`` section already carries the functional. The same render rejects a ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY`` directive in the typed ``system`` section, and a ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY`` set directive. ``CUTOFF`` is written on every deck, including the default 70 Ry. ``CHARGE`` is written only when it is not 0 and ``MULTIPLICITY`` only when it is greater than 1; an omitted line is the schema default the recorded configuration carries. Those directives are rejected for a default value and for any other value alike. A default leaves the directive as a value the recorded configuration does not carry, and any other value leaves two lines. The render does not keep one and drop the other. Fermi ``smearing`` is copied as ``FREE-ENERGY`` and ``TEMPERATURE ELECTRON`` when ``&CPMD`` sets no free-energy or electron-temperature control (including split ``TEMPERATURE`` and ``ELECTRON`` arguments in ``cpmd.directives`` or ``CPMD.TEMPERATURE`` set directives) and the arm has no raw or generic ``&CPMD`` block. ``vanDerWaalsS6`` is copied into a ``vdwParams`` section whose ``s6`` is unset. ``basisSet`` must be unset or ``"planewave"``. Next to the arm, ``kMesh``, ``scfMaxIterations``, ``scfEnergyToleranceEv``, ``vanDerWaalsMethod``, and ``relativityMethod`` are rejected, as are already-set smearing or ``s6``, ``vanDerWaalsS6`` without ``vdwParams``, a non-plane-wave ``basisSet``, and a negative or non-finite overlay scalar. With the arm unset, the overlay lowers to synthesized ``CPMDParams`` : functional, basis set, plane-wave cutoff, charge and ``hasCharge``, multiplicity, SCF energy tolerance, MAXITER, the Monkhorst-Pack kMesh, smearing, and the van der Waals method and S6, the fields ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>``` lists. That overlay-only lowering also rejects ``vanDerWaalsS6`` without ``vanDerWaalsMethod`` and a non-zero ``smearing.widthEv`` with ``kind = none``. Overlay fields without a CPMD lowering are rejected. Every rejection leaves a ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` that names its cause. An arm ``inputBlocks``, ``inputSections``, or ``directives`` list the merge cannot read is reported with the overlay field that needed it and the list, as in ``charge cannot merge: the cpmd arm has an invalid inputBlocks list``.
 
 A message with neither the arm nor an overlay applies nothing and returns
 
@@ -554,48 +555,48 @@ A message with neither the arm nor an overlay applies nothing and returns
 0 on success, -1 on a NULL or empty buffer, a parse, lowering, or apply failure, or an embed that is not available.
 
 .. index:: pair: function; cpmdc_energy_gradient
-.. _doxid-cpmdc_8h_1aaa45146d41dccf27daee54e9ea5855d1:
+.. _doxid-cpmdc_8h_1a525b75c1e47dd8595be42d2175f9f64f:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_energy_gradient(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* grad_h_bohr)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_energy_gradient(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* grad_h_bohr)
 
 Compute energy and nuclear gradient for an atomic configuration.
 
 Positions are Angstrom, ``3 * n_atoms`` doubles, atom-major. The gradient buffer holds ``3 * n_atoms`` doubles and receives Hartree/Bohr (CPMD ionic forces are negated into a nuclear gradient for API symmetry with nwchemc). Atomic numbers must be in 1..118.
 
-Each call applies ``params_capnp`` like ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12>``` and then evaluates. ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12>``` detaches the process image without clearing the stored orbitals: a call whose functional, deck, cutoff, charge, multiplicity, atom count, and elemental composition match the latched basis, and whose step without a cell matches a latched state that also has no cell (``CPMDC_CELL_IN_PLACE`` does not apply without a cell, because ``embed_cell_moves_in_place`` returns false when ``has_cell`` is 0), skips full CPMD setup. It then starts the SCF from the stored orbitals when the geometry is within ``CPMDC_WARM_RMSD`` (default 0.15 Angstrom) of a stored geometry, and from the deck's guess without full setup beyond that limit. Any other call runs full CPMD setup and starts from a cold SCF. On failure ``ok`` is 0, ``message`` holds the reason, and ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` repeats it. A coordinate that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a32d6b7bee5276b4bbafdce4b83faf40a>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. ``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1aa75a9ff4660e780e32a8fcca0d57074d>``` and ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1a61e3c6a4a0da4621b9d71778b330570f>``` apply the same check. A call rejected before ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12>``` does not install ``params_capnp``. The active session, the selected orbitals, and the previous result stay as they were. Once parameters are installed, a failed SCF or a stopgm clears the stored result, as a failed cold call does.
+Each call applies ``params_capnp`` like ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` and then evaluates. ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` detaches the process image without clearing the stored orbitals: a call whose functional, deck, cutoff, charge, multiplicity, atom count, and elemental composition match the latched basis, and whose step without a cell matches a latched state that also has no cell (``CPMDC_CELL_IN_PLACE`` does not apply without a cell, because ``embed_cell_moves_in_place`` returns false when ``has_cell`` is 0), skips full CPMD setup. It then starts the SCF from the stored orbitals when the geometry is within ``CPMDC_WARM_RMSD`` (default 0.15 Angstrom) of a stored geometry, and from the deck's guess without full setup beyond that limit. Any other call runs full CPMD setup and starts from a cold SCF. On failure ``ok`` is 0, ``message`` holds the reason, and ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` repeats it. A coordinate that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. ``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>``` and ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>``` apply the same check. A call rejected before ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` does not install ``params_capnp``. The active session, the selected orbitals, and the previous result stay as they were. Once parameters are installed, a failed SCF or a stopgm clears the stored result, as a failed cold call does.
 
 .. index:: pair: function; cpmdc_energy
-.. _doxid-cpmdc_8h_1aa75a9ff4660e780e32a8fcca0d57074d:
+.. _doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_energy(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_energy(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes)
 
 Compute the total energy.
 
 The gradient is evaluated into a temporary array that the call frees before it returns.
 
 .. index:: pair: function; cpmdc_energy_forces
-.. _doxid-cpmdc_8h_1a61e3c6a4a0da4621b9d71778b330570f:
+.. _doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_energy_forces(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* forces_h_bohr)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_energy_forces(int n_atoms, const double* positions_ang, const int* atomic_numbers, const void* params_capnp, size_t params_capnp_size_bytes, double* forces_h_bohr)
 
 Compute energy and nuclear forces (negative gradient, Hartree/Bohr).
 
 .. index:: pair: function; cpmdc_bind_calculator
-.. _doxid-cpmdc_8h_1a1d186f78a2871edca68f954e3cdd1055:
+.. _doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_bind_calculator(int ranks_per_calc)
+	int cpmdc_bind_calculator(int ranks_per_calc)
 
 Bind this rank to one CPMD calculator of ``ranks_per_calc`` ranks.
 
@@ -605,71 +606,71 @@ On an OpenCPMD build the call starts MPI with ``MPI_Init`` when MPI is not runni
 
 How ranks are divided. A value of zero or less means the world size, which makes one group of every rank. Otherwise the world size must be a multiple of ``ranks_per_calc``. There is no remainder group and no smaller last group: a world size that is not a multiple, or a value above the world size, is refused on every rank and nothing is split. The groups are consecutive blocks of world ranks. Group ``g`` holds the world ranks ``g * ranks_per_calc`` to ``(g + 1) * ranks_per_calc - 1``, and there are ``world_size / ranks_per_calc`` groups. A rank is in group ``world_rank / ranks_per_calc`` (integer division) and has rank ``world_rank % ranks_per_calc`` inside it; the group's first rank is its parent rank.
 
-Returns the group index, or -1 when the world size is not a multiple of ``ranks_per_calc``, ``MPI_Comm_split`` returns an error, or the library carries no CPMD backend (the reference build and the stub). Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns the group index, or -1 when the world size is not a multiple of ``ranks_per_calc``, ``MPI_Comm_split`` returns an error, or the library carries no CPMD backend (the reference build and the stub). Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
-The first call that is not refused splits ``MPI_COMM_WORLD`` with ``MPI_Comm_split``. A later call does not split again, whether the communicator in use came from an earlier bind or from ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1a3248bc3610324ebe2d7709f1b6e1c212>```. It checks its own ``ranks_per_calc`` as above and returns ``world_rank / ranks_per_calc`` for that value, which is the index of the group in use only when the value is the same. A later call whose value does not divide the world size, or is above it, returns -1 on every rank like the first call, and the split in use stays as it was.
+The first call that is not refused splits ``MPI_COMM_WORLD`` with ``MPI_Comm_split``. A later call does not split again, whether the communicator in use came from an earlier bind or from ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275>```. It checks its own ``ranks_per_calc`` as above and returns ``world_rank / ranks_per_calc`` for that value, which is the index of the group in use only when the value is the same. A later call whose value does not divide the world size, or is above it, returns -1 on every rank like the first call, and the split in use stays as it was.
 
 .. index:: pair: function; cpmdc_adopt_calculator_comm
-.. _doxid-cpmdc_8h_1a3248bc3610324ebe2d7709f1b6e1c212:
+.. _doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_adopt_calculator_comm(const void* comm, size_t comm_bytes, int ranks_per_calc)
+	int cpmdc_adopt_calculator_comm(const void* comm, size_t comm_bytes, int ranks_per_calc)
 
 Install a communicator the caller already split.
 
-``comm`` points at an ``MPI_Comm`` of ``comm_bytes`` bytes. Collective on that communicator. Does not call ``MPI_Init`` or ``MPI_Comm_split``. Rank and size come from ``comm``. When ``ranks_per_calc`` is greater than zero, that size must equal it. A mismatch returns -1 and ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` names both numbers. Zero or less skips the size check. The group must be one aligned block of world ranks, starting at a multiple of the adopted size. Any other layout returns -1 on every rank of the group. The calculator index is the lowest world rank in that block divided by the size. Indices are unique when every group has the same size, which the same ``ranks_per_calc > 0`` on every rank enforces. The handle is borrowed: the call does not use ``MPI_Comm_dup``. It stores the caller's communicator, and an OpenCPMD build also stores it as ``mp_comm_world``. The caller keeps ownership and must not free the communicator until the last session is destroyed or a later adopt replaces it. An adopt after ``cpmdc_bind_calculator`` replaces the communicator that call split, and the caller of bind cannot free that one. A later call replaces the communicator when no live ``:ref:`CPMDCSession <doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>``` has started an evaluation. A session that was created but has not evaluated does not block the call. If any rank of the group has a live session that has evaluated, every rank returns -1 and the stored communicator stays as it was. Returns the calculator index, or -1 when ``comm`` is null, ``comm_bytes`` is not the size of an ``MPI_Comm``, ``comm`` is ``MPI_COMM_NULL``, MPI is not initialized, or this build has no MPI. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```. Call adopt, ``cpmdc_session_create``, and ``cpmdc_session_destroy`` from one thread: ``g_evaluated_sessions`` and ``g_active_session`` are process globals, and OpenCPMD state is process-global too.
+``comm`` points at an ``MPI_Comm`` of ``comm_bytes`` bytes. Collective on that communicator. Does not call ``MPI_Init`` or ``MPI_Comm_split``. Rank and size come from ``comm``. When ``ranks_per_calc`` is greater than zero, that size must equal it. A mismatch returns -1 and ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` names both numbers. Zero or less skips the size check. The group must be one aligned block of world ranks, starting at a multiple of the adopted size. Any other layout returns -1 on every rank of the group. The calculator index is the lowest world rank in that block divided by the size. Indices are unique when every group has the same size, which the same ``ranks_per_calc > 0`` on every rank enforces. The handle is borrowed: the call does not use ``MPI_Comm_dup``. It stores the caller's communicator, and an OpenCPMD build also stores it as ``mp_comm_world``. The caller keeps ownership and must not free the communicator until the last session is destroyed or a later adopt replaces it. An adopt after ``:ref:`cpmdc_bind_calculator <doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953>``` replaces the communicator that call split, and the caller of bind cannot free that one. A later call replaces the communicator when no live ``:ref:`CPMDCSession <doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>``` has started an evaluation. A session that was created but has not evaluated does not block the call. If any rank of the group has a live session that has evaluated, every rank returns -1 and the stored communicator stays as it was. Returns the calculator index, or -1 when ``comm`` is null, ``comm_bytes`` is not the size of an ``MPI_Comm``, ``comm`` is ``MPI_COMM_NULL``, MPI is not initialized, or this build has no MPI. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```. Call adopt, ``:ref:`cpmdc_session_create <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>```, and ``:ref:`cpmdc_session_destroy <doxid-cpmdc_8h_1a6d07b0b1700b5352f1ce33f396a9f578>``` from one thread: ``g_evaluated_sessions`` and ``g_active_session`` are process globals, and OpenCPMD state is process-global too.
 
 .. index:: pair: function; cpmdc_adopted_comm
-.. _doxid-cpmdc_8h_1a877e3fb355229e5305acd8d113bec1af:
+.. _doxid-cpmdc_8h_1a88b631a01e268dfef527641fb8b3ce32:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_adopted_comm(void* out, size_t nbytes)
+	int cpmdc_adopted_comm(void* out, size_t nbytes)
 
 Copy the stored calculator communicator into ``out``.
 
-``out`` receives an ``MPI_Comm`` of ``nbytes`` bytes. On an OpenCPMD build that handle is ``mp_comm_world``. Returns 0 when a calculator communicator is stored, and -1 when ``out`` is null, ``nbytes`` is not that size, or none is stored. ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1a3248bc3610324ebe2d7709f1b6e1c212>``` stores one on every build with MPI; ``:ref:`cpmdc_bind_calculator() <doxid-cpmdc_8h_1a1d186f78a2871edca68f954e3cdd1055>``` stores its split on an OpenCPMD build only. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+``out`` receives an ``MPI_Comm`` of ``nbytes`` bytes. On an OpenCPMD build that handle is ``mp_comm_world``. Returns 0 when a calculator communicator is stored, and -1 when ``out`` is null, ``nbytes`` is not that size, or none is stored. ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275>``` stores one on every build with MPI; ``:ref:`cpmdc_bind_calculator() <doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953>``` stores its split on an OpenCPMD build only. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_create
-.. _doxid-cpmdc_8h_1ab23467cf922312d417497493f78b93ad:
+.. _doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* cpmdc_session_create(const void* params_capnp, size_t params_capnp_size_bytes)
+	:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* cpmdc_session_create(const void* params_capnp, size_t params_capnp_size_bytes)
 
 Create a persistent evaluation session from a Cap'n Proto message.
 
-The session owns a copy of the serialized message so callers may release the input buffer after this call returns. Returns NULL on failure; the reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+The session owns a copy of the serialized message so callers may release the input buffer after this call returns. Returns NULL on failure; the reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_set_params
-.. _doxid-cpmdc_8h_1a98afe31cb8ae1b9e2c53d80c2ffabd42:
+.. _doxid-cpmdc_8h_1a0ffb70752daab4a244e5ffd58eaa6db5:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_set_params(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* params_capnp, size_t params_capnp_size_bytes)
+	int cpmdc_session_set_params(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* params_capnp, size_t params_capnp_size_bytes)
 
 Replace Cap'n Proto parameters before the session accepts topology.
 
-The first evaluation call that passes its argument checks fixes the topology, whether or not the evaluation then succeeds. The session keeps a copy of the new bytes, drops any ``common`` overlay that ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a65402554e1821ffb4c432d96455ef16c>``` or ``:ref:`cpmdc_session_configure() <doxid-cpmdc_8h_1a85d433de4dee32e3a3cec05587b3448d>``` installed, and keeps a constant cutoff set by ``:ref:`cpmdc_session_set_constant_cutoff() <doxid-cpmdc_8h_1aeeea42852294c2c9de4d1958de04ee84>```. The call is all or nothing: when it returns -1 the session keeps its previous parameters, rendered deck, effective scalars, overlay, and embed state, and only ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` changes.
+The first evaluation call that passes its argument checks fixes the topology, whether or not the evaluation then succeeds. The session keeps a copy of the new bytes, drops any ``common`` overlay that ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>``` or ``:ref:`cpmdc_session_configure() <doxid-cpmdc_8h_1a9390ba94fbc7816b7badeeaedbbffb55>``` installed, and keeps a constant cutoff set by ``:ref:`cpmdc_session_set_constant_cutoff() <doxid-cpmdc_8h_1aebb451479c6e268114b8c9ab4917102b>```. The call is all or nothing: when it returns -1 the session keeps its previous parameters, rendered deck, effective scalars, overlay, and embed state, and only ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` changes.
 
 
 
 .. rubric:: Returns:
 
-0, or -1 when ``session`` is ``NULL``, the buffer is NULL or empty, the topology is fixed, the message does not parse or render, the embed is not available, or an allocation fails. Every failure returns -1. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```; it is ``out of memory`` when the copy of the buffer cannot be allocated.
+0, or -1 when ``session`` is ``NULL``, the buffer is NULL or empty, the topology is fixed, the message does not parse or render, the embed is not available, or an allocation fails. Every failure returns -1. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```; it is ``out of memory`` when the copy of the buffer cannot be allocated.
 
 .. index:: pair: function; cpmdc_session_set_constant_cutoff
-.. _doxid-cpmdc_8h_1aeeea42852294c2c9de4d1958de04ee84:
+.. _doxid-cpmdc_8h_1aebb451479c6e268114b8c9ab4917102b:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_set_constant_cutoff(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double cutoff_ry, double height_ry, double width_ry)
+	int cpmdc_session_set_constant_cutoff(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double cutoff_ry, double height_ry, double width_ry)
 
 Evaluate the session with a constant-cutoff kinetic functional.
 
@@ -679,15 +680,15 @@ The session deck gains ``&SYSTEM CONSTANT CUTOFF``, which replaces G^2 in the ki
 
 .. rubric:: Returns:
 
-0, or -1 when ``session`` is ``NULL``, a value is not finite, the session has accepted a topology, E0 + 2 sigma exceeds the deck's cutoff, the message also sets ``system.constantCutoff``, or the message gives ``&SYSTEM`` as raw text. The session keeps its previous setting on failure, and the reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+0, or -1 when ``session`` is ``NULL``, a value is not finite, the session has accepted a topology, E0 + 2 sigma exceeds the deck's cutoff, the message also sets ``system.constantCutoff``, or the message gives ``&SYSTEM`` as raw text. The session keeps its previous setting on failure, and the reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_set_external_charges
-.. _doxid-cpmdc_8h_1acd2f51daf63bc90f593bd1b1c52667e4:
+.. _doxid-cpmdc_8h_1a2c03e90379e25711ea9921382d628e7f:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_set_external_charges(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, size_t n_charges, const double* positions_ang, const double* charges_e, const double* widths_ang)
+	int cpmdc_session_set_external_charges(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, size_t n_charges, const double* positions_ang, const double* charges_e, const double* widths_ang)
 
 Set Gaussian-smeared MM point charges for the next session step.
 
@@ -698,74 +699,74 @@ Every charge and position must be finite, and every width must be finite and at 
 The interaction kernel is ``erf(r / (sqrt(2) sigma)) / r``, evaluated from its closed form for ``r / sigma`` above 1/8 and from a Taylor series in ``(r / sigma)^2`` through ``(r / sigma)^14`` below it, so a charge at an ion position gives a finite energy and force. Unless ``CPMDC_PERIODIC_EMBEDDING`` is ``1`` on a reference build, only an isolated system is supported. A periodic cell, or a deck that is not an isolated system, then fails with ``CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING`` on every evaluation path. With the variable set to ``1``, a reference build evaluates the conducting-boundary Ewald field when the call passes a cell. A periodic deck on a call that passes no cell still fails with that code. An OpenCPMD build ignores the variable and still fails.
 
 .. index:: pair: function; cpmdc_session_last_external_charge_forces
-.. _doxid-cpmdc_8h_1a3c8f6bb4736b856034472e8b0d24f51a:
+.. _doxid-cpmdc_8h_1ac87de3093f5b55ffb432500ca78fa4b4:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_external_charge_forces(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* forces_h_bohr, size_t forces_len)
+	int cpmdc_session_last_external_charge_forces(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* forces_h_bohr, size_t forces_len)
 
 Copy forces on the external charges from the last successful step.
 
-``forces_h_bohr`` has ``3 * n_charges`` doubles in the order installed by ``:ref:`cpmdc_session_set_external_charges() <doxid-cpmdc_8h_1acd2f51daf63bc90f593bd1b1c52667e4>```. Returns 0 after the copy and clears ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```. Returns -1, with ``CPMDC_ERROR_INVALID_ARGUMENT`` and a message, when ``session`` is NULL, when no successful evaluation has stored forces for the current charge set, when ``forces_len`` is not ``3 * n_charges``, or when the buffer is NULL and ``forces_len`` is positive. An empty charge set has an empty result: after a successful evaluation, ``forces_len = 0`` returns 0 and copies nothing. A failed evaluation clears that result. A later call answered from the session cache marks it readable again.
+``forces_h_bohr`` has ``3 * n_charges`` doubles in the order installed by ``:ref:`cpmdc_session_set_external_charges() <doxid-cpmdc_8h_1a2c03e90379e25711ea9921382d628e7f>```. Returns 0 after the copy and clears ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```. Returns -1, with ``CPMDC_ERROR_INVALID_ARGUMENT`` and a message, when ``session`` is NULL, when no successful evaluation has stored forces for the current charge set, when ``forces_len`` is not ``3 * n_charges``, or when the buffer is NULL and ``forces_len`` is positive. An empty charge set has an empty result: after a successful evaluation, ``forces_len = 0`` returns 0 and copies nothing. A failed evaluation clears that result. A later call answered from the session cache marks it readable again.
 
 .. index:: pair: function; cpmdc_session_create_from_config
-.. _doxid-cpmdc_8h_1a65402554e1821ffb4c432d96455ef16c:
+.. _doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* cpmdc_session_create_from_config(const void* config_capnp, size_t config_capnp_size_bytes)
+	:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* cpmdc_session_create_from_config(const void* config_capnp, size_t config_capnp_size_bytes)
 
 Create a persistent session from a ``PotentialConfig`` message.
 
-Resolves the config exactly like ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>``` and installs the effective ``CPMDParams`` on a new session.
+Resolves the config exactly like ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>``` and installs the effective ``CPMDParams`` on a new session.
 
 
 
 .. rubric:: Returns:
 
-The session, or ``NULL`` on a failure ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>``` reports, and when the message carries nothing CPMD can apply (neither the ``cpmd`` arm nor an overlay), unlike ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>```, which returns 0 then. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+The session, or ``NULL`` on a failure ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>``` reports, and when the message carries nothing CPMD can apply (neither the ``cpmd`` arm nor an overlay), unlike ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```, which returns 0 then. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_configure
-.. _doxid-cpmdc_8h_1a85d433de4dee32e3a3cec05587b3448d:
+.. _doxid-cpmdc_8h_1a9390ba94fbc7816b7badeeaedbbffb55:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_configure(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* config_capnp, size_t config_capnp_size_bytes)
+	int cpmdc_session_configure(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* config_capnp, size_t config_capnp_size_bytes)
 
 Configure an existing session from a ``PotentialConfig`` message.
 
-Accepted only before the session accepts a topology, as for ``:ref:`cpmdc_session_set_params() <doxid-cpmdc_8h_1a98afe31cb8ae1b9e2c53d80c2ffabd42>```; resolution matches ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>```. A message with nothing CPMD can apply changes nothing and returns 0. The call is all or nothing: when it returns -1 the session keeps its previous parameters, overlay, and effective settings, and only ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` changes.
+Accepted only before the session accepts a topology, as for ``:ref:`cpmdc_session_set_params() <doxid-cpmdc_8h_1a0ffb70752daab4a244e5ffd58eaa6db5>```; resolution matches ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```. A message with nothing CPMD can apply changes nothing and returns 0. The call is all or nothing: when it returns -1 the session keeps its previous parameters, overlay, and effective settings, and only ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` changes.
 
 
 
 .. rubric:: Returns:
 
-0, or -1 when ``session`` is ``NULL``, the config fails as in ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>```, or it has something to apply and the topology is fixed. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+0, or -1 when ``session`` is ``NULL``, the config fails as in ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```, or it has something to apply and the topology is fixed. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_destroy
-.. _doxid-cpmdc_8h_1afe5e6b952ebf9700dd383786a37be58c:
+.. _doxid-cpmdc_8h_1a6d07b0b1700b5352f1ce33f396a9f578:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API void cpmdc_session_destroy(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session)
+	void cpmdc_session_destroy(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session)
 
 Release a persistent evaluation session.
 
 .. index:: pair: function; cpmdc_session_select_orbitals
-.. _doxid-cpmdc_8h_1a23e2405fce3175f46695bdb6030b05e4:
+.. _doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_select_orbitals(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key)
+	int cpmdc_session_select_orbitals(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key)
 
 Name the calculation the next evaluations of this session belong to.
 
-The process stores the converged orbitals of one SCF. With a key named, those orbitals are kept per key: an evaluation under a key starts from the orbitals the last converged evaluation under the same key left, and a key that has none yet starts from the orbitals already stored. Of the stored orbitals of every key, the ones that converged nearest to the new geometry start the SCF, and only within CPMDC_WARM_RMSD (root-mean- square distance per atom, default 0.15 Angstrom); farther, the deck's guess starts it. A host that runs several calculations on one calculator, the images of a band or the beads of a ring polymer, names each by a stable key, so each starts from its own previous geometry instead of from its neighbour's. Every rank of a calculator names the same key before the same evaluation. The call records the key. The evaluation applies it, so a key that is named and then replaced before an evaluation does not park orbitals. A key also keeps its own ``EXTRAPOLATE WFN`` ring, so switching keys preserves each trajectory's predictor history. CPMDC_ORBITAL_SLOT_LIMIT, a positive integer, is the most parked orbital copies plus populated extrapolation-ring entries, including the selected key's entries, on an OpenCPMD build. The reference build stores neither orbitals nor rings and counts parked keys only. An evaluation that would add another copy past that limit fails, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>` names the variable, and every stored copy and the selected key are left unchanged. Unset storage is unbounded. A basis change clears every key's orbitals and history. A session that never names a key keeps the single process history exactly as the unkeyed route does. An unkeyed evaluation after a keyed one empties the history, and so does destroying the session that evaluated last.
+The process stores the converged orbitals of one SCF. With a key named, those orbitals are kept per key: an evaluation under a key starts from the orbitals the last converged evaluation under the same key left, and a key that has none yet starts from the orbitals already stored. Of the stored orbitals of every key, the ones that converged nearest to the new geometry start the SCF, and only within CPMDC_WARM_RMSD (root-mean- square distance per atom, default 0.15 Angstrom); farther, the deck's guess starts it. A host that runs several calculations on one calculator, the images of a band or the beads of a ring polymer, names each by a stable key, so each starts from its own previous geometry instead of from its neighbour's. Every rank of a calculator names the same key before the same evaluation. The call records the key. The evaluation applies it, so a key that is named and then replaced before an evaluation does not park orbitals. A key also keeps its own ``EXTRAPOLATE WFN`` ring, so switching keys preserves each trajectory's predictor history. CPMDC_ORBITAL_SLOT_LIMIT, a positive integer, is the most parked orbital copies plus populated extrapolation-ring entries, including the selected key's entries, on an OpenCPMD build. The reference build stores neither orbitals nor rings and counts parked keys only. An evaluation that would add another copy past that limit fails, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>` names the variable, and every stored copy and the selected key are left unchanged. Unset storage is unbounded. A basis change clears every key's orbitals and history. A session that never names a key keeps the single process history exactly as the unkeyed route does. An unkeyed evaluation after a keyed one empties the history, and so does destroying the session that evaluated last.
 
 
 
@@ -774,98 +775,98 @@ The process stores the converged orbitals of one SCF. With a key named, those or
 0, or -1 when ``session`` is ``NULL``.
 
 .. index:: pair: function; cpmdc_session_copy_orbitals
-.. _doxid-cpmdc_8h_1a585f05a2f8a6a2a62994e841c1cab573:
+.. _doxid-cpmdc_8h_1ac144893b743198b08c26fdf5e52aaf4c:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_copy_orbitals(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long from_key, long long to_key)
+	int cpmdc_session_copy_orbitals(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long from_key, long long to_key)
 
 Copy stored orbitals from one key to another in this session.
 
-The call duplicates the converged orbitals ``from_key`` held at copy time, and the geometry they converged at, into ``to_key``, replacing whatever ``to_key`` already held. The selected key is unchanged. If ``to_key`` is the selected key, its live store is replaced immediately; otherwise the live store is unchanged. Selecting ``to_key`` afterwards starts from that copy. A donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key. A copy that would park a new key past CPMDC_ORBITAL_SLOT_LIMIT returns -1, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>` names that variable, and the copies already stored stay. The reference build has no orbital store and returns 0, unless the limit is set to a value that is not a positive integer, which fails the call. The link stub returns -1, including a same key copy. Every rank of a calculator names the same keys, the same rule ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1a23e2405fce3175f46695bdb6030b05e4>``` has.
+The call duplicates the converged orbitals ``from_key`` held at copy time, and the geometry they converged at, into ``to_key``, replacing whatever ``to_key`` already held. The selected key is unchanged. If ``to_key`` is the selected key, its live store is replaced immediately; otherwise the live store is unchanged. Selecting ``to_key`` afterwards starts from that copy. A donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key. A copy that would park a new key past CPMDC_ORBITAL_SLOT_LIMIT returns -1, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>` names that variable, and the copies already stored stay. The reference build has no orbital store and returns 0, unless the limit is set to a value that is not a positive integer, which fails the call. The link stub returns -1, including a same key copy. Every rank of a calculator names the same keys, the same rule ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>``` has.
 
 
 
 .. rubric:: Returns:
 
-0, or -1 when ``session`` is ``NULL``, no evaluation has run yet, ``from_key`` has no converged orbitals, or the copy cannot be completed. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+0, or -1 when ``session`` is ``NULL``, no evaluation has run yet, ``from_key`` has no converged orbitals, or the copy cannot be completed. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_energy_gradient
-.. _doxid-cpmdc_8h_1aac8438148c740fa12bd25253c492b4a1:
+.. _doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_energy_gradient(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* grad_h_bohr)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_energy_gradient(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* grad_h_bohr)
 
 Compute energy and nuclear gradient with session-owned parameters.
 
 Positions are Angstrom. The gradient buffer must have ``n_atoms * 3`` doubles and is filled in Hartree/Bohr.
 
 .. index:: pair: function; cpmdc_session_energy
-.. _doxid-cpmdc_8h_1ae70eb102070bfd38fb3beeb6994cbdfe:
+.. _doxid-cpmdc_8h_1a3c36a0c86b25223e47eb139ec2d89a33:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_energy(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_energy(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers)
 
 Compute total energy with session-owned parameters.
 
 Positions are Angstrom and the returned energy is Hartree.
 
 .. index:: pair: function; cpmdc_session_energy_forces
-.. _doxid-cpmdc_8h_1a7b6929d9895b1c83b532af6ef8a8f318:
+.. _doxid-cpmdc_8h_1ab94170b806559374915fb2510fd46d6b:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_energy_forces(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* forces_h_bohr)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_energy_forces(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* forces_h_bohr)
 
 Compute energy and nuclear forces with session-owned parameters.
 
 Positions are Angstrom. The forces buffer must have ``n_atoms * 3`` doubles and is filled in Hartree/Bohr.
 
 .. index:: pair: function; cpmdc_session_calculate_forces
-.. _doxid-cpmdc_8h_1a63ecc6a15db4ddd8aaeb021060327d98:
+.. _doxid-cpmdc_8h_1a9f5e4a955e689dcf3e06b52e68b6adb1:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_calculate_forces(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, double* forces_h_bohr, size_t forces_len)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_calculate_forces(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, double* forces_h_bohr, size_t forces_len)
 
 Compute energy and forces for one Cap'n Proto ``ForceInput`` step.
 
-Session keeps persistent ``CPMDParams``; each call supplies geometry. The positions and cell are read in ``ForceInput.lengthUnit``. The returned energy and the forces use CPMD native units whatever the message names: Hartree and Hartree/Bohr, forces being the negative nuclear gradient. ``forces_h_bohr`` receives ``3 * n_atoms`` doubles and ``forces_len`` is its capacity in doubles; a ``forces_len`` below ``3 * n_atoms`` fails with ``ok == 0``. The same topology and stored-result rules as ``:ref:`cpmdc_session_energy_forces() <doxid-cpmdc_8h_1a7b6929d9895b1c83b532af6ef8a8f318>``` apply.
+Session keeps persistent ``CPMDParams``; each call supplies geometry. The positions and cell are read in ``ForceInput.lengthUnit``. The returned energy and the forces use CPMD native units whatever the message names: Hartree and Hartree/Bohr, forces being the negative nuclear gradient. ``forces_h_bohr`` receives ``3 * n_atoms`` doubles and ``forces_len`` is its capacity in doubles; a ``forces_len`` below ``3 * n_atoms`` fails with ``ok == 0``. The same topology and stored-result rules as ``:ref:`cpmdc_session_energy_forces() <doxid-cpmdc_8h_1ab94170b806559374915fb2510fd46d6b>``` apply.
 
 .. index:: pair: function; cpmdc_session_calculate_result
-.. _doxid-cpmdc_8h_1a6981f28db92bd13bbb72da827b4beb79:
+.. _doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_calculate_result(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_calculate_result(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
 
 Compute forces for one ``ForceInput`` step and write ``PotentialResult``.
 
 Direct-call socket entry point: method state in the session, geometry in ``ForceInput``, output energy/forces converted to ``ForceInput.energyUnit`` and ``energyUnit / lengthUnit``.
 
-When ``potential_result_capnp_capacity_bytes`` is too small, or ``potential_result_capnp`` is ``NULL``, returns ``ok == 0``, writes the required byte count to ``potential_result_capnp_size_bytes``, and does not evaluate CPMD. ``potential_result_capnp_size_bytes`` is required: a ``NULL`` there fails with ``ok == 0``. It is set to 0 when the ``ForceInput`` does not parse or its geometry is invalid. Size the buffer with ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a1761e5bac8d880d8752e94479ba635a3>```. A position that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a32d6b7bee5276b4bbafdce4b83faf40a>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. That failure is reported before the property gradient snapshot limit.
+When ``potential_result_capnp_capacity_bytes`` is too small, or ``potential_result_capnp`` is ``NULL``, returns ``ok == 0``, writes the required byte count to ``potential_result_capnp_size_bytes``, and does not evaluate CPMD. ``potential_result_capnp_size_bytes`` is required: a ``NULL`` there fails with ``ok == 0``. It is set to 0 when the ``ForceInput`` does not parse or its geometry is invalid. Size the buffer with ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>```. A position that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. That failure is reported before the property gradient snapshot limit.
 
 .. index:: pair: function; cpmdc_session_calculate_au
-.. _doxid-cpmdc_8h_1a091584d601b5f5d8a5586278921f507c:
+.. _doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_calculate_au(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double* energy_h, double* forces_h_bohr, double* virial_h)
+	int cpmdc_session_calculate_au(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double* energy_h, double* forces_h_bohr, double* virial_h)
 
 Compute energy, forces, and virial for one step in atomic units.
 
-The plain-array form of ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1a6981f28db92bd13bbb72da827b4beb79>``` for callers without a Cap'n Proto encoder (C, Fortran ``BIND(C)``, LAMMPS plugins, i-PI clients). The arguments come in the order of ``:ref:`cpmdc_session_energy_forces() <doxid-cpmdc_8h_1a7b6929d9895b1c83b532af6ef8a8f318>``` : atom count, positions, atomic numbers. Every quantity is atomic units.
+The plain-array form of ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>``` for callers without a Cap'n Proto encoder (C, Fortran ``BIND(C)``, LAMMPS plugins, i-PI clients). The arguments come in the order of ``:ref:`cpmdc_session_energy_forces() <doxid-cpmdc_8h_1ab94170b806559374915fb2510fd46d6b>``` : atom count, positions, atomic numbers. Every quantity is atomic units.
 
-``session`` comes from ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1ab23467cf922312d417497493f78b93ad>``` or ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a65402554e1821ffb4c432d96455ef16c>``` and is not yet destroyed. Every pointer is borrowed for the call: the session copies what it keeps, and the caller allocates and owns every buffer. The call is not thread-safe, and with OpenCPMD linked it is collective on the calculator communicator, so every rank of a calculator passes the same arguments in the same order. The stub build returns -1.
+``session`` comes from ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>``` or ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>``` and is not yet destroyed. Every pointer is borrowed for the call: the session copies what it keeps, and the caller allocates and owns every buffer. The call is not thread-safe, and with OpenCPMD linked it is collective on the calculator communicator, so every rank of a calculator passes the same arguments in the same order. The stub build returns -1.
 
 * ``positions_bohr`` : ``3 * n_atoms`` doubles, Bohr, atom-major row-major (``x0 y0 z0 x1 ...``).
 
@@ -877,9 +878,9 @@ The plain-array form of ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h
 
 * ``forces_h_bohr`` : receives ``3 * n_atoms`` forces, Hartree/Bohr, laid out as the positions. Forces are the negative nuclear gradient, ``-dE/dR``. On an isolated OpenCPMD deck the atoms are first moved rigidly so that their centre of mass is the middle of the deck's cell along every non-periodic lattice vector, and the net force of the grid is removed (``CPMDC_RECENTER``, default ``mass``), so the energy and forces do not depend on where the caller puts the atoms. The caller's positions are not changed.
 
-* ``virial_h`` : ``NULL``, or receives 9 doubles, Hartree, row-major, the virial ``-dE/d(strain)``. It is ``|det(cell)|`` times the stress of ``:ref:`cpmdc_session_last_stress() <doxid-cpmdc_8h_1a2c30dd4c1719f0957c5befefa668d98d>```, whose sign is ``-(1/V) dE/d(strain)``. ASE's stress is ``-virial / V``; i-PI takes this virial as it is. The virial is zero when ``cell_bohr`` is ``NULL`` or all zero, and when no stress was computed (an isolated deck or ``CPMDC_STRESS=0``); ``:ref:`cpmdc_session_last_stress() <doxid-cpmdc_8h_1a2c30dd4c1719f0957c5befefa668d98d>``` tells those apart.
+* ``virial_h`` : ``NULL``, or receives 9 doubles, Hartree, row-major, the virial ``-dE/d(strain)``. It is ``|det(cell)|`` times the stress of ``:ref:`cpmdc_session_last_stress() <doxid-cpmdc_8h_1a213829ea7a748a92923d6de4c20e9e50>```, whose sign is ``-(1/V) dE/d(strain)``. ASE's stress is ``-virial / V``; i-PI takes this virial as it is. The virial is zero when ``cell_bohr`` is ``NULL`` or all zero, and when no stress was computed (an isolated deck or ``CPMDC_STRESS=0``); ``:ref:`cpmdc_session_last_stress() <doxid-cpmdc_8h_1a213829ea7a748a92923d6de4c20e9e50>``` tells those apart.
 
-The step is the ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1a6981f28db92bd13bbb72da827b4beb79>``` step of a ``ForceInput`` with ``lengthUnit = "bohr"``, ``energyUnit = "hartree"``, and the same positions, atomic numbers, and box (empty for ``cell_bohr == NULL``), and gives the same bits. ``session_accept_topology`` fixes the topology as soon as an evaluation call passes its argument checks, even when the evaluation then fails, and it is never rolled back. A repeat of the stored positions and cell returns the stored result.
+The step is the ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>``` step of a ``ForceInput`` with ``lengthUnit = "bohr"``, ``energyUnit = "hartree"``, and the same positions, atomic numbers, and box (empty for ``cell_bohr == NULL``), and gives the same bits. ``session_accept_topology`` fixes the topology as soon as an evaluation call passes its argument checks, even when the evaluation then fails, and it is never rolled back. A repeat of the stored positions and cell returns the stored result.
 
 A repeat matches the stored step atom by atom, in any atom order, when the element agrees and every position component and every cell component agrees within 1e-8 Angstrom, and when both steps have a cell or both have none. A ``NULL`` cell and an all-zero cell are different steps for that match. A repeat does not evaluate: it copies the stored forces into the caller's atom order, returns the stored energy, and forms the virial from the stress that evaluation stored.
 
@@ -887,341 +888,341 @@ A repeat matches the stored step atom by atom, in any atom order, when the eleme
 
 .. rubric:: Returns:
 
-0 on success; -1 on a ``NULL`` ``session``, ``positions_bohr``, ``atomic_numbers``, ``energy_h``, or ``forces_h_bohr``; ``n_atoms`` outside 1.. ``INT_MAX / 3``; an atomic number outside 1..118; a position that is not finite (``positions contain a non-finite component``); a change of the atom count or of the element counts after the topology is fixed; an allocation failure; or a failed evaluation. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```, empty after a success. On -1 ``energy_h`` and ``virial_h`` are not written, and the contents of ``forces_h_bohr`` are unspecified.
+0 on success; -1 on a ``NULL`` ``session``, ``positions_bohr``, ``atomic_numbers``, ``energy_h``, or ``forces_h_bohr``; ``n_atoms`` outside 1.. ``INT_MAX / 3``; an atomic number outside 1..118; a position that is not finite (``positions contain a non-finite component``); a change of the atom count or of the element counts after the topology is fixed; an allocation failure; or a failed evaluation. Failure text is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```, empty after a success. On -1 ``energy_h`` and ``virial_h`` are not written, and the contents of ``forces_h_bohr`` are unspecified.
 
 .. index:: pair: function; cpmdc_calculate_result
-.. _doxid-cpmdc_8h_1a6593b7d0a1dfe139b549c79a36a283a2:
+.. _doxid-cpmdc_8h_1a9b206e2d2173eafb39c00977101da25b:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_calculate_result(const void* params_capnp, size_t params_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_calculate_result(const void* params_capnp, size_t params_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
 
 One-shot Cap'n Proto entry point (params + ForceInput -> PotentialResult).
 
-Multi-step callers should create one session and call ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1a6981f28db92bd13bbb72da827b4beb79>``` per step. A position that is not finite fails with ``positions contain a non-finite component``. A cell that is not finite fails with ``cell contains a non-finite component``. ``ok`` is 0, ``energy_h`` is 0, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a32d6b7bee5276b4bbafdce4b83faf40a>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``.
+Multi-step callers should create one session and call ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>``` per step. A position that is not finite fails with ``positions contain a non-finite component``. A cell that is not finite fails with ``cell contains a non-finite component``. ``ok`` is 0, ``energy_h`` is 0, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``.
 
 .. index:: pair: function; cpmdc_calculate_result_from_config
-.. _doxid-cpmdc_8h_1a8d9484b04ab3dd2ec72a40429e4f6721:
+.. _doxid-cpmdc_8h_1ae25fc395d2c702ceb3604b211c31101c:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_calculate_result_from_config(const void* config_capnp, size_t config_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_calculate_result_from_config(const void* config_capnp, size_t config_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
 
-One-shot Cap'n Proto entry point resolving a full ``PotentialConfig`` (native arm plus common overlay, exactly like ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>```).
+One-shot Cap'n Proto entry point resolving a full ``PotentialConfig`` (native arm plus common overlay, exactly like ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```).
 
-Multi-step callers should create one session via ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a65402554e1821ffb4c432d96455ef16c>``` and call ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1a6981f28db92bd13bbb72da827b4beb79>``` per step. A non-finite position or cell is refused the same way as ``:ref:`cpmdc_calculate_result() <doxid-cpmdc_8h_1a6593b7d0a1dfe139b549c79a36a283a2>```.
+Multi-step callers should create one session via ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>``` and call ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>``` per step. A non-finite position or cell is refused the same way as ``:ref:`cpmdc_calculate_result() <doxid-cpmdc_8h_1a9b206e2d2173eafb39c00977101da25b>```.
 
 .. index:: pair: function; cpmdc_potential_result_size_for_force_input
-.. _doxid-cpmdc_8h_1a1761e5bac8d880d8752e94479ba635a3:
+.. _doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API size_t cpmdc_potential_result_size_for_force_input(const void* force_input_capnp, size_t force_input_capnp_size_bytes)
+	size_t cpmdc_potential_result_size_for_force_input(const void* force_input_capnp, size_t force_input_capnp_size_bytes)
 
 Byte count needed for a ``PotentialResult`` for the given ``ForceInput``.
 
-Parses geometry only; does not initialize or evaluate CPMD. Returns 0 when the message is invalid or too large for the C ABI. That failure is reported through ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Parses geometry only; does not initialize or evaluate CPMD. Returns 0 when the message is invalid or too large for the C ABI. That failure is reported through ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_capabilities_result
-.. _doxid-cpmdc_8h_1a34fb88fb7ba45f57249e29346ffb5d32:
+.. _doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_capabilities_result(void* capabilities_capnp, size_t capabilities_capnp_capacity_bytes, size_t* capabilities_capnp_size_bytes)
+	int cpmdc_capabilities_result(void* capabilities_capnp, size_t capabilities_capnp_capacity_bytes, size_t* capabilities_capnp_size_bytes)
 
 Write a Cap'n Proto ``Capabilities`` message describing this backend.
 
 Loaders negotiate against the message before dispatch: backend name and version, ABI generation, availability, the calculate operations the ABI serves, the ``CommonMethodSpec`` fields the overlay lowers, and the ``PotentialConfig`` arms accepted. A stub build reports the same operation surface with ``available = false``.
 
-Returns 0 on success. On a too-small buffer (including the pure size query ``capabilities_capnp == NULL``, ``capabilities_capnp_capacity_bytes == 0``) returns -1 with ``*capabilities_capnp_size_bytes`` set to the required size. A ``NULL`` ``capabilities_capnp_size_bytes`` returns -1 and writes nothing. That -1 does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns 0 on success. On a too-small buffer (including the pure size query ``capabilities_capnp == NULL``, ``capabilities_capnp_capacity_bytes == 0``) returns -1 with ``*capabilities_capnp_size_bytes`` set to the required size. A ``NULL`` ``capabilities_capnp_size_bytes`` returns -1 and writes nothing. That -1 does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_version
-.. _doxid-cpmdc_8h_1a2de0f095eaf5d32c0a2e6aa5449f8903:
+.. _doxid-cpmdc_8h_1a4d5a0eade3deceabe9f7e48e7a45d430:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API const char* cpmdc_version(void)
+	const char* cpmdc_version(void)
 
 Compiled library version string: ``cpmdc/`` followed by the version, or ``cpmdc-stub/`` followed by the version in the link stub.
 
 .. index:: pair: function; cpmdc_last_error
-.. _doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c:
+.. _doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API const char* cpmdc_last_error(void)
+	const char* cpmdc_last_error(void)
 
 Diagnostic for the most recent public call on this thread that reports failure through this string.
 
-Written by ``:ref:`cpmdc_params_method() <doxid-cpmdc_8h_1a984e13cd741a7b572cb26e07dd4ed249>```, ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12>```, ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>```, ``:ref:`cpmdc_bind_calculator() <doxid-cpmdc_8h_1a1d186f78a2871edca68f954e3cdd1055>```, ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1a3248bc3610324ebe2d7709f1b6e1c212>```, ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1ab23467cf922312d417497493f78b93ad>```, ``:ref:`cpmdc_session_set_params() <doxid-cpmdc_8h_1a98afe31cb8ae1b9e2c53d80c2ffabd42>```, ``:ref:`cpmdc_session_set_constant_cutoff() <doxid-cpmdc_8h_1aeeea42852294c2c9de4d1958de04ee84>```, ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1a23e2405fce3175f46695bdb6030b05e4>```, ``:ref:`cpmdc_session_copy_orbitals() <doxid-cpmdc_8h_1a585f05a2f8a6a2a62994e841c1cab573>```, ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a65402554e1821ffb4c432d96455ef16c>```, ``:ref:`cpmdc_session_configure() <doxid-cpmdc_8h_1a85d433de4dee32e3a3cec05587b3448d>```, ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a1761e5bac8d880d8752e94479ba635a3>```, and every evaluation entry point (``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1aa75a9ff4660e780e32a8fcca0d57074d>```, ``:ref:`cpmdc_energy_gradient() <doxid-cpmdc_8h_1aaa45146d41dccf27daee54e9ea5855d1>```, ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1a61e3c6a4a0da4621b9d71778b330570f>```, the session variants, ``:ref:`cpmdc_session_calculate_au() <doxid-cpmdc_8h_1a091584d601b5f5d8a5586278921f507c>```, and the calculate-result calls). When the call returns ``:ref:`CPMDCResult <doxid-struct_c_p_m_d_c_result>```, the text matches ``message``, including a missing pseudopotential directory. Empty after a successful call.
+Written by ``:ref:`cpmdc_params_method() <doxid-cpmdc_8h_1a71d022a7686c1a4490c121f547e2bb93>```, ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>```, ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```, ``:ref:`cpmdc_bind_calculator() <doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953>```, ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275>```, ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>```, ``:ref:`cpmdc_session_set_params() <doxid-cpmdc_8h_1a0ffb70752daab4a244e5ffd58eaa6db5>```, ``:ref:`cpmdc_session_set_constant_cutoff() <doxid-cpmdc_8h_1aebb451479c6e268114b8c9ab4917102b>```, ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>```, ``:ref:`cpmdc_session_copy_orbitals() <doxid-cpmdc_8h_1ac144893b743198b08c26fdf5e52aaf4c>```, ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>```, ``:ref:`cpmdc_session_configure() <doxid-cpmdc_8h_1a9390ba94fbc7816b7badeeaedbbffb55>```, ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>```, and every evaluation entry point (``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>```, ``:ref:`cpmdc_energy_gradient() <doxid-cpmdc_8h_1a525b75c1e47dd8595be42d2175f9f64f>```, ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>```, the session variants, ``:ref:`cpmdc_session_calculate_au() <doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9>```, and the calculate-result calls). When the call returns ``:ref:`CPMDCResult <doxid-struct_c_p_m_d_c_result>```, the text matches ``message``, including a missing pseudopotential directory. Empty after a successful call.
 
-Snapshot readers (``:ref:`cpmdc_last_stress() <doxid-cpmdc_8h_1a635aba34d208f35ec69ac9f6f61aee0f>``` and the other ``cpmdc_last_*`` / ``cpmdc_session_last_*`` getters) do not write it, except ``:ref:`cpmdc_session_last_external_charge_forces() <doxid-cpmdc_8h_1a3c8f6bb4736b856034472e8b0d24f51a>```, which writes this string and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a32d6b7bee5276b4bbafdce4b83faf40a>``` on every failure and clears both on success. For the other readers, -1 means the snapshot is absent or the output pointer is null. ``:ref:`cpmdc_adopted_comm() <doxid-cpmdc_8h_1a877e3fb355229e5305acd8d113bec1af>``` and ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a34fb88fb7ba45f57249e29346ffb5d32>``` do not write it either. A capabilities return of -1 is the size query.
+Snapshot readers (``:ref:`cpmdc_last_stress() <doxid-cpmdc_8h_1ad1997ec438a489fa8321c36bcf5ec0b7>``` and the other ``cpmdc_last_*`` / ``cpmdc_session_last_*`` getters) do not write it, except ``:ref:`cpmdc_session_last_external_charge_forces() <doxid-cpmdc_8h_1ac87de3093f5b55ffb432500ca78fa4b4>```, which writes this string and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` on every failure and clears both on success. For the other readers, -1 means the snapshot is absent or the output pointer is null. ``:ref:`cpmdc_adopted_comm() <doxid-cpmdc_8h_1a88b631a01e268dfef527641fb8b3ce32>``` and ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>``` do not write it either. A capabilities return of -1 is the size query.
 
 .. index:: pair: function; cpmdc_last_error_code
-.. _doxid-cpmdc_8h_1a32d6b7bee5276b4bbafdce4b83faf40a:
+.. _doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API :ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1>` cpmdc_last_error_code(void)
+	:ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1>` cpmdc_last_error_code(void)
 
-Typed reason corresponding to ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Typed reason corresponding to ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_abi_version
-.. _doxid-cpmdc_8h_1aee86a30f2a724b354f33828938bf859c:
+.. _doxid-cpmdc_8h_1a32d9936fa0bb1380d6da4b8c34c4be44:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_abi_version(void)
+	int cpmdc_abi_version(void)
 
 Numeric ABI generation of the compiled library.
 
 Compare against the CPMDC_ABI_VERSION the consumer compiled with.
 
 .. index:: pair: function; cpmdc_available
-.. _doxid-cpmdc_8h_1a190d73a25d3f2b3f3dd040c9992d43c4:
+.. _doxid-cpmdc_8h_1a25f2bc651370d207f2049574e7073e0d:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_available(void)
+	int cpmdc_available(void)
 
 1 when OpenCPMD is linked, ready, and not finalized; 0 on the reference build; 0 after finalize and from the link stub.
 
 .. index:: pair: function; cpmdc_finalize
-.. _doxid-cpmdc_8h_1a9274ea8eda586f5f73f2272dd45bc6ed:
+.. _doxid-cpmdc_8h_1afae0c7a27c94036223f7a0cf60488f56:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API void cpmdc_finalize(void)
+	void cpmdc_finalize(void)
 
 Mark the embedded runtime finalized.
 
-The reference build and an OpenCPMD build forget the active session, free the stored input deck, and mark the runtime finalized for the rest of the process. ``:ref:`cpmdc_available() <doxid-cpmdc_8h_1a190d73a25d3f2b3f3dd040c9992d43c4>``` returns 0 from then on. Every call that needs the runtime then fails with "CPMD embed not available": the no-session evaluations, ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a478a6c96ceae691bfa28d71a33a21b12>```, ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a4ead93418d798f0efa78201ee139a78e>```, and a session evaluation of any step other than the one that session stored last. ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1ab23467cf922312d417497493f78b93ad>``` still returns a session, but that session can only answer a repeat. A session evaluation that repeats its stored step, by the match rule of ``:ref:`cpmdc_session_calculate_au() <doxid-cpmdc_8h_1a091584d601b5f5d8a5586278921f507c>```, still returns 0: it copies the stored result from the session's cache without the runtime and leaves ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` empty. A step that fails does not clear that cache.
+The reference build and an OpenCPMD build forget the active session, free the stored input deck, and mark the runtime finalized for the rest of the process. ``:ref:`cpmdc_available() <doxid-cpmdc_8h_1a25f2bc651370d207f2049574e7073e0d>``` returns 0 from then on. Every call that needs the runtime then fails with "CPMD embed not available": the no-session evaluations, ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>```, ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```, and a session evaluation of any step other than the one that session stored last. ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>``` still returns a session, but that session can only answer a repeat. A session evaluation that repeats its stored step, by the match rule of ``:ref:`cpmdc_session_calculate_au() <doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9>```, still returns 0: it copies the stored result from the session's cache without the runtime and leaves ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` empty. A step that fails does not clear that cache.
 
-The link stub has no runtime, so there it does nothing. ``:ref:`cpmdc_available() <doxid-cpmdc_8h_1a190d73a25d3f2b3f3dd040c9992d43c4>``` is 0 before and after, and every evaluation fails with "OpenCPMD embed not available in cpmdc stub (cpmdc_energy)", with the name of the function that was called in the parentheses.
+The link stub has no runtime, so there it does nothing. ``:ref:`cpmdc_available() <doxid-cpmdc_8h_1a25f2bc651370d207f2049574e7073e0d>``` is 0 before and after, and every evaluation fails with "OpenCPMD embed not available in cpmdc stub (cpmdc_energy)", with the name of the function that was called in the parentheses.
 
 Neither build calls ``MPI_Finalize``, destroys sessions, or frees OpenCPMD module state.
 
 .. index:: pair: function; cpmdc_last_energy_components
-.. _doxid-cpmdc_8h_1a70beaf52aa7e4d7d9aa6da558b131779:
+.. _doxid-cpmdc_8h_1a0d2884a4f1288d9f5e76ec4abb505246:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_energy_components(:ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out)
+	int cpmdc_last_energy_components(:ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out)
 
 Copy the last in-process ``ener_com`` energy decomposition.
 
 The no-session entry points read the active calculator. A session entry point reads that session, including after another session has run. Returns 0 when ``out->valid`` is set. Values are Hartree.
 
 .. index:: pair: function; cpmdc_session_last_energy_components
-.. _doxid-cpmdc_8h_1acc0f93a4a55d652fa379a0aeaa35c932:
+.. _doxid-cpmdc_8h_1a6de74b0ee488509c061fcbbdab84701e:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_energy_components(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out)
+	int cpmdc_session_last_energy_components(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCEnergyComponents<doxid-struct_c_p_m_d_c_energy_components>`* out)
 
 Copy the last energy decomposition stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_charge_integrals
-.. _doxid-cpmdc_8h_1ab08894812882b38bb81f3155981d3a86:
+.. _doxid-cpmdc_8h_1a730ce53f4a99387b5f1ebe03e23f3883:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_charge_integrals(:ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out)
+	int cpmdc_last_charge_integrals(:ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out)
 
 Copy the last in-process density integrals.
 
-Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_last_charge_integrals
-.. _doxid-cpmdc_8h_1adb4290ff74eefffb9d92410cb629fd5e:
+.. _doxid-cpmdc_8h_1a16b278145c1a0ebe3d1b6da8e0c3b2a2:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_charge_integrals(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out)
+	int cpmdc_session_last_charge_integrals(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCChargeIntegrals<doxid-struct_c_p_m_d_c_charge_integrals>`* out)
 
 Copy the last density integrals stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_multi_state_energies
-.. _doxid-cpmdc_8h_1a5fe0499169d2d77d37b76dcfe3065db1:
+.. _doxid-cpmdc_8h_1a81e70c2ce3ed9bf5ea9d85ca8dcf2c12:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_multi_state_energies(:ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out)
+	int cpmdc_last_multi_state_energies(:ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out)
 
 Copy the last multi-state energy catalog.
 
-Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_last_multi_state_energies
-.. _doxid-cpmdc_8h_1a53bb833fbf81abf10612c0c91768d59f:
+.. _doxid-cpmdc_8h_1ada692b66033d04c0a292173540ea8ba3:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_multi_state_energies(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out)
+	int cpmdc_session_last_multi_state_energies(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMultiStateEnergies<doxid-struct_c_p_m_d_c_multi_state_energies>`* out)
 
 Copy the last multi-state energy catalog stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_md_trajectory_row
-.. _doxid-cpmdc_8h_1af3ab33e43fa8ce9cebddb3acc9d6c7be:
+.. _doxid-cpmdc_8h_1a79b53381ce1bfa4271eb3f0236e4c933:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_md_trajectory_row(:ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out)
+	int cpmdc_last_md_trajectory_row(:ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out)
 
 Copy the last trajectory row.
 
-Values are Hartree. Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Values are Hartree. Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_last_md_trajectory_row
-.. _doxid-cpmdc_8h_1ab234ee11cc5dee452a58095a65fee75c:
+.. _doxid-cpmdc_8h_1ac74b43e1abe4f7a80fc6b1d17b6cd24a:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_md_trajectory_row(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out)
+	int cpmdc_session_last_md_trajectory_row(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCMDTrajectoryRow<doxid-struct_c_p_m_d_c_m_d_trajectory_row>`* out)
 
 Copy the last trajectory row stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_property_snapshot
-.. _doxid-cpmdc_8h_1a8e35a519e0617f744c91efb69d3aaeb1:
+.. _doxid-cpmdc_8h_1a82c93318bc595fe735d8551cf0c2065b:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_property_snapshot(:ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out)
+	int cpmdc_last_property_snapshot(:ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out)
 
 Copy the last property snapshot.
 
-Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns 0 when ``out->valid`` is set. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_last_property_snapshot
-.. _doxid-cpmdc_8h_1ad2b22eb96223beb60cd7171b780d3840:
+.. _doxid-cpmdc_8h_1a1bbb45afce5cebb9f5141109fbe2f6d1:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_property_snapshot(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out)
+	int cpmdc_session_last_property_snapshot(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCPropertySnapshot<doxid-struct_c_p_m_d_c_property_snapshot>`* out)
 
 Copy the last property snapshot stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_gradient
-.. _doxid-cpmdc_8h_1adb7640bfa6ef86e8f509e91fd5dfcf7e:
+.. _doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_gradient(double* out, size_t capacity, size_t* count)
+	int cpmdc_last_gradient(double* out, size_t capacity, size_t* count)
 
 Copy the nuclear gradient of the last evaluation.
 
 ``capacity`` is the number of doubles available in ``out``. ``count`` receives the required number. Returns 0 on success and -1 when no gradient is available, an argument is null, or the buffer is too short. The legacy property snapshot limits successful evaluations to 4096 components.
 
 .. index:: pair: function; cpmdc_session_last_gradient
-.. _doxid-cpmdc_8h_1aafd3421da0bedb4742331d904dcb9cdb:
+.. _doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_gradient(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* out, size_t capacity, size_t* count)
+	int cpmdc_session_last_gradient(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* out, size_t capacity, size_t* count)
 
 Copy the last nuclear gradient stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_dipole
-.. _doxid-cpmdc_8h_1acf0374bb73ca2908c152260a685c4b25:
+.. _doxid-cpmdc_8h_1a7522b2935f87e2cdb873ed3621d1b146:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_dipole(:ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out)
+	int cpmdc_last_dipole(:ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out)
 
 Copy the molecular dipole of the last evaluation.
 
-Returns 0 only when the dipole was recomputed for that geometry. Returns -1 without writing ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>``` when it was unavailable.
+Returns 0 only when the dipole was recomputed for that geometry. Returns -1 without writing ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` when it was unavailable.
 
 .. index:: pair: function; cpmdc_session_last_dipole
-.. _doxid-cpmdc_8h_1a1994564df1c8549f9a1fc71af0067ee7:
+.. _doxid-cpmdc_8h_1a65a71c813655ba22dd794b94edb3150a:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_dipole(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out)
+	int cpmdc_session_last_dipole(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCDipole<doxid-struct_c_p_m_d_c_dipole>`* out)
 
 Copy the last molecular dipole stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_charges
-.. _doxid-cpmdc_8h_1a8fb7b85eb906f674b66969cc2a06921b:
+.. _doxid-cpmdc_8h_1a823f52b5014f5162644457b33caf8132:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_charges(double* charges, size_t length)
+	int cpmdc_last_charges(double* charges, size_t length)
 
 Copy the Hirshfeld charges of the last evaluation.
 
-Charges are not fields of ``:ref:`CPMDCPropertySnapshot <doxid-struct_c_p_m_d_c_property_snapshot>```. ``length`` is the number of doubles available in ``charges``. On success the call writes one value per atom, in the caller's atom order, in units of e. Returns 0 only when that evaluation stored charges and ``length`` is at least the atom count. Returns -1 otherwise, and does not write ``charges`` or ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```. A failed evaluation invalidates stored charges, so the next read has the same not-available status as before any evaluation.
+Charges are not fields of ``:ref:`CPMDCPropertySnapshot <doxid-struct_c_p_m_d_c_property_snapshot>```. ``length`` is the number of doubles available in ``charges``. On success the call writes one value per atom, in the caller's atom order, in units of e. Returns 0 only when that evaluation stored charges and ``length`` is at least the atom count. Returns -1 otherwise, and does not write ``charges`` or ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```. A failed evaluation invalidates stored charges, so the next read has the same not-available status as before any evaluation.
 
 .. index:: pair: function; cpmdc_session_last_charges
-.. _doxid-cpmdc_8h_1add39fc28aa02303967418258ce2e9e24:
+.. _doxid-cpmdc_8h_1a0cc34a026247fa0d0c21339765f1bc01:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_charges(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* charges, size_t length)
+	int cpmdc_session_last_charges(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, double* charges, size_t length)
 
 Copy the Hirshfeld charges stored on ``session``.
 
-The buffer rules match ``:ref:`cpmdc_last_charges() <doxid-cpmdc_8h_1a8fb7b85eb906f674b66969cc2a06921b>```. A failed evaluation invalidates the charges stored on ``session``, so this call then returns the not-available status it uses before any evaluation.
+The buffer rules match ``:ref:`cpmdc_last_charges() <doxid-cpmdc_8h_1a823f52b5014f5162644457b33caf8132>```. A failed evaluation invalidates the charges stored on ``session``, so this call then returns the not-available status it uses before any evaluation.
 
 .. index:: pair: function; cpmdc_last_stress
-.. _doxid-cpmdc_8h_1a635aba34d208f35ec69ac9f6f61aee0f:
+.. _doxid-cpmdc_8h_1ad1997ec438a489fa8321c36bcf5ec0b7:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_stress(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out)
+	int cpmdc_last_stress(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out)
 
 Copy the last stress tensor.
 
-Returns 0 when ``out->valid`` is set, which is only after stress was computed for a periodic cell. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns 0 when ``out->valid`` is set, which is only after stress was computed for a periodic cell. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_session_last_stress
-.. _doxid-cpmdc_8h_1a2c30dd4c1719f0957c5befefa668d98d:
+.. _doxid-cpmdc_8h_1a213829ea7a748a92923d6de4c20e9e50:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_session_last_stress(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out)
+	int cpmdc_session_last_stress(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out)
 
 Copy the last stress tensor stored on ``session``.
 
 .. index:: pair: function; cpmdc_last_rank_spread
-.. _doxid-cpmdc_8h_1ae23c55812ac6c2d03fb6489951732fc3:
+.. _doxid-cpmdc_8h_1a8887106fa9386467d98b12ca2d1835c1:
 
 .. ref-code-block:: cpp
 	:class: doxyrest-title-code-block
 
-	CPMDC_API int cpmdc_last_rank_spread(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out)
+	int cpmdc_last_rank_spread(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out)
 
 Copy the rank spread of the last evaluation in this process.
 
-Returns 0 when ``out->valid`` is set: the last evaluation ran with ``CPMDC_RANK_CONSENSUS=1`` under a running MPI. A repeat of the stored positions keeps the spread of the evaluation that stored them. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1abf8f88d4c6678f3f621b272e46d0b24c>```.
+Returns 0 when ``out->valid`` is set: the last evaluation ran with ``CPMDC_RANK_CONSENSUS=1`` under a running MPI. A repeat of the stored positions keeps the spread of the evaluation that stored them. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
 .. index:: pair: function; cpmdc_baoab_coefficients
 .. _doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a:
@@ -1572,6 +1573,20 @@ n is the coordinate count. r_prev, r, r_next, and tangent each have n entries. e
 Projected force of one interior nudged elastic band image.
 
 The arrays have n entries. force is the true force at r, in the caller's force unit. k_prev and k_next are spring constants for the previous and next gaps, in force per length. climbing is 1 or 0. When climbing is 0 the call removes the force component parallel to the unit tangent and adds (k_next times the next gap length, minus k_prev times the previous gap length) along that tangent. When climbing is 1 the spring constants are not read, the spring term is omitted, and the parallel component is inverted. tangent may be NULL. When it is not, the call writes the same unit tangent as cpmdc_neb_tangent. The written buffers are neb_force and, when supplied, tangent. They must not overlap each other or the inputs. Returns 0, or -1 when a pointer that is required is NULL, n is below 1, climbing is not 0 or 1, a value the call reads is not finite, a spring constant is negative when climbing is 0, a gap length times its spring constant is not finite, those buffers overlap, or a result is not finite. Images at 1e308 and -1e308 with spring constants 1e308 are that non-finite product. A failure writes nothing. Goswami, Gunde, and Jónsson, Enhanced climbing image nudged elastic band method with Hessian eigenmode alignment, Frontiers in Chemistry 14, 1807063 (2026), doi:10.3389/fchem.2026.1807063, restate the standard climbing image band force as equations 4 to 8 of their preprint, and this call implements that force. Their own method, a hybrid with minimum mode following, is not implemented here.
+
+.. index:: pair: function; cpmdc_nlist_pairs
+.. _doxid-cpmdc__nlist_8h_1ae131eb45950988b99070c6e9514f39b3:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_nlist_pairs(int n, const double* x, const double* cell, double cutoff, int half, int* index_i, int* index_j, int* shift, double* dist2, int capacity, int* npairs)
+
+Cutoff pairs of one point set.
+
+n is the point count. x holds 3n coordinates in xyz order, in the caller's length. cell is nine row-major lattice components, the rows of vectors a, b, and c, in that length, or NULL for an open cluster. The origin of the cell is zero. A cell is rejected when any diagonal entry is not positive, whether or not an off-diagonal entry is zero. cutoff is a length in that same unit. half is 0 or 1. On a periodic cell, half 1 keeps one side of (i, j, S) and (j, i, -S). An open cluster requires half 1. Each open row has i < j and shift (0, 0, 0). dist2 is the square of r_j - r_i + S H, and it is strictly below cutoff squared. index_i and index_j hold one index per row. shift holds three integers per row, the lattice steps (na, nb, nc). capacity is the row capacity of those four buffers. npairs receives the row count.
+
+Passing NULL for all four row buffers queries npairs. capacity is not read on a query. Passing all four buffers fills them and then writes npairs. The bytes those buffers reserve, sized by capacity, must not overlap each other, x, or cell. A count query or a short buffer on the open path parks its rows and a coordinate copy in the open slot. The next open call on that thread that reaches the pair search releases that slot. A periodic query or short buffer parks in the periodic slot, and the next periodic call on that thread that reaches the pair search releases it. A call rejected by argument checks leaves the park held. A successful fill does not park. The row order is the search order. The same inputs write the same rows. The call does not choose a bin edge. Returns 0, or -1 when n is below 1 or greater than INT_MAX/3, a required pointer is NULL, the row buffers are a mix of NULL and non-NULL, half is not 0 or 1, an open cluster is asked for with half 0, a value the call reads is not finite, cutoff is not positive, a diagonal entry is not positive, a fill has a negative capacity or fewer rows than the result, those buffers overlap, or the pair search rejects the input. A failure writes nothing.
 
 .. index:: pair: function; cpmdc_pwscale_fill_geometry
 .. _doxid-cpmdc__pwscale_8h_1aeeedb48279f3808b778dbaa73e0c794d:
@@ -2585,7 +2600,7 @@ Macros
 
 Numeric ABI generation of this header.
 
-Matches the shared-library soversion and :ref:`cpmdc_abi_version() <doxid-cpmdc_8h_1aee86a30f2a724b354f33828938bf859c>`; bumps only on an incompatible ABI change.
+Matches the shared-library soversion and :ref:`cpmdc_abi_version() <doxid-cpmdc_8h_1a32d9936fa0bb1380d6da4b8c34c4be44>`; bumps only on an incompatible ABI change.
 
 .. index:: pair: define; CPMDC_GLE_MAX
 .. _doxid-cpmdc__gle_8h_1ae231a4b78c82c9ae7accc3eb1b8d35f1:

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,9 +361,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="relax-a-cell-at-a-constant-cutoff">
-<h1>Relax a cell at a constant cutoff<a class="headerlink" href="#relax-a-cell-at-a-constant-cutoff" title="Link to this heading">¶</a></h1>
+<h1>Relax a cell at a constant cutoff<a class="headerlink" href="#relax-a-cell-at-a-constant-cutoff" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Give an ASE cell filter, a LAMMPS <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">box/relax</span></code> or <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">npt</span></code>, or GROMACS
 pressure coupling a stress that follows the energy of a periodic OpenCPMD deck.
 Turn on the constant-cutoff kinetic functional of <a class="reference external" href="https://doi.org/10.1016/0022-3697(94)00228-2">Bernasconi et al., J. Phys.
@@ -372,7 +372,7 @@ which OpenCPMD reads as <code class="docutils literal notranslate"><span class="
 It is off by default, and a message without it renders the same deck as before.</p>
 </section>
 <section id="why-a-fixed-cutoff-misleads-a-cell-optimizer">
-<h2>Why a fixed cutoff misleads a cell optimizer<a class="headerlink" href="#why-a-fixed-cutoff-misleads-a-cell-optimizer" title="Link to this heading">¶</a></h2>
+<h2>Why a fixed cutoff misleads a cell optimizer<a class="headerlink" href="#why-a-fixed-cutoff-misleads-a-cell-optimizer" title="Link to this heading">#</a></h2>
 <p>OpenCPMD’s stress is the derivative of the energy at a fixed set of plane waves.
 A new cell is a new setup of the deck at the same cutoff, which holds a
 different set, so the energy of the next cell is not the energy the stress
@@ -395,7 +395,7 @@ The OpenCPMD manual prints the argument of erf as <code class="docutils literal 
 code in <code class="docutils literal notranslate"><span class="pre">kin_energy_utils.mod.F90</span></code> uses <code class="docutils literal notranslate"><span class="pre">(G^2</span> <span class="pre">-</span> <span class="pre">E0)</span> <span class="pre">/</span> <span class="pre">sigma</span></code>.</p>
 </section>
 <section id="from-ase-or-python">
-<h2>From ASE or Python<a class="headerlink" href="#from-ase-or-python" title="Link to this heading">¶</a></h2>
+<h2>From ASE or Python<a class="headerlink" href="#from-ase-or-python" title="Link to this heading">#</a></h2>
 <p>Pass E0 in Ry:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">ase</span><span class="w"> </span><span class="kn">import</span> <span class="n">Atoms</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">ase.filters</span><span class="w"> </span><span class="kn">import</span> <span class="n">FrechetCellFilter</span>
@@ -403,9 +403,9 @@ code in <code class="docutils literal notranslate"><span class="pre">kin_energy_
 </span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">cpmdc.ase</span><span class="w"> </span><span class="kn">import</span> <span class="n">CPMDCCalculator</span>
 </span><span data-line="5">
 </span><span data-line="6"><span class="n">water</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1173</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.7572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4692</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4692</span><span class="p">]]</span>
-</span><span data-line="7"><span class="n">atoms</span> <span class="o">=</span> <span class="n">Atoms</span><span class="p">(</span><span class="s2">&quot;OHH&quot;</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="n">water</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span> <span class="n">pbc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">atoms</span> <span class="o">=</span> <span class="n">Atoms</span><span class="p">(</span><span class="s2">"OHH"</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="n">water</span><span class="p">,</span> <span class="n">cell</span><span class="o">=</span><span class="p">[</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">],</span> <span class="n">pbc</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span data-line="8"><span class="n">atoms</span><span class="o">.</span><span class="n">rattle</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
-</span><span data-line="9"><span class="k">with</span> <span class="n">CPMDCCalculator</span><span class="p">(</span><span class="s2">&quot;water.periodic.bin&quot;</span><span class="p">,</span> <span class="n">constant_cutoff</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span> <span class="k">as</span> <span class="n">calc</span><span class="p">:</span>
+</span><span data-line="9"><span class="k">with</span> <span class="n">CPMDCCalculator</span><span class="p">(</span><span class="s2">"water.periodic.bin"</span><span class="p">,</span> <span class="n">constant_cutoff</span><span class="o">=</span><span class="mf">30.0</span><span class="p">)</span> <span class="k">as</span> <span class="n">calc</span><span class="p">:</span>
 </span><span data-line="10">    <span class="n">atoms</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="n">calc</span>
 </span><span data-line="11">    <span class="k">with</span> <span class="n">BFGS</span><span class="p">(</span><span class="n">FrechetCellFilter</span><span class="p">(</span><span class="n">atoms</span><span class="p">),</span> <span class="n">logfile</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">as</span> <span class="n">opt</span><span class="p">:</span>
 </span><span data-line="12">        <span class="n">opt</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">fmax</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span>
@@ -421,7 +421,7 @@ For example, <code class="docutils literal notranslate"><span class="pre">Consta
 off.</p>
 </section>
 <section id="from-a-message-lammps-gromacs-i-pi-and-c">
-<h2>From a message: LAMMPS, GROMACS, i-PI, and C<a class="headerlink" href="#from-a-message-lammps-gromacs-i-pi-and-c" title="Link to this heading">¶</a></h2>
+<h2>From a message: LAMMPS, GROMACS, i-PI, and C<a class="headerlink" href="#from-a-message-lammps-gromacs-i-pi-and-c" title="Link to this heading">#</a></h2>
 <p>Hosts that read a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> file take the functional from the <code class="docutils literal notranslate"><span class="pre">system</span></code>
 section of the message, with A, sigma, and E0 in that order:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">( system = ( symmetry = 1, angstrom = true, cutOffRy = 40.0,
@@ -434,7 +434,7 @@ socket drivers then evaluate it.
 A C host can set it on a session before its first step instead:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">CPMDCSession</span> <span class="o">*</span><span class="n">s</span> <span class="o">=</span> <span class="n">cpmdc_session_create</span><span class="p">(</span><span class="n">params_bytes</span><span class="p">,</span> <span class="n">params_size</span><span class="p">);</span>
 </span><span data-line="2"><span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">s</span> <span class="o">||</span> <span class="n">cpmdc_session_set_constant_cutoff</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span>
-</span><span data-line="3">  <span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span> <span class="s">&quot;%s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span> <span class="n">cpmdc_last_error</span><span class="p">());</span>
+</span><span data-line="3">  <span class="n">fprintf</span><span class="p">(</span><span class="n">stderr</span><span class="p">,</span> <span class="s">"%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span> <span class="n">cpmdc_last_error</span><span class="p">());</span>
 </span></pre></div>
 </div>
 <p>A height or width of 0 selects the defaults below.
@@ -442,7 +442,7 @@ A job TOML for <code class="docutils literal notranslate"><span class="pre">tool
 <code class="docutils literal notranslate"><span class="pre">cutoff_ry</span></code>, and optionally <code class="docutils literal notranslate"><span class="pre">height_ry</span></code> and <code class="docutils literal notranslate"><span class="pre">width_ry</span></code>.</p>
 </section>
 <section id="choose-e0-a-and-sigma">
-<h2>Choose E0, A, and sigma<a class="headerlink" href="#choose-e0-a-and-sigma" title="Link to this heading">¶</a></h2>
+<h2>Choose E0, A, and sigma<a class="headerlink" href="#choose-e0-a-and-sigma" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>E0 + 2 sigma must not exceed the cutoff of the deck; <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> refuses the
 setting otherwise, with the three numbers in the message.
@@ -466,7 +466,7 @@ PCG, which is slower; the <a class="reference internal" href="opencpmd-archive.h
 the patch.</p>
 </section>
 <section id="measured-on-the-water-deck">
-<h2>Measured on the water deck<a class="headerlink" href="#measured-on-the-water-deck" title="Link to this heading">¶</a></h2>
+<h2>Measured on the water deck<a class="headerlink" href="#measured-on-the-water-deck" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">bench/constant_cutoff_scan.py</span></code> ran the periodic water deck at four basis
 cutoffs, as written and with E0 = 0.75 times the cutoff and the default A and
 sigma, on an Intel Xeon virtual machine with 8 vCPUs.
@@ -804,9 +804,9 @@ call, the keyword, and the message field.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

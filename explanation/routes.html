@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -359,7 +359,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="file-in-process-rpc-and-protocol-routes">
-<h1>File, in-process, RPC, and protocol routes<a class="headerlink" href="#file-in-process-rpc-and-protocol-routes" title="Link to this heading">¶</a></h1>
+<h1>File, in-process, RPC, and protocol routes<a class="headerlink" href="#file-in-process-rpc-and-protocol-routes" title="Link to this heading">#</a></h1>
 <p>A host can reach CPMD through several layers.
 The default local interface is the in-process session API:
 <code class="docutils literal notranslate"><span class="pre">Session.calculate_au()</span></code> for atomic-unit arrays, or <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code>
@@ -389,7 +389,7 @@ The file route was eOn’s <code class="docutils literal notranslate"><span clas
 <code class="docutils literal notranslate"><span class="pre">mpirun</span> <span class="pre">cpmd.x</span></code>; the in-process route was eOn’s <code class="docutils literal notranslate"><span class="pre">RGPOT</span></code> potential with <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code>.
 Each CPMD instance ran on 16 MPI ranks unless a row says otherwise.</p>
 <section id="what-one-call-costs">
-<h2>What one call costs<a class="headerlink" href="#what-one-call-costs" title="Link to this heading">¶</a></h2>
+<h2>What one call costs<a class="headerlink" href="#what-one-call-costs" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -420,7 +420,7 @@ The in-process route pays that setup once per session and then only the SCF.
 A file-route call cannot get cheaper than its fixed part, whatever the geometry.</p>
 </section>
 <section id="how-the-wavefunction-travels">
-<h2>How the wavefunction travels<a class="headerlink" href="#how-the-wavefunction-travels" title="Link to this heading">¶</a></h2>
+<h2>How the wavefunction travels<a class="headerlink" href="#how-the-wavefunction-travels" title="Link to this heading">#</a></h2>
 <p>The file route starts each call from a saved <code class="docutils literal notranslate"><span class="pre">RESTART.1</span></code>.
 In the study, every converged call stored its restart file in a pool with its
 positions, and a new call loaded the one whose geometry was nearest.
@@ -483,7 +483,7 @@ by side, and ODIIS instead of <code class="docutils literal notranslate"><span c
 (see <a class="reference internal" href="../howto/wavefunction-optimiser.html"><span class="doc">choosing the optimiser</span></a>).</p>
 </section>
 <section id="what-each-route-has-to-guard-against">
-<h2>What each route has to guard against<a class="headerlink" href="#what-each-route-has-to-guard-against" title="Link to this heading">¶</a></h2>
+<h2>What each route has to guard against<a class="headerlink" href="#what-each-route-has-to-guard-against" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -529,7 +529,7 @@ The in-process route removes the fixed cost and the file hazards, and moves the
 burden to getting the message and the MPI handling right.</p>
 </section>
 <section id="both-routes-give-the-same-answers">
-<h2>Both routes give the same answers<a class="headerlink" href="#both-routes-give-the-same-answers" title="Link to this heading">¶</a></h2>
+<h2>Both routes give the same answers<a class="headerlink" href="#both-routes-give-the-same-answers" title="Link to this heading">#</a></h2>
 <p>Every energy compared across the two routes and the two optimisers agreed within
 the orbital convergence tolerance.
 A 4-rank in-process single point of the cluster’s reference geometry gave
@@ -640,9 +640,9 @@ wavefunction, not the converged state.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

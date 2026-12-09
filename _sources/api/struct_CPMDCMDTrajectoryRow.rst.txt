@@ -55,7 +55,7 @@ Non-zero when the snapshot was written.
 
 	size_t count
 
-Number of doubles copied into ``values``.
+Number of doubles copied into ``:ref:`values <doxid-struct_c_p_m_d_c_m_d_trajectory_row_1aba443c14d800f6c189cabec43a447708>```.
 
 .. index:: pair: variable; values
 .. _doxid-struct_c_p_m_d_c_m_d_trajectory_row_1aba443c14d800f6c189cabec43a447708:

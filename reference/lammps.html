@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -363,7 +363,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="lammps-interface-reference">
-<h1>LAMMPS interface reference<a class="headerlink" href="#lammps-interface-reference" title="Link to this heading">¶</a></h1>
+<h1>LAMMPS interface reference<a class="headerlink" href="#lammps-interface-reference" title="Link to this heading">#</a></h1>
 <p>The in-process routes of <a class="reference internal" href="../howto/lammps.html"><span class="doc">Run LAMMPS on cpmdc forces</span></a>,
 <code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal</span></code> and <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc</span></code>, pass the same numbers to
 LAMMPS.
@@ -374,7 +374,7 @@ The plugin remains cpmdc’s compiled, LAMMPS-specific route.
 Its wire units and stress are under <a class="reference internal" href="#mdi-engine">MDI engine</a>.
 This page gives the units, the cell and positions, and the virial.</p>
 <section id="units">
-<h2>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h2>
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h2>
 <p>cpmdc works in Bohr and Hartree.
 Both routes convert with the constants of <code class="docutils literal notranslate"><span class="pre">python/cpmdc</span></code> (CODATA 2018, with the
 thermochemical calorie, 4.184 J, for <code class="docutils literal notranslate"><span class="pre">real</span></code>):</p>
@@ -419,7 +419,7 @@ the three; <code class="docutils literal notranslate"><span class="pre">FixExter
 LAMMPS converts the virial to pressure with its own <code class="docutils literal notranslate"><span class="pre">nktv2p</span></code>.</p>
 </section>
 <section id="cell-and-positions">
-<h2>Cell and positions<a class="headerlink" href="#cell-and-positions" title="Link to this heading">¶</a></h2>
+<h2>Cell and positions<a class="headerlink" href="#cell-and-positions" title="Link to this heading">#</a></h2>
 <p>LAMMPS keeps a restricted triclinic box: <code class="docutils literal notranslate"><span class="pre">a</span></code> along x, <code class="docutils literal notranslate"><span class="pre">b</span></code> in the xy plane. cpmdc
 takes one lattice vector per row of a row-major 3 by 3 cell, so the cell sent is</p>
 <div class="table-wrapper docutils container">
@@ -458,7 +458,7 @@ A box with some axes periodic and others not is refused; <code class="docutils l
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </section>
 <section id="atom-ids">
-<h2>Atom IDs<a class="headerlink" href="#atom-ids" title="Link to this heading">¶</a></h2>
+<h2>Atom IDs<a class="headerlink" href="#atom-ids" title="Link to this heading">#</a></h2>
 <p>Both routes gather the system and order their call to cpmdc by increasing atom
 ID.
 IDs must be positive and unique, but need not be the consecutive integers 1
@@ -471,7 +471,7 @@ topology.
 An unchanged composition continues on the existing session.</p>
 </section>
 <section id="electrostatic-qm-mm-embedding">
-<h2>Electrostatic QM/MM embedding<a class="headerlink" href="#electrostatic-qm-mm-embedding" title="Link to this heading">¶</a></h2>
+<h2>Electrostatic QM/MM embedding<a class="headerlink" href="#electrostatic-qm-mm-embedding" title="Link to this heading">#</a></h2>
 <p>Both routes keep their whole-system behavior by default.
 For <code class="docutils literal notranslate"><span class="pre">FixExternal</span></code>, pass <code class="docutils literal notranslate"><span class="pre">qm_types=[...]</span></code>; other atom types provide their LAMMPS
 <code class="docutils literal notranslate"><span class="pre">q</span></code> values as Gaussian MM charges.
@@ -492,7 +492,7 @@ the first step that has none after a step that had some, so deleting or retyping
 every MM atom leaves no stale charge in the session.</p>
 </section>
 <section id="virial-and-pressure">
-<h2>Virial and pressure<a class="headerlink" href="#virial-and-pressure" title="Link to this heading">¶</a></h2>
+<h2>Virial and pressure<a class="headerlink" href="#virial-and-pressure" title="Link to this heading">#</a></h2>
 <p>cpmdc returns the virial <code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">=</span> <span class="pre">-dE/d(strain)</span></code> in Hartree.
 LAMMPS’ global virial of a pair style or of <code class="docutils literal notranslate"><span class="pre">fix_modify</span> <span class="pre">virial</span> <span class="pre">yes</span></code> has the same
 sign and units of energy, <code class="docutils literal notranslate"><span class="pre">W</span> <span class="pre">=</span> <span class="pre">sum</span> <span class="pre">r</span> <span class="pre">f</span></code> for a pair potential, so both in-process
@@ -507,7 +507,7 @@ The MDI engine does not send this extensive virial.
 It sends the intensive stress, as <a class="reference internal" href="#mdi-engine">MDI engine</a> describes.</p>
 </section>
 <section id="the-python-session-adapter">
-<h2>The Python session adapter<a class="headerlink" href="#the-python-session-adapter" title="Link to this heading">¶</a></h2>
+<h2>The Python session adapter<a class="headerlink" href="#the-python-session-adapter" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal</span></code> hands <code class="docutils literal notranslate"><span class="pre">rgpot.lammps.FixExternal</span></code> a small potential
 that wraps one <code class="docutils literal notranslate"><span class="pre">cpmdc.Session</span></code>.
 rgpot passes Angstrom and eV, so the adapter turns them into the atomic units
@@ -540,7 +540,7 @@ The adapter does not depend on it, and any <code class="docutils literal notrans
 <code class="docutils literal notranslate"><span class="pre">unit_factors</span></code>, <code class="docutils literal notranslate"><span class="pre">length_per_angstrom</span></code> and <code class="docutils literal notranslate"><span class="pre">energy_per_ev</span></code> works.</p>
 </section>
 <section id="per-atom-quantities">
-<h2>Per-atom quantities<a class="headerlink" href="#per-atom-quantities" title="Link to this heading">¶</a></h2>
+<h2>Per-atom quantities<a class="headerlink" href="#per-atom-quantities" title="Link to this heading">#</a></h2>
 <p>Forces are per atom, and both routes return them for every atom.
 The energy and the virial are totals of the whole system, and <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc</span></code>
 splits neither:</p>
@@ -566,7 +566,7 @@ Per-atom forces work with every compute, for example
 <code class="docutils literal notranslate"><span class="pre">compute</span> <span class="pre">ID</span> <span class="pre">group-ID</span> <span class="pre">property/atom</span> <span class="pre">fx</span> <span class="pre">fy</span> <span class="pre">fz</span></code>.</p>
 </section>
 <section id="mdi-engine">
-<h2>MDI engine<a class="headerlink" href="#mdi-engine" title="Link to this heading">¶</a></h2>
+<h2>MDI engine<a class="headerlink" href="#mdi-engine" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc-mdi</span></code> is the engine LAMMPS
 <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">mdi/qm</span></code> drives (<a class="reference external" href="https://docs.lammps.org/fix_mdi_qm.html">fix
 mdi/qm</a>, <a class="reference external" href="https://docs.lammps.org/Howto_mdi.html">Using LAMMPS with the MDI
@@ -774,9 +774,9 @@ The energy and the stress are totals.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

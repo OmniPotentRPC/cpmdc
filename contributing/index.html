@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -363,7 +363,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="contributing">
-<h1>Contributing<a class="headerlink" href="#contributing" title="Link to this heading">¶</a></h1>
+<h1>Contributing<a class="headerlink" href="#contributing" title="Link to this heading">#</a></h1>
 <p>Bug reports, fixes, tests, documentation, and new typed keywords for the input
 deck are welcome.
 Report a problem or propose a change on the <a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/issues">GitHub issue tracker</a>.
@@ -372,7 +372,7 @@ on GitHub.
 The sections below list the checks to run first and the files that each kind of
 change touches.</p>
 <section id="development-checks">
-<h2>Development Checks<a class="headerlink" href="#development-checks" title="Link to this heading">¶</a></h2>
+<h2>Development Checks<a class="headerlink" href="#development-checks" title="Link to this heading">#</a></h2>
 <p>Run the default parser, socket, and stub checks before changing the ABI, schema,
 renderer, or session runtime:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">true</span>
@@ -571,7 +571,7 @@ and suites, repository paths, and build outputs that exist.
 A new block fails the test until it is classified.</p>
 </section>
 <section id="numpy-preflight">
-<h2>NumPy preflight<a class="headerlink" href="#numpy-preflight" title="Link to this heading">¶</a></h2>
+<h2>NumPy preflight<a class="headerlink" href="#numpy-preflight" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tests/python/conftest.py</span></code> multiplies small matrices with <code class="docutils literal notranslate"><span class="pre">&#64;</span></code> and with a loop
 before collecting any test (<code class="docutils literal notranslate"><span class="pre">tests/python/blas_probe.py</span></code>), and stops the session
 with exit status 3 when they differ by more than 1e-12 of the scale of the
@@ -587,7 +587,7 @@ On such a machine set
 <code class="docutils literal notranslate"><span class="pre">OPENBLAS_CORETYPE</span></code> to an older core, <code class="docutils literal notranslate"><span class="pre">ARMV8</span></code> on aarch64, or run the emulator with <code class="docutils literal notranslate"><span class="pre">QEMU_CPU=max,sme=off</span></code>.</p>
 </section>
 <section id="gromacs-tests">
-<h2>GROMACS tests<a class="headerlink" href="#gromacs-tests" title="Link to this heading">¶</a></h2>
+<h2>GROMACS tests<a class="headerlink" href="#gromacs-tests" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tests/python/test_gromacs.py</span></code> runs under Meson’s <code class="docutils literal notranslate"><span class="pre">python-pytest</span></code>.
 Without GROMACS it still checks the library through <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>:</p>
 <ul class="simple">
@@ -686,7 +686,7 @@ Lennard-Jones repulsion, because the well does not bind them to their oxygen.
 An OpenCPMD energy needs neither.</p>
 </section>
 <section id="lammps-tests">
-<h2>LAMMPS tests<a class="headerlink" href="#lammps-tests" title="Link to this heading">¶</a></h2>
+<h2>LAMMPS tests<a class="headerlink" href="#lammps-tests" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tests/python/test_lammps.py</span></code> runs both routes under Meson’s <code class="docutils literal notranslate"><span class="pre">python-pytest</span></code> and
 checks:</p>
 <ul class="simple">
@@ -707,7 +707,7 @@ origin, which is not translation invariant; NPT runs on it need
 <code class="docutils literal notranslate"><span class="pre">fixedpoint</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">0</span></code>, which an OpenCPMD energy does not.</p>
 </section>
 <section id="add-a-typed-cpmd-keyword">
-<h2>Add a typed CPMD keyword<a class="headerlink" href="#add-a-typed-cpmd-keyword" title="Link to this heading">¶</a></h2>
+<h2>Add a typed CPMD keyword<a class="headerlink" href="#add-a-typed-cpmd-keyword" title="Link to this heading">#</a></h2>
 <p>Use a typed field when a CPMD control has stable structure, affects ordinary
 host inputs, or should be discoverable through <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_find()</span></code>.
 Use <code class="docutils literal notranslate"><span class="pre">directives</span></code>, <code class="docutils literal notranslate"><span class="pre">set</span></code>, <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">raw</span></code>, or <code class="docutils literal notranslate"><span class="pre">inputBlocks</span></code> for rare literal
@@ -789,7 +789,7 @@ the schema field renders the accepted deck form, such as
 <code class="docutils literal notranslate"><span class="pre">LBFGS_NTRUST</span></code> for <code class="docutils literal notranslate"><span class="pre">LBFGS</span> <span class="pre">NTRUST</span></code> or <code class="docutils literal notranslate"><span class="pre">NOSE_IONS_LOCAL</span></code> for <code class="docutils literal notranslate"><span class="pre">NOSE</span> <span class="pre">IONS</span> <span class="pre">LOCAL</span></code>.</p>
 </section>
 <section id="source-layout">
-<h2>Source Layout<a class="headerlink" href="#source-layout" title="Link to this heading">¶</a></h2>
+<h2>Source Layout<a class="headerlink" href="#source-layout" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -869,7 +869,7 @@ the schema field renders the accepted deck form, such as
 </div>
 </section>
 <section id="documentation">
-<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">#</a></h2>
 <p>Documentation source lives under
 <code class="docutils literal notranslate"><span class="pre">docs/orgmode</span></code> (authoritative prose), with light/dark logos in
 <code class="docutils literal notranslate"><span class="pre">docs/source/_static/</span></code> and <code class="docutils literal notranslate"><span class="pre">branding/logo/</span></code>.
@@ -917,7 +917,7 @@ A link to a file on the <code class="docutils literal notranslate"><span class="
 (same pattern as <code class="docutils literal notranslate"><span class="pre">rgpot</span></code>).</p>
 </section>
 <section id="release-process">
-<h2>Release Process<a class="headerlink" href="#release-process" title="Link to this heading">¶</a></h2>
+<h2>Release Process<a class="headerlink" href="#release-process" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="developer/release.html">Release</a></li>
@@ -1027,9 +1027,9 @@ A link to a file on the <code class="docutils literal notranslate"><span class="
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

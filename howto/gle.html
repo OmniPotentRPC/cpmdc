@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -358,9 +358,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="thermostat-momenta-with-a-generalized-langevin-propagator">
-<h1>Thermostat momenta with a generalized Langevin propagator<a class="headerlink" href="#thermostat-momenta-with-a-generalized-langevin-propagator" title="Link to this heading">¶</a></h1>
+<h1>Thermostat momenta with a generalized Langevin propagator<a class="headerlink" href="#thermostat-momenta-with-a-generalized-langevin-propagator" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Advance mass-scaled momenta with the exact free-particle propagator of the
 Markovian generalized Langevin equation.
 Use it when the host integrates the force and wants colored noise on the
@@ -369,7 +369,7 @@ A session evaluation does not call the propagator.
 Default energies and forces stay the ones that evaluation already returns.</p>
 </section>
 <section id="link-the-library">
-<h2>Link the library<a class="headerlink" href="#link-the-library" title="Link to this heading">¶</a></h2>
+<h2>Link the library<a class="headerlink" href="#link-the-library" title="Link to this heading">#</a></h2>
 <p>The default build installs three files for this propagator.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -399,7 +399,7 @@ A default build does not install that shared library.
 The white-noise ionic step is <code class="docutils literal notranslate"><span class="pre">libcpmdc_langevin</span></code>, not this propagator.</p>
 </section>
 <section id="take-one-free-particle-step">
-<h2>Take one free-particle step<a class="headerlink" href="#take-one-free-particle-step" title="Link to this heading">¶</a></h2>
+<h2>Take one free-particle step<a class="headerlink" href="#take-one-free-particle-step" title="Link to this heading">#</a></h2>
 <p>The extended vector is the physical momentum followed by the auxiliary momenta.
 Its first entry is the physical momentum divided by the square root of the mass,
 so that one half of its square is the kinetic energy.
@@ -538,9 +538,9 @@ The <a class="reference internal" href="../reference/gle.html"><span class="doc"
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

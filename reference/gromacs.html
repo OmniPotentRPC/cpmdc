@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -363,13 +363,13 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="gromacs-interface-reference">
-<h1>GROMACS interface reference<a class="headerlink" href="#gromacs-interface-reference" title="Link to this heading">¶</a></h1>
+<h1>GROMACS interface reference<a class="headerlink" href="#gromacs-interface-reference" title="Link to this heading">#</a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code> answers the libcp2k C API of GROMACS’ CP2K QM/MM interface with <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code>
 calls.</p>
 <p><a class="reference internal" href="../howto/gromacs.html"><span class="doc">Run GROMACS on cpmdc forces</span></a> builds GROMACS
 against it and sets up a run.</p>
 <section id="input-file">
-<h2>Input file<a class="headerlink" href="#input-file" title="Link to this heading">¶</a></h2>
+<h2>Input file<a class="headerlink" href="#input-file" title="Link to this heading">#</a></h2>
 <p>The file is CP2K input in form, because grompp checks it for <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>,
 <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code>, <code class="docutils literal notranslate"><span class="pre">RUN_TYPE</span> <span class="pre">ENERGY_FORCE</span></code>, <code class="docutils literal notranslate"><span class="pre">COORD_FILE_FORMAT</span> <span class="pre">PDB</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CHARGE_EXTENDED</span> <span class="pre">TRUE</span></code>, and <code class="docutils literal notranslate"><span class="pre">COORD_FILE_NAME</span></code> and refuses <code class="docutils literal notranslate"><span class="pre">&#64;INCLUDE</span></code>.
@@ -496,7 +496,7 @@ stderr and to that log and stops <code class="docutils literal notranslate"><spa
 returns no errors.</p>
 </section>
 <section id="units">
-<h2>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h2>
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h2>
 <p>cpmdc works in Bohr and Hartree; GROMACS in nm, kJ/mol, and ps. GROMACS’ QM/MM
 module converts with its own constants from
 <code class="docutils literal notranslate"><span class="pre">src/gromacs/math/units.h</span></code> (CODATA 2018), so the library receives Bohr and returns Hartree and Hartree/Bohr.
@@ -541,7 +541,7 @@ module converts with its own constants from
 </div>
 </section>
 <section id="cell-and-positions">
-<h2>Cell and positions<a class="headerlink" href="#cell-and-positions" title="Link to this heading">¶</a></h2>
+<h2>Cell and positions<a class="headerlink" href="#cell-and-positions" title="Link to this heading">#</a></h2>
 <p>GROMACS sends every atom, QM and MM, each step, after putting each into the box.
 GROMACS 2024 and 2025 send the box as
 <code class="docutils literal notranslate"><span class="pre">box_d[3</span> <span class="pre">i</span> <span class="pre">+</span> <span class="pre">j]</span> <span class="pre">=</span> <span class="pre">box[j][i]</span></code>, and GROMACS 2026 as <code class="docutils literal notranslate"><span class="pre">box_d[3</span> <span class="pre">i</span> <span class="pre">+</span> <span class="pre">j]</span> <span class="pre">=</span> <span class="pre">box[i][j]</span></code>,
@@ -565,7 +565,7 @@ The cell must still hold the region with room for its density;
 than that.</p>
 </section>
 <section id="link-atoms">
-<h2>Link atoms<a class="headerlink" href="#link-atoms" title="Link to this heading">¶</a></h2>
+<h2>Link atoms<a class="headerlink" href="#link-atoms" title="Link to this heading">#</a></h2>
 <p>GROMACS cuts a covalent bond between a QM atom and an MM atom and leaves the
 valence of the QM atom open; CP2K caps it with a hydrogen that exists in the QM
 calculation only.
@@ -627,7 +627,7 @@ redistribution of the MM charges around a cut bond other than the one that <a cl
 describes.</p>
 </section>
 <section id="embedding">
-<h2>Embedding<a class="headerlink" href="#embedding" title="Link to this heading">¶</a></h2>
+<h2>Embedding<a class="headerlink" href="#embedding" title="Link to this heading">#</a></h2>
 <p>GROMACS’ CP2K interface assumes electrostatic embedding: grompp zeroes the
 charges of the QM atoms, removes the bonds, angles, and dihedrals within the QM
 group, excludes QM-QM Lennard-Jones, and keeps QM-MM Lennard-Jones and the
@@ -726,7 +726,7 @@ by more than 10<sup>-5</sup>  e (<code class="docutils literal notranslate"><spa
 </ul>
 </section>
 <section id="qm-virial">
-<h2>QM virial<a class="headerlink" href="#qm-virial" title="Link to this heading">¶</a></h2>
+<h2>QM virial<a class="headerlink" href="#qm-virial" title="Link to this heading">#</a></h2>
 <p>GROMACS adds the
 QM/MM forces through its <code class="docutils literal notranslate"><span class="pre">ForceWithVirial</span></code> buffer, whose forces enter the virial only through <code class="docutils literal notranslate"><span class="pre">addVirialContribution()</span></code>, and the released QM/MM
 module never calls it (the GROMACS manual notes the missing virial [1]), so an
@@ -772,7 +772,7 @@ stress tensor, and the pressure lacks the QM terms; <code class="docutils litera
 outcome of the first request.</p>
 </section>
 <section id="several-ranks">
-<h2>Several ranks<a class="headerlink" href="#several-ranks" title="Link to this heading">¶</a></h2>
+<h2>Several ranks<a class="headerlink" href="#several-ranks" title="Link to this heading">#</a></h2>
 <p>A GROMACS built with <code class="docutils literal notranslate"><span class="pre">-DGMX_MPI=ON</span></code> calls <code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env_comm</span></code> on every
 rank, with the Fortran handle of its simulation communicator, and then each step
 sends every rank the positions of all atoms and reads the forces of its home
@@ -808,7 +808,7 @@ GROMACS reads the energy on its main rank only, so <code class="docutils literal
 reason.</p>
 </section>
 <section id="references">
-<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>GROMACS manual, <a class="reference external" href="https://manual.gromacs.org/2025.5/reference-manual/special/qmmm.html">Hybrid Quantum-Classical simulations (QM/MM) with CP2K interface</a>;
 source <code class="docutils literal notranslate"><span class="pre">src/gromacs/applied_forces/qmmm/</span></code> of GROMACS 2024.6, 2025.5, and
@@ -921,9 +921,9 @@ simulations,” <em>J. Chem. Phys.</em> <strong>116</strong>, 6941–6947 (2002)
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

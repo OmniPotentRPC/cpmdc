@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,11 +368,11 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="struct-cpmdcmdtrajectoryrow">
-<span id="doxid-struct-c-p-m-d-c-m-d-trajectory-row"></span><span id="index-0"></span><h1>struct CPMDCMDTrajectoryRow<a class="headerlink" href="#struct-cpmdcmdtrajectoryrow" title="Link to this heading">¶</a></h1>
+<span id="doxid-struct-c-p-m-d-c-m-d-trajectory-row"></span><span id="index-0"></span><h1>struct CPMDCMDTrajectoryRow<a class="headerlink" href="#struct-cpmdcmdtrajectoryrow" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 </div>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p>One ENERGY-file-equivalent trajectory row (Hartree). <a class="reference internal" href="#details-struct-c-p-m-d-c-m-d-trajectory-row"><span class="std std-ref">More…</span></a></p>
 <pre class="highlight doxyrest-overview-code-block literal-block">#include <cpmdc.h>
 
@@ -385,15 +385,15 @@ struct CPMDCMDTrajectoryRow {
 };</pre>
 </section>
 <section id="detailed-documentation">
-<span id="details-struct-c-p-m-d-c-m-d-trajectory-row"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">¶</a></h2>
+<span id="details-struct-c-p-m-d-c-m-d-trajectory-row"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">#</a></h2>
 <p>One ENERGY-file-equivalent trajectory row (Hartree).</p>
 <p>Layout (count &gt;= 12 after a successful eval): [0] etot [1] ekin [2] epseu [3] enl [4] eht [5] exc [6] ehep [7] ehee [8] ehii [9] esr [10] eself [11] EKINC (fictitious electronic KE; 0 for BO/SCF-only wfopt, filled in MD)</p>
 <section id="fields">
-<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h3>
+<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">#</a></h3>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-m-d-trajectory-row-1ae8e42435497115257eb51b14aa4b7702"><span id="index-1"></span>int valid</pre>
 <p>Non-zero when the snapshot was written.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-m-d-trajectory-row-1ad2d5cdd0881a4ab7988b448339eb6f8f"><span id="index-2"></span>size_t count</pre>
-<p>Number of doubles copied into <code class="docutils literal notranslate"><span class="pre">values</span></code>.</p>
+<p>Number of doubles copied into <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-m-d-trajectory-row-1aba443c14d800f6c189cabec43a447708"><span class="std std-ref"><span class="pre">values</span></span></a></code>.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-m-d-trajectory-row-1aba443c14d800f6c189cabec43a447708"><span id="index-3"></span>double values[32]</pre>
 <p>Trajectory terms in the order given above, Hartree.</p>
 </section>
@@ -501,9 +501,9 @@ struct CPMDCMDTrajectoryRow {
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

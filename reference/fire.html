@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="fire-relaxation">
-<h1>FIRE relaxation<a class="headerlink" href="#fire-relaxation" title="Link to this heading">¶</a></h1>
+<h1>FIRE relaxation<a class="headerlink" href="#fire-relaxation" title="Link to this heading">#</a></h1>
 <p>The FIRE step is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_fire.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_fire.c</span></code>.
 It is a separate static library,
@@ -376,7 +376,7 @@ The return code is the whole report.
 A return of 0 writes the outputs of that call.
 A return of -1 writes nothing.</p>
 <section id="source-of-the-update">
-<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">¶</a></h2>
+<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">#</a></h2>
 <p>The update is the semi-implicit Euler form of FIRE 2.0 used by ASE FIRE2 when
 <code class="docutils literal notranslate"><span class="pre">use_abc</span></code> is false, except when every force component is 0.
 This call drops the direction term in that case, so the velocity stays finite.
@@ -417,7 +417,7 @@ component, and it does not scale <code class="docutils literal notranslate"><spa
 The library does not compute the force.</p>
 </section>
 <section id="units">
-<h2>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h2>
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h2>
 <p>The caller picks one consistent system.
 <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> share a length.
 <code class="docutils literal notranslate"><span class="pre">v</span></code> is length over time.
@@ -433,7 +433,7 @@ ASE FIRE2 uses a mass of 1, so <code class="docutils literal notranslate"><span 
 Pass that mass to reproduce the ASE step.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -453,7 +453,7 @@ Pass that mass to reproduce the ASE step.</p>
 </div>
 </section>
 <section id="ranges">
-<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">¶</a></h2>
+<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">dt</span></code>, <code class="docutils literal notranslate"><span class="pre">dt_max</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> must be positive and finite.
 <code class="docutils literal notranslate"><span class="pre">dt_min</span></code> must be finite and at least 0, and <code class="docutils literal notranslate"><span class="pre">dt_max</span></code> must be at least <code class="docutils literal notranslate"><span class="pre">dt_min</span></code>.
 <code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">alpha_start</span></code> must lie in the closed interval from 0 to 1.
@@ -464,7 +464,7 @@ Pass that mass to reproduce the ASE step.</p>
 <code class="docutils literal notranslate"><span class="pre">n</span></code> must be at least 1 and at most <code class="docutils literal notranslate"><span class="pre">INT_MAX</span> <span class="pre">/</span> <span class="pre">3</span></code>.</p>
 </section>
 <section id="what-this-step-does-not-copy">
-<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">¶</a></h2>
+<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">#</a></h2>
 <p>LAMMPS <code class="docutils literal notranslate"><span class="pre">min_style</span> <span class="pre">fire</span></code> stores the maximum time step as <code class="docutils literal notranslate"><span class="pre">tmax</span></code> times the initial
 <code class="docutils literal notranslate"><span class="pre">dt</span></code>.
 The published table default <code class="docutils literal notranslate"><span class="pre">tmax</span></code> is 10.0, <code class="docutils literal notranslate"><span class="pre">tmin</span></code> is 0.02, <code class="docutils literal notranslate"><span class="pre">delaystep</span></code> is 20,
@@ -612,9 +612,9 @@ Rendering that deck line does not call <code class="docutils literal notranslate
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

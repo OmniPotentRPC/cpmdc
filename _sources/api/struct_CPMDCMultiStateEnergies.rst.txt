@@ -32,7 +32,7 @@ Detailed Documentation
 
 Flattened CAS22-class multi-state catalog (``ener_c`` + ``ener_d``).
 
-Layout is backend-defined; ``count`` is the number of doubles copied into ``values`` (caller provides capacity). Returns -1 when no snapshot.
+Layout is backend-defined; ``:ref:`count <doxid-struct_c_p_m_d_c_multi_state_energies_1aec6f9826107ef87accfbf42f6ea42e08>``` is the number of doubles copied into ``:ref:`values <doxid-struct_c_p_m_d_c_multi_state_energies_1aaff5c48a1ff24c43903c0b7dbfbbaae5>``` (caller provides capacity). Returns -1 when no snapshot.
 
 Fields
 ------
@@ -55,7 +55,7 @@ Non-zero when the snapshot was written.
 
 	size_t count
 
-Number of doubles copied into ``values``.
+Number of doubles copied into ``:ref:`values <doxid-struct_c_p_m_d_c_multi_state_energies_1aaff5c48a1ff24c43903c0b7dbfbbaae5>```.
 
 .. index:: pair: variable; values
 .. _doxid-struct_c_p_m_d_c_multi_state_energies_1aaff5c48a1ff24c43903c0b7dbfbbaae5:

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -362,9 +362,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="build-the-opencpmd-archive-for-embedding">
-<h1>Build the OpenCPMD archive for embedding<a class="headerlink" href="#build-the-opencpmd-archive-for-embedding" title="Link to this heading">¶</a></h1>
+<h1>Build the OpenCPMD archive for embedding<a class="headerlink" href="#build-the-opencpmd-archive-for-embedding" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Produce an OpenCPMD build tree whose <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code> can be linked into the
 shared <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> and evaluated repeatedly from one host process.
 A stock OpenCPMD archive does not work inside a host: <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> imports
@@ -377,7 +377,7 @@ GCC 14 rejects the stock return of a pointer from that function.
 <code class="docutils literal notranslate"><span class="pre">cuda_get_address</span></code> stores the <code class="docutils literal notranslate"><span class="pre">size_t</span></code> that function returns.</p>
 </section>
 <section id="patches">
-<h2>Patches<a class="headerlink" href="#patches" title="Link to this heading">¶</a></h2>
+<h2>Patches<a class="headerlink" href="#patches" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -485,7 +485,7 @@ Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embe
 Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_charges.patch</span></code> after the dipole patch.</p>
 </section>
 <section id="build-a-patched-tree">
-<h2>Build a patched tree<a class="headerlink" href="#build-a-patched-tree" title="Link to this heading">¶</a></h2>
+<h2>Build a patched tree<a class="headerlink" href="#build-a-patched-tree" title="Link to this heading">#</a></h2>
 <p>Start from an OpenCPMD source checkout and apply the patches before the first
 build:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OpenCPMD/CPMD.git<span class="w"> </span>opencpmd
@@ -527,7 +527,7 @@ The <code class="docutils literal notranslate"><span class="pre">cpmdc</span></c
 headers in <code class="docutils literal notranslate"><span class="pre">src/</span></code>.</p>
 </section>
 <section id="patch-a-tree-that-is-already-built">
-<h2>Patch a tree that is already built<a class="headerlink" href="#patch-a-tree-that-is-already-built" title="Link to this heading">¶</a></h2>
+<h2>Patch a tree that is already built<a class="headerlink" href="#patch-a-tree-that-is-already-built" title="Link to this heading">#</a></h2>
 <p>When the tree was built before the patches were applied, patch the source and
 rebuild only the affected members:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">cd</span><span class="w"> </span>/path/to/opencpmd-source
@@ -580,7 +580,7 @@ This checks report collectives; energy and force evaluations require their
 native tests.</p>
 </section>
 <section id="link-and-check">
-<h2>Link and check<a class="headerlink" href="#link-and-check" title="Link to this heading">¶</a></h2>
+<h2>Link and check<a class="headerlink" href="#link-and-check" title="Link to this heading">#</a></h2>
 <p>OpenCPMD leaves <code class="docutils literal notranslate"><span class="pre">timetag</span></code> out of <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code> and links <code class="docutils literal notranslate"><span class="pre">obj/timetag.o</span></code> into
 <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code>.
 <code class="docutils literal notranslate"><span class="pre">header</span></code> calls <code class="docutils literal notranslate"><span class="pre">timetag</span></code>, so the embed link needs that object too.
@@ -590,7 +590,7 @@ Build it from the configured tree before <code class="docutils literal notransla
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span>/path/to/opencpmd-build
 </span><span data-line="2">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd
-</span><span data-line="3">nm<span class="w"> </span>-D<span class="w"> </span>build-cpmd/libcpmdc.so<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39; T cpmdc_&#39;</span>
+</span><span data-line="3">nm<span class="w"> </span>-D<span class="w"> </span>build-cpmd/libcpmdc.so<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">' T cpmdc_'</span>
 </span></pre></div>
 </div>
 <p>The last command counts the exported <code class="docutils literal notranslate"><span class="pre">cpmdc_*</span></code> symbols.
@@ -605,7 +605,7 @@ An isolated cell does not set the snapshot.
 The box has a volume, and CPMD does not compute the tensor.</p>
 </section>
 <section id="build-on-fftw">
-<h2>Build on FFTW<a class="headerlink" href="#build-on-fftw" title="Link to this heading">¶</a></h2>
+<h2>Build on FFTW<a class="headerlink" href="#build-on-fftw" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">scripts/ci/build_opencpmd.sh</span> <span class="pre">SRC</span> <span class="pre">BUILD</span></code> builds on the FFT that ships with CPMD.
 With <code class="docutils literal notranslate"><span class="pre">CPMDC_OPENCPMD_FFT=fftw3</span></code> in the environment it configures from a copy of
 the shipped file that defines <code class="docutils literal notranslate"><span class="pre">__HAS_FFT_FFTW3</span></code> in place of <code class="docutils literal notranslate"><span class="pre">__HAS_FFT_DEFAULT</span></code>
@@ -633,7 +633,7 @@ it serves.
 gives the time per step of each build.</p>
 </section>
 <section id="building-opencpmd-for-mixed-clusters">
-<h2>Building OpenCPMD for mixed clusters<a class="headerlink" href="#building-opencpmd-for-mixed-clusters" title="Link to this heading">¶</a></h2>
+<h2>Building OpenCPMD for mixed clusters<a class="headerlink" href="#building-opencpmd-for-mixed-clusters" title="Link to this heading">#</a></h2>
 <p>A binary that runs on more than one CPU type must not be built with <code class="docutils literal notranslate"><span class="pre">-xHost</span></code>,
 <code class="docutils literal notranslate"><span class="pre">-march=native</span></code>, or <code class="docutils literal notranslate"><span class="pre">-axCORE-AVX512</span></code>.
 <code class="docutils literal notranslate"><span class="pre">-xHost</span></code> and <code class="docutils literal notranslate"><span class="pre">-march=native</span></code> bind the object code to the CPU that compiled it.
@@ -781,9 +781,9 @@ A library built with only one of those runs only that set.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

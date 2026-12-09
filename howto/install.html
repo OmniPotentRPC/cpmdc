@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -362,9 +362,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="install-and-build">
-<h1>Install and build<a class="headerlink" href="#install-and-build" title="Link to this heading">¶</a></h1>
+<h1>Install and build<a class="headerlink" href="#install-and-build" title="Link to this heading">#</a></h1>
 <section id="what-gets-built">
-<h2>What gets built<a class="headerlink" href="#what-gets-built" title="Link to this heading">¶</a></h2>
+<h2>What gets built<a class="headerlink" href="#what-gets-built" title="Link to this heading">#</a></h2>
 <p>A <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> build produces the shared libraries <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code>,
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_csvr</span></code>, and <code class="docutils literal notranslate"><span class="pre">libcpmdc_langevin</span></code>, and a few helpers around them.
 Outside a <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build, <code class="docutils literal notranslate"><span class="pre">libcpmdc_csvr</span></code> records SONAME
@@ -541,7 +541,7 @@ A <code class="docutils literal notranslate"><span class="pre">with_python</span
 A default build does not install that shared library.</p>
 </section>
 <section id="requirements">
-<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h2>
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h2>
 <p>The checked-in Pixi manifest pins every build dependency.
 Without Pixi, install the same set from your package manager:</p>
 <div class="table-wrapper docutils container">
@@ -615,7 +615,7 @@ available:</p>
 </div>
 </section>
 <section id="build-the-default-library">
-<h2>Build the default library<a class="headerlink" href="#build-the-default-library" title="Link to this heading">¶</a></h2>
+<h2>Build the default library<a class="headerlink" href="#build-the-default-library" title="Link to this heading">#</a></h2>
 <p>Clone the repository and run the default suite:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OmniPotentRPC/cpmdc.git
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>cpmdc
@@ -635,14 +635,14 @@ The same steps without Pixi:</p>
 option, installed artifact, and Pixi task.</p>
 </section>
 <section id="build-against-opencpmd">
-<h2>Build against OpenCPMD<a class="headerlink" href="#build-against-opencpmd" title="Link to this heading">¶</a></h2>
+<h2>Build against OpenCPMD<a class="headerlink" href="#build-against-opencpmd" title="Link to this heading">#</a></h2>
 <p>The OpenCPMD archive needs the patches in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> and position-independent
 code; the <a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a> covers that build.
 With the archive in place:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMD_ROOT</span><span class="o">=</span>/path/to/opencpmd-build
 </span><span data-line="2">meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span><span class="se">\</span>
 </span><span data-line="3"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-</span><span data-line="4"><span class="w">  </span>-Dcpmd_root<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CPMD_ROOT</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="4"><span class="w">  </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 </span><span data-line="5"><span class="w">  </span>-Dwith_tests<span class="o">=</span><span class="nb">true</span>
 </span><span data-line="6">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd
 </span><span data-line="7"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span>/path/to/PP_LIBRARY
@@ -658,13 +658,13 @@ OpenBLAS is absent), FFTW3 when found, <code class="docutils literal notranslate
 When OpenCPMD was built with MPI compiler wrappers, configure with the same
 wrappers so both sides agree on one MPI:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">CC</span><span class="o">=</span>mpicc<span class="w"> </span><span class="nv">FC</span><span class="o">=</span>mpif90<span class="w"> </span>meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span><span class="se">\</span>
-</span><span data-line="2"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CPMD_ROOT</span><span class="s2">&quot;</span>
+</span><span data-line="2"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span>
 </span></pre></div>
 </div>
 </section>
 <section id="install">
-<h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build-install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$HOME</span><span class="s2">/.local&quot;</span><span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">false</span>
+<h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build-install<span class="w"> </span>--prefix<span class="w"> </span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local"</span><span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">false</span>
 </span><span data-line="2">meson<span class="w"> </span>install<span class="w"> </span>-C<span class="w"> </span>build-install
 </span><span data-line="3">pkg-config<span class="w"> </span>--modversion<span class="w"> </span>cpmdc
 </span></pre></div>
@@ -704,13 +704,13 @@ A directory that cannot be expressed as one relative path fails at configure
 time.</p>
 </section>
 <section id="install-the-python-package">
-<h2>Install the Python package<a class="headerlink" href="#install-the-python-package" title="Link to this heading">¶</a></h2>
+<h2>Install the Python package<a class="headerlink" href="#install-the-python-package" title="Link to this heading">#</a></h2>
 <p>Release tags publish wheels for Linux x86<sub>64</sub>  and aarch64 (manylinux<sub>2</sub>  <sub>28</sub>) and
 macOS arm64 (macOS 15 or newer).
 One wheel per platform serves CPython 3.10 and newer; CI tests 3.10 to 3.13.
 The <code class="docutils literal notranslate"><span class="pre">ase</span></code> extra installs ASE for <code class="docutils literal notranslate"><span class="pre">cpmdc.ase</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;cpmdc[ase]&quot;</span>
-</span><span data-line="2">python<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import cpmdc; print(cpmdc.find_library())&quot;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"cpmdc[ase]"</span>
+</span><span data-line="2">python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import cpmdc; print(cpmdc.find_library())"</span>
 </span></pre></div>
 </div>
 <p>The second command prints the <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> inside the installed package.
@@ -730,12 +730,12 @@ over the copy in the wheel.</p>
 That needs the C, C++, and Fortran compilers, Rust (<code class="docutils literal notranslate"><span class="pre">cargo</span></code>, for the <code class="docutils literal notranslate"><span class="pre">minimage</span></code>
 subproject), the <code class="docutils literal notranslate"><span class="pre">capnp</span></code> command, and network access for the Meson subprojects.
 The same build from a checkout:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;.[ase]&quot;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[ase]"</span>
 </span></pre></div>
 </div>
 </section>
 <section id="build-the-docs">
-<h2>Build the docs<a class="headerlink" href="#build-the-docs" title="Link to this heading">¶</a></h2>
+<h2>Build the docs<a class="headerlink" href="#build-the-docs" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>docs<span class="w"> </span>docbld
 </span></pre></div>
 </div>
@@ -846,9 +846,9 @@ The published site is <a class="reference external" href="https://cpmdc.rgoswami
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

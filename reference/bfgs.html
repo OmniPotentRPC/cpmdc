@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="bfgs-relaxation">
-<h1>BFGS relaxation<a class="headerlink" href="#bfgs-relaxation" title="Link to this heading">¶</a></h1>
+<h1>BFGS relaxation<a class="headerlink" href="#bfgs-relaxation" title="Link to this heading">#</a></h1>
 <p>The BFGS step is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_bfgs.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_bfgs.c</span></code>.
 It is a separate static library,
@@ -377,7 +377,7 @@ The return code is the whole report.
 A return of 0 writes the outputs of that call.
 A return of -1 writes nothing.</p>
 <section id="source-of-the-update">
-<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">¶</a></h2>
+<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">#</a></h2>
 <p>The update is the ASE 3.30.0 BFGS step.
 The gradient is the negative of the Cartesian force.
 On the first call, <code class="docutils literal notranslate"><span class="pre">ready</span></code> is 0 and the Hessian is <code class="docutils literal notranslate"><span class="pre">alpha</span></code> times the identity.
@@ -407,7 +407,7 @@ does not converge returns -1 and writes nothing.
 The library does not compute the force.</p>
 </section>
 <section id="units">
-<h2>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h2>
+<h2>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h2>
 <p>The caller picks one consistent system.
 <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">x_prev</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> share a length.
 <code class="docutils literal notranslate"><span class="pre">force</span></code> and <code class="docutils literal notranslate"><span class="pre">force_prev</span></code> are energy over length, the Cartesian force
@@ -421,10 +421,10 @@ forces are eV per Angstrom.
 <code class="docutils literal notranslate"><span class="pre">n</span></code> counts atoms.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 </section>
 <section id="ranges">
-<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">¶</a></h2>
+<h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> and <code class="docutils literal notranslate"><span class="pre">max_step</span></code> must be positive and finite.
 <code class="docutils literal notranslate"><span class="pre">ready</span></code> must be 0 or 1.
 <code class="docutils literal notranslate"><span class="pre">n</span></code> must be at least 1 and at most <code class="docutils literal notranslate"><span class="pre">INT_MAX</span> <span class="pre">/</span> <span class="pre">3</span></code>.
@@ -432,7 +432,7 @@ Every position, force, and, when <code class="docutils literal notranslate"><spa
 finite.</p>
 </section>
 <section id="what-this-step-does-not-copy">
-<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">¶</a></h2>
+<h2>What this step does not copy<a class="headerlink" href="#what-this-step-does-not-copy" title="Link to this heading">#</a></h2>
 <p>The CP2K trunk manual, fetched on 2026-11-29, lists <code class="docutils literal notranslate"><span class="pre">MOTION/GEO_OPT</span></code> <code class="docutils literal notranslate"><span class="pre">OPTIMIZER</span></code>
 as <code class="docutils literal notranslate"><span class="pre">BFGS</span></code>, <code class="docutils literal notranslate"><span class="pre">LBFGS</span></code>, <code class="docutils literal notranslate"><span class="pre">CG</span></code>, <code class="docutils literal notranslate"><span class="pre">FIRE</span></code>, and <code class="docutils literal notranslate"><span class="pre">FIRE2</span></code>, and the default is <code class="docutils literal notranslate"><span class="pre">BFGS</span></code>.
 That page says <code class="docutils literal notranslate"><span class="pre">BFGS</span></code> diagonalizes a full Hessian and suits small systems.
@@ -578,9 +578,9 @@ Rendering either line does not call <code class="docutils literal notranslate"><
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

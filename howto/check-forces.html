@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,16 +360,16 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="check-forces-and-stress-by-finite-differences">
-<h1>Check forces and stress by finite differences<a class="headerlink" href="#check-forces-and-stress-by-finite-differences" title="Link to this heading">¶</a></h1>
+<h1>Check forces and stress by finite differences<a class="headerlink" href="#check-forces-and-stress-by-finite-differences" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>Compare the forces a session returns with central differences of its energy, the
 way the CP2K <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code> run type does with
 <code class="docutils literal notranslate"><span class="pre">DEBUG_FORCES</span></code> and <code class="docutils literal notranslate"><span class="pre">DEBUG_STRESS_TENSOR</span></code>.
 A mismatch points at the gradient, not at the energy.</p>
 </section>
 <section id="run-the-check">
-<h2>Run the check<a class="headerlink" href="#run-the-check" title="Link to this heading">¶</a></h2>
+<h2>Run the check<a class="headerlink" href="#run-the-check" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc-fd-check</span></code> is built with the tests (<code class="docutils literal notranslate"><span class="pre">-Dwith_tests=true</span></code>) and is not
 installed.
 It takes one <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message and one <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> step:</p>
@@ -427,7 +427,7 @@ The exit status is 0 when every checked component agrees, 1 on a mismatch, and 2
 on a usage, input, or evaluation error.</p>
 </section>
 <section id="check-the-stress">
-<h2>Check the stress<a class="headerlink" href="#check-the-stress" title="Link to this heading">¶</a></h2>
+<h2>Check the stress<a class="headerlink" href="#check-the-stress" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">--stress</span></code> needs a periodic cell for which the calculator writes
 <code class="docutils literal notranslate"><span class="pre">PotentialResult.stress</span></code>; an isolated cell exits with status 2.
 Each of the six symmetric strains <code class="docutils literal notranslate"><span class="pre">eps_ab</span></code> is applied as <code class="docutils literal notranslate"><span class="pre">+DX</span></code> and <code class="docutils literal notranslate"><span class="pre">-DX</span></code> to the
@@ -440,7 +440,7 @@ the volume times <code class="docutils literal notranslate"><span class="pre">Po
 Hartree/Bohr<sup>3</sup>, the sign of OpenCPMD <code class="docutils literal notranslate"><span class="pre">paiu/omega</span></code>.</p>
 </section>
 <section id="what-the-reference-build-shows">
-<h2>What the reference build shows<a class="headerlink" href="#what-the-reference-build-shows" title="Link to this heading">¶</a></h2>
+<h2>What the reference build shows<a class="headerlink" href="#what-the-reference-build-shows" title="Link to this heading">#</a></h2>
 <p>The reference evaluator returns the analytic gradient of its energy, so its
 forces agree to rounding.
 Its stress is <code class="docutils literal notranslate"><span class="pre">-dE/d(eps)</span> <span class="pre">/</span> <span class="pre">volume</span></code>, the OpenCPMD sign of that derivative, so
@@ -448,7 +448,7 @@ Its stress is <code class="docutils literal notranslate"><span class="pre">-dE/d
 An isolated cell still has no tensor.</p>
 </section>
 <section id="with-opencpmd">
-<h2>With OpenCPMD<a class="headerlink" href="#with-opencpmd" title="Link to this heading">¶</a></h2>
+<h2>With OpenCPMD<a class="headerlink" href="#with-opencpmd" title="Link to this heading">#</a></h2>
 <p>An SCF energy carries the error of its convergence.
 Converge the orbitals well below <code class="docutils literal notranslate"><span class="pre">DX</span></code> times the force you want to check, or the
 differences measure the SCF threshold instead of the gradient.</p>
@@ -556,9 +556,9 @@ differences measure the SCF threshold instead of the gradient.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

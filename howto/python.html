@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,7 +361,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="call-cpmdc-from-python">
-<h1>Call cpmdc from Python<a class="headerlink" href="#call-cpmdc-from-python" title="Link to this heading">¶</a></h1>
+<h1>Call cpmdc from Python<a class="headerlink" href="#call-cpmdc-from-python" title="Link to this heading">#</a></h1>
 <p>The Python package in <code class="docutils literal notranslate"><span class="pre">python/cpmdc</span></code> is a handle around one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code>.
 It loads <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> with <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>.
 Positions are Angstrom.
@@ -373,7 +373,7 @@ Hartree per Bohr for forces.
 <code class="docutils literal notranslate"><span class="pre">Session.calculate_au</span></code> takes Bohr and returns the virial as well, and
 <code class="docutils literal notranslate"><span class="pre">cpmdc.lammps</span></code> drives LAMMPS with it (see <a class="reference internal" href="lammps.html"><span class="doc">Run LAMMPS on cpmdc forces</span></a>).</p>
 <section id="load-the-library">
-<h2>Load the library<a class="headerlink" href="#load-the-library" title="Link to this heading">¶</a></h2>
+<h2>Load the library<a class="headerlink" href="#load-the-library" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;cpmdc[ase]&quot;</span></code> installs the package with its own <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> and
 schema; the <a class="reference internal" href="install.html"><span class="doc">install page</span></a> lists the wheels.
 The wheel’s library is the reference evaluator, a harmonic well about the
@@ -390,7 +390,7 @@ A periodic cell needs nothing more: the package encodes each step as a
 <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> message itself.</p>
 </section>
 <section id="make-a-parameters-file">
-<h2>Make a parameters file<a class="headerlink" href="#make-a-parameters-file" title="Link to this heading">¶</a></h2>
+<h2>Make a parameters file<a class="headerlink" href="#make-a-parameters-file" title="Link to this heading">#</a></h2>
 <p>Every session starts from a serialized <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message.
 <a class="reference internal" href="write-cpmdparams.html"><span class="doc">Write a CPMDParams message</span></a> explains the text
 form.
@@ -398,9 +398,9 @@ The <code class="docutils literal notranslate"><span class="pre">capnp</span></c
 <code class="docutils literal notranslate"><span class="pre">find_schema</span></code> returns the copy in the wheel, or <code class="docutils literal notranslate"><span class="pre">CPMDC_SCHEMA</span></code> when set.
 These commands encode the cluster and the periodic water messages of a checkout
 at <code class="docutils literal notranslate"><span class="pre">$CPMDC</span></code> into the working directory:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">schema</span><span class="o">=</span><span class="k">$(</span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;import cpmdc; print(cpmdc.find_schema())&quot;</span><span class="k">)</span>
-</span><span data-line="2">capnp<span class="w"> </span>encode<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$schema</span><span class="s2">&quot;</span><span class="w"> </span>CPMDParams<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CPMDC</span><span class="s2">/tests/water_blyp_params.capnp.txt&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>water.params.bin
-</span><span data-line="3">capnp<span class="w"> </span>encode<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$schema</span><span class="s2">&quot;</span><span class="w"> </span>CPMDParams<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CPMDC</span><span class="s2">/tests/water_blyp_periodic_params.capnp.txt&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>water.periodic.bin
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">schema</span><span class="o">=</span><span class="k">$(</span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import cpmdc; print(cpmdc.find_schema())"</span><span class="k">)</span>
+</span><span data-line="2">capnp<span class="w"> </span>encode<span class="w"> </span><span class="s2">"</span><span class="nv">$schema</span><span class="s2">"</span><span class="w"> </span>CPMDParams<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/tests/water_blyp_params.capnp.txt"</span><span class="w"> </span>&gt;<span class="w"> </span>water.params.bin
+</span><span data-line="3">capnp<span class="w"> </span>encode<span class="w"> </span><span class="s2">"</span><span class="nv">$schema</span><span class="s2">"</span><span class="w"> </span>CPMDParams<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/tests/water_blyp_periodic_params.capnp.txt"</span><span class="w"> </span>&gt;<span class="w"> </span>water.periodic.bin
 </span></pre></div>
 </div>
 <p>The first message is an isolated molecule (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code> and the Hockney Poisson
@@ -408,10 +408,10 @@ solver).
 The second is a simple cubic cell (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">1</span></code>), which gives a stress tensor.</p>
 </section>
 <section id="evaluate-a-step">
-<h2>Evaluate a step<a class="headerlink" href="#evaluate-a-step" title="Link to this heading">¶</a></h2>
+<h2>Evaluate a step<a class="headerlink" href="#evaluate-a-step" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">cpmdc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Session</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="s2">&quot;water.params.bin&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+</span><span data-line="3"><span class="k">with</span> <span class="n">Session</span><span class="p">(</span><span class="s2">"water.params.bin"</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
 </span><span data-line="4">    <span class="n">done</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">energy_forces</span><span class="p">(</span>
 </span><span data-line="5">        <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1173</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.7572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4692</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4692</span><span class="p">]],</span>
 </span><span data-line="6">        <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
@@ -445,7 +445,7 @@ For <code class="docutils literal notranslate"><span class="pre">calculate_au</s
 that is not copied.</p>
 </section>
 <section id="use-it-as-an-rgpot-provider">
-<h2>Use it as an rgpot provider<a class="headerlink" href="#use-it-as-an-rgpot-provider" title="Link to this heading">¶</a></h2>
+<h2>Use it as an rgpot provider<a class="headerlink" href="#use-it-as-an-rgpot-provider" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">Potential.evaluate(positions,</span> <span class="pre">numbers,</span> <span class="pre">box)</span></code> returns <code class="docutils literal notranslate"><span class="pre">energy</span></code> in eV, <code class="docutils literal notranslate"><span class="pre">forces</span></code>
 in eV/Angstrom, and <code class="docutils literal notranslate"><span class="pre">stress</span></code> as nine row-major eV/Angstrom<sup>3</sup>  components when the
 library computed a tensor.
@@ -472,14 +472,14 @@ An rgpot <code class="docutils literal notranslate"><span class="pre">RgpotCalcu
 provider can sit behind it.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">cpmdc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Potential</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="k">with</span> <span class="n">Potential</span><span class="p">(</span><span class="s2">&quot;water.params.bin&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">pot</span><span class="p">:</span>
+</span><span data-line="3"><span class="k">with</span> <span class="n">Potential</span><span class="p">(</span><span class="s2">"water.params.bin"</span><span class="p">)</span> <span class="k">as</span> <span class="n">pot</span><span class="p">:</span>
 </span><span data-line="4">    <span class="nb">print</span><span class="p">(</span><span class="n">pot</span><span class="o">.</span><span class="n">caps</span><span class="p">())</span>
 </span><span data-line="5">    <span class="nb">print</span><span class="p">(</span><span class="n">pot</span><span class="o">.</span><span class="n">evaluate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.98</span><span class="p">]],</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
 </span></pre></div>
 </div>
 </section>
 <section id="use-it-from-ase">
-<h2>Use it from ASE<a class="headerlink" href="#use-it-from-ase" title="Link to this heading">¶</a></h2>
+<h2>Use it from ASE<a class="headerlink" href="#use-it-from-ase" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator(params,</span> <span class="pre">library=None)</span></code> is an ASE calculator over the
 same library, in eV and Angstrom.
 <a class="reference internal" href="ase.html"><span class="doc">Use cpmdc as an ASE calculator</span></a> shows it on a molecule, on a
@@ -487,7 +487,7 @@ periodic cell, and in relaxations, and lists its properties, units, caching
 rules, working directory, and errors.</p>
 </section>
 <section id="measure-the-client-overhead">
-<h2>Measure the client overhead<a class="headerlink" href="#measure-the-client-overhead" title="Link to this heading">¶</a></h2>
+<h2>Measure the client overhead<a class="headerlink" href="#measure-the-client-overhead" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">bench/client_overhead.py</span></code> times what one call costs on the Python side, with
 the SCF out of the measurement, for N atoms in a cubic cell.
 It builds a mock <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> from <code class="docutils literal notranslate"><span class="pre">bench/client_overhead_mock.c</span></code> that does one
@@ -506,7 +506,7 @@ path minus the floor is what the Python layer adds.</p>
 </span><span data-line="7"><span class="w">    </span>--library<span class="w"> </span>build/libcpmdc.so<span class="w"> </span>--params<span class="w"> </span>build/water_blyp_params.bin<span class="w"> </span><span class="se">\</span>
 </span><span data-line="8"><span class="w">    </span>--periodic-params<span class="w"> </span>build/water_blyp_periodic_params.bin<span class="w"> </span>--json<span class="w"> </span>base.json
 </span><span data-line="9">python3<span class="w"> </span>bench/client_overhead.py<span class="w"> </span>--base-json<span class="w"> </span>base.json<span class="w"> </span>--tip-json<span class="w"> </span>tip.json
-</span><span data-line="10">python3<span class="w"> </span>bench/client_overhead.py<span class="w"> </span>--profile<span class="w"> </span><span class="s2">&quot;Session.energy_forces (periodic, numpy)&quot;</span>
+</span><span data-line="10">python3<span class="w"> </span>bench/client_overhead.py<span class="w"> </span>--profile<span class="w"> </span><span class="s2">"Session.energy_forces (periodic, numpy)"</span>
 </span></pre></div>
 </div>
 <p>One run is a batch of calls of about 50 ms and the figure is the mean time per
@@ -620,9 +620,9 @@ that packs inputs with <code class="docutils literal notranslate"><span class="p
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

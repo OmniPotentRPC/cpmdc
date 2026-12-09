@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -357,7 +357,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="atoms-in-an-isolated-cell">
-<h1>Atoms in an isolated cell<a class="headerlink" href="#atoms-in-an-isolated-cell" title="Link to this heading">¶</a></h1>
+<h1>Atoms in an isolated cell<a class="headerlink" href="#atoms-in-an-isolated-cell" title="Link to this heading">#</a></h1>
 <p>An isolated deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, a Poisson solver, <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code>, <code class="docutils literal notranslate"><span class="pre">SURFACE</span></code> or
 <code class="docutils literal notranslate"><span class="pre">POLYMER</span></code>) holds the density on a box of fixed size with its origin at a corner,
 so a host whose atoms drift towards a face, or leave the box, puts density
@@ -365,7 +365,7 @@ across that face.
 The energy then depends on where the molecule sits in the box, not only on its
 shape, and an MD host sees a force that pushes the molecule about.</p>
 <section id="what-recentring-computes">
-<h2>What recentring computes<a class="headerlink" href="#what-recentring-computes" title="Link to this heading">¶</a></h2>
+<h2>What recentring computes<a class="headerlink" href="#what-recentring-computes" title="Link to this heading">#</a></h2>
 <p>With <code class="docutils literal notranslate"><span class="pre">CPMDC_RECENTER</span></code> at <code class="docutils literal notranslate"><span class="pre">mass</span></code> or <code class="docutils literal notranslate"><span class="pre">geometry</span></code> the energy is that of the atoms
 moved to the middle of the box, a function of their relative positions only, and
 the forces are its gradient with respect to the caller’s coordinates: the net
@@ -375,7 +375,7 @@ Energy, forces and <code class="docutils literal notranslate"><span class="pre">
 translates every atom.</p>
 </section>
 <section id="what-drift-costs-without-it">
-<h2>What drift costs without it<a class="headerlink" href="#what-drift-costs-without-it" title="Link to this heading">¶</a></h2>
+<h2>What drift costs without it<a class="headerlink" href="#what-drift-costs-without-it" title="Link to this heading">#</a></h2>
 <p>On one BLYP water in the 10 Angstrom Hockney box with <code class="docutils literal notranslate"><span class="pre">off</span></code>, a hydrogen 0.5
 Angstrom from a face raises the energy by 5.0e-4 Hartree, a hydrogen 0.5
 Angstrom past it lowers it by 8.4e-3 Hartree with a net force of 0.17
@@ -489,9 +489,9 @@ follow.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

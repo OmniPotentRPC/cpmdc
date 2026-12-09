@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -291,10 +291,10 @@ data-aria-dark="Switch to auto color mode">
 </li>
 <li><a class="reference internal" href="#build-and-link">Build and link</a><ul>
 <li><a class="reference internal" href="#with-cpmd-requires-dir-lib-libcpmd-a"><code class="docutils literal notranslate"><span class="pre">with_cpmd</span> <span class="pre">requires</span> <span class="pre">DIR/lib/libcpmd.a</span></code></a></li>
-<li><a class="reference internal" href="#link-fails-with-r-x86-64-pc32-against-libcpmd-a">Link fails with <code class="docutils literal notranslate"><span class="pre">R_X86_64_PC32</span></code> against <code class="docutils literal notranslate">a</span></code></a></li>
-<li><a class="reference internal" href="#cpmd-embed-c-api-f90-fails-to-compile-on-embed-set-warm-orbitals"><code class="docutils literal notranslate">F90</span></code> fails to compile on <code class="docutils literal notranslate"><span class="pre">embed_set_warm_orbitals</span></code></a></li>
+<li><a class="reference internal" href="#link-fails-with-r-x86-64-pc32-against-libcpmd-a">Link fails with <code class="docutils literal notranslate"><span class="pre">R_X86_64_PC32</span></code> against <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code></a></li>
+<li><a class="reference internal" href="#cpmd-embed-c-api-f90-fails-to-compile-on-embed-set-warm-orbitals"><code class="docutils literal notranslate"><span class="pre">cpmd_embed_c_api.F90</span></code> fails to compile on <code class="docutils literal notranslate"><span class="pre">embed_set_warm_orbitals</span></code></a></li>
 <li><a class="reference internal" href="#capnp-encode-rejects-a-message"><code class="docutils literal notranslate"><span class="pre">capnp</span> <span class="pre">encode</span></code> rejects a message</a></li>
-<li><a class="reference internal" href="#cpmd-cannot-find-o-mt-blyp-psp">CPMD cannot find <code class="docutils literal notranslate">psp</span></code></a></li>
+<li><a class="reference internal" href="#cpmd-cannot-find-o-mt-blyp-psp">CPMD cannot find <code class="docutils literal notranslate"><span class="pre">O_MT_BLYP.psp</span></code></a></li>
 <li><a class="reference internal" href="#a-library-force-call-writes-no-restart-files">A library force call writes no restart files</a></li>
 <li><a class="reference internal" href="#a-preview-buffer-is-shorter-than-the-method-deck">A preview buffer is shorter than the method deck</a></li>
 </ul>
@@ -389,14 +389,14 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="troubleshooting">
-<h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">¶</a></h1>
+<h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h1>
 <p>Each entry names the symptom, the cause in the code, and the fix.
 Set <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> first when the symptom involves energies (see <a class="reference internal" href="debug-deck.html"><span class="doc">debugging a deck</span></a>).
 The last section says how to report a problem that no entry covers.</p>
 <section id="energies">
-<h2>Energies<a class="headerlink" href="#energies" title="Link to this heading">¶</a></h2>
+<h2>Energies<a class="headerlink" href="#energies" title="Link to this heading">#</a></h2>
 <section id="the-energy-is-off-by-about-2-ev-from-a-hand-written-deck">
-<h3>The energy is off by about 2 eV from a hand-written deck<a class="headerlink" href="#the-energy-is-off-by-about-2-ev-from-a-hand-written-deck" title="Link to this heading">¶</a></h3>
+<h3>The energy is off by about 2 eV from a hand-written deck<a class="headerlink" href="#the-energy-is-off-by-about-2-ev-from-a-hand-written-deck" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> <code class="docutils literal notranslate"><span class="pre">KLEINMAN-BYLANDER</span></code> belongs on the pseudopotential file line,
 <code class="docutils literal notranslate"><span class="pre">\*Si_MT_BLYP.psp</span> <span class="pre">KLEINMAN-BYLANDER</span></code>.
 On the <code class="docutils literal notranslate"><span class="pre">LMAX=</span></code> line below it CPMD ignores the keyword without a warning and
@@ -408,7 +408,7 @@ which renders the keyword on the file line.
 In <code class="docutils literal notranslate"><span class="pre">inputBlocks</span></code> or <code class="docutils literal notranslate"><span class="pre">raw</span></code> text, write it on the <code class="docutils literal notranslate"><span class="pre">\*file</span></code> line yourself.</p>
 </section>
 <section id="the-system-is-treated-as-isolated">
-<h3>The system is treated as isolated<a class="headerlink" href="#the-system-is-treated-as-isolated" title="Link to this heading">¶</a></h3>
+<h3>The system is treated as isolated<a class="headerlink" href="#the-system-is-treated-as-isolated" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the deck that runs has <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code>, an isolated-molecule
 keyword, <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code>, or a zero box.
 A typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section that leaves <code class="docutils literal notranslate"><span class="pre">symmetry</span></code> at 0 still adds the Hockney
@@ -424,7 +424,7 @@ Put <code class="docutils literal notranslate"><span class="pre">poissonSolver</
 molecule is isolated.</p>
 </section>
 <section id="the-energy-of-a-cluster-depends-on-where-its-atoms-are">
-<h3>The energy of a cluster depends on where its atoms are<a class="headerlink" href="#the-energy-of-a-cluster-depends-on-where-its-atoms-are" title="Link to this heading">¶</a></h3>
+<h3>The energy of a cluster depends on where its atoms are<a class="headerlink" href="#the-energy-of-a-cluster-depends-on-where-its-atoms-are" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> <code class="docutils literal notranslate"><span class="pre">CPMDC_RECENTER=off</span></code> on an isolated deck.
 The deck’s cell has its origin at a corner and a fixed size, so atoms near a
 face, or outside the cell, put density across the face: the energy moves, by up
@@ -436,7 +436,7 @@ Set <code class="docutils literal notranslate"><span class="pre">CPMDC_RECENTER_
 Angstrom, to make a cell that is too small for the region fail instead (see <a class="reference internal" href="../reference/environment.html"><span class="doc">environment variables</span></a>).</p>
 </section>
 <section id="the-energy-changes-when-only-the-cell-changes">
-<h3>The energy changes when only the cell changes<a class="headerlink" href="#the-energy-changes-when-only-the-cell-changes" title="Link to this heading">¶</a></h3>
+<h3>The energy changes when only the cell changes<a class="headerlink" href="#the-energy-changes-when-only-the-cell-changes" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> a cell that differs from the previous call’s cell makes the next call
 cold: <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> clears the stored orbitals and runs CPMD’s full setup again.
 The energy is then that of a fresh SCF in the new cell.</p>
@@ -449,9 +449,9 @@ smoothly with the cell between setups.</p>
 </section>
 </section>
 <section id="failed-calls">
-<h2>Failed calls<a class="headerlink" href="#failed-calls" title="Link to this heading">¶</a></h2>
+<h2>Failed calls<a class="headerlink" href="#failed-calls" title="Link to this heading">#</a></h2>
 <section id="orbitals-not-converged-within-maxiter-or-no-energy">
-<h3><code class="docutils literal notranslate"><span class="pre">orbitals</span> <span class="pre">not</span> <span class="pre">converged</span> <span class="pre">within</span> <span class="pre">MAXITER,</span> <span class="pre">or</span> <span class="pre">no</span> <span class="pre">energy</span></code><a class="headerlink" href="#orbitals-not-converged-within-maxiter-or-no-energy" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">orbitals</span> <span class="pre">not</span> <span class="pre">converged</span> <span class="pre">within</span> <span class="pre">MAXITER,</span> <span class="pre">or</span> <span class="pre">no</span> <span class="pre">energy</span></code><a class="headerlink" href="#orbitals-not-converged-within-maxiter-or-no-energy" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the SCF stopped at <code class="docutils literal notranslate"><span class="pre">MAXITER</span></code> before reaching the orbital convergence
 threshold.
 OpenCPMD computes ionic forces only for converged orbitals, so the forces of
@@ -488,7 +488,7 @@ A step whose atomic numbers do not match the species counts still fails, and the
 message names the species blocks rather than <code class="docutils literal notranslate"><span class="pre">MAXITER</span></code>.</p>
 </section>
 <section id="cpmd-stopgm-during-embed-scf">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMD</span> <span class="pre">stopgm</span> <span class="pre">during</span> <span class="pre">embed</span> <span class="pre">SCF</span></code><a class="headerlink" href="#cpmd-stopgm-during-embed-scf" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMD</span> <span class="pre">stopgm</span> <span class="pre">during</span> <span class="pre">embed</span> <span class="pre">SCF</span></code><a class="headerlink" href="#cpmd-stopgm-during-embed-scf" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> CPMD called <code class="docutils literal notranslate"><span class="pre">stopgm</span></code>, its fatal-error routine, inside the call.
 With <code class="docutils literal notranslate"><span class="pre">opencpmd_stopgm_return.patch</span></code> in the archive, <code class="docutils literal notranslate"><span class="pre">stopgm</span></code> calls
 <code class="docutils literal notranslate"><span class="pre">cpmd_stopgm_hook</span></code>.
@@ -510,7 +510,7 @@ A rank that is already waiting in a different collective is not reached by that
 agreement.</p>
 </section>
 <section id="topology-change-requires-a-new-session">
-<h3><code class="docutils literal notranslate"><span class="pre">topology</span> <span class="pre">change</span> <span class="pre">requires</span> <span class="pre">a</span> <span class="pre">new</span> <span class="pre">session</span></code><a class="headerlink" href="#topology-change-requires-a-new-session" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">topology</span> <span class="pre">change</span> <span class="pre">requires</span> <span class="pre">a</span> <span class="pre">new</span> <span class="pre">session</span></code><a class="headerlink" href="#topology-change-requires-a-new-session" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> <code class="docutils literal notranslate"><span class="pre">session_accept_topology</span></code> fixes the topology after an evaluation call
 passes its argument checks and collective orbital preflight.
 <code class="docutils literal notranslate"><span class="pre">session_check_topology</span></code> then refuses a later step whose atom count or elemental
@@ -533,13 +533,13 @@ asks for it.
 See <a class="reference internal" href="../explanation/wavefunction-state.html"><span class="doc">wavefunction state between calls</span></a>.</p>
 </section>
 <section id="potentialresult-buffer-too-small">
-<h3><code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code><a class="headerlink" href="#potentialresult-buffer-too-small" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code><a class="headerlink" href="#potentialresult-buffer-too-small" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the output buffer is smaller than the serialized result.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> writes the required size to the size argument and does not evaluate.</p>
 <p><strong>Fix:</strong> allocate <code class="docutils literal notranslate"><span class="pre">cpmdc_potential_result_size_for_force_input()</span></code> bytes.</p>
 </section>
 <section id="invalid-forceinput-result-units">
-<h3><code class="docutils literal notranslate"><span class="pre">invalid</span> <span class="pre">ForceInput</span> <span class="pre">result</span> <span class="pre">units</span></code><a class="headerlink" href="#invalid-forceinput-result-units" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">invalid</span> <span class="pre">ForceInput</span> <span class="pre">result</span> <span class="pre">units</span></code><a class="headerlink" href="#invalid-forceinput-result-units" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> or <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> of the <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> is not a unit
 string <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> knows.
 The call fails before it evaluates.</p>
@@ -547,7 +547,7 @@ The call fails before it evaluates.</p>
 such as <code class="docutils literal notranslate"><span class="pre">angstrom</span></code>, <code class="docutils literal notranslate"><span class="pre">bohr</span></code>, <code class="docutils literal notranslate"><span class="pre">eV</span></code>, or <code class="docutils literal notranslate"><span class="pre">hartree</span></code>; case does not matter.</p>
 </section>
 <section id="cpmd-embed-not-available">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMD</span> <span class="pre">embed</span> <span class="pre">not</span> <span class="pre">available</span></code><a class="headerlink" href="#cpmd-embed-not-available" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMD</span> <span class="pre">embed</span> <span class="pre">not</span> <span class="pre">available</span></code><a class="headerlink" href="#cpmd-embed-not-available" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the library was finalized with <code class="docutils literal notranslate"><span class="pre">cpmdc_finalize()</span></code>, or the session could
 not apply its configuration.</p>
 <p><strong>Fix:</strong> call
@@ -561,9 +561,9 @@ parentheses, and linking <code class="docutils literal notranslate"><span class=
 </section>
 </section>
 <section id="forces">
-<h2>Forces<a class="headerlink" href="#forces" title="Link to this heading">¶</a></h2>
+<h2>Forces<a class="headerlink" href="#forces" title="Link to this heading">#</a></h2>
 <section id="forces-are-all-zero-with-a-finite-energy">
-<h3>Forces are all zero with a finite energy<a class="headerlink" href="#forces-are-all-zero-with-a-finite-energy" title="Link to this heading">¶</a></h3>
+<h3>Forces are all zero with a finite energy<a class="headerlink" href="#forces-are-all-zero-with-a-finite-energy" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the OpenCPMD archive lacks <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_rwfopt.patch</span></code>, so <code class="docutils literal notranslate"><span class="pre">fion</span></code> is
 deallocated before <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> reads it.</p>
 <p><strong>Fix:</strong> apply the patches in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> and rebuild the archive (see <a class="reference internal" href="opencpmd-archive.html"><span class="doc">building the archive</span></a>).
@@ -571,7 +571,7 @@ A symmetric cluster at a stationary geometry also gives zero forces; displace an
 atom to tell the two apart.</p>
 </section>
 <section id="forces-on-atoms-with-nonlocal-projectors-are-wrong-inside-a-host-program">
-<h3>Forces on atoms with nonlocal projectors are wrong inside a host program<a class="headerlink" href="#forces-on-atoms-with-nonlocal-projectors-are-wrong-inside-a-host-program" title="Link to this heading">¶</a></h3>
+<h3>Forces on atoms with nonlocal projectors are wrong inside a host program<a class="headerlink" href="#forces-on-atoms-with-nonlocal-projectors-are-wrong-inside-a-host-program" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the host exports its own BLAS or LAPACK.
 OpenCPMD’s calls to <code class="docutils literal notranslate"><span class="pre">dgemm_</span></code> and the rest bind to the first definition in the
 process, which is then the host’s, not the BLAS <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> links.
@@ -584,39 +584,39 @@ forces, which have no nonlocal part, were unchanged.</p>
 builds GROMACS against the BLAS of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> (see <a class="reference internal" href="gromacs.html"><span class="doc">GROMACS</span></a>).</p>
 </section>
 <section id="ranks-disagree-about-forces-under-mpirun">
-<h3>Ranks disagree about forces under mpirun<a class="headerlink" href="#ranks-disagree-about-forces-under-mpirun" title="Link to this heading">¶</a></h3>
+<h3>Ranks disagree about forces under mpirun<a class="headerlink" href="#ranks-disagree-about-forces-under-mpirun" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> only CPMD’s parent rank holds the calculator’s forces.</p>
 <p><strong>Fix:</strong> broadcast the parent rank’s result (see <a class="reference internal" href="mpi.html"><span class="doc">running under mpirun</span></a>).</p>
 </section>
 <section id="mpirun-reports-an-abnormal-termination-at-exit">
-<h3>mpirun reports an abnormal termination at exit<a class="headerlink" href="#mpirun-reports-an-abnormal-termination-at-exit" title="Link to this heading">¶</a></h3>
+<h3>mpirun reports an abnormal termination at exit<a class="headerlink" href="#mpirun-reports-an-abnormal-termination-at-exit" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> CPMD initialised MPI and nothing finalized it; Open MPI 5 kills the
 ranks still running when one exits without <code class="docutils literal notranslate"><span class="pre">MPI_Finalize</span></code>.</p>
 <p><strong>Fix:</strong> call <code class="docutils literal notranslate"><span class="pre">MPI_Finalize</span></code> on every rank before exit.</p>
 </section>
 </section>
 <section id="build-and-link">
-<h2>Build and link<a class="headerlink" href="#build-and-link" title="Link to this heading">¶</a></h2>
+<h2>Build and link<a class="headerlink" href="#build-and-link" title="Link to this heading">#</a></h2>
 <section id="with-cpmd-requires-dir-lib-libcpmd-a">
-<h3><code class="docutils literal notranslate"><span class="pre">with_cpmd</span> <span class="pre">requires</span> <span class="pre">DIR/lib/libcpmd.a</span></code><a class="headerlink" href="#with-cpmd-requires-dir-lib-libcpmd-a" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">with_cpmd</span> <span class="pre">requires</span> <span class="pre">DIR/lib/libcpmd.a</span></code><a class="headerlink" href="#with-cpmd-requires-dir-lib-libcpmd-a" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> does not point at a completed OpenCPMD build tree.</p>
 <p><strong>Fix:</strong> pass the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory of the OpenCPMD build, which holds
 <code class="docutils literal notranslate"><span class="pre">lib/</span></code>, <code class="docutils literal notranslate"><span class="pre">obj/</span></code>, and <code class="docutils literal notranslate"><span class="pre">src/</span></code>.</p>
 </section>
 <section id="link-fails-with-r-x86-64-pc32-against-libcpmd-a">
-<h3>Link fails with <code class="docutils literal notranslate"><span class="pre">R_X86_64_PC32</span></code> against <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code><a class="headerlink" href="#link-fails-with-r-x86-64-pc32-against-libcpmd-a" title="Link to this heading">¶</a></h3>
+<h3>Link fails with <code class="docutils literal notranslate"><span class="pre">R_X86_64_PC32</span></code> against <code class="docutils literal notranslate"><span class="pre">libcpmd.a</span></code><a class="headerlink" href="#link-fails-with-r-x86-64-pc32-against-libcpmd-a" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> OpenCPMD was compiled without <code class="docutils literal notranslate"><span class="pre">-fPIC</span></code>.</p>
 <p><strong>Fix:</strong> use <code class="docutils literal notranslate"><span class="pre">tools/LINUX-X86_64-GFORTRAN-MPI-PIC</span></code>, which adds <code class="docutils literal notranslate"><span class="pre">-fPIC</span></code> to <code class="docutils literal notranslate"><span class="pre">FFLAGS</span></code>
 and <code class="docutils literal notranslate"><span class="pre">CFLAGS</span></code>, and rebuild the archive.</p>
 </section>
 <section id="cpmd-embed-c-api-f90-fails-to-compile-on-embed-set-warm-orbitals">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmd_embed_c_api.F90</span></code> fails to compile on <code class="docutils literal notranslate"><span class="pre">embed_set_warm_orbitals</span></code><a class="headerlink" href="#cpmd-embed-c-api-f90-fails-to-compile-on-embed-set-warm-orbitals" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmd_embed_c_api.F90</span></code> fails to compile on <code class="docutils literal notranslate"><span class="pre">embed_set_warm_orbitals</span></code><a class="headerlink" href="#cpmd-embed-c-api-f90-fails-to-compile-on-embed-set-warm-orbitals" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the archive’s module files come from an unpatched tree.</p>
 <p><strong>Fix:</strong> apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_rwfopt.patch</span></code>, then rebuild with
 <code class="docutils literal notranslate"><span class="pre">tools/rebuild_opencpmd_embed.sh</span></code>.</p>
 </section>
 <section id="capnp-encode-rejects-a-message">
-<h3><code class="docutils literal notranslate"><span class="pre">capnp</span> <span class="pre">encode</span></code> rejects a message<a class="headerlink" href="#capnp-encode-rejects-a-message" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">capnp</span> <span class="pre">encode</span></code> rejects a message<a class="headerlink" href="#capnp-encode-rejects-a-message" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the text names a field that is not in the schema, or it is encoded
 against the wrong root type.</p>
 <p><strong>Fix:</strong> encode against <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code> with the root type the text
@@ -624,7 +624,7 @@ holds, <code class="docutils literal notranslate"><span class="pre">CPMDParams</
 find.</p>
 </section>
 <section id="cpmd-cannot-find-o-mt-blyp-psp">
-<h3>CPMD cannot find <code class="docutils literal notranslate"><span class="pre">O_MT_BLYP.psp</span></code><a class="headerlink" href="#cpmd-cannot-find-o-mt-blyp-psp" title="Link to this heading">¶</a></h3>
+<h3>CPMD cannot find <code class="docutils literal notranslate"><span class="pre">O_MT_BLYP.psp</span></code><a class="headerlink" href="#cpmd-cannot-find-o-mt-blyp-psp" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the pseudopotential directory is not set.
 CPMD takes <code class="docutils literal notranslate"><span class="pre">argv[2]</span></code> as its pseudopotential library whenever the process has
 more than one argument, so a host with command-line arguments cannot rely on
@@ -634,7 +634,7 @@ pseudopotential files.</p>
 <p><strong>Fix:</strong> <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">CPMDC_PSEUDO_DIR=/path/to/pseudopotentials</span></code>.</p>
 </section>
 <section id="a-library-force-call-writes-no-restart-files">
-<h3>A library force call writes no restart files<a class="headerlink" href="#a-library-force-call-writes-no-restart-files" title="Link to this heading">¶</a></h3>
+<h3>A library force call writes no restart files<a class="headerlink" href="#a-library-force-call-writes-no-restart-files" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> <code class="docutils literal notranslate"><span class="pre">zhwwf</span></code> and <code class="docutils literal notranslate"><span class="pre">geofile</span></code> run at the end of an SCF unless the embed flag is
 false.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> sets that flag false before every force call.</p>
@@ -644,7 +644,7 @@ false.
 the working directory.</p>
 </section>
 <section id="a-preview-buffer-is-shorter-than-the-method-deck">
-<h3>A preview buffer is shorter than the method deck<a class="headerlink" href="#a-preview-buffer-is-shorter-than-the-method-deck" title="Link to this heading">¶</a></h3>
+<h3>A preview buffer is shorter than the method deck<a class="headerlink" href="#a-preview-buffer-is-shorter-than-the-method-deck" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the embed path keeps the rendered method deck at the length of that
 text.
 A preview or a config read whose buffer is shorter than the text returns an
@@ -654,27 +654,27 @@ error and does not write a shortened deck.</p>
 </section>
 </section>
 <section id="report-a-new-problem">
-<h2>Report a new problem<a class="headerlink" href="#report-a-new-problem" title="Link to this heading">¶</a></h2>
+<h2>Report a new problem<a class="headerlink" href="#report-a-new-problem" title="Link to this heading">#</a></h2>
 <p>Open an issue on the <a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/issues">GitHub issue tracker</a>
 when no entry above matches.
 Questions go there too.</p>
 <p>Print the version and the build options that choose the code path.
 Replace <code class="docutils literal notranslate"><span class="pre">build</span></code> with your build directory, then run this command in the source
 tree.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>introspect<span class="w"> </span>build<span class="w"> </span>--projectinfo<span class="w"> </span>--buildoptions<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>introspect<span class="w"> </span>build<span class="w"> </span>--projectinfo<span class="w"> </span>--buildoptions<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
 </span><span data-line="2"><span class="s1">import json, sys</span>
 </span><span data-line="3"><span class="s1">info = json.load(sys.stdin)</span>
-</span><span data-line="4"><span class="s1">print(&quot;cpmdc&quot;, info[&quot;projectinfo&quot;][&quot;version&quot;])</span>
-</span><span data-line="5"><span class="s1">for option in info[&quot;buildoptions&quot;]:</span>
-</span><span data-line="6"><span class="s1">    if option[&quot;name&quot;] in (&quot;with_cpmd&quot;, &quot;cpmd_root&quot;, &quot;with_readcon&quot;):</span>
-</span><span data-line="7"><span class="s1">        print(option[&quot;name&quot;], &quot;=&quot;, repr(option[&quot;value&quot;]))</span>
-</span><span data-line="8"><span class="s1">&#39;</span>
+</span><span data-line="4"><span class="s1">print("cpmdc", info["projectinfo"]["version"])</span>
+</span><span data-line="5"><span class="s1">for option in info["buildoptions"]:</span>
+</span><span data-line="6"><span class="s1">    if option["name"] in ("with_cpmd", "cpmd_root", "with_readcon"):</span>
+</span><span data-line="7"><span class="s1">        print(option["name"], "=", repr(option["value"]))</span>
+</span><span data-line="8"><span class="s1">'</span>
 </span></pre></div>
 </div>
 <p>The default build prints:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">cpmdc</span> <span class="mf">0.7.0</span>
 </span><span data-line="2"><span class="n">with_cpmd</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="3"><span class="n">cpmd_root</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
+</span><span data-line="3"><span class="n">cpmd_root</span> <span class="o">=</span> <span class="s1">''</span>
 </span><span data-line="4"><span class="n">with_readcon</span> <span class="o">=</span> <span class="kc">False</span>
 </span></pre></div>
 </div>
@@ -791,9 +791,9 @@ tree.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

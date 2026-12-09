@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -417,132 +417,132 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#c-constants">C constants</a></li>
 <li><a class="reference internal" href="#python-names">Python names</a><ul>
 <li><a class="reference internal" href="#cpmdc"><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code></a><ul>
-<li><a class="reference internal" href="#cpmdc-atomic-number-max"><code class="docutils literal notranslate">ATOMIC_NUMBER_MAX</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-atomic-number-min"><code class="docutils literal notranslate">ATOMIC_NUMBER_MIN</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-bohr-to-angstrom"><code class="docutils literal notranslate">BOHR_TO_ANGSTROM</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-hartree-to-ev"><code class="docutils literal notranslate">HARTREE_TO_EV</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-hartree-to-kcal-per-mol"><code class="docutils literal notranslate">HARTREE_TO_KCAL_PER_MOL</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcerror"><code class="docutils literal notranslate">CPMDCError</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcerror-code"><code class="docutils literal notranslate">CPMDCError.code</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcinvalidargument"><code class="docutils literal notranslate">CPMDCInvalidArgument</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcinvalidargument-code"><code class="docutils literal notranslate">CPMDCInvalidArgument.code</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcunavailable"><code class="docutils literal notranslate">CPMDCUnavailable</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcunavailable-code"><code class="docutils literal notranslate">CPMDCUnavailable.code</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcunsupportedperiodicembedding"><code class="docutils literal notranslate">CPMDCUnsupportedPeriodicEmbedding</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcunsupportedperiodicembedding-code"><code class="docutils literal notranslate">CPMDCUnsupportedPeriodicEmbedding.code</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcevaluationfailed"><code class="docutils literal notranslate">CPMDCEvaluationFailed</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcevaluationfailed-code"><code class="docutils literal notranslate">CPMDCEvaluationFailed.code</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcdeckexternalpotential"><code class="docutils literal notranslate">CPMDCDeckExternalPotential</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-cpmdcdeckexternalpotential-code"><code class="docutils literal notranslate">CPMDCDeckExternalPotential.code</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-constantcutoff"><code class="docutils literal notranslate">ConstantCutoff</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-constantcutoff-coerce"><code class="docutils literal notranslate">ConstantCutoff.coerce</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-constantcutoff-cutoff-ry"><code class="docutils literal notranslate">ConstantCutoff.cutoff_ry</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-constantcutoff-height-ry"><code class="docutils literal notranslate">ConstantCutoff.height_ry</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-constantcutoff-todict"><code class="docutils literal notranslate">ConstantCutoff.todict</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-constantcutoff-width-ry"><code class="docutils literal notranslate">ConstantCutoff.width_ry</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-evaluation"><code class="docutils literal notranslate">Evaluation</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-evaluation-energy-h"><code class="docutils literal notranslate">Evaluation.energy_h</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-evaluation-forces-h-bohr"><code class="docutils literal notranslate">Evaluation.forces_h_bohr</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-evaluation-stress-h-bohr3"><code class="docutils literal notranslate">Evaluation.stress_h_bohr3</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-evaluation-dipole-e-bohr"><code class="docutils literal notranslate">Evaluation.dipole_e_bohr</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-evaluation-charges-e"><code class="docutils literal notranslate">Evaluation.charges_e</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-methodinfo"><code class="docutils literal notranslate">MethodInfo</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-methodinfo-functional"><code class="docutils literal notranslate">MethodInfo.functional</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-methodinfo-charge"><code class="docutils literal notranslate">MethodInfo.charge</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-methodinfo-multiplicity"><code class="docutils literal notranslate">MethodInfo.multiplicity</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-potential"><code class="docutils literal notranslate">Potential</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-potential-caps"><code class="docutils literal notranslate">Potential.caps</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-potential-close"><code class="docutils literal notranslate">Potential.close</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-potential-evaluate"><code class="docutils literal notranslate">Potential.evaluate</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session"><code class="docutils literal notranslate">Session</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-abi-version"><code class="docutils literal notranslate">Session.abi_version</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-available"><code class="docutils literal notranslate">Session.available</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-dipole-possible"><code class="docutils literal notranslate">Session.dipole_possible</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-charges"><code class="docutils literal notranslate">Session.charges</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-charges-possible"><code class="docutils literal notranslate">Session.charges_possible</span></code></a></li>
-<li><a class="reference internal" href="#id1"><code class="docutils literal notranslate">Session.calculate_au</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-close"><code class="docutils literal notranslate">Session.close</span></code></a></li>
-<li><a class="reference internal" href="#id2"><code class="docutils literal notranslate">Session.copy_orbitals</span></code></a></li>
-<li><a class="reference internal" href="#id3"><code class="docutils literal notranslate">Session.energy_forces</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-external-charge-forces-au"><code class="docutils literal notranslate">Session.external_charge_forces_au</span></code></a></li>
-<li><a class="reference internal" href="#id4"><code class="docutils literal notranslate">Session.select_orbitals</span></code></a></li>
-<li><a class="reference internal" href="#id5"><code class="docutils literal notranslate">Session.set_external_charges</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-session-version"><code class="docutils literal notranslate">Session.version</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-find-library"><code class="docutils literal notranslate">find_library</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-find-schema"><code class="docutils literal notranslate">find_schema</span></code></a></li>
-<li><a class="reference internal" href="#id6"><code class="docutils literal notranslate">params_method</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-forces-to-ev-per-angstrom"><code class="docutils literal notranslate">forces_to_ev_per_angstrom</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-dipole-to-e-angstrom"><code class="docutils literal notranslate">dipole_to_e_angstrom</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-stress-to-ev-per-angstrom3"><code class="docutils literal notranslate">stress_to_ev_per_angstrom3</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-atomic-number-max"><code class="docutils literal notranslate"><span class="pre">cpmdc.ATOMIC_NUMBER_MAX</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-atomic-number-min"><code class="docutils literal notranslate"><span class="pre">cpmdc.ATOMIC_NUMBER_MIN</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-bohr-to-angstrom"><code class="docutils literal notranslate"><span class="pre">cpmdc.BOHR_TO_ANGSTROM</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-hartree-to-ev"><code class="docutils literal notranslate"><span class="pre">cpmdc.HARTREE_TO_EV</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-hartree-to-kcal-per-mol"><code class="docutils literal notranslate"><span class="pre">cpmdc.HARTREE_TO_KCAL_PER_MOL</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcerror"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcerror-code"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError.code</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcinvalidargument"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcinvalidargument-code"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument.code</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcunavailable"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcunavailable-code"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable.code</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcunsupportedperiodicembedding"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcunsupportedperiodicembedding-code"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding.code</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcevaluationfailed"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcevaluationfailed-code"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed.code</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcdeckexternalpotential"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-cpmdcdeckexternalpotential-code"><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential.code</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-constantcutoff"><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-constantcutoff-coerce"><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.coerce</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-constantcutoff-cutoff-ry"><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.cutoff_ry</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-constantcutoff-height-ry"><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.height_ry</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-constantcutoff-todict"><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.todict</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-constantcutoff-width-ry"><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.width_ry</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-evaluation"><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-evaluation-energy-h"><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.energy_h</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-evaluation-forces-h-bohr"><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.forces_h_bohr</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-evaluation-stress-h-bohr3"><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.stress_h_bohr3</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-evaluation-dipole-e-bohr"><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.dipole_e_bohr</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-evaluation-charges-e"><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.charges_e</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-methodinfo"><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-methodinfo-functional"><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.functional</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-methodinfo-charge"><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.charge</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-methodinfo-multiplicity"><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.multiplicity</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-potential"><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-potential-caps"><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.caps</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-potential-close"><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.close</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-potential-evaluate"><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.evaluate</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-abi-version"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.abi_version</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-available"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.available</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-dipole-possible"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.dipole_possible</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-charges"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.charges</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-charges-possible"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.charges_possible</span></code></a></li>
+<li><a class="reference internal" href="#id1"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.calculate_au</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-close"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.close</span></code></a></li>
+<li><a class="reference internal" href="#id2"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.copy_orbitals</span></code></a></li>
+<li><a class="reference internal" href="#id3"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.energy_forces</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-external-charge-forces-au"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.external_charge_forces_au</span></code></a></li>
+<li><a class="reference internal" href="#id4"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.select_orbitals</span></code></a></li>
+<li><a class="reference internal" href="#id5"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.set_external_charges</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-session-version"><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.version</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-find-library"><code class="docutils literal notranslate"><span class="pre">cpmdc.find_library</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-find-schema"><code class="docutils literal notranslate"><span class="pre">cpmdc.find_schema</span></code></a></li>
+<li><a class="reference internal" href="#id6"><code class="docutils literal notranslate"><span class="pre">cpmdc.params_method</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-forces-to-ev-per-angstrom"><code class="docutils literal notranslate"><span class="pre">cpmdc.forces_to_ev_per_angstrom</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-dipole-to-e-angstrom"><code class="docutils literal notranslate"><span class="pre">cpmdc.dipole_to_e_angstrom</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-stress-to-ev-per-angstrom3"><code class="docutils literal notranslate"><span class="pre">cpmdc.stress_to_ev_per_angstrom3</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#cpmdc-ase"><code class="docutils literal notranslate">ase</span></code></a><ul>
-<li><a class="reference internal" href="#cpmdc-ase-calculationfailed"><code class="docutils literal notranslate">ase.CalculationFailed</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-unsupportedatoms"><code class="docutils literal notranslate">ase.UnsupportedAtoms</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator"><code class="docutils literal notranslate">ase.CPMDCCalculator</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-calculate"><code class="docutils literal notranslate">ase.CPMDCCalculator.calculate</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-close"><code class="docutils literal notranslate">ase.CPMDCCalculator.close</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-default-parameters"><code class="docutils literal notranslate">ase.CPMDCCalculator.default_parameters</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-discard-results-on-any-change"><code class="docutils literal notranslate">ase.CPMDCCalculator.discard_results_on_any_change</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-ignored-changes"><code class="docutils literal notranslate">ase.CPMDCCalculator.ignored_changes</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-implemented-properties"><code class="docutils literal notranslate">ase.CPMDCCalculator.implemented_properties</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-potential"><code class="docutils literal notranslate">ase.CPMDCCalculator.potential</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-check-state"><code class="docutils literal notranslate">ase.CPMDCCalculator.check_state</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-reset"><code class="docutils literal notranslate">ase.CPMDCCalculator.reset</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-read"><code class="docutils literal notranslate">ase.CPMDCCalculator.read</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-set"><code class="docutils literal notranslate">ase.CPMDCCalculator.set</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-todict"><code class="docutils literal notranslate">ase.CPMDCCalculator.todict</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase</span></code></a><ul>
+<li><a class="reference internal" href="#cpmdc-ase-calculationfailed"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CalculationFailed</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-unsupportedatoms"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.UnsupportedAtoms</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-calculate"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.calculate</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-close"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.close</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-default-parameters"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.default_parameters</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-discard-results-on-any-change"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.discard_results_on_any_change</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-ignored-changes"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.ignored_changes</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-implemented-properties"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.implemented_properties</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-potential"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.potential</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-check-state"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.check_state</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-reset"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.reset</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-read"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.read</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-set"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.set</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ase-cpmdccalculator-todict"><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.todict</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#cpmdc-gromacs"><code class="docutils literal notranslate">gromacs</span></code></a><ul>
-<li><a class="reference internal" href="#cpmdc-gromacs-bohr-to-nm"><code class="docutils literal notranslate">gromacs.BOHR_TO_NM</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-gromacs-hartree-per-bohr-to-kj-per-mol-nm"><code class="docutils literal notranslate">gromacs.HARTREE_PER_BOHR_TO_KJ_PER_MOL_NM</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-gromacs-hartree-to-kj-per-mol"><code class="docutils literal notranslate">gromacs.HARTREE_TO_KJ_PER_MOL</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-gromacs-qmi-input"><code class="docutils literal notranslate">gromacs.qmi_input</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-gromacs-write-qmi"><code class="docutils literal notranslate">gromacs.write_qmi</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-gromacs"><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs</span></code></a><ul>
+<li><a class="reference internal" href="#cpmdc-gromacs-bohr-to-nm"><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.BOHR_TO_NM</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-gromacs-hartree-per-bohr-to-kj-per-mol-nm"><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.HARTREE_PER_BOHR_TO_KJ_PER_MOL_NM</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-gromacs-hartree-to-kj-per-mol"><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.HARTREE_TO_KJ_PER_MOL</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-gromacs-qmi-input"><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.qmi_input</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-gromacs-write-qmi"><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.write_qmi</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#cpmdc-ipi"><code class="docutils literal notranslate">ipi</span></code></a><ul>
-<li><a class="reference internal" href="#cpmdc-ipi-default-socket-prefix"><code class="docutils literal notranslate">ipi.DEFAULT_SOCKET_PREFIX</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-header-bytes"><code class="docutils literal notranslate">ipi.HEADER_BYTES</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-protocolerror"><code class="docutils literal notranslate">ipi.ProtocolError</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver"><code class="docutils literal notranslate">ipi.Driver</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver-atomic-numbers"><code class="docutils literal notranslate">ipi.Driver.atomic_numbers</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver-close"><code class="docutils literal notranslate">ipi.Driver.close</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver-cluster"><code class="docutils literal notranslate">ipi.Driver.cluster</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver-compute"><code class="docutils literal notranslate">ipi.Driver.compute</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver-serve"><code class="docutils literal notranslate">ipi.Driver.serve</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-driver-steps"><code class="docutils literal notranslate">ipi.Driver.steps</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-connect"><code class="docutils literal notranslate">ipi.connect</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-main"><code class="docutils literal notranslate">ipi.main</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-species-numbers"><code class="docutils literal notranslate">ipi.species_numbers</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-ipi-unix-socket-path"><code class="docutils literal notranslate">ipi.unix_socket_path</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi</span></code></a><ul>
+<li><a class="reference internal" href="#cpmdc-ipi-default-socket-prefix"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.DEFAULT_SOCKET_PREFIX</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-header-bytes"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.HEADER_BYTES</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-protocolerror"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.ProtocolError</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver-atomic-numbers"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.atomic_numbers</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver-close"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.close</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver-cluster"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.cluster</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver-compute"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.compute</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver-serve"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.serve</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-driver-steps"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.steps</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-connect"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.connect</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-main"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.main</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-species-numbers"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.species_numbers</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-ipi-unix-socket-path"><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.unix_socket_path</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#cpmdc-lammps"><code class="docutils literal notranslate">lammps</span></code></a><ul>
-<li><a class="reference internal" href="#cpmdc-lammps-unit-styles"><code class="docutils literal notranslate">lammps.UNIT_STYLES</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal"><code class="docutils literal notranslate">lammps.FixExternal</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-close"><code class="docutils literal notranslate">lammps.FixExternal.close</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-energy"><code class="docutils literal notranslate">lammps.FixExternal.energy</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-error"><code class="docutils literal notranslate">lammps.FixExternal.error</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-evaluations"><code class="docutils literal notranslate">lammps.FixExternal.evaluations</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-fix-id"><code class="docutils literal notranslate">lammps.FixExternal.fix_id</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-mm-width-angstrom"><code class="docutils literal notranslate">lammps.FixExternal.mm_width_angstrom</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-periodic"><code class="docutils literal notranslate">lammps.FixExternal.periodic</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-qm-types"><code class="docutils literal notranslate">lammps.FixExternal.qm_types</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-run"><code class="docutils literal notranslate">lammps.FixExternal.run</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-type-numbers"><code class="docutils literal notranslate">lammps.FixExternal.type_numbers</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-units"><code class="docutils literal notranslate">lammps.FixExternal.units</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-box-rows"><code class="docutils literal notranslate">lammps.box_rows</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-type-numbers"><code class="docutils literal notranslate">lammps.type_numbers</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-lammps-unit-factors"><code class="docutils literal notranslate">lammps.unit_factors</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-csvr-hartree-per-kelvin"><code class="docutils literal notranslate">csvr.HARTREE_PER_KELVIN</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-csvr-rng"><code class="docutils literal notranslate">csvr.Rng</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-csvr-scale"><code class="docutils literal notranslate">csvr.scale</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-langevin-hartree-per-kelvin"><code class="docutils literal notranslate">langevin.HARTREE_PER_KELVIN</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-langevin-advance"><code class="docutils literal notranslate">langevin.advance</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-langevin-coefficients"><code class="docutils literal notranslate">langevin.coefficients</span></code></a></li>
-<li><a class="reference internal" href="#cpmdc-langevin-complete"><code class="docutils literal notranslate">langevin.complete</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps</span></code></a><ul>
+<li><a class="reference internal" href="#cpmdc-lammps-unit-styles"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.UNIT_STYLES</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-close"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.close</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-energy"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.energy</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-error"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.error</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-evaluations"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.evaluations</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-fix-id"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.fix_id</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-mm-width-angstrom"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.mm_width_angstrom</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-periodic"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.periodic</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-qm-types"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.qm_types</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-run"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.run</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-type-numbers"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.type_numbers</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-fixexternal-units"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.units</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-box-rows"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.box_rows</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-type-numbers"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.type_numbers</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-lammps-unit-factors"><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.unit_factors</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-csvr-hartree-per-kelvin"><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.HARTREE_PER_KELVIN</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-csvr-rng"><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.Rng</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-csvr-scale"><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.scale</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-langevin-hartree-per-kelvin"><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.HARTREE_PER_KELVIN</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-langevin-advance"><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.advance</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-langevin-coefficients"><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.coefficients</span></code></a></li>
+<li><a class="reference internal" href="#cpmdc-langevin-complete"><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.complete</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -639,7 +639,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="api-contracts">
-<h1>API contracts<a class="headerlink" href="#api-contracts" title="Link to this heading">¶</a></h1>
+<h1>API contracts<a class="headerlink" href="#api-contracts" title="Link to this heading">#</a></h1>
 <p>Every public name of cpmdc has one entry on this page: the exported C functions,
 the C types and constants, the Python names that each module lists in <code class="docutils literal notranslate"><span class="pre">__all__</span></code>
 with the public members of its classes, and the properties and parameters of the
@@ -657,7 +657,7 @@ The other reference pages explain the behaviour at more length: the <a class="re
 the <a class="reference internal" href="python.html"><span class="doc">Python reference</span></a>, the <a class="reference internal" href="gromacs.html"><span class="doc">GROMACS page</span></a>
 and the <a class="reference internal" href="lammps.html"><span class="doc">LAMMPS page</span></a>.</p>
 <section id="conventions">
-<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">¶</a></h2>
+<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
 <p>Units are stated in every entry.
 The array calls of the C library take positions in Angstrom and give Hartree and
 Hartree/Bohr. <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> takes Bohr and gives Hartree, Hartree/Bohr
@@ -694,13 +694,13 @@ raises <code class="docutils literal notranslate"><span class="pre">ValueError</
 call.</p>
 </section>
 <section id="c-functions">
-<h2>C functions<a class="headerlink" href="#c-functions" title="Link to this heading">¶</a></h2>
+<h2>C functions<a class="headerlink" href="#c-functions" title="Link to this heading">#</a></h2>
 <section id="library-status">
-<h3>Library status<a class="headerlink" href="#library-status" title="Link to this heading">¶</a></h3>
+<h3>Library status<a class="headerlink" href="#library-status" title="Link to this heading">#</a></h3>
 <p>Calls that report the build and the failure text.
 None of them evaluates.</p>
 <section id="cpmdc-version">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_version</span></code><a class="headerlink" href="#cpmdc-version" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_version</span></code><a class="headerlink" href="#cpmdc-version" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -735,7 +735,7 @@ None of them evaluates.</p>
 </div>
 </section>
 <section id="cpmdc-abi-version">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_abi_version</span></code><a class="headerlink" href="#cpmdc-abi-version" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_abi_version</span></code><a class="headerlink" href="#cpmdc-abi-version" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -770,7 +770,7 @@ None of them evaluates.</p>
 </div>
 </section>
 <section id="cpmdc-available">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_available</span></code><a class="headerlink" href="#cpmdc-available" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_available</span></code><a class="headerlink" href="#cpmdc-available" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -805,7 +805,7 @@ None of them evaluates.</p>
 </div>
 </section>
 <section id="cpmdc-finalize">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_finalize</span></code><a class="headerlink" href="#cpmdc-finalize" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_finalize</span></code><a class="headerlink" href="#cpmdc-finalize" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -840,7 +840,7 @@ None of them evaluates.</p>
 </div>
 </section>
 <section id="cpmdc-last-error">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_error</span></code><a class="headerlink" href="#cpmdc-last-error" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_error</span></code><a class="headerlink" href="#cpmdc-last-error" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -875,7 +875,7 @@ None of them evaluates.</p>
 </div>
 </section>
 <section id="cpmdc-last-error-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_error_code</span></code><a class="headerlink" href="#cpmdc-last-error-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_error_code</span></code><a class="headerlink" href="#cpmdc-last-error-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -911,11 +911,11 @@ None of them evaluates.</p>
 </section>
 </section>
 <section id="mpi-calculator-binding">
-<h3>MPI calculator binding<a class="headerlink" href="#mpi-calculator-binding" title="Link to this heading">¶</a></h3>
+<h3>MPI calculator binding<a class="headerlink" href="#mpi-calculator-binding" title="Link to this heading">#</a></h3>
 <p>Calls that choose the communicator of one calculator.
 See the MPI how-to for the sequence.</p>
 <section id="cpmdc-bind-calculator">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code><a class="headerlink" href="#cpmdc-bind-calculator" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code><a class="headerlink" href="#cpmdc-bind-calculator" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -950,7 +950,7 @@ See the MPI how-to for the sequence.</p>
 </div>
 </section>
 <section id="cpmdc-adopt-calculator-comm">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_adopt_calculator_comm</span></code><a class="headerlink" href="#cpmdc-adopt-calculator-comm" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_adopt_calculator_comm</span></code><a class="headerlink" href="#cpmdc-adopt-calculator-comm" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -985,7 +985,7 @@ See the MPI how-to for the sequence.</p>
 </div>
 </section>
 <section id="cpmdc-adopted-comm">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_adopted_comm</span></code><a class="headerlink" href="#cpmdc-adopted-comm" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_adopted_comm</span></code><a class="headerlink" href="#cpmdc-adopted-comm" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1021,12 +1021,12 @@ See the MPI how-to for the sequence.</p>
 </section>
 </section>
 <section id="configuration-and-one-shot-arrays-without-a-session">
-<h3>Configuration and one-shot arrays without a session<a class="headerlink" href="#configuration-and-one-shot-arrays-without-a-session" title="Link to this heading">¶</a></h3>
+<h3>Configuration and one-shot arrays without a session<a class="headerlink" href="#configuration-and-one-shot-arrays-without-a-session" title="Link to this heading">#</a></h3>
 <p>These calls use the process-wide state.
 An evaluation is cold when the process has no stored basis or the basis differs,
 and warm when the basis matches.</p>
 <section id="cpmdc-params-method">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_params_method</span></code><a class="headerlink" href="#cpmdc-params-method" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_params_method</span></code><a class="headerlink" href="#cpmdc-params-method" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1061,7 +1061,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-set-params">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_set_params</span></code><a class="headerlink" href="#cpmdc-set-params" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_set_params</span></code><a class="headerlink" href="#cpmdc-set-params" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1096,7 +1096,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-configure">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_configure</span></code><a class="headerlink" href="#cpmdc-configure" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_configure</span></code><a class="headerlink" href="#cpmdc-configure" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1131,7 +1131,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-energy-gradient">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_energy_gradient</span></code><a class="headerlink" href="#cpmdc-energy-gradient" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_energy_gradient</span></code><a class="headerlink" href="#cpmdc-energy-gradient" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1166,7 +1166,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-energy">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_energy</span></code><a class="headerlink" href="#cpmdc-energy" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_energy</span></code><a class="headerlink" href="#cpmdc-energy" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1201,7 +1201,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-energy-forces">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_energy_forces</span></code><a class="headerlink" href="#cpmdc-energy-forces" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_energy_forces</span></code><a class="headerlink" href="#cpmdc-energy-forces" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1237,11 +1237,11 @@ and warm when the basis matches.</p>
 </section>
 </section>
 <section id="session-lifetime-and-configuration">
-<h3>Session lifetime and configuration<a class="headerlink" href="#session-lifetime-and-configuration" title="Link to this heading">¶</a></h3>
+<h3>Session lifetime and configuration<a class="headerlink" href="#session-lifetime-and-configuration" title="Link to this heading">#</a></h3>
 <p>A session is created by one of two functions and released by
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_destroy()</span></code>.</p>
 <section id="cpmdc-session-create">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_create</span></code><a class="headerlink" href="#cpmdc-session-create" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_create</span></code><a class="headerlink" href="#cpmdc-session-create" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1276,7 +1276,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-create-from-config">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_create_from_config</span></code><a class="headerlink" href="#cpmdc-session-create-from-config" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_create_from_config</span></code><a class="headerlink" href="#cpmdc-session-create-from-config" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1311,7 +1311,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-set-params">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_params</span></code><a class="headerlink" href="#cpmdc-session-set-params" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_params</span></code><a class="headerlink" href="#cpmdc-session-set-params" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1346,7 +1346,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-configure">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_configure</span></code><a class="headerlink" href="#cpmdc-session-configure" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_configure</span></code><a class="headerlink" href="#cpmdc-session-configure" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1381,7 +1381,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-set-constant-cutoff">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_constant_cutoff</span></code><a class="headerlink" href="#cpmdc-session-set-constant-cutoff" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_constant_cutoff</span></code><a class="headerlink" href="#cpmdc-session-set-constant-cutoff" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1416,7 +1416,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-set-external-charges">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_external_charges</span></code><a class="headerlink" href="#cpmdc-session-set-external-charges" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_external_charges</span></code><a class="headerlink" href="#cpmdc-session-set-external-charges" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1451,7 +1451,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-external-charge-forces">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_external_charge_forces</span></code><a class="headerlink" href="#cpmdc-session-last-external-charge-forces" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_external_charge_forces</span></code><a class="headerlink" href="#cpmdc-session-last-external-charge-forces" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1486,7 +1486,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-destroy">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_destroy</span></code><a class="headerlink" href="#cpmdc-session-destroy" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_destroy</span></code><a class="headerlink" href="#cpmdc-session-destroy" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1521,7 +1521,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-select-orbitals">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_select_orbitals</span></code><a class="headerlink" href="#cpmdc-session-select-orbitals" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_select_orbitals</span></code><a class="headerlink" href="#cpmdc-session-select-orbitals" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1556,7 +1556,7 @@ and warm when the basis matches.</p>
 </div>
 </section>
 <section id="cpmdc-session-copy-orbitals">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_copy_orbitals</span></code><a class="headerlink" href="#cpmdc-session-copy-orbitals" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_copy_orbitals</span></code><a class="headerlink" href="#cpmdc-session-copy-orbitals" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1592,7 +1592,7 @@ and warm when the basis matches.</p>
 </section>
 </section>
 <section id="session-evaluation">
-<h3>Session evaluation<a class="headerlink" href="#session-evaluation" title="Link to this heading">¶</a></h3>
+<h3>Session evaluation<a class="headerlink" href="#session-evaluation" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">session_accept_topology</span></code> fixes the topology only after an evaluation call
 passes its argument checks and collective orbital preflight.
 A rejected preflight leaves the topology configurable; see the C ABI reference.
@@ -1605,7 +1605,7 @@ A position that is not finite fails that preflight first, with
 A session that already holds another system reports the topology change instead
 of the atom limit.</p>
 <section id="cpmdc-session-energy-gradient">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_gradient</span></code><a class="headerlink" href="#cpmdc-session-energy-gradient" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_gradient</span></code><a class="headerlink" href="#cpmdc-session-energy-gradient" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1640,7 +1640,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-energy">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy</span></code><a class="headerlink" href="#cpmdc-session-energy" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy</span></code><a class="headerlink" href="#cpmdc-session-energy" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1675,7 +1675,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-energy-forces">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_forces</span></code><a class="headerlink" href="#cpmdc-session-energy-forces" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_forces</span></code><a class="headerlink" href="#cpmdc-session-energy-forces" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1710,7 +1710,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-calculate-forces">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_forces</span></code><a class="headerlink" href="#cpmdc-session-calculate-forces" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_forces</span></code><a class="headerlink" href="#cpmdc-session-calculate-forces" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1745,7 +1745,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-calculate-result">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result</span></code><a class="headerlink" href="#cpmdc-session-calculate-result" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result</span></code><a class="headerlink" href="#cpmdc-session-calculate-result" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1780,7 +1780,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-calculate-au">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au</span></code><a class="headerlink" href="#cpmdc-session-calculate-au" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au</span></code><a class="headerlink" href="#cpmdc-session-calculate-au" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1816,10 +1816,10 @@ of the atom limit.</p>
 </section>
 </section>
 <section id="one-shot-message-calls">
-<h3>One-shot message calls<a class="headerlink" href="#one-shot-message-calls" title="Link to this heading">¶</a></h3>
+<h3>One-shot message calls<a class="headerlink" href="#one-shot-message-calls" title="Link to this heading">#</a></h3>
 <p>Each call creates a session, evaluates one step and destroys the session.</p>
 <section id="cpmdc-calculate-result">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result</span></code><a class="headerlink" href="#cpmdc-calculate-result" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result</span></code><a class="headerlink" href="#cpmdc-calculate-result" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1854,7 +1854,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-calculate-result-from-config">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result_from_config</span></code><a class="headerlink" href="#cpmdc-calculate-result-from-config" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result_from_config</span></code><a class="headerlink" href="#cpmdc-calculate-result-from-config" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1889,7 +1889,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-potential-result-size-for-force-input">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_potential_result_size_for_force_input</span></code><a class="headerlink" href="#cpmdc-potential-result-size-for-force-input" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_potential_result_size_for_force_input</span></code><a class="headerlink" href="#cpmdc-potential-result-size-for-force-input" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1925,10 +1925,10 @@ of the atom limit.</p>
 </section>
 </section>
 <section id="discovery">
-<h3>Discovery<a class="headerlink" href="#discovery" title="Link to this heading">¶</a></h3>
+<h3>Discovery<a class="headerlink" href="#discovery" title="Link to this heading">#</a></h3>
 <p>Read-only tables and the capabilities message.</p>
 <section id="cpmdc-capabilities-result">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_capabilities_result</span></code><a class="headerlink" href="#cpmdc-capabilities-result" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_capabilities_result</span></code><a class="headerlink" href="#cpmdc-capabilities-result" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1963,7 +1963,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-feature-count">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_feature_count</span></code><a class="headerlink" href="#cpmdc-feature-count" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_feature_count</span></code><a class="headerlink" href="#cpmdc-feature-count" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1998,7 +1998,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-feature-table">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_feature_table</span></code><a class="headerlink" href="#cpmdc-feature-table" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_feature_table</span></code><a class="headerlink" href="#cpmdc-feature-table" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2033,7 +2033,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-feature-find">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_feature_find</span></code><a class="headerlink" href="#cpmdc-feature-find" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_feature_find</span></code><a class="headerlink" href="#cpmdc-feature-find" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2069,10 +2069,10 @@ of the atom limit.</p>
 </section>
 </section>
 <section id="result-snapshots">
-<h3>Result snapshots<a class="headerlink" href="#result-snapshots" title="Link to this heading">¶</a></h3>
+<h3>Result snapshots<a class="headerlink" href="#result-snapshots" title="Link to this heading">#</a></h3>
 <p>Each getter copies one snapshot struct and returns 0 when it is valid.</p>
 <section id="cpmdc-last-energy-components">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components</span></code><a class="headerlink" href="#cpmdc-last-energy-components" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components</span></code><a class="headerlink" href="#cpmdc-last-energy-components" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2107,7 +2107,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-energy-components">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_energy_components</span></code><a class="headerlink" href="#cpmdc-session-last-energy-components" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_energy_components</span></code><a class="headerlink" href="#cpmdc-session-last-energy-components" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2142,7 +2142,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-charge-integrals">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_charge_integrals</span></code><a class="headerlink" href="#cpmdc-last-charge-integrals" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_charge_integrals</span></code><a class="headerlink" href="#cpmdc-last-charge-integrals" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2177,7 +2177,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-charge-integrals">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_charge_integrals</span></code><a class="headerlink" href="#cpmdc-session-last-charge-integrals" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_charge_integrals</span></code><a class="headerlink" href="#cpmdc-session-last-charge-integrals" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2212,7 +2212,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-multi-state-energies">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_multi_state_energies</span></code><a class="headerlink" href="#cpmdc-last-multi-state-energies" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_multi_state_energies</span></code><a class="headerlink" href="#cpmdc-last-multi-state-energies" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2247,7 +2247,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-multi-state-energies">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_multi_state_energies</span></code><a class="headerlink" href="#cpmdc-session-last-multi-state-energies" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_multi_state_energies</span></code><a class="headerlink" href="#cpmdc-session-last-multi-state-energies" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2282,7 +2282,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-md-trajectory-row">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_md_trajectory_row</span></code><a class="headerlink" href="#cpmdc-last-md-trajectory-row" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_md_trajectory_row</span></code><a class="headerlink" href="#cpmdc-last-md-trajectory-row" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2317,7 +2317,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-md-trajectory-row">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_md_trajectory_row</span></code><a class="headerlink" href="#cpmdc-session-last-md-trajectory-row" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_md_trajectory_row</span></code><a class="headerlink" href="#cpmdc-session-last-md-trajectory-row" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2352,7 +2352,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-property-snapshot">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_property_snapshot</span></code><a class="headerlink" href="#cpmdc-last-property-snapshot" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_property_snapshot</span></code><a class="headerlink" href="#cpmdc-last-property-snapshot" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2387,7 +2387,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-property-snapshot">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_property_snapshot</span></code><a class="headerlink" href="#cpmdc-session-last-property-snapshot" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_property_snapshot</span></code><a class="headerlink" href="#cpmdc-session-last-property-snapshot" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2422,7 +2422,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-gradient">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_gradient</span></code><a class="headerlink" href="#cpmdc-last-gradient" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_gradient</span></code><a class="headerlink" href="#cpmdc-last-gradient" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2457,7 +2457,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-gradient">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_gradient</span></code><a class="headerlink" href="#cpmdc-session-last-gradient" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_gradient</span></code><a class="headerlink" href="#cpmdc-session-last-gradient" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2492,7 +2492,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-dipole">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_dipole</span></code><a class="headerlink" href="#cpmdc-last-dipole" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_dipole</span></code><a class="headerlink" href="#cpmdc-last-dipole" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2527,7 +2527,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-dipole">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_dipole</span></code><a class="headerlink" href="#cpmdc-session-last-dipole" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_dipole</span></code><a class="headerlink" href="#cpmdc-session-last-dipole" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2562,7 +2562,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-charges">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_charges</span></code><a class="headerlink" href="#cpmdc-last-charges" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_charges</span></code><a class="headerlink" href="#cpmdc-last-charges" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2597,7 +2597,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-charges">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_charges</span></code><a class="headerlink" href="#cpmdc-session-last-charges" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_charges</span></code><a class="headerlink" href="#cpmdc-session-last-charges" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2632,7 +2632,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-stress">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_stress</span></code><a class="headerlink" href="#cpmdc-last-stress" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_stress</span></code><a class="headerlink" href="#cpmdc-last-stress" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2667,7 +2667,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-session-last-stress">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_stress</span></code><a class="headerlink" href="#cpmdc-session-last-stress" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_stress</span></code><a class="headerlink" href="#cpmdc-session-last-stress" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2702,7 +2702,7 @@ of the atom limit.</p>
 </div>
 </section>
 <section id="cpmdc-last-rank-spread">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_rank_spread</span></code><a class="headerlink" href="#cpmdc-last-rank-spread" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_last_rank_spread</span></code><a class="headerlink" href="#cpmdc-last-rank-spread" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2738,11 +2738,11 @@ of the atom limit.</p>
 </section>
 </section>
 <section id="restart-file-library">
-<h3>RESTART file library<a class="headerlink" href="#restart-file-library" title="Link to this heading">¶</a></h3>
+<h3>RESTART file library<a class="headerlink" href="#restart-file-library" title="Link to this heading">#</a></h3>
 <p>These functions live in <code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code>, not in <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>, and keep no error
 state.</p>
 <section id="cpmdc-restart-read-mem">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_read_mem</span></code><a class="headerlink" href="#cpmdc-restart-read-mem" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_read_mem</span></code><a class="headerlink" href="#cpmdc-restart-read-mem" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2777,7 +2777,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-read-path">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_read_path</span></code><a class="headerlink" href="#cpmdc-restart-read-path" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_read_path</span></code><a class="headerlink" href="#cpmdc-restart-read-path" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2812,7 +2812,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-free">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_free</span></code><a class="headerlink" href="#cpmdc-restart-free" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_free</span></code><a class="headerlink" href="#cpmdc-restart-free" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2847,7 +2847,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-is-stream">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_is_stream</span></code><a class="headerlink" href="#cpmdc-restart-is-stream" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_is_stream</span></code><a class="headerlink" href="#cpmdc-restart-is-stream" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2882,7 +2882,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-header">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_header</span></code><a class="headerlink" href="#cpmdc-restart-header" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_header</span></code><a class="headerlink" href="#cpmdc-restart-header" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2917,7 +2917,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-section">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_section</span></code><a class="headerlink" href="#cpmdc-restart-section" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_section</span></code><a class="headerlink" href="#cpmdc-restart-section" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2952,7 +2952,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-cell">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_cell</span></code><a class="headerlink" href="#cpmdc-restart-cell" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_cell</span></code><a class="headerlink" href="#cpmdc-restart-cell" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -2987,7 +2987,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-species">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_species</span></code><a class="headerlink" href="#cpmdc-restart-species" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_species</span></code><a class="headerlink" href="#cpmdc-restart-species" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3022,7 +3022,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-expand-species-symbols">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_expand_species_symbols</span></code><a class="headerlink" href="#cpmdc-restart-expand-species-symbols" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_expand_species_symbols</span></code><a class="headerlink" href="#cpmdc-restart-expand-species-symbols" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3057,7 +3057,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-ncoords">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_ncoords</span></code><a class="headerlink" href="#cpmdc-restart-ncoords" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_ncoords</span></code><a class="headerlink" href="#cpmdc-restart-ncoords" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3092,7 +3092,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-coordinates">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_coordinates</span></code><a class="headerlink" href="#cpmdc-restart-coordinates" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_coordinates</span></code><a class="headerlink" href="#cpmdc-restart-coordinates" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3127,7 +3127,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-velocities">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_velocities</span></code><a class="headerlink" href="#cpmdc-restart-velocities" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_velocities</span></code><a class="headerlink" href="#cpmdc-restart-velocities" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3162,7 +3162,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-initial-coordinates">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_initial_coordinates</span></code><a class="headerlink" href="#cpmdc-restart-initial-coordinates" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_initial_coordinates</span></code><a class="headerlink" href="#cpmdc-restart-initial-coordinates" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3197,7 +3197,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-set-coordinates">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_coordinates</span></code><a class="headerlink" href="#cpmdc-restart-set-coordinates" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_coordinates</span></code><a class="headerlink" href="#cpmdc-restart-set-coordinates" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3232,7 +3232,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-set-velocities">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_velocities</span></code><a class="headerlink" href="#cpmdc-restart-set-velocities" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_velocities</span></code><a class="headerlink" href="#cpmdc-restart-set-velocities" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3267,7 +3267,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-set-cell">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_cell</span></code><a class="headerlink" href="#cpmdc-restart-set-cell" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_cell</span></code><a class="headerlink" href="#cpmdc-restart-set-cell" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3302,7 +3302,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-cutoff">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_cutoff</span></code><a class="headerlink" href="#cpmdc-restart-cutoff" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_cutoff</span></code><a class="headerlink" href="#cpmdc-restart-cutoff" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3337,7 +3337,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-states">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_states</span></code><a class="headerlink" href="#cpmdc-restart-states" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_states</span></code><a class="headerlink" href="#cpmdc-restart-states" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3372,7 +3372,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-write-mem">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_write_mem</span></code><a class="headerlink" href="#cpmdc-restart-write-mem" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_write_mem</span></code><a class="headerlink" href="#cpmdc-restart-write-mem" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3407,7 +3407,7 @@ state.</p>
 </div>
 </section>
 <section id="cpmdc-restart-write-path">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_write_path</span></code><a class="headerlink" href="#cpmdc-restart-write-path" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc_restart_write_path</span></code><a class="headerlink" href="#cpmdc-restart-write-path" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3443,11 +3443,11 @@ state.</p>
 </section>
 </section>
 <section id="libcp2k-shim-for-gromacs">
-<h3>libcp2k shim for GROMACS<a class="headerlink" href="#libcp2k-shim-for-gromacs" title="Link to this heading">¶</a></h3>
+<h3>libcp2k shim for GROMACS<a class="headerlink" href="#libcp2k-shim-for-gromacs" title="Link to this heading">#</a></h3>
 <p>Declared in the installed <code class="docutils literal notranslate"><span class="pre">gromacs/libcp2k.h</span></code> with CP2K’s signatures and served
 by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code>.</p>
 <section id="cp2k-get-version">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_version</span></code><a class="headerlink" href="#cp2k-get-version" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_version</span></code><a class="headerlink" href="#cp2k-get-version" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3482,7 +3482,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-init">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_init</span></code><a class="headerlink" href="#cp2k-init" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_init</span></code><a class="headerlink" href="#cp2k-init" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3517,7 +3517,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-init-without-mpi">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_init_without_mpi</span></code><a class="headerlink" href="#cp2k-init-without-mpi" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_init_without_mpi</span></code><a class="headerlink" href="#cp2k-init-without-mpi" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3552,7 +3552,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-finalize">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_finalize</span></code><a class="headerlink" href="#cp2k-finalize" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_finalize</span></code><a class="headerlink" href="#cp2k-finalize" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3587,7 +3587,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-finalize-without-mpi">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_finalize_without_mpi</span></code><a class="headerlink" href="#cp2k-finalize-without-mpi" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_finalize_without_mpi</span></code><a class="headerlink" href="#cp2k-finalize-without-mpi" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3622,7 +3622,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-create-force-env">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env</span></code><a class="headerlink" href="#cp2k-create-force-env" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env</span></code><a class="headerlink" href="#cp2k-create-force-env" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3657,7 +3657,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-create-force-env-comm">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env_comm</span></code><a class="headerlink" href="#cp2k-create-force-env-comm" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env_comm</span></code><a class="headerlink" href="#cp2k-create-force-env-comm" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3692,7 +3692,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-destroy-force-env">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_destroy_force_env</span></code><a class="headerlink" href="#cp2k-destroy-force-env" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_destroy_force_env</span></code><a class="headerlink" href="#cp2k-destroy-force-env" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3727,7 +3727,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-set-positions">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_set_positions</span></code><a class="headerlink" href="#cp2k-set-positions" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_set_positions</span></code><a class="headerlink" href="#cp2k-set-positions" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3762,7 +3762,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-set-cell">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_set_cell</span></code><a class="headerlink" href="#cp2k-set-cell" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_set_cell</span></code><a class="headerlink" href="#cp2k-set-cell" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3797,7 +3797,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-get-natom">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_natom</span></code><a class="headerlink" href="#cp2k-get-natom" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_natom</span></code><a class="headerlink" href="#cp2k-get-natom" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3832,7 +3832,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-get-positions">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_positions</span></code><a class="headerlink" href="#cp2k-get-positions" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_positions</span></code><a class="headerlink" href="#cp2k-get-positions" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3867,7 +3867,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-get-forces">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_forces</span></code><a class="headerlink" href="#cp2k-get-forces" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_forces</span></code><a class="headerlink" href="#cp2k-get-forces" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3902,7 +3902,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-get-stress-tensor">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_stress_tensor</span></code><a class="headerlink" href="#cp2k-get-stress-tensor" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_stress_tensor</span></code><a class="headerlink" href="#cp2k-get-stress-tensor" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3937,7 +3937,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-get-potential-energy">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_potential_energy</span></code><a class="headerlink" href="#cp2k-get-potential-energy" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_get_potential_energy</span></code><a class="headerlink" href="#cp2k-get-potential-energy" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -3972,7 +3972,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-calc-energy-force">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_calc_energy_force</span></code><a class="headerlink" href="#cp2k-calc-energy-force" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_calc_energy_force</span></code><a class="headerlink" href="#cp2k-calc-energy-force" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4007,7 +4007,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </div>
 </section>
 <section id="cp2k-calc-energy">
-<h4><code class="docutils literal notranslate"><span class="pre">cp2k_calc_energy</span></code><a class="headerlink" href="#cp2k-calc-energy" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cp2k_calc_energy</span></code><a class="headerlink" href="#cp2k-calc-energy" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4044,11 +4044,11 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </section>
 </section>
 <section id="c-types">
-<h2>C types<a class="headerlink" href="#c-types" title="Link to this heading">¶</a></h2>
+<h2>C types<a class="headerlink" href="#c-types" title="Link to this heading">#</a></h2>
 <p>Each type of the installed headers, with the rows Layout, Units, Ownership and
 Python.</p>
 <section id="cpmdcerrorcode">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code><a class="headerlink" href="#cpmdcerrorcode" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code><a class="headerlink" href="#cpmdcerrorcode" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4074,7 +4074,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcresult">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span></code><a class="headerlink" href="#cpmdcresult" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span></code><a class="headerlink" href="#cpmdcresult" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4100,7 +4100,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcenergycomponents">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCEnergyComponents</span></code><a class="headerlink" href="#cpmdcenergycomponents" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCEnergyComponents</span></code><a class="headerlink" href="#cpmdcenergycomponents" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4126,7 +4126,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcchargeintegrals">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCChargeIntegrals</span></code><a class="headerlink" href="#cpmdcchargeintegrals" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCChargeIntegrals</span></code><a class="headerlink" href="#cpmdcchargeintegrals" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4152,7 +4152,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcmultistateenergies">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCMultiStateEnergies</span></code><a class="headerlink" href="#cpmdcmultistateenergies" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCMultiStateEnergies</span></code><a class="headerlink" href="#cpmdcmultistateenergies" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4178,7 +4178,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcmdtrajectoryrow">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCMDTrajectoryRow</span></code><a class="headerlink" href="#cpmdcmdtrajectoryrow" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCMDTrajectoryRow</span></code><a class="headerlink" href="#cpmdcmdtrajectoryrow" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4204,7 +4204,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcpropertysnapshot">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCPropertySnapshot</span></code><a class="headerlink" href="#cpmdcpropertysnapshot" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCPropertySnapshot</span></code><a class="headerlink" href="#cpmdcpropertysnapshot" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4230,7 +4230,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcdipole">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCDipole</span></code><a class="headerlink" href="#cpmdcdipole" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCDipole</span></code><a class="headerlink" href="#cpmdcdipole" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4256,7 +4256,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcstresstensor">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code><a class="headerlink" href="#cpmdcstresstensor" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code><a class="headerlink" href="#cpmdcstresstensor" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4282,7 +4282,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcrankspread">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code><a class="headerlink" href="#cpmdcrankspread" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code><a class="headerlink" href="#cpmdcrankspread" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4308,7 +4308,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcmethodinfo">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCMethodInfo</span></code><a class="headerlink" href="#cpmdcmethodinfo" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCMethodInfo</span></code><a class="headerlink" href="#cpmdcmethodinfo" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4334,7 +4334,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcsession">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code><a class="headerlink" href="#cpmdcsession" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code><a class="headerlink" href="#cpmdcsession" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4360,7 +4360,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcfeatureentry">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureEntry</span></code><a class="headerlink" href="#cpmdcfeatureentry" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureEntry</span></code><a class="headerlink" href="#cpmdcfeatureentry" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4386,7 +4386,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcfeaturekind">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code><a class="headerlink" href="#cpmdcfeaturekind" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code><a class="headerlink" href="#cpmdcfeaturekind" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4412,7 +4412,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdcrestart">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCRestart</span></code><a class="headerlink" href="#cpmdcrestart" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCRestart</span></code><a class="headerlink" href="#cpmdcrestart" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4438,7 +4438,7 @@ Python.</p>
 </div>
 </section>
 <section id="cpmdc-restart">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmdc_restart</span></code><a class="headerlink" href="#cpmdc-restart" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmdc_restart</span></code><a class="headerlink" href="#cpmdc-restart" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4464,7 +4464,7 @@ Python.</p>
 </div>
 </section>
 <section id="force-env-t">
-<h3><code class="docutils literal notranslate"><span class="pre">force_env_t</span></code><a class="headerlink" href="#force-env-t" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">force_env_t</span></code><a class="headerlink" href="#force-env-t" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4491,7 +4491,7 @@ Python.</p>
 </section>
 </section>
 <section id="c-constants">
-<h2>C constants<a class="headerlink" href="#c-constants" title="Link to this heading">¶</a></h2>
+<h2>C constants<a class="headerlink" href="#c-constants" title="Link to this heading">#</a></h2>
 <p>Every macro and enum constant of the installed headers.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -4573,15 +4573,15 @@ Python.</p>
 </div>
 </section>
 <section id="python-names">
-<h2>Python names<a class="headerlink" href="#python-names" title="Link to this heading">¶</a></h2>
+<h2>Python names<a class="headerlink" href="#python-names" title="Link to this heading">#</a></h2>
 <p>The Signature row is what <code class="docutils literal notranslate"><span class="pre">inspect.signature</span></code> reports for the object, without
 <code class="docutils literal notranslate"><span class="pre">self</span></code>; the audit compares the two.
 A name that is a context manager says so in its Ownership and threads row.</p>
 <section id="cpmdc">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code><a class="headerlink" href="#cpmdc" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code><a class="headerlink" href="#cpmdc" title="Link to this heading">#</a></h3>
 <p>The package: sessions, the rgpot-shaped provider and the unit helpers.</p>
 <section id="cpmdc-atomic-number-max">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ATOMIC_NUMBER_MAX</span></code><a class="headerlink" href="#cpmdc-atomic-number-max" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ATOMIC_NUMBER_MAX</span></code><a class="headerlink" href="#cpmdc-atomic-number-max" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4613,7 +4613,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-atomic-number-min">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ATOMIC_NUMBER_MIN</span></code><a class="headerlink" href="#cpmdc-atomic-number-min" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ATOMIC_NUMBER_MIN</span></code><a class="headerlink" href="#cpmdc-atomic-number-min" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4645,7 +4645,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-bohr-to-angstrom">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.BOHR_TO_ANGSTROM</span></code><a class="headerlink" href="#cpmdc-bohr-to-angstrom" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.BOHR_TO_ANGSTROM</span></code><a class="headerlink" href="#cpmdc-bohr-to-angstrom" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4677,7 +4677,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-hartree-to-ev">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.HARTREE_TO_EV</span></code><a class="headerlink" href="#cpmdc-hartree-to-ev" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.HARTREE_TO_EV</span></code><a class="headerlink" href="#cpmdc-hartree-to-ev" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4709,7 +4709,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-hartree-to-kcal-per-mol">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.HARTREE_TO_KCAL_PER_MOL</span></code><a class="headerlink" href="#cpmdc-hartree-to-kcal-per-mol" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.HARTREE_TO_KCAL_PER_MOL</span></code><a class="headerlink" href="#cpmdc-hartree-to-kcal-per-mol" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4741,7 +4741,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcerror">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError</span></code><a class="headerlink" href="#cpmdc-cpmdcerror" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError</span></code><a class="headerlink" href="#cpmdc-cpmdcerror" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4773,7 +4773,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcerror-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError.code</span></code><a class="headerlink" href="#cpmdc-cpmdcerror-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError.code</span></code><a class="headerlink" href="#cpmdc-cpmdcerror-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4805,7 +4805,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcinvalidargument">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument</span></code><a class="headerlink" href="#cpmdc-cpmdcinvalidargument" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument</span></code><a class="headerlink" href="#cpmdc-cpmdcinvalidargument" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4837,7 +4837,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcinvalidargument-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument.code</span></code><a class="headerlink" href="#cpmdc-cpmdcinvalidargument-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument.code</span></code><a class="headerlink" href="#cpmdc-cpmdcinvalidargument-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4869,7 +4869,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcunavailable">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable</span></code><a class="headerlink" href="#cpmdc-cpmdcunavailable" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable</span></code><a class="headerlink" href="#cpmdc-cpmdcunavailable" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4901,7 +4901,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcunavailable-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable.code</span></code><a class="headerlink" href="#cpmdc-cpmdcunavailable-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable.code</span></code><a class="headerlink" href="#cpmdc-cpmdcunavailable-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4933,7 +4933,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcunsupportedperiodicembedding">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding</span></code><a class="headerlink" href="#cpmdc-cpmdcunsupportedperiodicembedding" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding</span></code><a class="headerlink" href="#cpmdc-cpmdcunsupportedperiodicembedding" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4965,7 +4965,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcunsupportedperiodicembedding-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding.code</span></code><a class="headerlink" href="#cpmdc-cpmdcunsupportedperiodicembedding-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding.code</span></code><a class="headerlink" href="#cpmdc-cpmdcunsupportedperiodicembedding-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4997,7 +4997,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcevaluationfailed">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed</span></code><a class="headerlink" href="#cpmdc-cpmdcevaluationfailed" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed</span></code><a class="headerlink" href="#cpmdc-cpmdcevaluationfailed" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5029,7 +5029,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcevaluationfailed-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed.code</span></code><a class="headerlink" href="#cpmdc-cpmdcevaluationfailed-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed.code</span></code><a class="headerlink" href="#cpmdc-cpmdcevaluationfailed-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5061,7 +5061,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcdeckexternalpotential">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential</span></code><a class="headerlink" href="#cpmdc-cpmdcdeckexternalpotential" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential</span></code><a class="headerlink" href="#cpmdc-cpmdcdeckexternalpotential" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5093,7 +5093,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-cpmdcdeckexternalpotential-code">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential.code</span></code><a class="headerlink" href="#cpmdc-cpmdcdeckexternalpotential-code" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential.code</span></code><a class="headerlink" href="#cpmdc-cpmdcdeckexternalpotential-code" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5125,7 +5125,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-constantcutoff">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff</span></code><a class="headerlink" href="#cpmdc-constantcutoff" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff</span></code><a class="headerlink" href="#cpmdc-constantcutoff" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5157,7 +5157,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-constantcutoff-coerce">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.coerce</span></code><a class="headerlink" href="#cpmdc-constantcutoff-coerce" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.coerce</span></code><a class="headerlink" href="#cpmdc-constantcutoff-coerce" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5189,7 +5189,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-constantcutoff-cutoff-ry">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.cutoff_ry</span></code><a class="headerlink" href="#cpmdc-constantcutoff-cutoff-ry" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.cutoff_ry</span></code><a class="headerlink" href="#cpmdc-constantcutoff-cutoff-ry" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5221,7 +5221,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-constantcutoff-height-ry">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.height_ry</span></code><a class="headerlink" href="#cpmdc-constantcutoff-height-ry" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.height_ry</span></code><a class="headerlink" href="#cpmdc-constantcutoff-height-ry" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5253,7 +5253,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-constantcutoff-todict">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.todict</span></code><a class="headerlink" href="#cpmdc-constantcutoff-todict" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.todict</span></code><a class="headerlink" href="#cpmdc-constantcutoff-todict" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5285,7 +5285,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-constantcutoff-width-ry">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.width_ry</span></code><a class="headerlink" href="#cpmdc-constantcutoff-width-ry" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ConstantCutoff.width_ry</span></code><a class="headerlink" href="#cpmdc-constantcutoff-width-ry" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5317,7 +5317,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-evaluation">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation</span></code><a class="headerlink" href="#cpmdc-evaluation" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation</span></code><a class="headerlink" href="#cpmdc-evaluation" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5349,7 +5349,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-evaluation-energy-h">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.energy_h</span></code><a class="headerlink" href="#cpmdc-evaluation-energy-h" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.energy_h</span></code><a class="headerlink" href="#cpmdc-evaluation-energy-h" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5381,7 +5381,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-evaluation-forces-h-bohr">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.forces_h_bohr</span></code><a class="headerlink" href="#cpmdc-evaluation-forces-h-bohr" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.forces_h_bohr</span></code><a class="headerlink" href="#cpmdc-evaluation-forces-h-bohr" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5413,7 +5413,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-evaluation-stress-h-bohr3">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.stress_h_bohr3</span></code><a class="headerlink" href="#cpmdc-evaluation-stress-h-bohr3" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.stress_h_bohr3</span></code><a class="headerlink" href="#cpmdc-evaluation-stress-h-bohr3" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5445,7 +5445,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-evaluation-dipole-e-bohr">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.dipole_e_bohr</span></code><a class="headerlink" href="#cpmdc-evaluation-dipole-e-bohr" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.dipole_e_bohr</span></code><a class="headerlink" href="#cpmdc-evaluation-dipole-e-bohr" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5477,7 +5477,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-evaluation-charges-e">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.charges_e</span></code><a class="headerlink" href="#cpmdc-evaluation-charges-e" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Evaluation.charges_e</span></code><a class="headerlink" href="#cpmdc-evaluation-charges-e" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5509,7 +5509,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-methodinfo">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo</span></code><a class="headerlink" href="#cpmdc-methodinfo" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo</span></code><a class="headerlink" href="#cpmdc-methodinfo" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5541,7 +5541,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-methodinfo-functional">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.functional</span></code><a class="headerlink" href="#cpmdc-methodinfo-functional" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.functional</span></code><a class="headerlink" href="#cpmdc-methodinfo-functional" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5573,7 +5573,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-methodinfo-charge">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.charge</span></code><a class="headerlink" href="#cpmdc-methodinfo-charge" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.charge</span></code><a class="headerlink" href="#cpmdc-methodinfo-charge" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5605,7 +5605,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-methodinfo-multiplicity">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.multiplicity</span></code><a class="headerlink" href="#cpmdc-methodinfo-multiplicity" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.MethodInfo.multiplicity</span></code><a class="headerlink" href="#cpmdc-methodinfo-multiplicity" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5637,7 +5637,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-potential">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential</span></code><a class="headerlink" href="#cpmdc-potential" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential</span></code><a class="headerlink" href="#cpmdc-potential" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5669,7 +5669,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-potential-caps">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.caps</span></code><a class="headerlink" href="#cpmdc-potential-caps" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.caps</span></code><a class="headerlink" href="#cpmdc-potential-caps" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5701,7 +5701,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-potential-close">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.close</span></code><a class="headerlink" href="#cpmdc-potential-close" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.close</span></code><a class="headerlink" href="#cpmdc-potential-close" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5733,7 +5733,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-potential-evaluate">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.evaluate</span></code><a class="headerlink" href="#cpmdc-potential-evaluate" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Potential.evaluate</span></code><a class="headerlink" href="#cpmdc-potential-evaluate" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5765,7 +5765,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session</span></code><a class="headerlink" href="#cpmdc-session" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session</span></code><a class="headerlink" href="#cpmdc-session" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5797,7 +5797,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-abi-version">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.abi_version</span></code><a class="headerlink" href="#cpmdc-session-abi-version" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.abi_version</span></code><a class="headerlink" href="#cpmdc-session-abi-version" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5829,7 +5829,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-available">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.available</span></code><a class="headerlink" href="#cpmdc-session-available" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.available</span></code><a class="headerlink" href="#cpmdc-session-available" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5861,7 +5861,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-dipole-possible">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.dipole_possible</span></code><a class="headerlink" href="#cpmdc-session-dipole-possible" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.dipole_possible</span></code><a class="headerlink" href="#cpmdc-session-dipole-possible" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5893,7 +5893,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-charges">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.charges</span></code><a class="headerlink" href="#cpmdc-session-charges" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.charges</span></code><a class="headerlink" href="#cpmdc-session-charges" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5925,7 +5925,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-charges-possible">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.charges_possible</span></code><a class="headerlink" href="#cpmdc-session-charges-possible" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.charges_possible</span></code><a class="headerlink" href="#cpmdc-session-charges-possible" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5957,7 +5957,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="id1">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.calculate_au</span></code><a class="headerlink" href="#id1" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.calculate_au</span></code><a class="headerlink" href="#id1" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -5989,7 +5989,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-close">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.close</span></code><a class="headerlink" href="#cpmdc-session-close" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.close</span></code><a class="headerlink" href="#cpmdc-session-close" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6021,7 +6021,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="id2">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.copy_orbitals</span></code><a class="headerlink" href="#id2" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.copy_orbitals</span></code><a class="headerlink" href="#id2" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6053,7 +6053,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="id3">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.energy_forces</span></code><a class="headerlink" href="#id3" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.energy_forces</span></code><a class="headerlink" href="#id3" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6085,7 +6085,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-external-charge-forces-au">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.external_charge_forces_au</span></code><a class="headerlink" href="#cpmdc-session-external-charge-forces-au" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.external_charge_forces_au</span></code><a class="headerlink" href="#cpmdc-session-external-charge-forces-au" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6117,7 +6117,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="id4">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.select_orbitals</span></code><a class="headerlink" href="#id4" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.select_orbitals</span></code><a class="headerlink" href="#id4" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6149,7 +6149,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="id5">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.set_external_charges</span></code><a class="headerlink" href="#id5" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.set_external_charges</span></code><a class="headerlink" href="#id5" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6181,7 +6181,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-session-version">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.version</span></code><a class="headerlink" href="#cpmdc-session-version" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.version</span></code><a class="headerlink" href="#cpmdc-session-version" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6213,7 +6213,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-find-library">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.find_library</span></code><a class="headerlink" href="#cpmdc-find-library" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.find_library</span></code><a class="headerlink" href="#cpmdc-find-library" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6245,7 +6245,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-find-schema">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.find_schema</span></code><a class="headerlink" href="#cpmdc-find-schema" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.find_schema</span></code><a class="headerlink" href="#cpmdc-find-schema" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6277,7 +6277,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="id6">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.params_method</span></code><a class="headerlink" href="#id6" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.params_method</span></code><a class="headerlink" href="#id6" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6309,7 +6309,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-forces-to-ev-per-angstrom">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.forces_to_ev_per_angstrom</span></code><a class="headerlink" href="#cpmdc-forces-to-ev-per-angstrom" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.forces_to_ev_per_angstrom</span></code><a class="headerlink" href="#cpmdc-forces-to-ev-per-angstrom" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6341,7 +6341,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-dipole-to-e-angstrom">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.dipole_to_e_angstrom</span></code><a class="headerlink" href="#cpmdc-dipole-to-e-angstrom" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.dipole_to_e_angstrom</span></code><a class="headerlink" href="#cpmdc-dipole-to-e-angstrom" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6373,7 +6373,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </div>
 </section>
 <section id="cpmdc-stress-to-ev-per-angstrom3">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.stress_to_ev_per_angstrom3</span></code><a class="headerlink" href="#cpmdc-stress-to-ev-per-angstrom3" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.stress_to_ev_per_angstrom3</span></code><a class="headerlink" href="#cpmdc-stress-to-ev-per-angstrom3" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6406,11 +6406,11 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 </section>
 </section>
 <section id="cpmdc-ase">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.ase</span></code><a class="headerlink" href="#cpmdc-ase" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.ase</span></code><a class="headerlink" href="#cpmdc-ase" title="Link to this heading">#</a></h3>
 <p>The ASE calculator.
 Importing it imports ASE.</p>
 <section id="cpmdc-ase-calculationfailed">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CalculationFailed</span></code><a class="headerlink" href="#cpmdc-ase-calculationfailed" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CalculationFailed</span></code><a class="headerlink" href="#cpmdc-ase-calculationfailed" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6442,7 +6442,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-unsupportedatoms">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.UnsupportedAtoms</span></code><a class="headerlink" href="#cpmdc-ase-unsupportedatoms" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.UnsupportedAtoms</span></code><a class="headerlink" href="#cpmdc-ase-unsupportedatoms" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6474,7 +6474,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6506,7 +6506,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-calculate">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.calculate</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-calculate" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.calculate</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-calculate" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6538,7 +6538,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-close">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.close</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-close" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.close</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-close" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6570,7 +6570,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-default-parameters">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.default_parameters</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-default-parameters" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.default_parameters</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-default-parameters" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6602,7 +6602,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-discard-results-on-any-change">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.discard_results_on_any_change</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-discard-results-on-any-change" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.discard_results_on_any_change</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-discard-results-on-any-change" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6634,7 +6634,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-ignored-changes">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.ignored_changes</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-ignored-changes" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.ignored_changes</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-ignored-changes" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6666,7 +6666,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-implemented-properties">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.implemented_properties</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-implemented-properties" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.implemented_properties</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-implemented-properties" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6698,7 +6698,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-potential">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.potential</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-potential" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.potential</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-potential" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6730,7 +6730,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-check-state">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.check_state</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-check-state" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.check_state</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-check-state" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6762,7 +6762,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-reset">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.reset</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-reset" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.reset</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-reset" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6794,7 +6794,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-read">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.read</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-read" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.read</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-read" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6826,7 +6826,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-set">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.set</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-set" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.set</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-set" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6858,7 +6858,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ase-cpmdccalculator-todict">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.todict</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-todict" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.CPMDCCalculator.todict</span></code><a class="headerlink" href="#cpmdc-ase-cpmdccalculator-todict" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6891,10 +6891,10 @@ Importing it imports ASE.</p>
 </section>
 </section>
 <section id="cpmdc-gromacs">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs</span></code><a class="headerlink" href="#cpmdc-gromacs" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs</span></code><a class="headerlink" href="#cpmdc-gromacs" title="Link to this heading">#</a></h3>
 <p>Input files and unit constants for GROMACS.</p>
 <section id="cpmdc-gromacs-bohr-to-nm">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.BOHR_TO_NM</span></code><a class="headerlink" href="#cpmdc-gromacs-bohr-to-nm" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.BOHR_TO_NM</span></code><a class="headerlink" href="#cpmdc-gromacs-bohr-to-nm" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6926,7 +6926,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-gromacs-hartree-per-bohr-to-kj-per-mol-nm">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.HARTREE_PER_BOHR_TO_KJ_PER_MOL_NM</span></code><a class="headerlink" href="#cpmdc-gromacs-hartree-per-bohr-to-kj-per-mol-nm" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.HARTREE_PER_BOHR_TO_KJ_PER_MOL_NM</span></code><a class="headerlink" href="#cpmdc-gromacs-hartree-per-bohr-to-kj-per-mol-nm" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6958,7 +6958,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-gromacs-hartree-to-kj-per-mol">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.HARTREE_TO_KJ_PER_MOL</span></code><a class="headerlink" href="#cpmdc-gromacs-hartree-to-kj-per-mol" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.HARTREE_TO_KJ_PER_MOL</span></code><a class="headerlink" href="#cpmdc-gromacs-hartree-to-kj-per-mol" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -6990,7 +6990,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-gromacs-qmi-input">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.qmi_input</span></code><a class="headerlink" href="#cpmdc-gromacs-qmi-input" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.qmi_input</span></code><a class="headerlink" href="#cpmdc-gromacs-qmi-input" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7022,7 +7022,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-gromacs-write-qmi">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.write_qmi</span></code><a class="headerlink" href="#cpmdc-gromacs-write-qmi" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.write_qmi</span></code><a class="headerlink" href="#cpmdc-gromacs-write-qmi" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7055,10 +7055,10 @@ Importing it imports ASE.</p>
 </section>
 </section>
 <section id="cpmdc-ipi">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi</span></code><a class="headerlink" href="#cpmdc-ipi" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi</span></code><a class="headerlink" href="#cpmdc-ipi" title="Link to this heading">#</a></h3>
 <p>The i-PI protocol driver.</p>
 <section id="cpmdc-ipi-default-socket-prefix">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.DEFAULT_SOCKET_PREFIX</span></code><a class="headerlink" href="#cpmdc-ipi-default-socket-prefix" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.DEFAULT_SOCKET_PREFIX</span></code><a class="headerlink" href="#cpmdc-ipi-default-socket-prefix" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7090,7 +7090,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-header-bytes">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.HEADER_BYTES</span></code><a class="headerlink" href="#cpmdc-ipi-header-bytes" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.HEADER_BYTES</span></code><a class="headerlink" href="#cpmdc-ipi-header-bytes" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7122,7 +7122,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-protocolerror">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.ProtocolError</span></code><a class="headerlink" href="#cpmdc-ipi-protocolerror" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.ProtocolError</span></code><a class="headerlink" href="#cpmdc-ipi-protocolerror" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7154,7 +7154,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver</span></code><a class="headerlink" href="#cpmdc-ipi-driver" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver</span></code><a class="headerlink" href="#cpmdc-ipi-driver" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7186,7 +7186,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver-atomic-numbers">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.atomic_numbers</span></code><a class="headerlink" href="#cpmdc-ipi-driver-atomic-numbers" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.atomic_numbers</span></code><a class="headerlink" href="#cpmdc-ipi-driver-atomic-numbers" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7218,7 +7218,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver-close">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.close</span></code><a class="headerlink" href="#cpmdc-ipi-driver-close" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.close</span></code><a class="headerlink" href="#cpmdc-ipi-driver-close" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7250,7 +7250,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver-cluster">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.cluster</span></code><a class="headerlink" href="#cpmdc-ipi-driver-cluster" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.cluster</span></code><a class="headerlink" href="#cpmdc-ipi-driver-cluster" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7282,7 +7282,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver-compute">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.compute</span></code><a class="headerlink" href="#cpmdc-ipi-driver-compute" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.compute</span></code><a class="headerlink" href="#cpmdc-ipi-driver-compute" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7314,7 +7314,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver-serve">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.serve</span></code><a class="headerlink" href="#cpmdc-ipi-driver-serve" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.serve</span></code><a class="headerlink" href="#cpmdc-ipi-driver-serve" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7346,7 +7346,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-driver-steps">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.steps</span></code><a class="headerlink" href="#cpmdc-ipi-driver-steps" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.Driver.steps</span></code><a class="headerlink" href="#cpmdc-ipi-driver-steps" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7378,7 +7378,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-connect">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.connect</span></code><a class="headerlink" href="#cpmdc-ipi-connect" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.connect</span></code><a class="headerlink" href="#cpmdc-ipi-connect" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7410,7 +7410,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-main">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.main</span></code><a class="headerlink" href="#cpmdc-ipi-main" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.main</span></code><a class="headerlink" href="#cpmdc-ipi-main" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7442,7 +7442,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-species-numbers">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.species_numbers</span></code><a class="headerlink" href="#cpmdc-ipi-species-numbers" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.species_numbers</span></code><a class="headerlink" href="#cpmdc-ipi-species-numbers" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7474,7 +7474,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-ipi-unix-socket-path">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.unix_socket_path</span></code><a class="headerlink" href="#cpmdc-ipi-unix-socket-path" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.ipi.unix_socket_path</span></code><a class="headerlink" href="#cpmdc-ipi-unix-socket-path" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7507,10 +7507,10 @@ Importing it imports ASE.</p>
 </section>
 </section>
 <section id="cpmdc-lammps">
-<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps</span></code><a class="headerlink" href="#cpmdc-lammps" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps</span></code><a class="headerlink" href="#cpmdc-lammps" title="Link to this heading">#</a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">external</span></code> driver for LAMMPS.</p>
 <section id="cpmdc-lammps-unit-styles">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.UNIT_STYLES</span></code><a class="headerlink" href="#cpmdc-lammps-unit-styles" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.UNIT_STYLES</span></code><a class="headerlink" href="#cpmdc-lammps-unit-styles" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7542,7 +7542,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7574,7 +7574,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-close">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.close</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-close" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.close</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-close" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7606,7 +7606,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-energy">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.energy</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-energy" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.energy</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-energy" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7638,7 +7638,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-error">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.error</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-error" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.error</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-error" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7670,7 +7670,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-evaluations">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.evaluations</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-evaluations" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.evaluations</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-evaluations" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7702,7 +7702,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-fix-id">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.fix_id</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-fix-id" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.fix_id</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-fix-id" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7734,7 +7734,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-mm-width-angstrom">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.mm_width_angstrom</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-mm-width-angstrom" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.mm_width_angstrom</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-mm-width-angstrom" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7766,7 +7766,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-periodic">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.periodic</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-periodic" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.periodic</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-periodic" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7798,7 +7798,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-qm-types">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.qm_types</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-qm-types" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.qm_types</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-qm-types" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7830,7 +7830,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-run">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.run</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-run" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.run</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-run" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7862,7 +7862,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-type-numbers">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.type_numbers</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-type-numbers" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.type_numbers</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-type-numbers" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7894,7 +7894,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-fixexternal-units">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.units</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-units" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.FixExternal.units</span></code><a class="headerlink" href="#cpmdc-lammps-fixexternal-units" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7926,7 +7926,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-box-rows">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.box_rows</span></code><a class="headerlink" href="#cpmdc-lammps-box-rows" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.box_rows</span></code><a class="headerlink" href="#cpmdc-lammps-box-rows" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7958,7 +7958,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-type-numbers">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.type_numbers</span></code><a class="headerlink" href="#cpmdc-lammps-type-numbers" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.type_numbers</span></code><a class="headerlink" href="#cpmdc-lammps-type-numbers" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -7990,7 +7990,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-lammps-unit-factors">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.unit_factors</span></code><a class="headerlink" href="#cpmdc-lammps-unit-factors" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.lammps.unit_factors</span></code><a class="headerlink" href="#cpmdc-lammps-unit-factors" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8022,7 +8022,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-csvr-hartree-per-kelvin">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.HARTREE_PER_KELVIN</span></code><a class="headerlink" href="#cpmdc-csvr-hartree-per-kelvin" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.HARTREE_PER_KELVIN</span></code><a class="headerlink" href="#cpmdc-csvr-hartree-per-kelvin" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8054,7 +8054,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-csvr-rng">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.Rng</span></code><a class="headerlink" href="#cpmdc-csvr-rng" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.Rng</span></code><a class="headerlink" href="#cpmdc-csvr-rng" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8086,7 +8086,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-csvr-scale">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.scale</span></code><a class="headerlink" href="#cpmdc-csvr-scale" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.scale</span></code><a class="headerlink" href="#cpmdc-csvr-scale" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8118,7 +8118,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-langevin-hartree-per-kelvin">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.HARTREE_PER_KELVIN</span></code><a class="headerlink" href="#cpmdc-langevin-hartree-per-kelvin" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.HARTREE_PER_KELVIN</span></code><a class="headerlink" href="#cpmdc-langevin-hartree-per-kelvin" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8150,7 +8150,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-langevin-advance">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.advance</span></code><a class="headerlink" href="#cpmdc-langevin-advance" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.advance</span></code><a class="headerlink" href="#cpmdc-langevin-advance" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8182,7 +8182,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-langevin-coefficients">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.coefficients</span></code><a class="headerlink" href="#cpmdc-langevin-coefficients" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.coefficients</span></code><a class="headerlink" href="#cpmdc-langevin-coefficients" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8214,7 +8214,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="cpmdc-langevin-complete">
-<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.complete</span></code><a class="headerlink" href="#cpmdc-langevin-complete" title="Link to this heading">¶</a></h4>
+<h4><code class="docutils literal notranslate"><span class="pre">cpmdc.langevin.complete</span></code><a class="headerlink" href="#cpmdc-langevin-complete" title="Link to this heading">#</a></h4>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -8248,7 +8248,7 @@ Importing it imports ASE.</p>
 </section>
 </section>
 <section id="ase-properties">
-<h2>ASE properties<a class="headerlink" href="#ase-properties" title="Link to this heading">¶</a></h2>
+<h2>ASE properties<a class="headerlink" href="#ase-properties" title="Link to this heading">#</a></h2>
 <p>The properties <code class="docutils literal notranslate"><span class="pre">CPMDCCalculator</span></code> implements, in ASE units.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -8302,7 +8302,7 @@ Importing it imports ASE.</p>
 </div>
 </section>
 <section id="ase-parameters">
-<h2>ASE parameters<a class="headerlink" href="#ase-parameters" title="Link to this heading">¶</a></h2>
+<h2>ASE parameters<a class="headerlink" href="#ase-parameters" title="Link to this heading">#</a></h2>
 <p>The parameters of <code class="docutils literal notranslate"><span class="pre">CPMDCCalculator</span></code>; <code class="docutils literal notranslate"><span class="pre">set</span></code> and the constructor take them as
 keywords.</p>
 <div class="table-wrapper docutils container">
@@ -8339,7 +8339,7 @@ keywords.</p>
 </div>
 </section>
 <section id="deprecated-aliases">
-<h2>Deprecated aliases<a class="headerlink" href="#deprecated-aliases" title="Link to this heading">¶</a></h2>
+<h2>Deprecated aliases<a class="headerlink" href="#deprecated-aliases" title="Link to this heading">#</a></h2>
 <p>Names kept for existing callers.
 A Python name warns with <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> and will be removed in a later
 release.</p>
@@ -8475,9 +8475,9 @@ release.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="two-body-dft-d3-reference">
-<h1>Two-body DFT-D3 reference<a class="headerlink" href="#two-body-dft-d3-reference" title="Link to this heading">¶</a></h1>
+<h1>Two-body DFT-D3 reference<a class="headerlink" href="#two-body-dft-d3-reference" title="Link to this heading">#</a></h1>
 <p>The two-body dispersion correction is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_d3.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_d3.c</span></code>.
 It is a separate static library, <code class="docutils literal notranslate"><span class="pre">libcpmdc_d3</span></code>, installed as <code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_d3.a</span></code>
@@ -376,7 +376,7 @@ The return code is the whole report.
 A return of 0 writes the outputs of that call.
 A return of -1 writes nothing.</p>
 <section id="what-is-evaluated">
-<h2>What is evaluated<a class="headerlink" href="#what-is-evaluated" title="Link to this heading">¶</a></h2>
+<h2>What is evaluated<a class="headerlink" href="#what-is-evaluated" title="Link to this heading">#</a></h2>
 <p>The energy is the two-body term of Grimme, Antony, Ehrlich, and Krieg, J. Chem.
 Phys. 132, 154104 (2010), <a class="reference external" href="https://doi.org/10.1063/1.3382344">10.1063/1.3382344</a>,
 with the rational damping of Grimme, Ehrlich, and Goerigk, J. Comput. Chem. 32,
@@ -413,7 +413,7 @@ The call returns -1 when a lattice direction would need a translation index
 above 100, or when the image count would exceed 100000.</p>
 </section>
 <section id="cpmdc-d3-bj">
-<h2><code class="docutils literal notranslate"><span class="pre">cpmdc_d3_bj</span></code><a class="headerlink" href="#cpmdc-d3-bj" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">cpmdc_d3_bj</span></code><a class="headerlink" href="#cpmdc-d3-bj" title="Link to this heading">#</a></h2>
 <p>Fields of <code class="docutils literal notranslate"><span class="pre">cpmdc_d3_bj</span></code>.
 <code class="docutils literal notranslate"><span class="pre">s6</span></code> and <code class="docutils literal notranslate"><span class="pre">s8</span></code> are dimensionless.
 <code class="docutils literal notranslate"><span class="pre">a1</span></code> is dimensionless.
@@ -445,7 +445,7 @@ The published PBE0 row is s6 1, a1 0.4145, s8 1.2177, a2 4.8593.</p>
 </div>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -468,7 +468,7 @@ The published PBE0 row is s6 1, a1 0.4145, s8 1.2177, a2 4.8593.</p>
 </div>
 </section>
 <section id="worked-values">
-<h2>Worked values<a class="headerlink" href="#worked-values" title="Link to this heading">¶</a></h2>
+<h2>Worked values<a class="headerlink" href="#worked-values" title="Link to this heading">#</a></h2>
 <p>Two hydrogen atoms at (0, 0, 0) and (4, 0, 0) Bohr, the PBE row, a cutoff of 50
 Bohr, and a width of 0 give an energy of -1.9917983832575575e-04 Hartree.
 The force on the first atom along x is 2.3604723929986723e-05 Hartree per Bohr,
@@ -478,7 +478,7 @@ A water molecule at the positions used by the dispersion test, the PBE row, a
 cutoff of 95 Bohr, and a width of 0 gives -3.5944053924458761e-04 Hartree.</p>
 </section>
 <section id="link-the-library">
-<h2>Link the library<a class="headerlink" href="#link-the-library" title="Link to this heading">¶</a></h2>
+<h2>Link the library<a class="headerlink" href="#link-the-library" title="Link to this heading">#</a></h2>
 <p>Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_d3</span></code> and <code class="docutils literal notranslate"><span class="pre">libm</span></code>.
 The installed header is <code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_d3.h</span></code>.
 The archive is <code class="docutils literal notranslate"><span class="pre">lib/libcpmdc_d3.a</span></code> and the pkg-config file is <code class="docutils literal notranslate"><span class="pre">cpmdc-d3.pc</span></code>.
@@ -595,9 +595,9 @@ host, and a session does not call it.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

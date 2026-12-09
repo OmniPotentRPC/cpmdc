@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -358,7 +358,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="rattle-distance-constraints">
-<h1>RATTLE distance constraints<a class="headerlink" href="#rattle-distance-constraints" title="Link to this heading">¶</a></h1>
+<h1>RATTLE distance constraints<a class="headerlink" href="#rattle-distance-constraints" title="Link to this heading">#</a></h1>
 <p>The RATTLE step is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_rattle.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_rattle.c</span></code>.
 It is a separate static library,
@@ -374,7 +374,7 @@ The return code is the whole report.
 A return of 0 writes every output.
 A return of -1 writes nothing.</p>
 <section id="source-of-the-update">
-<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">¶</a></h2>
+<h2>Source of the update<a class="headerlink" href="#source-of-the-update" title="Link to this heading">#</a></h2>
 <p>The update is the distance-constraint form of RATTLE.
 Andersen, J. Comput. Phys. 52, 24 (1983), <a class="reference external" href="https://doi.org/10.1016/0021-9991(83)90014-1">doi:10.1016/0021-9991(83)90014-1</a>,
 gives the iteration in Appendix C. The coordinate half is the SHAKE iteration of
@@ -400,7 +400,7 @@ and tolerance of iterative orthogonalization.
 This library does not read that keyword either.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -420,7 +420,7 @@ This library does not read that keyword either.</p>
 </div>
 </section>
 <section id="conventions">
-<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">¶</a></h2>
+<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -627,9 +627,9 @@ loses its radial relative velocity in a single pass.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

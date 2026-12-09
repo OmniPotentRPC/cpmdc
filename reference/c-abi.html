@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -379,7 +379,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="c-abi-reference">
-<h1>C ABI reference<a class="headerlink" href="#c-abi-reference" title="Link to this heading">¶</a></h1>
+<h1>C ABI reference<a class="headerlink" href="#c-abi-reference" title="Link to this heading">#</a></h1>
 <p>The public C ABI (application binary interface) of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc.h</span></code> and <code class="docutils literal notranslate"><span class="pre">include/cpmdc_features.h</span></code>, with the export mark in <code class="docutils literal notranslate"><span class="pre">include/cpmdc_export.h</span></code>.
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_restart.h</span></code> declares the separate <code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code> (see <a class="reference internal" href="#restart-file-library">RESTART file library</a>).
@@ -428,7 +428,7 @@ The <a class="reference internal" href="contracts.html"><span class="doc">API co
 constant with its units, layout, ownership, thread and MPI behaviour, errors,
 and defaults; the <code class="docutils literal notranslate"><span class="pre">reference-audit</span></code> test keeps it in step with the headers.</p>
 <section id="exported-symbols">
-<h2>Exported symbols<a class="headerlink" href="#exported-symbols" title="Link to this heading">¶</a></h2>
+<h2>Exported symbols<a class="headerlink" href="#exported-symbols" title="Link to this heading">#</a></h2>
 <p>Every function of <code class="docutils literal notranslate"><span class="pre">cpmdc.h</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code> is declared with <code class="docutils literal notranslate"><span class="pre">CPMDC_API</span></code>
 from
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_export.h</span></code>, and <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> is compiled with hidden visibility (Meson <code class="docutils literal notranslate"><span class="pre">gnu_symbol_visibility:</span> <span class="pre">'hidden'</span></code>).
@@ -493,7 +493,7 @@ The tests that call them link a static archive of the library sources or the
 sources directly; the Python package loads only public functions.</p>
 </section>
 <section id="conventions">
-<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">¶</a></h2>
+<h2>Conventions<a class="headerlink" href="#conventions" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -596,7 +596,7 @@ The <code class="docutils literal notranslate"><span class="pre">hasCharge</span
 <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> are not read by <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code>.</p>
 </section>
 <section id="macros">
-<h2>Macros<a class="headerlink" href="#macros" title="Link to this heading">¶</a></h2>
+<h2>Macros<a class="headerlink" href="#macros" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -619,9 +619,9 @@ The <code class="docutils literal notranslate"><span class="pre">hasCharge</span
 </div>
 </section>
 <section id="types">
-<h2>Types<a class="headerlink" href="#types" title="Link to this heading">¶</a></h2>
+<h2>Types<a class="headerlink" href="#types" title="Link to this heading">#</a></h2>
 <section id="cpmdcresult">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span></code><a class="headerlink" href="#cpmdcresult" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span></code><a class="headerlink" href="#cpmdcresult" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -648,7 +648,7 @@ The <code class="docutils literal notranslate"><span class="pre">hasCharge</span
 </div>
 </section>
 <section id="cpmdcsession">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code><a class="headerlink" href="#cpmdcsession" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code><a class="headerlink" href="#cpmdcsession" title="Link to this heading">#</a></h3>
 <p>An opaque handle.
 A session holds a copy of the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> bytes, the rendered deck, the
 topology, scratch arrays for step geometry, and the results of its last
@@ -658,7 +658,7 @@ passes its argument checks and collective orbital preflight.
 A rejected preflight leaves the topology configurable.</p>
 </section>
 <section id="result-snapshots">
-<h3>Result snapshots<a class="headerlink" href="#result-snapshots" title="Link to this heading">¶</a></h3>
+<h3>Result snapshots<a class="headerlink" href="#result-snapshots" title="Link to this heading">#</a></h3>
 <p>Each snapshot struct starts with <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">valid</span></code>, set by a successful evaluation.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -960,7 +960,7 @@ a call filled.</p>
 </div>
 </section>
 <section id="cpmdcfeatureentry-and-cpmdcfeaturekind">
-<h3><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureEntry</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code><a class="headerlink" href="#cpmdcfeatureentry-and-cpmdcfeaturekind" title="Link to this heading">¶</a></h3>
+<h3><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureEntry</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code><a class="headerlink" href="#cpmdcfeatureentry-and-cpmdcfeaturekind" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1015,7 +1015,7 @@ a call filled.</p>
 </section>
 </section>
 <section id="library-status">
-<h2>Library status<a class="headerlink" href="#library-status" title="Link to this heading">¶</a></h2>
+<h2>Library status<a class="headerlink" href="#library-status" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1101,7 +1101,7 @@ null.
 A capabilities return of -1 is the size query.</p>
 </section>
 <section id="mpi">
-<h2>MPI<a class="headerlink" href="#mpi" title="Link to this heading">¶</a></h2>
+<h2>MPI<a class="headerlink" href="#mpi" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1130,7 +1130,7 @@ destroyed.
 See <a class="reference internal" href="../howto/mpi.html"><span class="doc">running under mpirun</span></a>.</p>
 </section>
 <section id="configuration-without-a-session">
-<h2>Configuration without a session<a class="headerlink" href="#configuration-without-a-session" title="Link to this heading">¶</a></h2>
+<h2>Configuration without a session<a class="headerlink" href="#configuration-without-a-session" title="Link to this heading">#</a></h2>
 <p>These calls configure the process-wide state that the global array calls use.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -1232,7 +1232,7 @@ read is reported with the overlay field that needed it, as in
 A message with neither the arm nor an overlay applies nothing and returns 0.</p>
 </section>
 <section id="global-array-calls">
-<h2>Global array calls<a class="headerlink" href="#global-array-calls" title="Link to this heading">¶</a></h2>
+<h2>Global array calls<a class="headerlink" href="#global-array-calls" title="Link to this heading">#</a></h2>
 <p>Each call applies the message it is given like <code class="docutils literal notranslate"><span class="pre">cpmdc_set_params()</span></code> and then
 evaluates.
 <code class="docutils literal notranslate"><span class="pre">cpmdc_set_params()</span></code> detaches the process image without clearing the stored
@@ -1278,7 +1278,7 @@ Once parameters are installed, a failed SCF or a <code class="docutils literal n
 result, as a failed cold call does.</p>
 </section>
 <section id="sessions">
-<h2>Sessions<a class="headerlink" href="#sessions" title="Link to this heading">¶</a></h2>
+<h2>Sessions<a class="headerlink" href="#sessions" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1425,7 +1425,7 @@ orbitals when the functional, deck, cutoff, cell, charge, multiplicity, and
 elemental composition match.
 A different method or composition runs setup on the next evaluation (see <a class="reference internal" href="../explanation/wavefunction-state.html"><span class="doc">wavefunction state</span></a>).</p>
 <section id="session-array-steps">
-<h3>Session array steps<a class="headerlink" href="#session-array-steps" title="Link to this heading">¶</a></h3>
+<h3>Session array steps<a class="headerlink" href="#session-array-steps" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1450,7 +1450,7 @@ A different method or composition runs setup on the next evaluation (see <a clas
 the deck has none.</p>
 </section>
 <section id="session-message-steps">
-<h3>Session message steps<a class="headerlink" href="#session-message-steps" title="Link to this heading">¶</a></h3>
+<h3>Session message steps<a class="headerlink" href="#session-message-steps" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1496,7 +1496,7 @@ extension fields <code class="docutils literal notranslate"><span class="pre">en
 and <code class="docutils literal notranslate"><span class="pre">mdTrajectoryRow</span></code> with their <code class="docutils literal notranslate"><span class="pre">...Valid</span></code> flags.</p>
 </section>
 <section id="session-steps-in-atomic-units">
-<h3>Session steps in atomic units<a class="headerlink" href="#session-steps-in-atomic-units" title="Link to this heading">¶</a></h3>
+<h3>Session steps in atomic units<a class="headerlink" href="#session-steps-in-atomic-units" title="Link to this heading">#</a></h3>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1593,7 +1593,7 @@ QM/MM interface (see <a class="reference internal" href="../howto/gromacs.html">
 </section>
 </section>
 <section id="one-shot-message-calls">
-<h2>One-shot message calls<a class="headerlink" href="#one-shot-message-calls" title="Link to this heading">¶</a></h2>
+<h2>One-shot message calls<a class="headerlink" href="#one-shot-message-calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1624,7 +1624,7 @@ A cell that is not finite fails with <code class="docutils literal notranslate">
 Both leave <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> at 0 and set <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>.</p>
 </section>
 <section id="results-of-the-last-evaluation">
-<h2>Results of the last evaluation<a class="headerlink" href="#results-of-the-last-evaluation" title="Link to this heading">¶</a></h2>
+<h2>Results of the last evaluation<a class="headerlink" href="#results-of-the-last-evaluation" title="Link to this heading">#</a></h2>
 <p>Each getter copies a snapshot into <code class="docutils literal notranslate"><span class="pre">\*out</span></code> and returns 0 when <code class="docutils literal notranslate"><span class="pre">out-&gt;valid</span></code> is
 set, -1 otherwise.
 A host reads the energy terms in Hartree through
@@ -1757,7 +1757,7 @@ The spread belongs to the process, not to a session, so it has no
 See <a class="reference internal" href="environment.html"><span class="doc">environment variables</span></a>.</p>
 </section>
 <section id="discovery">
-<h2>Discovery<a class="headerlink" href="#discovery" title="Link to this heading">¶</a></h2>
+<h2>Discovery<a class="headerlink" href="#discovery" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1789,7 +1789,7 @@ arm.
 The <a class="reference internal" href="feature-inventory.html"><span class="doc">feature inventory</span></a> describes the table.</p>
 </section>
 <section id="restart-file-library">
-<h2>RESTART file library<a class="headerlink" href="#restart-file-library" title="Link to this heading">¶</a></h2>
+<h2>RESTART file library<a class="headerlink" href="#restart-file-library" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_restart.h</span></code> declares a separate static library, <code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code>,
 that reads and writes CPMD <code class="docutils literal notranslate"><span class="pre">RESTART.n</span></code> files without OpenCPMD.
 Its functions are not marked
@@ -2007,9 +2007,9 @@ and output (Angstrom per atomic unit of time for velocities), and, in a
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

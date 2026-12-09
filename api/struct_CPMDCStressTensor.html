@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,11 +368,11 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="struct-cpmdcstresstensor">
-<span id="doxid-struct-c-p-m-d-c-stress-tensor"></span><span id="index-0"></span><h1>struct CPMDCStressTensor<a class="headerlink" href="#struct-cpmdcstresstensor" title="Link to this heading">¶</a></h1>
+<span id="doxid-struct-c-p-m-d-c-stress-tensor"></span><span id="index-0"></span><h1>struct CPMDCStressTensor<a class="headerlink" href="#struct-cpmdcstresstensor" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 </div>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p>Cartesian stress tensor after a successful PEF evaluation. <a class="reference internal" href="#details-struct-c-p-m-d-c-stress-tensor"><span class="std std-ref">More…</span></a></p>
 <pre class="highlight doxyrest-overview-code-block literal-block">#include <cpmdc.h>
 
@@ -384,11 +384,11 @@ struct CPMDCStressTensor {
 };</pre>
 </section>
 <section id="detailed-documentation">
-<span id="details-struct-c-p-m-d-c-stress-tensor"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">¶</a></h2>
+<span id="details-struct-c-p-m-d-c-stress-tensor"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">#</a></h2>
 <p>Cartesian stress tensor after a successful PEF evaluation.</p>
-<p>Layout is row-major [xx, xy, xz, yx, yy, yz, zx, zy, zz] in Hartree/Bohr^3 (OpenCPMD <code class="docutils literal notranslate"><span class="pre">paiu/omega</span></code> after <code class="docutils literal notranslate"><span class="pre">totstr</span></code> when <code class="docutils literal notranslate"><span class="pre">cntltpres</span></code>). <code class="docutils literal notranslate"><span class="pre">valid</span></code> is set only when that tensor was computed for a periodic cell. A positive cell volume is not enough: an isolated (cluster/Hockney) box leaves <code class="docutils literal notranslate"><span class="pre">valid</span></code> unset. Returns 0 when <code class="docutils literal notranslate"><span class="pre">out-&gt;valid</span></code> is set; -1 when stress was not computed.</p>
+<p>Layout is row-major [xx, xy, xz, yx, yy, yz, zx, zy, zz] in Hartree/Bohr^3 (OpenCPMD <code class="docutils literal notranslate"><span class="pre">paiu/omega</span></code> after <code class="docutils literal notranslate"><span class="pre">totstr</span></code> when <code class="docutils literal notranslate"><span class="pre">cntltpres</span></code>). <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-stress-tensor-1a040d79094dfec598b51035b87f1ceb1d"><span class="std std-ref"><span class="pre">valid</span></span></a></code> is set only when that tensor was computed for a periodic cell. A positive cell volume is not enough: an isolated (cluster/Hockney) box leaves <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-stress-tensor-1a040d79094dfec598b51035b87f1ceb1d"><span class="std std-ref"><span class="pre">valid</span></span></a></code> unset. Returns 0 when <code class="docutils literal notranslate"><span class="pre">out-&gt;</span><a class="reference internal" href="#doxid-struct-c-p-m-d-c-stress-tensor-1a040d79094dfec598b51035b87f1ceb1d"><span class="std std-ref"><span class="pre">valid</span></span></a></code> is set; -1 when stress was not computed.</p>
 <section id="fields">
-<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h3>
+<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">#</a></h3>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-stress-tensor-1a040d79094dfec598b51035b87f1ceb1d"><span id="index-1"></span>int valid</pre>
 <p>Non-zero only when stress was computed for a periodic cell.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-stress-tensor-1a7061f78949c193ef5285436a368780b3"><span id="index-2"></span>double values[9]</pre>
@@ -498,9 +498,9 @@ struct CPMDCStressTensor {
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

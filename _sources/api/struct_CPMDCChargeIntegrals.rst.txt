@@ -55,7 +55,7 @@ Non-zero when the snapshot was written.
 
 	double csumg
 
-``csumg`` from OpenCPMD ``chrg``, electrons.
+``:ref:`csumg <doxid-struct_c_p_m_d_c_charge_integrals_1ac1647c1b8130835da878b36698acc333>``` from OpenCPMD ``chrg``, electrons.
 
 .. index:: pair: variable; csumr
 .. _doxid-struct_c_p_m_d_c_charge_integrals_1afae80503e8a13771e129b991a900690a:
@@ -65,7 +65,7 @@ Non-zero when the snapshot was written.
 
 	double csumr
 
-``csumr`` from OpenCPMD ``chrg``, electrons.
+``:ref:`csumr <doxid-struct_c_p_m_d_c_charge_integrals_1afae80503e8a13771e129b991a900690a>``` from OpenCPMD ``chrg``, electrons.
 
 .. index:: pair: variable; csums
 .. _doxid-struct_c_p_m_d_c_charge_integrals_1acb1e9588b5b90337f3fd1ac786bb6800:
@@ -75,7 +75,7 @@ Non-zero when the snapshot was written.
 
 	double csums
 
-``csums`` from OpenCPMD ``chrg``, electrons.
+``:ref:`csums <doxid-struct_c_p_m_d_c_charge_integrals_1acb1e9588b5b90337f3fd1ac786bb6800>``` from OpenCPMD ``chrg``, electrons.
 
 .. index:: pair: variable; csumsabs
 .. _doxid-struct_c_p_m_d_c_charge_integrals_1a7b2d031dcf7ede95440c7ad96cb80b17:
@@ -85,5 +85,5 @@ Non-zero when the snapshot was written.
 
 	double csumsabs
 
-``csumsabs`` from OpenCPMD ``chrg``, electrons.
+``:ref:`csumsabs <doxid-struct_c_p_m_d_c_charge_integrals_1a7b2d031dcf7ede95440c7ad96cb80b17>``` from OpenCPMD ``chrg``, electrons.
 

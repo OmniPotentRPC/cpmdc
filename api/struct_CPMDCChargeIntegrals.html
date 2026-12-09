@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -368,11 +368,11 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="struct-cpmdcchargeintegrals">
-<span id="doxid-struct-c-p-m-d-c-charge-integrals"></span><span id="index-0"></span><h1>struct CPMDCChargeIntegrals<a class="headerlink" href="#struct-cpmdcchargeintegrals" title="Link to this heading">¶</a></h1>
+<span id="doxid-struct-c-p-m-d-c-charge-integrals"></span><span id="index-0"></span><h1>struct CPMDCChargeIntegrals<a class="headerlink" href="#struct-cpmdcchargeintegrals" title="Link to this heading">#</a></h1>
 <div class="toctree-wrapper compound">
 </div>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p>OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg_t</span></code> density integrals (post-SCF module state). <a class="reference internal" href="#details-struct-c-p-m-d-c-charge-integrals"><span class="std std-ref">More…</span></a></p>
 <pre class="highlight doxyrest-overview-code-block literal-block">#include <cpmdc.h>
 
@@ -387,20 +387,20 @@ struct CPMDCChargeIntegrals {
 };</pre>
 </section>
 <section id="detailed-documentation">
-<span id="details-struct-c-p-m-d-c-charge-integrals"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">¶</a></h2>
+<span id="details-struct-c-p-m-d-c-charge-integrals"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">#</a></h2>
 <p>OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg_t</span></code> density integrals (post-SCF module state).</p>
 <section id="fields">
-<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">¶</a></h3>
+<h3>Fields<a class="headerlink" href="#fields" title="Link to this heading">#</a></h3>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-charge-integrals-1a0d192c660b5e55121b4a0e001da82bc9"><span id="index-1"></span>int valid</pre>
 <p>Non-zero when the snapshot was written.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-charge-integrals-1ac1647c1b8130835da878b36698acc333"><span id="index-2"></span>double csumg</pre>
-<p><code class="docutils literal notranslate"><span class="pre">csumg</span></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
+<p><code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-charge-integrals-1ac1647c1b8130835da878b36698acc333"><span class="std std-ref"><span class="pre">csumg</span></span></a></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-charge-integrals-1afae80503e8a13771e129b991a900690a"><span id="index-3"></span>double csumr</pre>
-<p><code class="docutils literal notranslate"><span class="pre">csumr</span></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
+<p><code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-charge-integrals-1afae80503e8a13771e129b991a900690a"><span class="std std-ref"><span class="pre">csumr</span></span></a></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-charge-integrals-1acb1e9588b5b90337f3fd1ac786bb6800"><span id="index-4"></span>double csums</pre>
-<p><code class="docutils literal notranslate"><span class="pre">csums</span></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
+<p><code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-charge-integrals-1acb1e9588b5b90337f3fd1ac786bb6800"><span class="std std-ref"><span class="pre">csums</span></span></a></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-charge-integrals-1a7b2d031dcf7ede95440c7ad96cb80b17"><span id="index-5"></span>double csumsabs</pre>
-<p><code class="docutils literal notranslate"><span class="pre">csumsabs</span></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
+<p><code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-charge-integrals-1a7b2d031dcf7ede95440c7ad96cb80b17"><span class="std std-ref"><span class="pre">csumsabs</span></span></a></code> from OpenCPMD <code class="docutils literal notranslate"><span class="pre">chrg</span></code>, electrons.</p>
 </section>
 </section>
 </section>
@@ -506,9 +506,9 @@ struct CPMDCChargeIntegrals {
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

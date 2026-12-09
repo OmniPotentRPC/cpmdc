@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="run-gromacs-on-cpmdc-forces">
-<h1>Run GROMACS on cpmdc forces<a class="headerlink" href="#run-gromacs-on-cpmdc-forces" title="Link to this heading">¶</a></h1>
+<h1>Run GROMACS on cpmdc forces<a class="headerlink" href="#run-gromacs-on-cpmdc-forces" title="Link to this heading">#</a></h1>
 <p>GROMACS can integrate on cpmdc energies and forces in process, for a QM group
 that is part of the system or all of it.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code> implements the libcp2k C API that GROMACS’ CP2K QM/MM interface calls, and answers each call with one <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code>
@@ -395,7 +395,7 @@ The MPI build, the installed library, the OpenCPMD backend, and the virial patch
 were checked with 2025.5; the 2024.6 and 2026.4 patches apply and their QM/MM
 sources compile.</p>
 <section id="build">
-<h2>Build<a class="headerlink" href="#build" title="Link to this heading">¶</a></h2>
+<h2>Build<a class="headerlink" href="#build" title="Link to this heading">#</a></h2>
 <p>Meson builds <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs.so</span></code> with <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> (<code class="docutils literal notranslate"><span class="pre">-Dwith_gromacs_shim=auto</span></code>,
 the default; it is off for the Python wheel build) and writes
 <code class="docutils literal notranslate"><span class="pre">build/tools/gromacs/pkgconfig/libcp2k.pc</span></code>, which points GROMACS at the library
@@ -421,7 +421,7 @@ Without it GROMACS builds and runs NVE and NVT as before:</p>
 <p>From an installed cpmdc:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>--prefix<span class="o">=</span><span class="nv">$PWD</span>/build/prefix<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build
 </span><span data-line="2">meson<span class="w"> </span>install<span class="w"> </span>-C<span class="w"> </span>build
-</span><span data-line="3"><span class="nv">cp2k_dir</span><span class="o">=</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>find<span class="w"> </span>build/prefix<span class="w"> </span>-path<span class="w"> </span><span class="s1">&#39;*/cpmdc/gromacs/pkgconfig/libcp2k.pc&#39;</span><span class="k">)</span><span class="s2">&quot;</span><span class="k">)</span><span class="s2">&quot;</span><span class="k">)</span>
+</span><span data-line="3"><span class="nv">cp2k_dir</span><span class="o">=</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>find<span class="w"> </span>build/prefix<span class="w"> </span>-path<span class="w"> </span><span class="s1">'*/cpmdc/gromacs/pkgconfig/libcp2k.pc'</span><span class="k">)</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="k">)</span>
 </span><span data-line="4">patch<span class="w"> </span>-p1<span class="w"> </span>-d<span class="w"> </span>gromacs-2025.5<span class="w"> </span>&lt;<span class="w"> </span>tools/gromacs/patches/qmmm-virial-2024.patch
 </span><span data-line="5">cmake<span class="w"> </span>-S<span class="w"> </span>gromacs-2025.5<span class="w"> </span>-B<span class="w"> </span>build-gmx<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DGMX_DOUBLE<span class="o">=</span>ON<span class="w"> </span>-DGMX_MPI<span class="o">=</span>OFF<span class="w"> </span><span class="se">\</span>
 </span><span data-line="6"><span class="w">  </span>-DGMX_CP2K<span class="o">=</span>ON<span class="w"> </span>-DCP2K_DIR<span class="o">=</span><span class="nv">$cp2k_dir</span>
@@ -456,7 +456,7 @@ Its QM/MM module stores cpmdc’s forces as <code class="docutils literal notran
 mixed-precision build, and the 1e-10 agreement below holds only for <code class="docutils literal notranslate"><span class="pre">gmx_d</span></code>.</p>
 </section>
 <section id="set-up-a-run">
-<h2>Set up a run<a class="headerlink" href="#set-up-a-run" title="Link to this heading">¶</a></h2>
+<h2>Set up a run<a class="headerlink" href="#set-up-a-run" title="Link to this heading">#</a></h2>
 <p>The QM group is an index group.
 For GROMACS to generate its normal CP2K input, select the same functional,
 charge, and multiplicity as the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message:</p>
@@ -493,7 +493,7 @@ cpmdc settings from the file of <code class="docutils literal notranslate"><span
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc.gromacs.write_qmi()</span></code> writes that file; <code class="docutils literal notranslate"><span class="pre">qmi_input()</span></code> returns its text:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">cpmdc.gromacs</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_qmi</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="n">write_qmi</span><span class="p">(</span><span class="s2">&quot;cpmdc.inp&quot;</span><span class="p">,</span> <span class="s2">&quot;water.params.bin&quot;</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">&quot;MECHANICAL&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="n">write_qmi</span><span class="p">(</span><span class="s2">"cpmdc.inp"</span><span class="p">,</span> <span class="s2">"water.params.bin"</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"MECHANICAL"</span><span class="p">,</span>
 </span><span data-line="4">          <span class="n">qm_charges</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mf">0.834</span><span class="p">,</span> <span class="mf">0.417</span><span class="p">,</span> <span class="mf">0.417</span><span class="p">])</span>
 </span></pre></div>
 </div>
@@ -517,7 +517,7 @@ library writes to <code class="docutils literal notranslate"><span class="pre">m
 An explicit <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> section takes precedence over <code class="docutils literal notranslate"><span class="pre">CPMDC_GROMACS_PARAMS</span></code>.</p>
 </section>
 <section id="cap-a-bond-across-the-qm-boundary">
-<h2>Cap a bond across the QM boundary<a class="headerlink" href="#cap-a-bond-across-the-qm-boundary" title="Link to this heading">¶</a></h2>
+<h2>Cap a bond across the QM boundary<a class="headerlink" href="#cap-a-bond-across-the-qm-boundary" title="Link to this heading">#</a></h2>
 <p>A QM group that cuts a covalent bond needs no extra step with the generated
 input: grompp finds each bond between a QM atom and an MM atom and writes a
 <code class="docutils literal notranslate"><span class="pre">&amp;LINK</span></code> section for it, and the library caps the bond with a hydrogen in the QM
@@ -533,7 +533,7 @@ atom numbers of the GROMACS system, QM atom first:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">cpmdc.gromacs</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_qmi</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="c1"># atom 1 (QM) is bonded to atom 4 (MM)</span>
-</span><span data-line="4"><span class="n">write_qmi</span><span class="p">(</span><span class="s2">&quot;cpmdc.inp&quot;</span><span class="p">,</span> <span class="s2">&quot;water.params.bin&quot;</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">&quot;NONE&quot;</span><span class="p">,</span> <span class="n">links</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)])</span>
+</span><span data-line="4"><span class="n">write_qmi</span><span class="p">(</span><span class="s2">"cpmdc.inp"</span><span class="p">,</span> <span class="s2">"water.params.bin"</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"NONE"</span><span class="p">,</span> <span class="n">links</span><span class="o">=</span><span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)])</span>
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">link_alpha</span></code> sets <code class="docutils literal notranslate"><span class="pre">ALPHA_IMOMM</span></code>; the library default is CP2K’s 1.38.
@@ -547,7 +547,7 @@ the hydrogen position, the force shares, the virial, and what is not
 implemented.</p>
 </section>
 <section id="pressure-and-npt">
-<h2>Pressure and NPT<a class="headerlink" href="#pressure-and-npt" title="Link to this heading">¶</a></h2>
+<h2>Pressure and NPT<a class="headerlink" href="#pressure-and-npt" title="Link to this heading">#</a></h2>
 <p>NPT works with a GROMACS patched as in <a class="reference internal" href="#build">Build</a>.
 The QM virial is the full tensor, in a cubic or triclinic box, so C-rescale,
 Parrinello-Rahman, and the other barostats see the QM part of the pressure
@@ -582,7 +582,7 @@ not the region’s path: cpmdc centres the region in it on each step.</p></li>
 </ul>
 </section>
 <section id="several-ranks">
-<h2>Several ranks<a class="headerlink" href="#several-ranks" title="Link to this heading">¶</a></h2>
+<h2>Several ranks<a class="headerlink" href="#several-ranks" title="Link to this heading">#</a></h2>
 <p>A thread-MPI GROMACS runs
 QM/MM on one rank: pass <code class="docutils literal notranslate"><span class="pre">-ntmpi</span> <span class="pre">1</span></code>, because GROMACS refuses more thread-MPI ranks with QM/MM.</p>
 <p>For more ranks, build GROMACS with
@@ -705,9 +705,9 @@ shares each step across the ranks.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -371,7 +371,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="minimise-a-structure-from-eon-through-rgpot">
-<h1>Minimise a structure from eOn through rgpot<a class="headerlink" href="#minimise-a-structure-from-eon-through-rgpot" title="Link to this heading">¶</a></h1>
+<h1>Minimise a structure from eOn through rgpot<a class="headerlink" href="#minimise-a-structure-from-eon-through-rgpot" title="Link to this heading">#</a></h1>
 <p>This tutorial relaxes the water molecule of the <a class="reference internal" href="first-energy.html"><span class="doc">first tutorial</span></a>
 with eOn’s minimiser, with every force call going through <code class="docutils literal notranslate"><span class="pre">rgpot</span></code> into
 <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> inside the <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> process.
@@ -384,7 +384,7 @@ The OpenCPMD build computes a BLYP energy and takes about a minute.
 Each build has its own transcript below.
 Run every command in the Pixi shell that the first tutorial opened.</p>
 <section id="what-connects-to-what">
-<h2>What connects to what<a class="headerlink" href="#what-connects-to-what" title="Link to this heading">¶</a></h2>
+<h2>What connects to what<a class="headerlink" href="#what-connects-to-what" title="Link to this heading">#</a></h2>
 <p>eOn’s <code class="docutils literal notranslate"><span class="pre">RGPOT</span></code> potential loads rgpot’s <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code>, which opens <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> with
 <code class="docutils literal notranslate"><span class="pre">dlopen</span></code> and keeps one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code> for the life of the client.
 eOn hands each geometry to <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code>, <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code> turns it into a <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>,
@@ -406,18 +406,18 @@ This run uses <code class="docutils literal notranslate"><span class="pre">water
 stays isolated.</p>
 </section>
 <section id="build-eonclient">
-<h2>Build eonclient<a class="headerlink" href="#build-eonclient" title="Link to this heading">¶</a></h2>
+<h2>Build eonclient<a class="headerlink" href="#build-eonclient" title="Link to this heading">#</a></h2>
 <p>This section builds rgpot and eOn into one prefix with the compilers and
 libraries of cpmdc’s Pixi environment.
 eOn’s own <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> does not load under Pixi 0.84.2: its task <code class="docutils literal notranslate"><span class="pre">mkeon</span></code> depends
 on an environment <code class="docutils literal notranslate"><span class="pre">eon</span></code> that the file does not define. cpmdc’s environment has
 no Eigen, and eOn needs Eigen 3.4.
 Install it as a separate Pixi environment:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>global<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;eigen&gt;=3.4,&lt;3.5&#39;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>global<span class="w"> </span>install<span class="w"> </span><span class="s1">'eigen&gt;=3.4,&lt;3.5'</span>
 </span></pre></div>
 </div>
 <p>Work in the directory that holds the cpmdc checkout and <code class="docutils literal notranslate"><span class="pre">cpmdc-tutorial</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">cd</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CPMDC</span><span class="s2">/..&quot;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/.."</span>
 </span><span data-line="2"><span class="nb">export</span><span class="w"> </span><span class="nv">EON_PREFIX</span><span class="o">=</span><span class="nv">$PWD</span>/eon-prefix
 </span><span data-line="3"><span class="nb">export</span><span class="w"> </span><span class="nv">PKG_CONFIG_PATH</span><span class="o">=</span><span class="nv">$EON_PREFIX</span>/lib/pkgconfig:<span class="nv">$CONDA_PREFIX</span>/lib/pkgconfig:<span class="nv">$HOME</span>/.pixi/envs/eigen/share/pkgconfig
 </span></pre></div>
@@ -428,7 +428,7 @@ Build rgpot with MPI and install it:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OmniPotentRPC/rgpot.git
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>rgpot
 </span><span data-line="3">git<span class="w"> </span>checkout<span class="w"> </span>5fec533f
-</span><span data-line="4">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$EON_PREFIX</span><span class="s2">&quot;</span><span class="w"> </span>--libdir<span class="o">=</span>lib<span class="w"> </span><span class="se">\</span>
+</span><span data-line="4">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">"</span><span class="nv">$EON_PREFIX</span><span class="s2">"</span><span class="w"> </span>--libdir<span class="o">=</span>lib<span class="w"> </span><span class="se">\</span>
 </span><span data-line="5"><span class="w">  </span>-Dwith_rpc<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dwith_mpi<span class="o">=</span>enabled<span class="w"> </span>-Dwith_fortran_pots<span class="o">=</span>enabled<span class="w"> </span><span class="se">\</span>
 </span><span data-line="6"><span class="w">  </span>-Dwith_expr<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">false</span>
 </span><span data-line="7">meson<span class="w"> </span>install<span class="w"> </span>-C<span class="w"> </span>bbdir
@@ -444,7 +444,7 @@ Then build eOn against the installed rgpot:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/TheochemUI/eOn.git<span class="w"> </span>eon
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>eon
 </span><span data-line="3">git<span class="w"> </span>checkout<span class="w"> </span>579738a93
-</span><span data-line="4">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$EON_PREFIX</span><span class="s2">&quot;</span><span class="w"> </span>--libdir<span class="o">=</span>lib<span class="w"> </span>-Dwith_mpi<span class="o">=</span>enabled
+</span><span data-line="4">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">"</span><span class="nv">$EON_PREFIX</span><span class="s2">"</span><span class="w"> </span>--libdir<span class="o">=</span>lib<span class="w"> </span>-Dwith_mpi<span class="o">=</span>enabled
 </span><span data-line="5">meson<span class="w"> </span>install<span class="w"> </span>-C<span class="w"> </span>bbdir
 </span><span data-line="6"><span class="nb">cd</span><span class="w"> </span>..
 </span><span data-line="7"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="nv">$EON_PREFIX</span>/bin:<span class="nv">$PATH</span>
@@ -460,7 +460,7 @@ is the switch that works here.
 The same <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> runs on one rank without <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>.</p>
 </section>
 <section id="prepare-the-run-directory">
-<h2>Prepare the run directory<a class="headerlink" href="#prepare-the-run-directory" title="Link to this heading">¶</a></h2>
+<h2>Prepare the run directory<a class="headerlink" href="#prepare-the-run-directory" title="Link to this heading">#</a></h2>
 <p>Start in the directory that holds <code class="docutils literal notranslate"><span class="pre">cpmdc-tutorial</span></code>, the one <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">&quot;$CPMDC/..&quot;</span></code>
 chose above:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">mkdir<span class="w"> </span>-p<span class="w"> </span>eon-water
@@ -510,7 +510,7 @@ input.</p>
 <code class="docutils literal notranslate"><span class="pre">RGPOT_PARAMS_PATH</span></code> in the environment overrides it.</p>
 </section>
 <section id="run-the-minimisation">
-<h2>Run the minimisation<a class="headerlink" href="#run-the-minimisation" title="Link to this heading">¶</a></h2>
+<h2>Run the minimisation<a class="headerlink" href="#run-the-minimisation" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">eonclient</span></code> finds <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> through the environment.
 rgpot tries <code class="docutils literal notranslate"><span class="pre">[RgpotPot]</span> <span class="pre">engine_path</span></code> first, then <code class="docutils literal notranslate"><span class="pre">CPMDC_LIBRARY</span></code>,
 <code class="docutils literal notranslate"><span class="pre">RGPOT_CPMDC_ENGINE</span></code>, and <code class="docutils literal notranslate"><span class="pre">RGPOT_CPMD_ENGINE</span></code>, then <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> on the loader
@@ -518,12 +518,12 @@ path.
 Run the client once on each build, in the <code class="docutils literal notranslate"><span class="pre">eon-water</span></code> directory.
 The second run overwrites <code class="docutils literal notranslate"><span class="pre">min.con</span></code>, <code class="docutils literal notranslate"><span class="pre">results.dat</span></code>, and <code class="docutils literal notranslate"><span class="pre">run.log</span></code> of the first.</p>
 <section id="run-on-the-default-build">
-<h3>Run on the default build<a class="headerlink" href="#run-on-the-default-build" title="Link to this heading">¶</a></h3>
+<h3>Run on the default build<a class="headerlink" href="#run-on-the-default-build" title="Link to this heading">#</a></h3>
 <p>The reference evaluator reads no pseudopotentials, so <code class="docutils literal notranslate"><span class="pre">CPMDC_LIBRARY</span></code> is the
 only variable to set:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_LIBRARY</span><span class="o">=</span><span class="nv">$CPMDC</span>/build/libcpmdc.so
 </span><span data-line="2">eonclient<span class="w"> </span>&gt;<span class="w"> </span>run.log
-</span><span data-line="3">sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">&#39;/^RgpotPot:/,/^Final Energy:/p&#39;</span><span class="w"> </span>run.log
+</span><span data-line="3">sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'/^RgpotPot:/,/^Final Energy:/p'</span><span class="w"> </span>run.log
 </span></pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">sed</span></code> command prints eOn’s own lines of the run, from the line that names
@@ -533,13 +533,13 @@ process; the lines after it are timings.
 The transcript is under Default build in the next section.</p>
 </section>
 <section id="run-on-opencpmd">
-<h3>Run on OpenCPMD<a class="headerlink" href="#run-on-opencpmd" title="Link to this heading">¶</a></h3>
+<h3>Run on OpenCPMD<a class="headerlink" href="#run-on-opencpmd" title="Link to this heading">#</a></h3>
 <p>Point CPMD at the pseudopotentials as well:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_LIBRARY</span><span class="o">=</span><span class="nv">$CPMDC</span>/build-cpmd/libcpmdc.so
 </span><span data-line="2"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span><span class="nv">$PWD</span>/../cpmdc-tutorial/Regtests/tests/PP_LIBRARY
 </span><span data-line="3"><span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
 </span><span data-line="4">eonclient<span class="w"> </span>&gt;<span class="w"> </span>run.log
-</span><span data-line="5">grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">&#39;^\[Matter\]|^Minimization|^Final Energy&#39;</span><span class="w"> </span>run.log
+</span><span data-line="5">grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'^\[Matter\]|^Minimization|^Final Energy'</span><span class="w"> </span>run.log
 </span></pre></div>
 </div>
 <p>CPMD writes its output for each force call to the client’s standard output, so
@@ -548,10 +548,10 @@ The first call starts from atomic orbitals; later calls start from the previous
 call’s orbitals and need fewer SCF iterations.
 This <code class="docutils literal notranslate"><span class="pre">awk</span></code> command prints the call number, the number of SCF iterations, and the
 converged energy in Hartree of each force call:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">awk<span class="w"> </span><span class="s1">&#39;/^ NFI/ {ncall++; scf=1}</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">awk<span class="w"> </span><span class="s1">'/^ NFI/ {ncall++; scf=1}</span>
 </span><span data-line="2"><span class="s1">     NF==6 &amp;&amp; $2 ~ /E[-+]/ &amp;&amp; $1 ~ /^[0-9]+$/ {iters[ncall]=$1}</span>
 </span><span data-line="3"><span class="s1">     /TOTAL ENERGY/ &amp;&amp; scf {e[ncall]=$(NF-1); scf=0}</span>
-</span><span data-line="4"><span class="s1">     END {for (i=1;i&lt;=ncall;i++) printf &quot;%d %d %s\n&quot;, i, iters[i], e[i]}&#39;</span><span class="w"> </span>run.log
+</span><span data-line="4"><span class="s1">     END {for (i=1;i&lt;=ncall;i++) printf "%d %d %s\n", i, iters[i], e[i]}'</span><span class="w"> </span>run.log
 </span></pre></div>
 </div>
 <p>The transcripts are under OpenCPMD build in the next section.</p>
@@ -581,7 +581,7 @@ values that <code class="docutils literal notranslate"><span class="pre">cpmdc</
 </section>
 </section>
 <section id="expected-output">
-<h2>Expected output<a class="headerlink" href="#expected-output" title="Link to this heading">¶</a></h2>
+<h2>Expected output<a class="headerlink" href="#expected-output" title="Link to this heading">#</a></h2>
 <p>These versions produced the output below:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -626,7 +626,7 @@ the force norm falls below
 in one step.
 Both runs made one force call before the first iteration and two per iteration.</p>
 <section id="default-build">
-<h3>Default build<a class="headerlink" href="#default-build" title="Link to this heading">¶</a></h3>
+<h3>Default build<a class="headerlink" href="#default-build" title="Link to this heading">#</a></h3>
 <p>This is the default build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>, so the energies come from the reference
 well and mean nothing physically, as in the <a class="reference internal" href="first-energy.html"><span class="doc">first tutorial</span></a>.
 The minimisation took 39 iterations and 79 force calls.
@@ -719,7 +719,7 @@ hydrogens at x = 7.0541, z = 6.6675, with y = 7.0874 and 7.0208, to four
 decimals.</p>
 </section>
 <section id="opencpmd-build">
-<h3>OpenCPMD build<a class="headerlink" href="#opencpmd-build" title="Link to this heading">¶</a></h3>
+<h3>OpenCPMD build<a class="headerlink" href="#opencpmd-build" title="Link to this heading">#</a></h3>
 <p>This is the OpenCPMD build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> with the BLYP method of the first
 tutorial.
 The minimisation took 3 iterations and made 7 force calls.
@@ -781,7 +781,7 @@ In <code class="docutils literal notranslate"><span class="pre">min.con</span></
 5.7620 and 4.2380, z = 4.5229.</p>
 </section>
 <section id="what-to-expect">
-<h3>What to expect<a class="headerlink" href="#what-to-expect" title="Link to this heading">¶</a></h3>
+<h3>What to expect<a class="headerlink" href="#what-to-expect" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Default build: the run is deterministic arithmetic.
 Expect <code class="docutils literal notranslate"><span class="pre">GOOD</span></code>, 39 iterations, 79 force calls, and a final energy within 1e-6
@@ -802,9 +802,9 @@ path of one to run it.</p>
 </section>
 </section>
 <section id="change-the-method">
-<h2>Change the method<a class="headerlink" href="#change-the-method" title="Link to this heading">¶</a></h2>
+<h2>Change the method<a class="headerlink" href="#change-the-method" title="Link to this heading">#</a></h2>
 <p>Edit <code class="docutils literal notranslate"><span class="pre">water.params.txt</span></code>, encode it again, and rerun; eOn needs no other change:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">capnp<span class="w"> </span>encode<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$CPMDC</span><span class="s2">/schema/Potentials.capnp&quot;</span><span class="w"> </span>CPMDParams<span class="w"> </span><span class="se">\</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">capnp<span class="w"> </span>encode<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/schema/Potentials.capnp"</span><span class="w"> </span>CPMDParams<span class="w"> </span><span class="se">\</span>
 </span><span data-line="2"><span class="w">  </span>&lt;<span class="w"> </span>../cpmdc-tutorial/water.params.txt<span class="w"> </span>&gt;<span class="w"> </span>water.params.bin
 </span></pre></div>
 </div>
@@ -815,7 +815,7 @@ For a periodic system or a larger cluster, write the message as the <a class="re
 shows, and choose the optimiser for warm starts with the <a class="reference internal" href="../howto/wavefunction-optimiser.html"><span class="doc">optimiser how-to</span></a>.</p>
 </section>
 <section id="run-on-several-ranks">
-<h2>Run on several ranks<a class="headerlink" href="#run-on-several-ranks" title="Link to this heading">¶</a></h2>
+<h2>Run on several ranks<a class="headerlink" href="#run-on-several-ranks" title="Link to this heading">#</a></h2>
 <p>Start <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> to let CPMD spread each SCF over the ranks:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">4</span><span class="w"> </span>eonclient
 </span></pre></div>
@@ -942,9 +942,9 @@ but they exited without <code class="docutils literal notranslate"><span class="
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

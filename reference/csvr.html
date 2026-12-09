@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="csvr-thermostat-reference">
-<h1>CSVR thermostat reference<a class="headerlink" href="#csvr-thermostat-reference" title="Link to this heading">¶</a></h1>
+<h1>CSVR thermostat reference<a class="headerlink" href="#csvr-thermostat-reference" title="Link to this heading">#</a></h1>
 <p>The ionic CSVR thermostat is declared in
 <code class="docutils literal notranslate"><span class="pre">include/cpmdc_csvr.h</span></code> and implemented in <code class="docutils literal notranslate"><span class="pre">src/cpmdc_csvr.c</span></code>.
 It is a separate library, <code class="docutils literal notranslate"><span class="pre">libcpmdc_csvr</span></code>, and it is not part of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.
@@ -373,7 +373,7 @@ equation (A6) in the arXiv PDF and the journal.
 The rescaling factor <code class="docutils literal notranslate"><span class="pre">alpha^2</span></code> is equation (22) in the arXiv HTML and equation
 (A7) in the arXiv PDF and the journal.</p>
 <section id="update">
-<h2>Update<a class="headerlink" href="#update" title="Link to this heading">¶</a></h2>
+<h2>Update<a class="headerlink" href="#update" title="Link to this heading">#</a></h2>
 <p>The host supplies the kinetic energy of the degrees it wants to thermostat.
 <code class="docutils literal notranslate"><span class="pre">temperature</span></code> is Boltzmann’s constant times the target temperature, in that same
 energy unit.
@@ -409,7 +409,7 @@ Section II C of the 2007 paper uses that sum to see integrator error.
 The rescaling itself does not change it.</p>
 </section>
 <section id="calls">
-<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">¶</a></h2>
+<h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -435,7 +435,7 @@ Link <code class="docutils literal notranslate"><span class="pre">libcpmdc_csvr<
 The installed header is <code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc_csvr.h</span></code>.</p>
 </section>
 <section id="generator">
-<h2>Generator<a class="headerlink" href="#generator" title="Link to this heading">¶</a></h2>
+<h2>Generator<a class="headerlink" href="#generator" title="Link to this heading">#</a></h2>
 <p>The generator is a plain object the host allocates.
 Copying the bytes replays the same later draws.
 Do not share one object across threads.
@@ -467,7 +467,7 @@ A scale call reads and writes only that object.</p>
 </div>
 </section>
 <section id="python">
-<h2>Python<a class="headerlink" href="#python" title="Link to this heading">¶</a></h2>
+<h2>Python<a class="headerlink" href="#python" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.Rng</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc.csvr.scale</span></code> call this library.
 <code class="docutils literal notranslate"><span class="pre">temperature_K</span></code> and <code class="docutils literal notranslate"><span class="pre">taut</span></code> are the ASE keyword names.
 <code class="docutils literal notranslate"><span class="pre">timestep</span></code> uses the same time unit as <code class="docutils literal notranslate"><span class="pre">taut</span></code>.
@@ -491,7 +491,7 @@ A library that loads but lacks <code class="docutils literal notranslate"><span 
 raises <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code>.</p>
 </section>
 <section id="other-codes">
-<h2>Other codes<a class="headerlink" href="#other-codes" title="Link to this heading">¶</a></h2>
+<h2>Other codes<a class="headerlink" href="#other-codes" title="Link to this heading">#</a></h2>
 <p>CP2K selects this thermostat with <code class="docutils literal notranslate"><span class="pre">MOTION/MD/THERMOSTAT</span> <span class="pre">TYPE</span> <span class="pre">CSVR</span></code>.
 The default type on that keyword is <code class="docutils literal notranslate"><span class="pre">NOSE</span></code>.
 <code class="docutils literal notranslate"><span class="pre">CSVR/TIMECON</span></code> is the time constant in femtoseconds.
@@ -634,9 +634,9 @@ The session path is unchanged.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

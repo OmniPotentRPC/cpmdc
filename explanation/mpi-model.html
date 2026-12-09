@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -362,7 +362,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="the-mpi-model">
-<h1>The MPI model<a class="headerlink" href="#the-mpi-model" title="Link to this heading">¶</a></h1>
+<h1>The MPI model<a class="headerlink" href="#the-mpi-model" title="Link to this heading">#</a></h1>
 <p>CPMD is an MPI program: one SCF is spread over the ranks of a communicator, and
 one of those ranks, the parent, owns input and output.
 Embedding it in a host that is itself started under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> raises three
@@ -370,7 +370,7 @@ questions: which ranks form one CPMD calculation, which rank’s result counts,
 and who ends MPI.
 This page explains the answers <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> gives and why.</p>
 <section id="every-rank-is-a-copy-of-the-host">
-<h2>Every rank is a copy of the host<a class="headerlink" href="#every-rank-is-a-copy-of-the-host" title="Link to this heading">¶</a></h2>
+<h2>Every rank is a copy of the host<a class="headerlink" href="#every-rank-is-a-copy-of-the-host" title="Link to this heading">#</a></h2>
 <p>Under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>, each rank runs the whole host program, and each rank’s copy of
 <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> calls into its own copy of CPMD.
 CPMD’s collective operations tie those copies together: an SCF can only advance
@@ -381,7 +381,7 @@ A rank that skips a call, or evaluates a different geometry, leaves the others
 waiting inside CPMD.</p>
 </section>
 <section id="the-communicator-cpmd-uses">
-<h2>The communicator CPMD uses<a class="headerlink" href="#the-communicator-cpmd-uses" title="Link to this heading">¶</a></h2>
+<h2>The communicator CPMD uses<a class="headerlink" href="#the-communicator-cpmd-uses" title="Link to this heading">#</a></h2>
 <p>An OpenCPMD build (<code class="docutils literal notranslate"><span class="pre">-Dwith_cpmd=true</span></code>) takes MPI from the CPMD archive it is
 linked into, and always needs it.
 The <code class="docutils literal notranslate"><span class="pre">with_mpi</span></code> option only decides whether the default library, the reference
@@ -447,7 +447,7 @@ returns -1 and leaves the handle alone.</p>
 </div>
 </section>
 <section id="the-adopted-index">
-<h2>The adopted index<a class="headerlink" href="#the-adopted-index" title="Link to this heading">¶</a></h2>
+<h2>The adopted index<a class="headerlink" href="#the-adopted-index" title="Link to this heading">#</a></h2>
 <p>The calculator index is the lowest <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code> rank of the group divided by
 the adopted size.
 The group must be one aligned block of that many consecutive world ranks,
@@ -508,7 +508,7 @@ That comparison is a report, not a bitwise claim.</p>
 </div>
 </section>
 <section id="why-the-parent-rank-s-result-counts">
-<h2>Why the parent rank’s result counts<a class="headerlink" href="#why-the-parent-rank-s-result-counts" title="Link to this heading">¶</a></h2>
+<h2>Why the parent rank’s result counts<a class="headerlink" href="#why-the-parent-rank-s-result-counts" title="Link to this heading">#</a></h2>
 <p>CPMD computes the energy and ionic forces for the calculation as a whole, and
 its parent rank, rank 0 of <code class="docutils literal notranslate"><span class="pre">mp_comm_world</span></code>, is the one CPMD itself treats as
 holding them.
@@ -535,7 +535,7 @@ across calculators, because only the host knows which of its communicators
 should receive them.</p>
 </section>
 <section id="one-session-per-calculator">
-<h2>One session per calculator<a class="headerlink" href="#one-session-per-calculator" title="Link to this heading">¶</a></h2>
+<h2>One session per calculator<a class="headerlink" href="#one-session-per-calculator" title="Link to this heading">#</a></h2>
 <p>CPMD’s module state and the stored orbitals live in the process, one set per
 rank.
 A calculator therefore evaluates one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code>.
@@ -548,7 +548,7 @@ Independent calculations belong on separate calculators: one per image of a
 nudged elastic band, one per end of a dimer.</p>
 </section>
 <section id="who-ends-mpi">
-<h2>Who ends MPI<a class="headerlink" href="#who-ends-mpi" title="Link to this heading">¶</a></h2>
+<h2>Who ends MPI<a class="headerlink" href="#who-ends-mpi" title="Link to this heading">#</a></h2>
 <p>CPMD calls
 <code class="docutils literal notranslate"><span class="pre">MPI_Init</span></code> in its setup when MPI is not running yet, and <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code>
 does the same.
@@ -563,7 +563,7 @@ written its result.
 reason.</p>
 </section>
 <section id="threads-inside-ranks">
-<h2>Threads inside ranks<a class="headerlink" href="#threads-inside-ranks" title="Link to this heading">¶</a></h2>
+<h2>Threads inside ranks<a class="headerlink" href="#threads-inside-ranks" title="Link to this heading">#</a></h2>
 <p>An OpenCPMD build with OpenMP adds threads inside each rank.
 Ranks, threads, and calculators multiply: 16 cores can hold one calculator of 16
 single-threaded ranks, four calculators of four ranks, or other combinations,
@@ -673,9 +673,9 @@ The <a class="reference internal" href="../howto/mpi.html"><span class="doc">mpi
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

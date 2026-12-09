@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,15 +360,15 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="debug-an-input-with-cpmdcdeck-out">
-<h1>Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub><a class="headerlink" href="#debug-an-input-with-cpmdcdeck-out" title="Link to this heading">¶</a></h1>
+<h1>Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub><a class="headerlink" href="#debug-an-input-with-cpmdcdeck-out" title="Link to this heading">#</a></h1>
 <section id="goal">
-<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">¶</a></h2>
+<h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
 <p>See the CPMD input deck that <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> renders from a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message, and
 work out what the OpenCPMD path changes before CPMD (Car-Parrinello Molecular
 Dynamics) parses it.</p>
 </section>
 <section id="write-the-deck-to-a-file">
-<h2>Write the deck to a file<a class="headerlink" href="#write-the-deck-to-a-file" title="Link to this heading">¶</a></h2>
+<h2>Write the deck to a file<a class="headerlink" href="#write-the-deck-to-a-file" title="Link to this heading">#</a></h2>
 <p>Set <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> to a file name before the process configures <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_DECK_OUT</span><span class="o">=</span><span class="nv">$PWD</span>/method.inp
 </span><span data-line="2">build/example_host_step<span class="w"> </span>params.bin<span class="w"> </span>step.bin
@@ -389,7 +389,7 @@ Point each rank at its own file when the ranks share a file system, for example
 through a wrapper script that appends <code class="docutils literal notranslate"><span class="pre">$OMPI_COMM_WORLD_RANK</span></code>.</p>
 </section>
 <section id="what-the-opencpmd-path-changes">
-<h2>What the OpenCPMD path changes<a class="headerlink" href="#what-the-opencpmd-path-changes" title="Link to this heading">¶</a></h2>
+<h2>What the OpenCPMD path changes<a class="headerlink" href="#what-the-opencpmd-path-changes" title="Link to this heading">#</a></h2>
 <p>The file holds the method deck.
 On each cold evaluation, the OpenCPMD path builds the deck that CPMD parses from
 it in three steps:</p>
@@ -433,7 +433,7 @@ The <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</spa
 placeholder atom count of 0; the coordinates come from each step.</p>
 </section>
 <section id="checks-worth-making-on-the-file">
-<h2>Checks worth making on the file<a class="headerlink" href="#checks-worth-making-on-the-file" title="Link to this heading">¶</a></h2>
+<h2>Checks worth making on the file<a class="headerlink" href="#checks-worth-making-on-the-file" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -465,7 +465,7 @@ placeholder atom count of 0; the coordinates come from each step.</p>
 </div>
 </section>
 <section id="compare-with-a-deck-that-works">
-<h2>Compare with a deck that works<a class="headerlink" href="#compare-with-a-deck-that-works" title="Link to this heading">¶</a></h2>
+<h2>Compare with a deck that works<a class="headerlink" href="#compare-with-a-deck-that-works" title="Link to this heading">#</a></h2>
 <p>When a hand-written CPMD deck gives the expected energy under <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> and the
 library does not, compare the two after the edits above:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">diff<span class="w"> </span>-u<span class="w"> </span>reference.inp<span class="w"> </span>method.inp
@@ -579,9 +579,9 @@ a default.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

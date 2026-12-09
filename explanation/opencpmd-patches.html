@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="how-the-opencpmd-patches-work">
-<h1>How the OpenCPMD patches work<a class="headerlink" href="#how-the-opencpmd-patches-work" title="Link to this heading">¶</a></h1>
+<h1>How the OpenCPMD patches work<a class="headerlink" href="#how-the-opencpmd-patches-work" title="Link to this heading">#</a></h1>
 <p>A stock OpenCPMD runs one job per process and ends it with <code class="docutils literal notranslate"><span class="pre">STOP</span></code>.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> runs many evaluations in one host process, keeps the orbitals between
 them, and must survive a CPMD error.
@@ -368,7 +368,7 @@ The patches in
 <code class="docutils literal notranslate"><span class="pre">tools/</span></code> add the hooks for that; the <a class="reference internal" href="../howto/opencpmd-archive.html"><span class="doc">archive
 how-to</span></a> lists them and the order to apply them.</p>
 <section id="what-the-patches-change">
-<h2>What the patches change<a class="headerlink" href="#what-the-patches-change" title="Link to this heading">¶</a></h2>
+<h2>What the patches change<a class="headerlink" href="#what-the-patches-change" title="Link to this heading">#</a></h2>
 <p>The rwfopt patch publishes <code class="docutils literal notranslate"><span class="pre">embed_set_warm_orbitals</span></code>, <code class="docutils literal notranslate"><span class="pre">embed_set_need_forces</span></code>,
 <code class="docutils literal notranslate"><span class="pre">embed_reset_warm_orbitals</span></code>, and <code class="docutils literal notranslate"><span class="pre">embed_set_write_files</span></code>.
 Its geometry-aware selector is <code class="docutils literal notranslate"><span class="pre">embed_choose_warm_start_metric_v2</span></code>.
@@ -485,7 +485,7 @@ eV/Angstrom<sup>3</sup>.
 A deck without <code class="docutils literal notranslate"><span class="pre">CONSTANT</span> <span class="pre">CUTOFF</span></code> has A = 0 and keeps the stock diagonal.</p>
 </section>
 <section id="dipoles-from-repeated-scf-calls">
-<h2>Dipoles from repeated SCF calls<a class="headerlink" href="#dipoles-from-repeated-scf-calls" title="Link to this heading">¶</a></h2>
+<h2>Dipoles from repeated SCF calls<a class="headerlink" href="#dipoles-from-repeated-scf-calls" title="Link to this heading">#</a></h2>
 <p>OpenCPMD does not update <code class="docutils literal notranslate"><span class="pre">ddip%pdipole</span></code> in <code class="docutils literal notranslate"><span class="pre">wfopts</span></code>.
 The <code class="docutils literal notranslate"><span class="pre">ddipo</span></code> routine updates that electronic polarization, adds the ionic term,
 and stores the cell-volume-scaled molecular moment in <code class="docutils literal notranslate"><span class="pre">dipomod%moment%dmom</span></code>.
@@ -524,7 +524,7 @@ The patch publishes what <code class="docutils literal notranslate"><span class=
 the net charge.</p>
 </section>
 <section id="hirshfeld-charges-from-a-second-density-build">
-<h2>Hirshfeld charges from a second density build<a class="headerlink" href="#hirshfeld-charges-from-a-second-density-build" title="Link to this heading">¶</a></h2>
+<h2>Hirshfeld charges from a second density build<a class="headerlink" href="#hirshfeld-charges-from-a-second-density-build" title="Link to this heading">#</a></h2>
 <p>OpenCPMD computes per-atom Hirshfeld charges in <code class="docutils literal notranslate"><span class="pre">atomc</span></code>: each charge is the
 valence charge minus the density integrated with that atom’s weight function.
 <code class="docutils literal notranslate"><span class="pre">atomc</span></code> sums the result onto every rank.
@@ -568,7 +568,7 @@ The patch allocates a local
 the spin-up slice.</p>
 </section>
 <section id="nuclear-forces-from-repeated-scf-calls">
-<h2>Nuclear forces from repeated SCF calls<a class="headerlink" href="#nuclear-forces-from-repeated-scf-calls" title="Link to this heading">¶</a></h2>
+<h2>Nuclear forces from repeated SCF calls<a class="headerlink" href="#nuclear-forces-from-repeated-scf-calls" title="Link to this heading">#</a></h2>
 <p>A live OpenCPMD link evaluates each geometry with fixed nuclei
 (<code class="docutils literal notranslate"><span class="pre">OPTIMIZE</span> <span class="pre">WAVEFUNCTION</span></code>) and then exports nuclear forces from <code class="docutils literal notranslate"><span class="pre">coor%fion</span></code>, the
 same Born-Oppenheimer force definition as a single-point force evaluation after
@@ -604,7 +604,7 @@ and <code class="docutils literal notranslate"><span class="pre">tests/test_embe
 cold or warm.</p>
 </section>
 <section id="why-the-mpi-sentinels-stay-exported">
-<h2>Why the MPI sentinels stay exported<a class="headerlink" href="#why-the-mpi-sentinels-stay-exported" title="Link to this heading">¶</a></h2>
+<h2>Why the MPI sentinels stay exported<a class="headerlink" href="#why-the-mpi-sentinels-stay-exported" title="Link to this heading">#</a></h2>
 <p>The export list hides every other symbol of the archives except the MPI Fortran
 sentinels: <code class="docutils literal notranslate"><span class="pre">USE</span> <span class="pre">mpi</span></code> gives OpenCPMD’s objects the COMMON blocks behind
 <code class="docutils literal notranslate"><span class="pre">MPI_IN_PLACE</span></code>, <code class="docutils literal notranslate"><span class="pre">MPI_BOTTOM</span></code>, and <code class="docutils literal notranslate"><span class="pre">MPI_STATUS_IGNORE</span></code> (<code class="docutils literal notranslate"><span class="pre">mpi_fortran_*_</span></code> in Open
@@ -726,9 +726,9 @@ OpenCPMD is linked.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

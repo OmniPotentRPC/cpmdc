@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -360,7 +360,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="run-lammps-on-cpmdc-forces">
-<h1>Run LAMMPS on cpmdc forces<a class="headerlink" href="#run-lammps-on-cpmdc-forces" title="Link to this heading">¶</a></h1>
+<h1>Run LAMMPS on cpmdc forces<a class="headerlink" href="#run-lammps-on-cpmdc-forces" title="Link to this heading">#</a></h1>
 <p>LAMMPS can take its energy, forces, and virial from cpmdc in process, or from a
 separate cpmdc process, so its integrators, thermostats, barostats, minimizers,
 and output run on a cpmdc potential energy surface.
@@ -410,7 +410,7 @@ LAMMPS then contributes forces of its own.</p>
 <p>The <a class="reference internal" href="../reference/lammps.html"><span class="doc">LAMMPS interface reference</span></a> gives the unit
 styles, the cell, and the virial the routes use.</p>
 <section id="from-python-with-fix-external">
-<h2>From Python with fix external<a class="headerlink" href="#from-python-with-fix-external" title="Link to this heading">¶</a></h2>
+<h2>From Python with fix external<a class="headerlink" href="#from-python-with-fix-external" title="Link to this heading">#</a></h2>
 <p>Define the box, the atoms, and the masses as usual, without a pair style for the
 atoms cpmdc covers, then hand the <code class="docutils literal notranslate"><span class="pre">lammps</span></code> object to <code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> with one
 element per atom type, in type order:</p>
@@ -419,16 +419,16 @@ element per atom type, in type order:</p>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">cpmdc.lammps</span><span class="w"> </span><span class="kn">import</span> <span class="n">FixExternal</span>
 </span><span data-line="4">
 </span><span data-line="5"><span class="n">lmp</span> <span class="o">=</span> <span class="n">lammps</span><span class="p">()</span>
-</span><span data-line="6"><span class="n">lmp</span><span class="o">.</span><span class="n">file</span><span class="p">(</span><span class="s2">&quot;in.setup&quot;</span><span class="p">)</span>  <span class="c1"># units metal, box, atoms, masses</span>
-</span><span data-line="7"><span class="k">with</span> <span class="n">FixExternal</span><span class="p">(</span><span class="n">lmp</span><span class="p">,</span> <span class="s2">&quot;water.params.bin&quot;</span><span class="p">,</span> <span class="s2">&quot;O H&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">cpmdc</span><span class="p">:</span>
-</span><span data-line="8">    <span class="n">lmp</span><span class="o">.</span><span class="n">commands_string</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+</span><span data-line="6"><span class="n">lmp</span><span class="o">.</span><span class="n">file</span><span class="p">(</span><span class="s2">"in.setup"</span><span class="p">)</span>  <span class="c1"># units metal, box, atoms, masses</span>
+</span><span data-line="7"><span class="k">with</span> <span class="n">FixExternal</span><span class="p">(</span><span class="n">lmp</span><span class="p">,</span> <span class="s2">"water.params.bin"</span><span class="p">,</span> <span class="s2">"O H"</span><span class="p">)</span> <span class="k">as</span> <span class="n">cpmdc</span><span class="p">:</span>
+</span><span data-line="8">    <span class="n">lmp</span><span class="o">.</span><span class="n">commands_string</span><span class="p">(</span><span class="s2">"""</span>
 </span><span data-line="9"><span class="s2">        velocity all create 300 4928</span>
 </span><span data-line="10"><span class="s2">        fix nve all nve</span>
 </span><span data-line="11"><span class="s2">        timestep 0.00025</span>
 </span><span data-line="12"><span class="s2">        thermo 10</span>
-</span><span data-line="13"><span class="s2">    &quot;&quot;&quot;</span><span class="p">)</span>
+</span><span data-line="13"><span class="s2">    """</span><span class="p">)</span>
 </span><span data-line="14">    <span class="n">cpmdc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
-</span><span data-line="15">    <span class="nb">print</span><span class="p">(</span><span class="n">lmp</span><span class="o">.</span><span class="n">get_thermo</span><span class="p">(</span><span class="s2">&quot;pe&quot;</span><span class="p">),</span> <span class="n">cpmdc</span><span class="o">.</span><span class="n">evaluations</span><span class="p">)</span>
+</span><span data-line="15">    <span class="nb">print</span><span class="p">(</span><span class="n">lmp</span><span class="o">.</span><span class="n">get_thermo</span><span class="p">(</span><span class="s2">"pe"</span><span class="p">),</span> <span class="n">cpmdc</span><span class="o">.</span><span class="n">evaluations</span><span class="p">)</span>
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> issues <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">cpmdc</span> <span class="pre">all</span> <span class="pre">external</span> <span class="pre">pf/callback</span> <span class="pre">1</span> <span class="pre">1</span></code> and
@@ -451,14 +451,14 @@ bare <code class="docutils literal notranslate"><span class="pre">lmp.command(&q
 <code class="docutils literal notranslate"><span class="pre">fix_modify</span> <span class="pre">energy</span> <span class="pre">yes</span></code>.</p>
 </section>
 <section id="from-an-input-script-with-pairstyle-cpmdc">
-<h2>From an input script with pair<sub>style</sub>  cpmdc<a class="headerlink" href="#from-an-input-script-with-pairstyle-cpmdc" title="Link to this heading">¶</a></h2>
+<h2>From an input script with pair<sub>style</sub>  cpmdc<a class="headerlink" href="#from-an-input-script-with-pairstyle-cpmdc" title="Link to this heading">#</a></h2>
 <p>Meson builds <code class="docutils literal notranslate"><span class="pre">cpmdcplugin.so</span></code> when a C++ compiler, MPI for C++, and the LAMMPS
 headers are found.
 The headers come from <code class="docutils literal notranslate"><span class="pre">-Dlammps_include=DIR</span></code>, or from the <code class="docutils literal notranslate"><span class="pre">include/lammps</span></code>
 directory of an importable <code class="docutils literal notranslate"><span class="pre">lammps</span></code> Python package, which the pip wheel ships:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_lammps_plugin<span class="o">=</span>enabled
 </span><span data-line="2"><span class="c1"># or, with the headers of a LAMMPS source tree:</span>
-</span><span data-line="3">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_lammps_plugin<span class="o">=</span>enabled<span class="w"> </span>-Dlammps_include<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LAMMPS_SRC</span><span class="s2">/src&quot;</span>
+</span><span data-line="3">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_lammps_plugin<span class="o">=</span>enabled<span class="w"> </span>-Dlammps_include<span class="o">=</span><span class="s2">"</span><span class="nv">$LAMMPS_SRC</span><span class="s2">/src"</span>
 </span><span data-line="4">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build
 </span></pre></div>
 </div>
@@ -495,7 +495,7 @@ LAMMPS is GPL-2.0; check its terms before you distribute a plugin binary built
 against its headers.</p>
 </section>
 <section id="from-a-separate-process-with-fix-mdi-qm">
-<h2>From a separate process with fix mdi/qm<a class="headerlink" href="#from-a-separate-process-with-fix-mdi-qm" title="Link to this heading">¶</a></h2>
+<h2>From a separate process with fix mdi/qm<a class="headerlink" href="#from-a-separate-process-with-fix-mdi-qm" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc-mdi</span></code> answers the MDI commands
 <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">mdi/qm</span></code> sends (<a class="reference external" href="https://docs.lammps.org/fix_mdi_qm.html">fix mdi/qm</a>).
 Meson builds the executable when it finds the MDI library (<code class="docutils literal notranslate"><span class="pre">-Dwith_mdi=auto</span></code>),
@@ -519,7 +519,7 @@ GROMACS is unchanged: <code class="docutils literal notranslate"><span class="pr
 QM/MM interface, and MiMiC stays out for the reasons in <a class="reference internal" href="../explanation/md-engines.html"><span class="doc">cpmdc
 inside MD engines</span></a>.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1"># engine, one process
-</span><span data-line="2">cpmdc-mdi water.params.bin -mdi &quot;-role ENGINE -name cpmdc -method TCP -hostname localhost -port 8021&quot;
+</span><span data-line="2">cpmdc-mdi water.params.bin -mdi "-role ENGINE -name cpmdc -method TCP -hostname localhost -port 8021"
 </span><span data-line="3">
 </span><span data-line="4"># in.mdi
 </span><span data-line="5">units           metal
@@ -538,7 +538,7 @@ MDI requires <code class="docutils literal notranslate"><span class="pre">-hostn
 <code class="docutils literal notranslate"><span class="pre">lmp</span> <span class="pre">-mdi</span> <span class="pre">&quot;-role</span> <span class="pre">DRIVER</span> <span class="pre">-name</span> <span class="pre">LAMMPS</span> <span class="pre">-method</span> <span class="pre">TCP</span> <span class="pre">-hostname</span> <span class="pre">localhost</span> <span class="pre">-port</span> <span class="pre">8021&quot;</span> <span class="pre">-in</span> <span class="pre">in.mdi</span></code>.</p>
 </section>
 <section id="several-mpi-ranks">
-<h2>Several MPI ranks<a class="headerlink" href="#several-mpi-ranks" title="Link to this heading">¶</a></h2>
+<h2>Several MPI ranks<a class="headerlink" href="#several-mpi-ranks" title="Link to this heading">#</a></h2>
 <p>Under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> LAMMPS spreads the atoms over its ranks, and cpmdc still
 evaluates the whole system once per step:</p>
 <ul class="simple">
@@ -565,7 +565,7 @@ Running one cpmdc evaluation on several ranks under the same LAMMPS is not part
 of either route.</p>
 </section>
 <section id="the-harness-on-the-reference-well-and-on-opencpmd">
-<h2>The harness on the reference well and on OpenCPMD<a class="headerlink" href="#the-harness-on-the-reference-well-and-on-opencpmd" title="Link to this heading">¶</a></h2>
+<h2>The harness on the reference well and on OpenCPMD<a class="headerlink" href="#the-harness-on-the-reference-well-and-on-opencpmd" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tests/python/test_lammps.py</span></code> is the harness for both routes.
 It compares each LAMMPS step with <code class="docutils literal notranslate"><span class="pre">CPMDCCalculator</span></code> and runs short NVE and NPT
 trajectories, plus an <code class="docutils literal notranslate"><span class="pre">mpiexec</span> <span class="pre">-n</span> <span class="pre">1</span></code> launch and an <code class="docutils literal notranslate"><span class="pre">mpiexec</span> <span class="pre">-n</span> <span class="pre">2</span></code> launch of the
@@ -690,12 +690,12 @@ tree was already compiled.
 Then point meson at that archive and at the LAMMPS headers, and run the harness
 with the pseudopotentials the deck names:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># OpenCPMD library, plugin, and the LAMMPS harness.</span>
-</span><span data-line="2">meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CPMD_ROOT</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span data-line="3"><span class="w">  </span>-Dwith_lammps_plugin<span class="o">=</span>enabled<span class="w"> </span>-Dlammps_include<span class="o">=</span><span class="s2">&quot;</span><span class="nv">$LAMMPS_SRC</span><span class="s2">/src&quot;</span>
+</span><span data-line="2">meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="3"><span class="w">  </span>-Dwith_lammps_plugin<span class="o">=</span>enabled<span class="w"> </span>-Dlammps_include<span class="o">=</span><span class="s2">"</span><span class="nv">$LAMMPS_SRC</span><span class="s2">/src"</span>
 </span><span data-line="4">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd
 </span><span data-line="5"><span class="nv">CPMDC_LIBRARY</span><span class="o">=</span>build-cpmd/libcpmdc.so<span class="w"> </span><span class="se">\</span>
 </span><span data-line="6"><span class="w">  </span><span class="nv">CPMDC_LAMMPS_PLUGIN</span><span class="o">=</span>build-cpmd/cpmdcplugin.so<span class="w"> </span><span class="se">\</span>
-</span><span data-line="7"><span class="w">  </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$CPMDC_PSEUDO_DIR</span><span class="s2">&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="7"><span class="w">  </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$CPMDC_PSEUDO_DIR</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 </span><span data-line="8"><span class="w">  </span>python3<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>tests/python/test_lammps.py
 </span></pre></div>
 </div>
@@ -810,9 +810,9 @@ reports zero skips.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

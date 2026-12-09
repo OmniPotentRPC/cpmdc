@@ -54,7 +54,7 @@ Detailed Documentation
 
 In-process snapshot of OpenCPMD ``ener_com`` scalars (Hartree a.u.).
 
-Filled after a successful embed SCF (``wfopts``) or reference PEF evaluation. Hosts read this via ``:ref:`cpmdc_last_energy_components() <doxid-cpmdc_8h_1a70beaf52aa7e4d7d9aa6da558b131779>``` without parsing CLI ENERGY files or opening a network socket. Field names mirror ``ener_com_t`` in OpenCPMD ``ener.mod.F90``. Zero fields are valid (not set for that run).
+Filled after a successful embed SCF (``wfopts``) or reference PEF evaluation. Hosts read this via ``:ref:`cpmdc_last_energy_components() <doxid-cpmdc_8h_1a0d2884a4f1288d9f5e76ec4abb505246>``` without parsing CLI ENERGY files or opening a network socket. Field names mirror ``ener_com_t`` in OpenCPMD ``ener.mod.F90``. Zero fields are valid (not set for that run).
 
 Fields
 ------
@@ -77,7 +77,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double etot
 
-``etot``, Hartree.
+``:ref:`etot <doxid-struct_c_p_m_d_c_energy_components_1accbae2147ca6fb5aa149f2152b17d4c7>```, Hartree.
 
 .. index:: pair: variable; ekin
 .. _doxid-struct_c_p_m_d_c_energy_components_1a28b4de9813ba1a996400d3667b8fcf2c:
@@ -87,7 +87,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ekin
 
-``ekin``, Hartree.
+``:ref:`ekin <doxid-struct_c_p_m_d_c_energy_components_1a28b4de9813ba1a996400d3667b8fcf2c>```, Hartree.
 
 .. index:: pair: variable; epseu
 .. _doxid-struct_c_p_m_d_c_energy_components_1aa2a92a5dd822f90a86b650a2b89e7412:
@@ -97,7 +97,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double epseu
 
-``epseu``, Hartree.
+``:ref:`epseu <doxid-struct_c_p_m_d_c_energy_components_1aa2a92a5dd822f90a86b650a2b89e7412>```, Hartree.
 
 .. index:: pair: variable; enl
 .. _doxid-struct_c_p_m_d_c_energy_components_1a4c3da6c51c6c813a7baeed853bf40efe:
@@ -107,7 +107,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double enl
 
-``enl``, Hartree.
+``:ref:`enl <doxid-struct_c_p_m_d_c_energy_components_1a4c3da6c51c6c813a7baeed853bf40efe>```, Hartree.
 
 .. index:: pair: variable; eht
 .. _doxid-struct_c_p_m_d_c_energy_components_1ac45c82cb8dccbf84940d23f791f017fe:
@@ -117,7 +117,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double eht
 
-``eht``, Hartree.
+``:ref:`eht <doxid-struct_c_p_m_d_c_energy_components_1ac45c82cb8dccbf84940d23f791f017fe>```, Hartree.
 
 .. index:: pair: variable; ehep
 .. _doxid-struct_c_p_m_d_c_energy_components_1ad8693b35625ee55d17cda05ea74e67b4:
@@ -127,7 +127,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ehep
 
-``ehep``, Hartree.
+``:ref:`ehep <doxid-struct_c_p_m_d_c_energy_components_1ad8693b35625ee55d17cda05ea74e67b4>```, Hartree.
 
 .. index:: pair: variable; ehee
 .. _doxid-struct_c_p_m_d_c_energy_components_1a3d2f2d2507e2fe0784b4d988efce489c:
@@ -137,7 +137,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ehee
 
-``ehee``, Hartree.
+``:ref:`ehee <doxid-struct_c_p_m_d_c_energy_components_1a3d2f2d2507e2fe0784b4d988efce489c>```, Hartree.
 
 .. index:: pair: variable; ehii
 .. _doxid-struct_c_p_m_d_c_energy_components_1ac10cff885b025886efffb99775fc4cc2:
@@ -147,7 +147,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ehii
 
-``ehii``, Hartree.
+``:ref:`ehii <doxid-struct_c_p_m_d_c_energy_components_1ac10cff885b025886efffb99775fc4cc2>```, Hartree.
 
 .. index:: pair: variable; exc
 .. _doxid-struct_c_p_m_d_c_energy_components_1ae18cdd00a8bb4f77fea0d9ed23e4ae2e:
@@ -157,7 +157,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double exc
 
-``exc``, Hartree.
+``:ref:`exc <doxid-struct_c_p_m_d_c_energy_components_1ae18cdd00a8bb4f77fea0d9ed23e4ae2e>```, Hartree.
 
 .. index:: pair: variable; vxc
 .. _doxid-struct_c_p_m_d_c_energy_components_1a7ceb934333e4f5d1f4623c2b148707fa:
@@ -167,7 +167,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double vxc
 
-``vxc``, Hartree.
+``:ref:`vxc <doxid-struct_c_p_m_d_c_energy_components_1a7ceb934333e4f5d1f4623c2b148707fa>```, Hartree.
 
 .. index:: pair: variable; egc
 .. _doxid-struct_c_p_m_d_c_energy_components_1a9634fabd09a0ca6a2e9da9af466a17ad:
@@ -177,7 +177,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double egc
 
-``egc``, Hartree.
+``:ref:`egc <doxid-struct_c_p_m_d_c_energy_components_1a9634fabd09a0ca6a2e9da9af466a17ad>```, Hartree.
 
 .. index:: pair: variable; esr
 .. _doxid-struct_c_p_m_d_c_energy_components_1a6e29855f5e59dddd5855ae29bb9ab496:
@@ -187,7 +187,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double esr
 
-``esr``, Hartree.
+``:ref:`esr <doxid-struct_c_p_m_d_c_energy_components_1a6e29855f5e59dddd5855ae29bb9ab496>```, Hartree.
 
 .. index:: pair: variable; eeig
 .. _doxid-struct_c_p_m_d_c_energy_components_1a7d3099aca2aad329b36f1e98337542fa:
@@ -197,7 +197,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double eeig
 
-``eeig``, Hartree.
+``:ref:`eeig <doxid-struct_c_p_m_d_c_energy_components_1a7d3099aca2aad329b36f1e98337542fa>```, Hartree.
 
 .. index:: pair: variable; eband
 .. _doxid-struct_c_p_m_d_c_energy_components_1aa6247b1a823db8e6ffc8805e162b65c8:
@@ -207,7 +207,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double eband
 
-``eband``, Hartree.
+``:ref:`eband <doxid-struct_c_p_m_d_c_energy_components_1aa6247b1a823db8e6ffc8805e162b65c8>```, Hartree.
 
 .. index:: pair: variable; entropy
 .. _doxid-struct_c_p_m_d_c_energy_components_1a7b673a6dbcbbeac2cd8fc8b866da3706:
@@ -217,7 +217,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double entropy
 
-``entropy``, Hartree.
+``:ref:`entropy <doxid-struct_c_p_m_d_c_energy_components_1a7b673a6dbcbbeac2cd8fc8b866da3706>```, Hartree.
 
 .. index:: pair: variable; eself
 .. _doxid-struct_c_p_m_d_c_energy_components_1aa8653b2e42b6b411ad094905541da8cd:
@@ -227,7 +227,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double eself
 
-``eself``, Hartree.
+``:ref:`eself <doxid-struct_c_p_m_d_c_energy_components_1aa8653b2e42b6b411ad094905541da8cd>```, Hartree.
 
 .. index:: pair: variable; ecnstr
 .. _doxid-struct_c_p_m_d_c_energy_components_1aba081817844e4757340fda2a092b8750:
@@ -237,7 +237,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ecnstr
 
-``ecnstr``, Hartree.
+``:ref:`ecnstr <doxid-struct_c_p_m_d_c_energy_components_1aba081817844e4757340fda2a092b8750>```, Hartree.
 
 .. index:: pair: variable; amu
 .. _doxid-struct_c_p_m_d_c_energy_components_1ac1cd8bce5dbbc5d092ad21ae4f8da107:
@@ -247,7 +247,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double amu
 
-``amu``, Hartree.
+``:ref:`amu <doxid-struct_c_p_m_d_c_energy_components_1ac1cd8bce5dbbc5d092ad21ae4f8da107>```, Hartree.
 
 .. index:: pair: variable; ebogo
 .. _doxid-struct_c_p_m_d_c_energy_components_1ab6ec3c94b7e95daffc51106c0f11e7f6:
@@ -257,7 +257,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ebogo
 
-``ebogo``, Hartree.
+``:ref:`ebogo <doxid-struct_c_p_m_d_c_energy_components_1ab6ec3c94b7e95daffc51106c0f11e7f6>```, Hartree.
 
 .. index:: pair: variable; eext
 .. _doxid-struct_c_p_m_d_c_energy_components_1aa13195c90d973a2219d081a116d5dbed:
@@ -267,7 +267,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double eext
 
-``eext``, Hartree.
+``:ref:`eext <doxid-struct_c_p_m_d_c_energy_components_1aa13195c90d973a2219d081a116d5dbed>```, Hartree.
 
 .. index:: pair: variable; etddft
 .. _doxid-struct_c_p_m_d_c_energy_components_1a6ea61fdf5be3f31122b6cdd1c9c10b1a:
@@ -277,7 +277,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double etddft
 
-``etddft``, Hartree.
+``:ref:`etddft <doxid-struct_c_p_m_d_c_energy_components_1a6ea61fdf5be3f31122b6cdd1c9c10b1a>```, Hartree.
 
 .. index:: pair: variable; ehsic
 .. _doxid-struct_c_p_m_d_c_energy_components_1a01d7befc1b826aa857d14ec3f409284e:
@@ -287,7 +287,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double ehsic
 
-``ehsic``, Hartree.
+``:ref:`ehsic <doxid-struct_c_p_m_d_c_energy_components_1a01d7befc1b826aa857d14ec3f409284e>```, Hartree.
 
 .. index:: pair: variable; erestr
 .. _doxid-struct_c_p_m_d_c_energy_components_1a2a3b5224cf5e67ca3d3db68a4bd6f3de:
@@ -297,7 +297,7 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double erestr
 
-``erestr``, Hartree.
+``:ref:`erestr <doxid-struct_c_p_m_d_c_energy_components_1a2a3b5224cf5e67ca3d3db68a4bd6f3de>```, Hartree.
 
 .. index:: pair: variable; eefield
 .. _doxid-struct_c_p_m_d_c_energy_components_1aa38bc6fd36ae04d4bd3fb5dadb9e6b49:
@@ -307,5 +307,5 @@ Non-zero when the snapshot was written by a successful evaluation.
 
 	double eefield
 
-``eefield``, Hartree.
+``:ref:`eefield <doxid-struct_c_p_m_d_c_energy_components_1aa38bc6fd36ae04d4bd3fb5dadb9e6b49>```, Hartree.
 

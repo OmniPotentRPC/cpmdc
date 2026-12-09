@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -367,9 +367,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="drive-cpmdc-over-the-i-pi-socket-protocol">
-<h1>Drive cpmdc over the i-PI socket protocol<a class="headerlink" href="#drive-cpmdc-over-the-i-pi-socket-protocol" title="Link to this heading">¶</a></h1>
+<h1>Drive cpmdc over the i-PI socket protocol<a class="headerlink" href="#drive-cpmdc-over-the-i-pi-socket-protocol" title="Link to this heading">#</a></h1>
 <section id="migration-status">
-<h2>Migration status<a class="headerlink" href="#migration-status" title="Link to this heading">¶</a></h2>
+<h2>Migration status<a class="headerlink" href="#migration-status" title="Link to this heading">#</a></h2>
 <p>Protocol frontends belong in <a class="reference external" href="https://github.com/OmniPotentRPC/rgpot">rgpot</a>,
 where they can wrap every potential.
 The primary socket route is rgpot’s <code class="docutils literal notranslate"><span class="pre">IPIDriver</span></code> over <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code>, while direct
@@ -442,13 +442,13 @@ one-structure error.</p></li>
 </div>
 </section>
 <section id="start-the-generic-driver">
-<h2>Start the generic driver<a class="headerlink" href="#start-the-generic-driver" title="Link to this heading">¶</a></h2>
+<h2>Start the generic driver<a class="headerlink" href="#start-the-generic-driver" title="Link to this heading">#</a></h2>
 <p>Give rgpot the serialized parameters and the species in server order.
 For CPMD, include <code class="docutils literal notranslate"><span class="pre">--preserve-open-cell</span></code>: it leaves periodic cells unchanged,
 keeps the deck cell for an all-zero wire cell, and lets cpmdc reject any other
 singular cell.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">CPMDC_LIBRARY</span><span class="o">=</span>/path/to/libcpmdc.so<span class="w"> </span>rgpot-ipi-driver<span class="w"> </span><span class="se">\</span>
-</span><span data-line="2"><span class="w">  </span>--pot<span class="w"> </span><span class="s2">&quot;CPMD params water.params.bin&quot;</span><span class="w"> </span>--species<span class="w"> </span>O,H,H<span class="w"> </span><span class="se">\</span>
+</span><span data-line="2"><span class="w">  </span>--pot<span class="w"> </span><span class="s2">"CPMD params water.params.bin"</span><span class="w"> </span>--species<span class="w"> </span>O,H,H<span class="w"> </span><span class="se">\</span>
 </span><span data-line="3"><span class="w">  </span>--preserve-open-cell<span class="w"> </span>-u<span class="w"> </span>-a<span class="w"> </span>water
 </span><span data-line="4"><span class="nv">CPMDC_LIBRARY</span><span class="o">=</span>/path/to/libcpmdc.so<span class="w"> </span>rgpot-ipi-driver<span class="w"> </span><span class="se">\</span>
 </span><span data-line="5"><span class="w">  </span>-m<span class="w"> </span>CPMD<span class="w"> </span>-o<span class="w"> </span><span class="nv">params</span><span class="o">=</span>water.params.bin<span class="w"> </span>--species<span class="w"> </span>O,H,H<span class="w"> </span><span class="se">\</span>
@@ -463,7 +463,7 @@ separate checkout. rgpot’s <code class="docutils literal notranslate"><span cl
 protocol behavior.</p>
 </section>
 <section id="cpmdc-driver-fallback">
-<h2>cpmdc driver fallback<a class="headerlink" href="#cpmdc-driver-fallback" title="Link to this heading">¶</a></h2>
+<h2>cpmdc driver fallback<a class="headerlink" href="#cpmdc-driver-fallback" title="Link to this heading">#</a></h2>
 <p>The cpmdc-specific drivers remain as compatibility fallbacks for installations
 that do not yet ship the generic rgpot i-PI driver.
 No audited protocol gap in the audited snapshot requires them.
@@ -485,7 +485,7 @@ with the byte layout of i-PI’s <code class="docutils literal notranslate"><spa
 <code class="docutils literal notranslate"><span class="pre">ase/calculators/socketio.py</span></code>.
 <code class="docutils literal notranslate"><span class="pre">python/cpmdc/ipi.py</span></code> cites both.</p>
 <section id="start-the-fallback-driver">
-<h3>Start the fallback driver<a class="headerlink" href="#start-the-fallback-driver" title="Link to this heading">¶</a></h3>
+<h3>Start the fallback driver<a class="headerlink" href="#start-the-fallback-driver" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cpmdc</span></code> installs the <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> command; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">cpmdc.ipi</span></code> is
 the same program.
 It needs a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> file (see <a class="reference internal" href="python.html"><span class="doc">Call cpmdc from Python</span></a>)
@@ -549,7 +549,7 @@ without a cell, or <code class="docutils literal notranslate"><span class="pre">
 that is not all zero and <code class="docutils literal notranslate"><span class="pre">--cluster</span></code> is not set.</p>
 </section>
 <section id="from-ase">
-<h3>From ASE<a class="headerlink" href="#from-ase" title="Link to this heading">¶</a></h3>
+<h3>From ASE<a class="headerlink" href="#from-ase" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">SocketIOCalculator</span></code> without <code class="docutils literal notranslate"><span class="pre">calc</span></code> binds the socket and waits for a client.
 Start <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> against the same name, then use the calculator as any other.
 This relaxes the isolated water message from the Python how-to through a UNIX
@@ -562,19 +562,19 @@ socket:</p>
 </span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">ase.calculators.socketio</span><span class="w"> </span><span class="kn">import</span> <span class="n">SocketIOCalculator</span>
 </span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">ase.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">BFGS</span>
 </span><span data-line="8">
-</span><span data-line="9"><span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;cpmdc-&quot;</span> <span class="o">+</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span>
+</span><span data-line="9"><span class="n">name</span> <span class="o">=</span> <span class="s2">"cpmdc-"</span> <span class="o">+</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span>
 </span><span data-line="10"><span class="n">water</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1173</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.7572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4692</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.7572</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.4692</span><span class="p">]]</span>
-</span><span data-line="11"><span class="n">atoms</span> <span class="o">=</span> <span class="n">Atoms</span><span class="p">(</span><span class="s2">&quot;OHH&quot;</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="n">water</span><span class="p">)</span>
+</span><span data-line="11"><span class="n">atoms</span> <span class="o">=</span> <span class="n">Atoms</span><span class="p">(</span><span class="s2">"OHH"</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="n">water</span><span class="p">)</span>
 </span><span data-line="12"><span class="k">with</span> <span class="n">SocketIOCalculator</span><span class="p">(</span><span class="n">unixsocket</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span> <span class="k">as</span> <span class="n">calc</span><span class="p">:</span>
 </span><span data-line="13">    <span class="n">driver</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
-</span><span data-line="14">        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">&quot;-m&quot;</span><span class="p">,</span> <span class="s2">&quot;cpmdc.ipi&quot;</span><span class="p">,</span> <span class="s2">&quot;--unix&quot;</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span>
-</span><span data-line="15">         <span class="s2">&quot;--params&quot;</span><span class="p">,</span> <span class="s2">&quot;water.params.bin&quot;</span><span class="p">,</span> <span class="s2">&quot;--species&quot;</span><span class="p">,</span> <span class="s2">&quot;O H H&quot;</span><span class="p">]</span>
+</span><span data-line="14">        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"cpmdc.ipi"</span><span class="p">,</span> <span class="s2">"--unix"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span>
+</span><span data-line="15">         <span class="s2">"--params"</span><span class="p">,</span> <span class="s2">"water.params.bin"</span><span class="p">,</span> <span class="s2">"--species"</span><span class="p">,</span> <span class="s2">"O H H"</span><span class="p">]</span>
 </span><span data-line="16">    <span class="p">)</span>
 </span><span data-line="17">    <span class="n">atoms</span><span class="o">.</span><span class="n">calc</span> <span class="o">=</span> <span class="n">calc</span>
 </span><span data-line="18">    <span class="k">with</span> <span class="n">BFGS</span><span class="p">(</span><span class="n">atoms</span><span class="p">,</span> <span class="n">logfile</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">as</span> <span class="n">opt</span><span class="p">:</span>
 </span><span data-line="19">        <span class="n">opt</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">fmax</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </span><span data-line="20">    <span class="nb">print</span><span class="p">(</span><span class="n">atoms</span><span class="o">.</span><span class="n">get_potential_energy</span><span class="p">(),</span> <span class="n">atoms</span><span class="o">.</span><span class="n">get_forces</span><span class="p">())</span>
-</span><span data-line="21"><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;driver exit status&quot;</span><span class="p">,</span> <span class="n">driver</span><span class="o">.</span><span class="n">wait</span><span class="p">())</span>
+</span><span data-line="21"><span class="nb">print</span><span class="p">(</span><span class="s2">"driver exit status"</span><span class="p">,</span> <span class="n">driver</span><span class="o">.</span><span class="n">wait</span><span class="p">())</span>
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">port=31415</span></code> in place of <code class="docutils literal notranslate"><span class="pre">unixsocket</span></code>, with <code class="docutils literal notranslate"><span class="pre">--port</span> <span class="pre">31415</span></code> on the driver, uses
@@ -589,17 +589,17 @@ calculators do; another composition needs a new calculator and a new driver.
 host that wants the raw <code class="docutils literal notranslate"><span class="pre">energy</span></code>, <code class="docutils literal notranslate"><span class="pre">forces</span></code>, and <code class="docutils literal notranslate"><span class="pre">virial</span></code>.</p>
 </section>
 <section id="from-i-pi">
-<h3>From i-PI<a class="headerlink" href="#from-i-pi" title="Link to this heading">¶</a></h3>
+<h3>From i-PI<a class="headerlink" href="#from-i-pi" title="Link to this heading">#</a></h3>
 <p>Declare an <code class="docutils literal notranslate"><span class="pre">ffsocket</span></code> and point the system at it:</p>
-<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nt">&lt;simulation</span><span class="w"> </span><span class="na">verbosity=</span><span class="s">&quot;low&quot;</span><span class="nt">&gt;</span>
-</span><span data-line="2"><span class="w">  </span><span class="nt">&lt;ffsocket</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;cpmdc&quot;</span><span class="w"> </span><span class="na">mode=</span><span class="s">&quot;unix&quot;</span><span class="w"> </span><span class="na">pbc=</span><span class="s">&quot;false&quot;</span><span class="nt">&gt;</span>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nt">&lt;simulation</span><span class="w"> </span><span class="na">verbosity=</span><span class="s">"low"</span><span class="nt">&gt;</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&lt;ffsocket</span><span class="w"> </span><span class="na">name=</span><span class="s">"cpmdc"</span><span class="w"> </span><span class="na">mode=</span><span class="s">"unix"</span><span class="w"> </span><span class="na">pbc=</span><span class="s">"false"</span><span class="nt">&gt;</span>
 </span><span data-line="3"><span class="w">    </span><span class="nt">&lt;address&gt;</span><span class="w"> </span>water<span class="w"> </span><span class="nt">&lt;/address&gt;</span>
 </span><span data-line="4"><span class="w">  </span><span class="nt">&lt;/ffsocket&gt;</span>
 </span><span data-line="5"><span class="w">  </span><span class="nt">&lt;system&gt;</span>
-</span><span data-line="6"><span class="w">    </span><span class="nt">&lt;initialize</span><span class="w"> </span><span class="na">nbeads=</span><span class="s">&quot;1&quot;</span><span class="nt">&gt;</span>
-</span><span data-line="7"><span class="w">      </span><span class="nt">&lt;file</span><span class="w"> </span><span class="na">mode=</span><span class="s">&quot;xyz&quot;</span><span class="nt">&gt;</span><span class="w"> </span>init.xyz<span class="w"> </span><span class="nt">&lt;/file&gt;</span>
+</span><span data-line="6"><span class="w">    </span><span class="nt">&lt;initialize</span><span class="w"> </span><span class="na">nbeads=</span><span class="s">"1"</span><span class="nt">&gt;</span>
+</span><span data-line="7"><span class="w">      </span><span class="nt">&lt;file</span><span class="w"> </span><span class="na">mode=</span><span class="s">"xyz"</span><span class="nt">&gt;</span><span class="w"> </span>init.xyz<span class="w"> </span><span class="nt">&lt;/file&gt;</span>
 </span><span data-line="8"><span class="w">    </span><span class="nt">&lt;/initialize&gt;</span>
-</span><span data-line="9"><span class="w">    </span><span class="nt">&lt;forces&gt;&lt;force</span><span class="w"> </span><span class="na">forcefield=</span><span class="s">&quot;cpmdc&quot;</span><span class="nt">/&gt;&lt;/forces&gt;</span>
+</span><span data-line="9"><span class="w">    </span><span class="nt">&lt;forces&gt;&lt;force</span><span class="w"> </span><span class="na">forcefield=</span><span class="s">"cpmdc"</span><span class="nt">/&gt;&lt;/forces&gt;</span>
 </span><span data-line="10"><span class="w">    </span><span class="cm">&lt;!-- ensemble and motion as usual --&gt;</span>
 </span><span data-line="11"><span class="w">  </span><span class="nt">&lt;/system&gt;</span>
 </span><span data-line="12"><span class="nt">&lt;/simulation&gt;</span>
@@ -622,7 +622,7 @@ with several beads, start one driver per bead and set <code class="docutils lite
 The pytest suite runs a short NVE trajectory through i-PI 3.3.</p>
 </section>
 <section id="with-lammps-fix-ipi">
-<h3>With LAMMPS fix ipi<a class="headerlink" href="#with-lammps-fix-ipi" title="Link to this heading">¶</a></h3>
+<h3>With LAMMPS fix ipi<a class="headerlink" href="#with-lammps-fix-ipi" title="Link to this heading">#</a></h3>
 <p>Untested as written: LAMMPS was not run with this input.
 <code class="docutils literal notranslate"><span class="pre">bench/lammps_routes.py</span></code> runs the same arrangement with <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">zero</span></code>.
 In it i-PI integrates; for LAMMPS to integrate, use the in-process routes of <a class="reference internal" href="lammps.html"><span class="doc">Run LAMMPS on cpmdc forces</span></a>.
@@ -630,12 +630,12 @@ In it i-PI integrates; for LAMMPS to integrate, use the in-process routes of <a 
 connect to each other.
 They meet through an i-PI server that sums their forces, for example a classical
 term from LAMMPS added to the cpmdc energy:</p>
-<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nt">&lt;ffsocket</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;cpmdc&quot;</span><span class="w"> </span><span class="na">mode=</span><span class="s">&quot;unix&quot;</span><span class="nt">&gt;</span><span class="w"> </span><span class="nt">&lt;address&gt;</span><span class="w"> </span>cpmdc<span class="w"> </span><span class="nt">&lt;/address&gt;</span><span class="w"> </span><span class="nt">&lt;/ffsocket&gt;</span>
-</span><span data-line="2"><span class="nt">&lt;ffsocket</span><span class="w"> </span><span class="na">name=</span><span class="s">&quot;lammps&quot;</span><span class="w"> </span><span class="na">mode=</span><span class="s">&quot;unix&quot;</span><span class="nt">&gt;</span><span class="w"> </span><span class="nt">&lt;address&gt;</span><span class="w"> </span>lammps<span class="w"> </span><span class="nt">&lt;/address&gt;</span><span class="w"> </span><span class="nt">&lt;/ffsocket&gt;</span>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nt">&lt;ffsocket</span><span class="w"> </span><span class="na">name=</span><span class="s">"cpmdc"</span><span class="w"> </span><span class="na">mode=</span><span class="s">"unix"</span><span class="nt">&gt;</span><span class="w"> </span><span class="nt">&lt;address&gt;</span><span class="w"> </span>cpmdc<span class="w"> </span><span class="nt">&lt;/address&gt;</span><span class="w"> </span><span class="nt">&lt;/ffsocket&gt;</span>
+</span><span data-line="2"><span class="nt">&lt;ffsocket</span><span class="w"> </span><span class="na">name=</span><span class="s">"lammps"</span><span class="w"> </span><span class="na">mode=</span><span class="s">"unix"</span><span class="nt">&gt;</span><span class="w"> </span><span class="nt">&lt;address&gt;</span><span class="w"> </span>lammps<span class="w"> </span><span class="nt">&lt;/address&gt;</span><span class="w"> </span><span class="nt">&lt;/ffsocket&gt;</span>
 </span><span data-line="3"><span class="nt">&lt;system&gt;</span>
 </span><span data-line="4"><span class="w">  </span><span class="nt">&lt;forces&gt;</span>
-</span><span data-line="5"><span class="w">    </span><span class="nt">&lt;force</span><span class="w"> </span><span class="na">forcefield=</span><span class="s">&quot;cpmdc&quot;</span><span class="nt">/&gt;</span>
-</span><span data-line="6"><span class="w">    </span><span class="nt">&lt;force</span><span class="w"> </span><span class="na">forcefield=</span><span class="s">&quot;lammps&quot;</span><span class="nt">/&gt;</span>
+</span><span data-line="5"><span class="w">    </span><span class="nt">&lt;force</span><span class="w"> </span><span class="na">forcefield=</span><span class="s">"cpmdc"</span><span class="nt">/&gt;</span>
+</span><span data-line="6"><span class="w">    </span><span class="nt">&lt;force</span><span class="w"> </span><span class="na">forcefield=</span><span class="s">"lammps"</span><span class="nt">/&gt;</span>
 </span><span data-line="7"><span class="w">  </span><span class="nt">&lt;/forces&gt;</span>
 </span><span data-line="8"><span class="nt">&lt;/system&gt;</span>
 </span></pre></div>
@@ -661,7 +661,7 @@ UNIX socket with the name <code class="docutils literal notranslate"><span class
 must be in the same order: none of the three clients checks.</p>
 </section>
 <section id="the-c-driver">
-<h3>The C driver<a class="headerlink" href="#the-c-driver" title="Link to this heading">¶</a></h3>
+<h3>The C driver<a class="headerlink" href="#the-c-driver" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code> speaks the same protocol from C, through
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> of the <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI</span></a>,
 with no Python interpreter.
@@ -673,7 +673,7 @@ installs it in <code class="docutils literal notranslate"><span class="pre">bin<
 It links <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> and finds it through its run path, so no <code class="docutils literal notranslate"><span class="pre">--library</span></code> option
 exists.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc-ipi-c<span class="w"> </span>--unix<span class="w"> </span>water<span class="w"> </span>--params<span class="w"> </span>water.params.bin<span class="w"> </span>--species<span class="w"> </span>OHH<span class="w"> </span>--cluster<span class="w"> </span>--wait<span class="w"> </span><span class="m">60</span>
-</span><span data-line="2">cpmdc-ipi-c<span class="w"> </span>--host<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">31415</span><span class="w"> </span>--params<span class="w"> </span>water.params.bin<span class="w"> </span>--species<span class="w"> </span><span class="s2">&quot;O H H&quot;</span>
+</span><span data-line="2">cpmdc-ipi-c<span class="w"> </span>--host<span class="w"> </span>localhost<span class="w"> </span>--port<span class="w"> </span><span class="m">31415</span><span class="w"> </span>--params<span class="w"> </span>water.params.bin<span class="w"> </span>--species<span class="w"> </span><span class="s2">"O H H"</span>
 </span></pre></div>
 </div>
 <p>The options are those of <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> without <code class="docutils literal notranslate"><span class="pre">--structure</span></code> and <code class="docutils literal notranslate"><span class="pre">--library</span></code>:
@@ -691,7 +691,7 @@ through ASE’s <code class="docutils literal notranslate"><span class="pre">Soc
 server, and through a short i-PI NVE run.</p>
 </section>
 <section id="units">
-<h3>Units<a class="headerlink" href="#units" title="Link to this heading">¶</a></h3>
+<h3>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h3>
 <p>Everything on the wire is atomic units, and the driver converts nothing it
 returns.</p>
 <div class="table-wrapper docutils container">
@@ -744,7 +744,7 @@ With ASE’s <code class="docutils literal notranslate"><span class="pre">Bohr</
 agree to 1e-10, which the pytest suite checks.</p>
 </section>
 <section id="limits">
-<h3>Limits<a class="headerlink" href="#limits" title="Link to this heading">¶</a></h3>
+<h3>Limits<a class="headerlink" href="#limits" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The species are fixed at start.
 A step with another atom count stops the driver with a message; a change of
@@ -908,9 +908,9 @@ It does not run under <code class="docutils literal notranslate"><span class="pr
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

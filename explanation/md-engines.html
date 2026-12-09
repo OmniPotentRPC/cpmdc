@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -374,12 +374,12 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="cpmdc-inside-md-engines">
-<h1>cpmdc inside MD engines<a class="headerlink" href="#cpmdc-inside-md-engines" title="Link to this heading">¶</a></h1>
+<h1>cpmdc inside MD engines<a class="headerlink" href="#cpmdc-inside-md-engines" title="Link to this heading">#</a></h1>
 <p>This page explains why GROMACS reaches cpmdc through its CP2K
 QM/MM interface, reports runs of that route on OpenCPMD, and compares the cost per step of the LAMMPS and GROMACS routes. The steps are in <a class="reference internal" href="../howto/gromacs.html"><span class="doc">Run GROMACS on cpmdc forces</span></a> and <a class="reference internal" href="../howto/lammps.html"><span class="doc">Run LAMMPS on cpmdc forces</span></a>; the conventions are in the <a class="reference internal" href="../reference/gromacs.html"><span class="doc">GROMACS</span></a> and <a class="reference internal" href="../reference/lammps.html"><span class="doc">LAMMPS</span></a>
 interface references.</p>
 <section id="why-the-gromacs-cp2k-interface">
-<h2>Why the GROMACS CP2K interface<a class="headerlink" href="#why-the-gromacs-cp2k-interface" title="Link to this heading">¶</a></h2>
+<h2>Why the GROMACS CP2K interface<a class="headerlink" href="#why-the-gromacs-cp2k-interface" title="Link to this heading">#</a></h2>
 <p>GROMACS offers four ways to bring outside forces into <code class="docutils literal notranslate"><span class="pre">mdrun</span></code>.
 The choice was made from the GROMACS 2024 to 2026 sources and manuals and the
 MiMiC papers:</p>
@@ -433,7 +433,7 @@ implemented.
 Mechanical embedding and whole-system LAMMPS operation are unchanged.</p>
 </section>
 <section id="opencpmd-in-gromacs">
-<h2>OpenCPMD in GROMACS<a class="headerlink" href="#opencpmd-in-gromacs" title="Link to this heading">¶</a></h2>
+<h2>OpenCPMD in GROMACS<a class="headerlink" href="#opencpmd-in-gromacs" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">bench/gromacs_opencpmd.py</span></code> runs GROMACS on the OpenCPMD backend: one BLYP water (the deck of <code class="docutils literal notranslate"><span class="pre">tests/water_blyp_params.capnp.txt</span></code>,
 50 Ry, Hockney, orbital convergence 1e-7) at the centre of the deck’s 1 nm cell,
 among 26 flexible TIP3P waters in a 1.8 nm box, with <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">NONE</span></code>, mechanical
@@ -506,7 +506,7 @@ rank to 3e-13 kJ/mol/nm in the forces and 7e-12 kJ/mol in the total energy over
 10 steps, at the cost of the SCF time of one rank.
 For 1e-10 agreement with a one-rank run, use <code class="docutils literal notranslate"><span class="pre">QM_RANKS</span> <span class="pre">1</span></code>.</p>
 <section id="stress">
-<h3>Stress<a class="headerlink" href="#stress" title="Link to this heading">¶</a></h3>
+<h3>Stress<a class="headerlink" href="#stress" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">tests/python/test_gromacs_opencpmd.py</span></code> compares
 <code class="docutils literal notranslate"><span class="pre">cp2k_get_stress_tensor()</span></code> with ASE’s central difference of the library’s own energy under strains of the cell, at orbital convergence 1e-8, when <code class="docutils literal notranslate"><span class="pre">CPMDC_GROMACS_LIB</span></code> is an OpenCPMD build and <code class="docutils literal notranslate"><span class="pre">CPMDC_PSEUDO_DIR</span></code>
 is set.
@@ -553,7 +553,7 @@ stress also matches <code class="docutils literal notranslate"><span class="pre"
 the difference shrinks as the strain squared.</p>
 </section>
 <section id="npt">
-<h3>NPT<a class="headerlink" href="#npt" title="Link to this heading">¶</a></h3>
+<h3>NPT<a class="headerlink" href="#npt" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">bench/gromacs_opencpmd_npt.py</span></code> runs NPT on the system above, v-rescale at 300 K
 and isotropic C-rescale (or <code class="docutils literal notranslate"><span class="pre">--pcoupl</span> <span class="pre">Parrinello-Rahman</span></code>) at 1 bar with <code class="docutils literal notranslate"><span class="pre">tau-p</span></code>
 0.5 ps, compressibility 4.5e-5
@@ -579,7 +579,7 @@ below, <code class="docutils literal notranslate"><span class="pre">bench/result
 the per-run summaries and arguments of both JSON files without their frames or
 paths.</p>
 <section id="waters-over-15-ps">
-<h4>64 waters over 15 ps<a class="headerlink" href="#waters-over-15-ps" title="Link to this heading">¶</a></h4>
+<h4>64 waters over 15 ps<a class="headerlink" href="#waters-over-15-ps" title="Link to this heading">#</a></h4>
 <p>One run on the 8-core Xeon virtual machine, GROMACS 2025.5 (double, Open MPI
 5.0.10, OpenBLAS) with the virial patch, OpenCPMD with Open MPI, the QM water on
 8 ranks with <code class="docutils literal notranslate"><span class="pre">QM_RANKS</span> <span class="pre">ALL</span></code> and nothing else on the machine beyond seconds of
@@ -1093,7 +1093,7 @@ where it started after the minimisation, with its nearest oxygens 0.269, 0.281
 and 0.299 nm away, against 0.274, 0.283 and 0.304 nm for the same water in the
 control.</p>
 <section id="before-recentring">
-<h5>Before recentring<a class="headerlink" href="#before-recentring" title="Link to this heading">¶</a></h5>
+<h5>Before recentring<a class="headerlink" href="#before-recentring" title="Link to this heading">#</a></h5>
 <p>The first run of these commands, on a library that kept the QM region’s absolute
 position in its cell, gave the QM water 844.6 +- 14.3 kg/m<sup>3</sup>  (2.2761 +- 0.0390
 nm<sup>3</sup>, -337 +- 171 bar, 5.7 ps discarded): its box held 1.98 to 2.08 nm<sup>3</sup>  for 6
@@ -1117,7 +1117,7 @@ to zero, and the trace is 0.062214 Hartree at all of them.</p>
 </section>
 </section>
 <section id="ps-runs">
-<h4>2 ps runs<a class="headerlink" href="#ps-runs" title="Link to this heading">¶</a></h4>
+<h4>2 ps runs<a class="headerlink" href="#ps-runs" title="Link to this heading">#</a></h4>
 <p>One run of each system, C-rescale, 4000 steps (2 ps), the QM water on 4 ranks
 with <code class="docutils literal notranslate"><span class="pre">QM_RANKS</span> <span class="pre">ALL</span></code>, both systems at once; the classical control runs on 1 rank.
 Means and standard deviations of the energy frames, every 10 steps, over the
@@ -1202,9 +1202,9 @@ second picosecond.</p>
 </section>
 </section>
 <section id="overhead-per-step">
-<h2>Overhead per step<a class="headerlink" href="#overhead-per-step" title="Link to this heading">¶</a></h2>
+<h2>Overhead per step<a class="headerlink" href="#overhead-per-step" title="Link to this heading">#</a></h2>
 <section id="lammps-routes">
-<h3>LAMMPS routes<a class="headerlink" href="#lammps-routes" title="Link to this heading">¶</a></h3>
+<h3>LAMMPS routes<a class="headerlink" href="#lammps-routes" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">bench/lammps_routes.py</span></code> integrates two water molecules in a 9 Angstrom cubic
 box (<code class="docutils literal notranslate"><span class="pre">metal</span></code>, NVE) through each route and reports the median wall time per step
 over fresh repeats, with the raw values.
@@ -1257,7 +1257,7 @@ The GROMACS table below times GROMACS on the same system beside
 <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc</span></code>.</p>
 </section>
 <section id="gromacs-routes">
-<h3>GROMACS routes<a class="headerlink" href="#gromacs-routes" title="Link to this heading">¶</a></h3>
+<h3>GROMACS routes<a class="headerlink" href="#gromacs-routes" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">bench/gromacs_routes.py</span></code> integrates the system of <code class="docutils literal notranslate"><span class="pre">bench/lammps_routes.py</span></code>, two
 water molecules in a 0.9 nm cube on the reference evaluator with the periodic
 deck, NVE at 0.25 fs, through GROMACS and through LAMMPS.
@@ -1309,7 +1309,7 @@ An OpenCPMD step adds the same SCF time to every route.</p>
 </section>
 </section>
 <section id="references">
-<h2>References<a class="headerlink" href="#references" title="Link to this heading">¶</a></h2>
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>J. M. H. Olsen, V. Bolnykh, S. Meloni, E. Ippoliti, M. P. Bircher, P.
 Carloni, U. Rothlisberger, “MiMiC: A Novel Framework for Multiscale Modeling
@@ -1425,9 +1425,9 @@ GROMACS manual, <a class="reference external" href="https://manual.gromacs.org/2
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

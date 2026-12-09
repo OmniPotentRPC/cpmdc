@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -364,14 +364,14 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="cpmdparams-schema-fields">
-<h1>CPMDParams schema fields<a class="headerlink" href="#cpmdparams-schema-fields" title="Link to this heading">¶</a></h1>
+<h1>CPMDParams schema fields<a class="headerlink" href="#cpmdparams-schema-fields" title="Link to this heading">#</a></h1>
 <p>The schema is
 <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code>, a vendored copy of the shared <code class="docutils literal notranslate"><span class="pre">potentials-schema</span></code> release pinned in <code class="docutils literal notranslate"><span class="pre">subprojects/potentials-schema.wrap</span></code>.
 This page lists the fields that decide what CPMD computes.
 The <a class="reference internal" href="cpmd-options.html"><span class="doc">option mapping</span></a> lists every typed field with its
 feature ID and deck spelling.</p>
 <section id="cpmdparams">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code><a class="headerlink" href="#cpmdparams" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code><a class="headerlink" href="#cpmdparams" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -447,7 +447,7 @@ is tilted.
 A zero box stays <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code> and adds <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code>.</p>
 </section>
 <section id="cpmdinputsection">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDInputSection</span></code><a class="headerlink" href="#cpmdinputsection" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDInputSection</span></code><a class="headerlink" href="#cpmdinputsection" title="Link to this heading">#</a></h2>
 <p>A union; each list entry sets exactly one arm.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -499,7 +499,7 @@ A zero box stays <code class="docutils literal notranslate"><span class="pre">SY
 </div>
 </section>
 <section id="cpmddirective">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDDirective</span></code><a class="headerlink" href="#cpmddirective" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDDirective</span></code><a class="headerlink" href="#cpmddirective" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -520,7 +520,7 @@ A zero box stays <code class="docutils literal notranslate"><span class="pre">SY
 <p>Every typed section has a <code class="docutils literal notranslate"><span class="pre">directives</span></code> list for keywords without a typed field.</p>
 </section>
 <section id="cpmdcpmdsection-the-fields-a-force-call-uses">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDCpmdSection</span></code>, the fields a force call uses<a class="headerlink" href="#cpmdcpmdsection-the-fields-a-force-call-uses" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDCpmdSection</span></code>, the fields a force call uses<a class="headerlink" href="#cpmdcpmdsection-the-fields-a-force-call-uses" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -577,7 +577,7 @@ A zero box stays <code class="docutils literal notranslate"><span class="pre">SY
 host owns them.</p>
 </section>
 <section id="cpmdsystemsection-the-fields-that-set-the-cell">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDSystemSection</span></code>, the fields that set the cell<a class="headerlink" href="#cpmdsystemsection-the-fields-that-set-the-cell" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDSystemSection</span></code>, the fields that set the cell<a class="headerlink" href="#cpmdsystemsection-the-fields-that-set-the-cell" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -624,7 +624,7 @@ host owns them.</p>
 </div>
 </section>
 <section id="cpmddftsection">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDDftSection</span></code><a class="headerlink" href="#cpmddftsection" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDDftSection</span></code><a class="headerlink" href="#cpmddftsection" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -659,7 +659,7 @@ host owns them.</p>
 </div>
 </section>
 <section id="cpmdatomssection-and-cpmdatomspseudopotential">
-<h2><code class="docutils literal notranslate"><span class="pre">CPMDAtomsSection</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDAtomsPseudopotential</span></code><a class="headerlink" href="#cpmdatomssection-and-cpmdatomspseudopotential" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">CPMDAtomsSection</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDAtomsPseudopotential</span></code><a class="headerlink" href="#cpmdatomssection-and-cpmdatomspseudopotential" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -709,7 +709,7 @@ Elements left out of that list use a built-in table for H, C, N, O, Si, and Ge;
 see <a class="reference internal" href="../howto/write-cpmdparams.html"><span class="doc">writing a CPMDParams message</span></a>.</p>
 </section>
 <section id="forceinput">
-<h2><code class="docutils literal notranslate"><span class="pre">ForceInput</span></code><a class="headerlink" href="#forceinput" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">ForceInput</span></code><a class="headerlink" href="#forceinput" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -744,7 +744,7 @@ see <a class="reference internal" href="../howto/write-cpmdparams.html"><span cl
 </div>
 </section>
 <section id="potentialconfig">
-<h2><code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code><a class="headerlink" href="#potentialconfig" title="Link to this heading">¶</a></h2>
+<h2><code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code><a class="headerlink" href="#potentialconfig" title="Link to this heading">#</a></h2>
 <p>A union of backend arms plus a <code class="docutils literal notranslate"><span class="pre">common</span></code> overlay (<code class="docutils literal notranslate"><span class="pre">CommonMethodSpec</span></code>).
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> accepts the <code class="docutils literal notranslate"><span class="pre">cpmd</span></code> arm, which holds a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>, the overlay alone,
 or both together.
@@ -899,9 +899,9 @@ for the lowering rules.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>

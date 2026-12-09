@@ -7,7 +7,7 @@
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
-    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=9454f7d5" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
@@ -361,9 +361,9 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><article class="yue dark-code" role="main">
           <section id="build-options-artifacts-and-pixi-tasks">
-<h1>Build options, artifacts, and Pixi tasks<a class="headerlink" href="#build-options-artifacts-and-pixi-tasks" title="Link to this heading">¶</a></h1>
+<h1>Build options, artifacts, and Pixi tasks<a class="headerlink" href="#build-options-artifacts-and-pixi-tasks" title="Link to this heading">#</a></h1>
 <section id="meson-options">
-<h2>Meson options<a class="headerlink" href="#meson-options" title="Link to this heading">¶</a></h2>
+<h2>Meson options<a class="headerlink" href="#meson-options" title="Link to this heading">#</a></h2>
 <p>Every option of <code class="docutils literal notranslate"><span class="pre">meson_options.txt</span></code>.
 Pass one as <code class="docutils literal notranslate"><span class="pre">-DNAME=VALUE</span></code> to <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span></code>.</p>
 <div class="table-wrapper docutils container">
@@ -447,7 +447,7 @@ that Meson version.</p>
 OpenCPMD keeps <code class="docutils literal notranslate"><span class="pre">timetag</span></code> outside the archive, and <code class="docutils literal notranslate"><span class="pre">header</span></code> calls it.</p>
 </section>
 <section id="darwin-link-behavior-for-wheels">
-<h2>Darwin link behavior for wheels<a class="headerlink" href="#darwin-link-behavior-for-wheels" title="Link to this heading">¶</a></h2>
+<h2>Darwin link behavior for wheels<a class="headerlink" href="#darwin-link-behavior-for-wheels" title="Link to this heading">#</a></h2>
 <p>The serial wheel
 (<code class="docutils literal notranslate"><span class="pre">with_cpmd=false</span></code>) builds <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> without a reference to <code class="docutils literal notranslate"><span class="pre">cpmd_stopgm_hook</span></code>.
 On ELF, an undefined weak reference can remain unresolved, but <code class="docutils literal notranslate"><span class="pre">ld64</span></code> reports
@@ -462,7 +462,7 @@ patterns for MPI Fortran sentinel COMMON blocks.
 linked image, but wildcard entries match only symbols that are present.</p>
 </section>
 <section id="installed-artifacts">
-<h2>Installed artifacts<a class="headerlink" href="#installed-artifacts" title="Link to this heading">¶</a></h2>
+<h2>Installed artifacts<a class="headerlink" href="#installed-artifacts" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">install</span></code> writes these under the prefix.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -589,7 +589,7 @@ A default build does not install that shared library.
 The stub archive <code class="docutils literal notranslate"><span class="pre">libcpmdc_stub.a</span></code> is built for the tests and not installed.</p>
 </section>
 <section id="meson-test-suites">
-<h2>Meson test suites<a class="headerlink" href="#meson-test-suites" title="Link to this heading">¶</a></h2>
+<h2>Meson test suites<a class="headerlink" href="#meson-test-suites" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">build</span> <span class="pre">--suite</span> <span class="pre">NAME</span></code> runs one suite.
 These suites group the tests of the default build by layer.
 <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">build</span> <span class="pre">--list</span></code> lists every test.</p>
@@ -715,7 +715,7 @@ Both return <code class="docutils literal notranslate"><span class="pre">cpmdc_a
 linked.</p>
 </section>
 <section id="pixi-tasks">
-<h2>Pixi tasks<a class="headerlink" href="#pixi-tasks" title="Link to this heading">¶</a></h2>
+<h2>Pixi tasks<a class="headerlink" href="#pixi-tasks" title="Link to this heading">#</a></h2>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -791,7 +791,7 @@ The sanitize job disables the observed libfabric path, and
 both the environment and launcher arguments.</p>
 </section>
 <section id="meson-test-parallelism-and-blas-threads">
-<h2>Meson test parallelism and BLAS threads<a class="headerlink" href="#meson-test-parallelism-and-blas-threads" title="Link to this heading">¶</a></h2>
+<h2>Meson test parallelism and BLAS threads<a class="headerlink" href="#meson-test-parallelism-and-blas-threads" title="Link to this heading">#</a></h2>
 <p>The default test setup (<code class="docutils literal notranslate"><span class="pre">blasthreads</span></code>) sets <code class="docutils literal notranslate"><span class="pre">OPENBLAS_NUM_THREADS</span></code>,
 <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS</span></code>, and <code class="docutils literal notranslate"><span class="pre">MKL_NUM_THREADS</span></code> to <code class="docutils literal notranslate"><span class="pre">1</span></code> so parallel <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span></code> workers
 do not each spawn a full OpenBLAS pool.
@@ -903,9 +903,9 @@ or run the executable outside Meson.</p>
     <a href="https://shibuya.lepture.com">Shibuya theme</a>.
   </p>
 </div> <div class="sy-foot-socials">
-<a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
-  <iconify-icon icon="simple-icons:github"></iconify-icon>
-</a></div>
+  <a href="https://github.com/OmniPotentRPC/cpmdc" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
     </div>
   </div>
 </footer>
