@@ -2,6 +2,379 @@
 
 <!-- towncrier release notes start -->
 
+## [0.8.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.8.0) - 2026-12-08
+
+### Added
+
+- A reference build can evaluate Gaussian MM charges in a periodic cell when
+  `CPMDC_PERIODIC_EMBEDDING` is `1`.
+  The added energy is the induction of the reference polarizable density in the
+  conducting-boundary Ewald field of those charges.
+  An OpenCPMD build still refuses that cell.
+  The reference stress snapshot stays invalid on these steps.
+- A session can apply Gaussian-smeared MM point charges to the CPMD density and
+  returns the forces on both the QM atoms and the MM charges, through
+  `cpmdc_session_set_external_charges()` and
+  `cpmdc_session_last_external_charge_forces()`.
+  The energy includes the electron and ion coupling to the charges, and both force
+  sets are `-dE/dR`.
+  The potential uses a Taylor series near a charge centre, so the energy and
+  forces stay finite where a charge sits on an ion.
+  A Gaussian width must be finite and at least 1e-12 Angstrom, and a narrower one
+  is refused with `CPMDC_ERROR_INVALID_ARGUMENT` before it can overflow.
+  The system must be isolated: a periodic cell, or a deck with a symmetry above 0,
+  a surface, a polymer, or cell vectors without an isolated keyword, is refused
+  with `CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING` on every evaluation path.
+  GROMACS takes `EMBEDDING ELECTROSTATIC` with `MM_WIDTH` in nm and `EPSILON_R` to
+  pass each MM charge as
+  `q / EPSILON_R`, `cpmdc.lammps.FixExternal` takes `qm_types` and
+  `mm_width_angstrom`, and the LAMMPS pair style takes `NULL` entries in
+  `pair_coeff` and a `width` setting.
+  The LAMMPS routes clear the charges on the first step that has no MM atom.
+  The OpenCPMD patch set gains `opencpmd_external_charges.patch`.
+- OpenCPMD stores Hirshfeld charges, q = Z_v - n, after a converged Gamma-point
+  SCF.
+  `Session.charges` and the ASE `charges` property read them in the caller's atom
+  order, in electrons.
+  K points, broken symmetry, a species without a weight function, and
+  `CPMDC_CHARGE_SNAPSHOT=0` leave them unset.
+  The reference evaluator leaves them unset too.
+- The new explanation page
+  `explanation/pbe-water-density.org` compares 32 PBE waters at 350 K and 1 bar with the PBE density of Miceli et al. (2015): the time per step of each OpenCPMD build from `bench/results/pbe_water_cost.org` and the time of its routines from `pbe_water_profile.org`, a longer NPT run at a constant cutoff with its blocking curve and the plateau test of Lee et al. from `bench/results/pbe_water_npt.org`, and the molecular pressures of two Troullier-Martins pseudopotential pairs, and of the fixed basis of Miceli et al., on rigid boxes and on states of that run from `bench/results/pbe_water_pressure.org`
+  and `pbe_water_states.org`.
+  `tests/python/test_constant_cutoff_npt_table.py` requires the page to carry the
+  generated tables.
+- `CITATION.cff`, `codemeta.json`, and `.zenodo.json` record how to cite cpmdc.
+  The version in `CITATION.cff`, `codemeta.json`, and `.zenodo.json` follows
+  `version.txt`.
+  `.zenodo.json` carries a `version` field.
+  Zenodo lists `version` as optional deposit metadata.
+  `version-sync` writes that field from `version.txt`, and `release-assert` fails
+  when it differs.
+  `CITATION.cff` references CPMD with the citation in the CPMD manual.
+  The CPMD reference credits the CPMD consortium as its author.
+  `CITATION.cff` lists the Zenodo concept DOI for all versions.
+- `CPMDC_TIPRI_EVERY=N` prints CPMD's timing table after every N-th OpenCPMD
+  evaluation, with the evaluations after the first under
+  `embed_scf`, and `bench/cpmd_timing.py` turns the last two tables of each output
+  into the calls and seconds of each routine per evaluation;
+  `tests/test_embed_tipri_every.py` guards where the timer and the print sit.
+  Rank 0 reads the variable and broadcasts it before the collective print.
+  A value longer than 16 characters fails the call before the evaluation, stores
+  no energy, and leaves the warm basis as it was.
+- `EXTRAPOLATE WFN` keeps its ASPC or polynomial history per orbital key.
+  Interleaved trajectories now keep their own predictions.
+  An unkeyed evaluation after a keyed one starts a fresh history.
+  So does destroying the session that evaluated last.
+- `bench/constant_cutoff_npt.py pressures` gathers the tables that `pressure`
+  writes for several configurations: the molecular pressure of each configuration
+  at each pair of pseudopotential files and basis, and the mean and standard error
+  of each over the configurations and of its difference from one column, taken
+  configuration by configuration.
+  `tests/python/test_constant_cutoff_npt_table.py` checks the paired differences
+  and their errors.
+- `bench/constant_cutoff_npt.py run` takes `--thermostat svr`, stochastic velocity
+  rescaling of the atoms under the MTK barostat, and `--barostat pr`, ASE's
+  `MelchionnaNPT` with the cell shape held, a Parrinello-Rahman piston and a
+  Nose-Hoover thermostat; its state files hold the strain rate, so a run continues
+  from the state of another integrator.
+  `--oxygen` and `--hydrogen` name other pseudopotential files for `run` and
+  `pressure`, `--rs-wfn-keep`, `--aspc-order`, `--odiis-vectors` and
+  `--hamiltonian-cutoff` set the SCF, and `--keep-every` keeps states along a run.
+  `pressure --density` scales the molecules of a configuration rigidly to another
+  density, and `table` gives the compressibility from the volume fluctuations, the
+  blocking curve every `--curve-step` levels, and the pseudopotentials and
+  integrators of the runs.
+  `cost` gives the wall time and SCF iterations per step of runs that differ only
+  in their library or SCF options, and the largest difference of their potential
+  energies.
+  `tests/python/test_constant_cutoff_npt_integrators.py` checks the integrators
+  and their states on EMT copper.
+- `bench/npt_block_average.py` finds the first blocking level whose blocks outlast the correlation, by the criterion of Lee et al. (Phys. Rev. E 83, 066706 (2011)), among the levels with at least `--min-blocks` blocks, and `bench/constant_cutoff_npt.py table`
+  gives that level, its error and the error's uncertainty for each observable, or
+  the coarsest level it tried.
+  `tests/python/test_npt_block_average.py` checks the level on series whose
+  correlation is known.
+- `cpmdc-ipi` and `cpmdc-ipi-c` send a recomputed molecular dipole in the i-PI
+  extra string.
+  The JSON object is `{"dipole":[x,y,z]}` in electron Bohr.
+  A step with no dipole still sends an empty extra string.
+  A non-finite dipole stops the driver before the step is counted.
+- `cpmdc-mdi` is an MDI engine for LAMMPS `fix mdi/qm`.
+  It takes Bohr coordinates and a cell, subtracts `>CELL_DISPL`, and returns the
+  cpmdc energy, forces, and stress in atomic units.
+  `KE_ELEC` is zero because that energy already includes the electronic kinetic
+  energy.
+- `libcpmdc_baoab` takes one fixed-cell BAOAB step from positions, velocities, and
+  forces.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `libcpmdc_bfgs` takes one full-matrix BFGS step from positions and forces.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `libcpmdc_cg` takes one Polak-Ribiere+ step from positions and forces.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `libcpmdc_csvr` applies a Bussi CSVR scale to ionic velocities.
+  The session does not call it, and existing calculations stay on their present
+  path.
+  A host passes the kinetic energy, the degrees of freedom, the target
+  temperature, the time step, the time constant, and a generator.
+- `libcpmdc_d3` evaluates a two-body Becke-Johnson DFT-D3 correction for H, C, N,
+  and O. The session does not call it, and existing calculations stay on their
+  present path.
+- `libcpmdc_damp` steps fictitious electronic coefficients with damped Verlet.
+  A session does not call it, so default energies and forces stay the same.
+- `libcpmdc_fire` relaxes ions with FIRE as `control` plus `integrate` around a
+  new force when a coordinate moves backward.
+  `control` applies the power test, the time step, and the mixing weight.
+  `integrate` applies the semi-implicit Euler update and the displacement limit.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `libcpmdc_gle` propagates mass-scaled momenta with a generalized Langevin step.
+  A session does not call it, so default energies and forces stay the same.
+  It is not the white-noise ionic step in `libcpmdc_langevin`.
+- `libcpmdc_langevin` takes one ionic step as `advance` plus `complete` around a
+  new force.
+  `advance` takes the temperature and the standard normal samples, updates
+  positions and velocities, and returns the velocity noise.
+  `complete` applies the second velocity half with the force at those positions.
+  The session does not call it, and existing calculations stay on their present
+  path.
+  It is not the generalized Langevin propagator in `libcpmdc_gle`.
+- `libcpmdc_lbfgs` takes one limited-memory BFGS step when the host asks for it.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `libcpmdc_neb` projects one interior climbing-image band force from three
+  images, their energies, and the true force.
+  The session does not call it, and existing calculations stay on their present
+  path.
+  Goswami, Gunde, and Jónsson, Enhanced climbing image nudged elastic band method
+  with Hessian eigenmode alignment, Frontiers in Chemistry 14, 1807063 (2026),
+  doi:10.3389/fchem.2026.1807063, restate the standard climbing image band force
+  as equations 4 to 8 of their preprint, and this projection implements that
+  force.
+  Their own method, a hybrid with minimum mode following, is not implemented here.
+- `libcpmdc_rattle` applies RATTLE to distance constraints.
+  A session does not call it, so default energies and forces stay the same.
+- `libcpmdc_rdf` histograms pair distances into g(r) and a running coordination
+  number.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `libcpmdc_steep` proposes one steepest-descent ionic displacement and resizes
+  its maximum step from the two energies.
+  The session does not call it, and existing calculations stay on their present
+  path.
+- `scripts/ci/build_opencpmd.sh` builds OpenCPMD on FFTW 3 when `CPMDC_OPENCPMD_FFT=fftw3`: it configures from a copy of the shipped configuration that defines `__HAS_FFT_FFTW3` in place of `__HAS_FFT_DEFAULT`
+  and adds `-lfftw3` to `LIBS`, stops when the shipped file loses either line, and
+  rejects any other value before it clones.
+  `howto/opencpmd-archive.org` (section Build on FFTW) describes that build.
+  `tests/python/test_build_opencpmd_fft.py` checks the switch and the lines it
+  rewrites.
+
+### Changed
+
+- Documentation prose is now rewrapped across the Org and Markdown source tree at
+  80 columns with updated `llms-full.txt` output.
+  The generator now joins only well-formed wrapped Org links during plain-text
+  conversion, leaves Cog markers and their multiline blocks as written, and does
+  not treat inline `*Fix:*` emphasis as headings.
+  The repository also wires `snapper-check` tooling with a pinned `snapper-fmt`
+  0.11.10 runtime in a minimal `prose` Pixi environment and a CI gate that runs on
+  documentation-only changes too.
+  The gate fails on files that would reformat, fused lines, and render-check
+  refusals, and reports the `long` and `wrap` diagnostics with counts per file.
+  `tools/check_snapper.sh --write` refuses symlinks and paths outside the
+  repository and replaces each file with a rename in its own directory.
+- The session adapter behind `cpmdc.lammps.FixExternal` does less work on each
+  LAMMPS step.
+  It derives its unit factors once when the driver is built, divides positions and
+  the cell by one Angstrom per Bohr factor, screens forces and virial with one
+  finiteness check that shares a buffer, names the offending array only after that
+  check fails, and takes the cell volume from the explicit 3 by 3 determinant
+  instead of a linear algebra call.
+  In LAMMPS `metal` units the energy and forces are bit-identical to the route
+  before the delegation to `rgpot.lammps`, and the virial agrees to round-off.
+- `CPMDCCalculator` raises `cpmdc.ase.UnsupportedAtoms` for an `Atoms` object with
+  mixed `pbc` flags or a periodic cell of rank below 3.
+  The class is ASE's `CalculatorSetupError`, the error ASE names for an
+  unsupported `Atoms` object, so `except CalculatorError` catches it, and it is
+  still a `ValueError`, so existing handlers keep working.
+  The check runs before the library is called.
+
+### Fixed
+
+- A coordinate or velocity write that finds a record other than 24 bytes returns
+  an error and leaves every record in the restart image unchanged.
+- A failed evaluation drops the Hirshfeld charges stored on the session.
+  `cpmdc_session_last_charges()` then returns the same not-available status as
+  before any evaluation.
+  Energy components, the gradient, and stress from that session are dropped with
+  the charges.
+- A failure while composing the cold deck, opening its memfd, or entering the
+  pseudopotential directory is agreed by every calculator rank before setup
+  begins, including a deck that already defines an external potential.
+  A warm output directory that is not a directory is agreed before the energy
+  evaluation, and the setup stays in place.
+- A repeated session step keeps the gradient snapshot in the caller's atom order.
+  `cpmdc_session_last_gradient()` and a later cache hit match the forces when the
+  atoms are reordered.
+- A session refuses a change of atom count or elemental composition.
+  Destroy the session and create a new one: the next SCF is cold, and no orbital
+  store, density, or extrapolation history carries over.
+  A moved geometry with the same atoms can reuse stored forces, an orbital warm
+  start, ASPC or POLY extrapolation, and a RESTART wavefunction seed.
+- A stop during cold setup is agreed by every calculator rank before the group is
+  freed, so every rank tears the setup down and reports the stop.
+  The same agreement covers a failure noticed before that list.
+- Cold setup closes the anonymous deck after the parsers have read it.
+  A failed close drops the descriptor number only when that descriptor was
+  released, so a later close does not close a number the kernel reused.
+  A close that fails, or an output directory that is not a directory, is agreed by
+  every calculator rank before the group is freed, and every rank reports that
+  text.
+- Cold-deck composition now recognizes `CLUSTER` anywhere that periodicity
+  injection does, avoids real equality warnings when checking a caller cell, and
+  reports ASE cell-volume underflow separately from rank deficiency.
+- Direct cold-deck composition now rejects singular, non-finite, and
+  volume-underflow cells for isolated decks.
+  A box whose components are all NaN is rejected instead of falling back to the 12
+  Angstrom default cell.
+  A deck whose `&SYSTEM` names `CLUSTER`, `POISSON SOLVER`, `ISOLATED MOLECULE`,
+  or `MOLECULE ISOLATED` is isolated when the box replaces its cell, as it already
+  was for periodicity injection and the reference evaluator.
+- Plain text export keeps math spans unchanged, so an equals sign or a code marker
+  inside a math span stays as written.
+  Org code and verbatim markers become backtick spans in prose and on headings.
+  Parenthesized code such as (N, 3) is kept.
+  Literal source, example, verse, and export blocks are copied through as written.
+- Session calls and one-shot calls reject a position that is not finite before the
+  evaluation.
+  `ok` is 0, the energy is 0, and
+  `cpmdc_last_error_code()` is `CPMDC_ERROR_INVALID_ARGUMENT`.
+  The message is `positions contain a non-finite component`.
+  That failure is reported before the property gradient snapshot limit of 1365
+  atoms.
+- The ASE stress row of the contract and the `cpmdc.ase` module docstring now name
+  `UnsupportedAtoms` for a partly periodic cell.
+  `CPMDCCalculator` already raises that exception.
+- The cold deck and the reference evaluator treat a deck as a cluster only when a
+  line of `&SYSTEM` starts with `CLUSTER`, in any case and at any indent.
+  `CHECK CLUSTER`, the comment text around the sections, and other sections no
+  longer make a periodic deck isolated or keep `CLUSTER` from going in before
+  `CELL VECTORS`.
+- The periodic Gaussian field takes one Miller bound on each lattice axis.
+  A Gaussian narrow enough to pass that cap is split into a real-space sum and a
+  screened reciprocal sum, both cut at the same decay, instead of dropping the
+  tail.
+  A periodic deck with no cell stays unsupported when `CPMDC_PERIODIC_EMBEDDING`
+  is `1`.
+- The renderer names the extrapolation scheme explicitly, matching CPMD's own
+  default.
+  Empty options with `extrapolateWfnOrder` greater than 0 render
+  `EXTRAPOLATE WFN ASPC`.
+  Empty options at order 0, the schema default, render no `EXTRAPOLATE WFN` line.
+  Options that are only `STORE` render `EXTRAPOLATE WFN STORE ASPC`.
+  The added token does not change the coefficients.
+- `CPMDAtomsPseudopotential.raggio` and `nonlinearCore` reach CPMD: cpmdc wrote
+  `RAGGIO=` and `NLCC` on the `LMAX` line, where CPMD reads neither, so the ionic
+  charge kept the default Gaussian width and the core charge was dropped.
+  They now follow the path on the
+  `*file` line, as `KLEINMAN-BYLANDER` does, in the deck cpmdc renders and in the `&ATOMS` block that the OpenCPMD path rebuilds from each geometry, which also keeps the other options of a deck's own `*file`
+  line.
+  A path that ends in `.upf`, in any case, gains `UPF`, so that CPMD reads the
+  file as UPF; the rebuilt block used to drop that option, and OpenCPMD stopped
+  with `RECPNEW| &ATOM SECTION NOT FOUND` and a segmentation fault.
+  A deck line or `*file` option that does not fit its buffer fails the call
+  instead of dropping the tail of the line.
+- `CPMDCCalculator.check_state` no longer lists `cell` while the stored structure
+  and the new one both have every `pbc` flag false.
+  A cluster step sends no cell to the library, so a different `atoms.cell`, for
+  example after `atoms.set_cell`, evaluated the same step again.
+  A change of `positions`, `numbers`, or `pbc`, or a cell change of a periodic
+  structure, still evaluates the step.
+- `CPMDCCalculator.name` is now `"cpmdc"`, the name that `cpmdc.ase` registers
+  with `register_calculator_class`.
+  It was ASE's default, the lower-cased class name `"cpmdccalculator"`, which
+  `get_calculator_class` does not know, so a trajectory or an ASE database row
+  recorded a calculator name that ASE could not load.
+  Trajectories and rows written before this change keep the old name.
+- `cpmdc-mdi` includes `mdi.h` from a CMake install of MDI that publishes
+  `mdi_INCLUDE_DIR` without putting the header on the imported target.
+  `-Dwith_mdi=enabled` stops when that header still cannot be included.
+  The TCP launch line passes `-hostname localhost`, which an MDI engine requires.
+  `fix mdi/qm` remaps coordinates into the box before `>COORDS`.
+  The engine unwraps each atom to the nearest image of its previous position, so a
+  step across a face keeps the energy and forces of the unwrapped path.
+- `cpmdc.lammps.FixExternal` and `cpmdc.ase.CPMDCCalculator` record the
+  composition of a step before refusing a non-finite energy, forces, or virial, so
+  the next step with another composition opens a new session instead of reusing
+  the one the refused step ran in.
+- `cpmdc_cg_step` replaces a search direction whose gradient dot is not negative
+  with the force.
+  The work-buffer byte count is rejected when it does not fit in `size_t`.
+- `cpmdc_energy()`, `cpmdc_energy_gradient()`, and `cpmdc_energy_forces()` check
+  the geometry before installing parameters.
+  A call rejected before that install leaves the parameters, the active session,
+  the selected orbitals, and the previous result in place.
+- `cpmdc_energy()`, `cpmdc_energy_gradient()`, and `cpmdc_energy_forces()` reject
+  a position that is not finite before the evaluation.
+  `ok` is 0, the energy is 0, and
+  `cpmdc_last_error_code()` is `CPMDC_ERROR_INVALID_ARGUMENT`.
+  The message is `positions contain a non-finite component`.
+- `cpmdc_fire_integrate` used to return -1 when a force norm overflowed.
+  Those inputs now return 0 and take the FIRE step when the result is finite.
+  `max_step` clips that step only when it is longer than `max_step`.
+  The same applies when the velocity norm overflows, the force norm is finite, and
+  the result is finite.
+- `cpmdc_last_error_code()` returns a `CPMDCErrorCode` for the last failure of the
+  calling thread: invalid argument, unavailable backend, periodic embedding,
+  failed evaluation, or a deck `EXTERNAL POTENTIAL` combined with session charges.
+  Python raises the matching `CPMDCError` subclass with the code in
+  `CPMDCError.code`, and a library that predates the symbol still works with code
+  0\.
+  A deck `EXTERNAL POTENTIAL` or `EXTERNAL POTENTIAL ADD` combined with session
+  charges is refused with its own code instead of a generic failure.
+- `qmi_input` writes a PARAMS path that survives GROMACS replacing every whole word equal to the `COORD_FILE_NAME`
+  value and then printing the stored input as a printf format.
+  A percent sign in the path is written doubled, so that printf restores the path
+  the library was given.
+  A path that contains a space, a tab, a hash, an exclamation mark, or a double
+  quote is one double-quoted token, with a backslash escaping a backslash or a
+  quote, and a newline is refused.
+  The coordinate file name stays `gromacs.pdb` unless that whole word occurs in
+  the written token, in which case the writer picks the next name that does not
+  occur.
+  `CPMDCCalculator` treats a one-component magnetic moment column as one moment
+  per atom.
+  A wider array with a nonzero entry still raises `ValueError`.
+
+### Developer
+
+- Add a root context7.json so Context7 can index the org manual.
+- Migrated Sphinx documentation to Org-mode only.
+- Pin `meson.format` to two-space indentation so `meson format` matches the
+  in-tree Meson style.
+  `pixi run fmt-meson` formats the build files in place, and CI runs
+  `pixi run fmt-meson-check`, which fails when they would change.
+- The GROMACS CI job sets `GMX_SIMD` to `AVX2_256`, includes the runner operating
+  system, architecture, and that setting in the cache key, and the build script
+  passes `GMX_SIMD` through as `-DGMX_SIMD`.
+  A restored binary that fails its version command is removed and built again.
+- The Langevin guard page test defines `_DEFAULT_SOURCE` before its headers so
+  `MAP_ANONYMOUS` is declared when that file is compiled as C11.
+- The `lammps` CI job now fails on any skip in its LAMMPS pytest suite.
+- The `lammps` CI job now runs
+  `tests/python/test_lammps_rgpot_adapter.py` in the same pytest call as `tests/python/test_lammps.py`,
+  so the session adapter that `cpmdc.lammps` hands to rgpot's LAMMPS frontend is
+  tested where `rgpot.lammps` is installed.
+- The documentation link check treats every HTTP 503 as success on the first
+  response, from any URL.
+  lychee 0.24.2 retries a rejected status only for 429, so a 503 is not retried.
+  A code outside the accept list, including 404, still fails.
+  Links to doi.org stay excluded.
+
+
 ## [0.7.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.7.0) - 2026-11-24
 
 ### Deprecated
