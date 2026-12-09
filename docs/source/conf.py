@@ -20,7 +20,6 @@ version = release
 
 doxyrest_prefix = os.environ.get("CONDA_PREFIX")
 extensions = [
-    "myst_parser",
     "sphinx.ext.intersphinx",
     "sphinx_sitemap",
 ]
@@ -86,7 +85,7 @@ def _api_stub():
 _reference_well()
 _constant_cutoff_npt()
 _api_stub()
-source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
+source_suffix = {".rst": "restructuredtext"}
 
 intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
 
