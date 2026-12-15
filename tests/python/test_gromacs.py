@@ -1922,6 +1922,64 @@ def test_gromacs_unsupported_configs_stop_mdrun(case, message, params, tmp_path)
     assert message in done.stderr
 
 
+def test_mpi_launch_defaults_to_shared_memory(tmp_path, monkeypatch):
+    """mpiexec uses ob1 over shared memory unless the caller set each variable."""
+    seen = []
+
+    def fake_run(command, **kwargs):
+        seen.append((list(command), kwargs.get("env", {})))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(gc.subprocess, "run", fake_run)
+    monkeypatch.delenv("OMPI_MCA_pml", raising=False)
+    monkeypatch.delenv("OMPI_MCA_btl", raising=False)
+    gc.run(
+        "gmx_mpi_d",
+        tmp_path,
+        check=False,
+        launcher=["mpiexec", "--oversubscribe"],
+        ranks=4,
+    )
+    assert seen[0][1]["OMPI_MCA_pml"] == "ob1"
+    assert seen[0][1]["OMPI_MCA_btl"] == "self,vader"
+    assert seen[1][0][:4] == ["mpiexec", "--oversubscribe", "-n", "4"]
+    assert seen[1][1]["OMPI_MCA_pml"] == "ob1"
+    assert seen[1][1]["OMPI_MCA_btl"] == "self,vader"
+
+    seen.clear()
+    monkeypatch.setenv("OMPI_MCA_pml", "ucx")
+    monkeypatch.setenv("OMPI_MCA_btl", "tcp,self")
+    gc.run("gmx_mpi_d", tmp_path, check=False, launcher=["mpiexec"], ranks=2)
+    assert seen[1][1]["OMPI_MCA_pml"] == "ucx"
+    assert seen[1][1]["OMPI_MCA_btl"] == "tcp,self"
+
+    seen.clear()
+    monkeypatch.delenv("OMPI_MCA_btl", raising=False)
+    gc.run("gmx_mpi_d", tmp_path, check=False, launcher=["mpiexec"], ranks=2)
+    assert seen[1][1]["OMPI_MCA_pml"] == "ucx"
+    assert seen[1][1]["OMPI_MCA_btl"] == "self,vader"
+
+    seen.clear()
+    monkeypatch.delenv("OMPI_MCA_pml", raising=False)
+    gc.run(
+        "gmx_mpi_d",
+        tmp_path,
+        check=False,
+        launcher=["mpiexec"],
+        ranks=2,
+        env_extra={"OMPI_MCA_pml": "cm", "OMPI_MCA_btl": "self,tcp"},
+    )
+    assert seen[1][1]["OMPI_MCA_pml"] == "cm"
+    assert seen[1][1]["OMPI_MCA_btl"] == "self,tcp"
+
+    seen.clear()
+    gc.run("gmx_d", tmp_path, check=False)
+    assert len(seen) == 2
+    for _, env in seen:
+        assert "OMPI_MCA_pml" not in env
+        assert "OMPI_MCA_btl" not in env
+
+
 # --- MPI GROMACS: domain decomposition --------------------------------------
 
 LAUNCHER, GMX_MPI, GMX_MPI_PROBLEM = (
