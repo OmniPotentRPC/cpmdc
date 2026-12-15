@@ -65,13 +65,13 @@ def launch_env() -> dict[str, str]:
 
     Meson MPI tests run on one host. ``OMPI_MCA_pml`` defaults to ``ob1``
     and ``OMPI_MCA_btl`` to ``self,vader`` when the caller has not set that
-    variable. On a GitHub runner the Azure MANA NIC makes UCX select
-    ``ud_verbs/mana_0`` and ``uct_iface_open`` fails with ``Address not
-    valid``, so ``pml_ucx`` aborts in ``MPI_Allreduce``. ``ob1`` over shared
-    memory needs no network device. The shared-memory BTL is ``vader`` in
-    Open MPI 4 and ``sm`` in Open MPI 5, which still accepts ``vader`` as an
-    alias. Open MPI 4 aborts when ``sm`` is named. MPICH ignores the
-    variables.
+    variable. Excluding only ``pml ucx`` and ``btl uct,openib`` is not
+    enough: Open MPI still opens its ``ofi`` and ``tcp`` BTLs, which probe
+    network devices, and on a GitHub runner with the Azure MANA NIC the
+    ranks abort in ``MPI_Allreduce``. ``ob1`` over shared memory opens no
+    network device. The shared-memory BTL is ``vader`` in Open MPI 4 and
+    ``sm`` in Open MPI 5, which still accepts ``vader`` as an alias. Open
+    MPI 4 aborts when ``sm`` is named. MPICH ignores the variables.
 
     Meson sets ``ASAN_OPTIONS`` on every test, including a build that is
     not sanitized. The one-sided component is then ``^ucx``. The PML and
