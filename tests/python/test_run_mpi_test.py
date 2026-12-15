@@ -82,9 +82,10 @@ def test_meson_asan_options_keep_shared_memory(monkeypatch):
     assert ("osc", "^ucx") in pairs
 
 
-def test_main_passes_resolved_mca(monkeypatch):
+def test_main_passes_resolved_mca(monkeypatch, tmp_path):
     """The mpirun command line carries the resolved PML and BTL."""
     calls: list[tuple[list[str], dict[str, str] | None]] = []
+    program = str(tmp_path / "rankprog")
 
     def fake_which(name: str) -> str | None:
         return "/usr/bin/mpirun" if name == "mpirun" else None
@@ -99,8 +100,8 @@ def test_main_passes_resolved_mca(monkeypatch):
 
     def launch() -> tuple[list[str], dict[str, str] | None]:
         calls.clear()
-        assert run_mpi_test.main(["run_mpi_test.py", "4", "/tmp/rankprog"]) == 0
-        launched = [item for item in calls if "/tmp/rankprog" in item[0]]
+        assert run_mpi_test.main(["run_mpi_test.py", "4", program]) == 0
+        launched = [item for item in calls if program in item[0]]
         assert len(launched) == 1
         return launched[0]
 
