@@ -293,11 +293,14 @@ def main() -> int:
     for fid in c_param_features:
         c_flags[fid] = (True, True)
 
-    inventory_feature_ids = fids | {
-        section["feature_id"] for section in inv["section_kinds"]
-    }
+    inventory_feature_ids = fids
     for fid in sorted(c_flags):
-        if fid not in inventory_feature_ids:
+        if fid.startswith("section."):
+            errors.append(
+                f"C table must not contain inventory-only section kind {fid}; "
+                "use catalog.section.* instead"
+            )
+        elif fid not in inventory_feature_ids:
             if fid.startswith("abi."):
                 errors.append(f"C table has ABI feature outside inventory: {fid}")
             else:
@@ -325,17 +328,6 @@ def main() -> int:
             errors.append(f"{fid} stub_applicable inventory={feature['stub_applicable']} C={stub}")
         if bool(feature["embed_applicable"]) != embed:
             errors.append(f"{fid} embed_applicable inventory={feature['embed_applicable']} C={embed}")
-
-    for section in inv["section_kinds"]:
-        fid = section["feature_id"]
-        if fid not in c_flags:
-            errors.append(f"section kind C table missing {fid}")
-            continue
-        stub, embed = c_flags[fid]
-        if bool(section["stub_applicable"]) != stub:
-            errors.append(f"{fid} section stub_applicable inventory={section['stub_applicable']} C={stub}")
-        if bool(section["embed_applicable"]) != embed:
-            errors.append(f"{fid} section embed_applicable inventory={section['embed_applicable']} C={embed}")
 
     # Must include skeptic-required
     for req in ("EAM", "MOLSTATES", "NLCC", "VECTORS"):

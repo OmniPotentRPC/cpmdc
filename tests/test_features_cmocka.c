@@ -62,12 +62,9 @@ static void test_inscan_sections(void **state) {
 
   for (size_t i = 0; i < sizeof(section_kinds) / sizeof(section_kinds[0]);
        i++) {
-    const CPMDCFeatureEntry *entry = cpmdc_feature_find(section_kinds[i]);
-    assert_non_null(entry);
-    assert_string_equal(entry->feature_id, section_kinds[i]);
-    assert_int_equal(entry->kind, CPMDC_FEATURE_SECTION);
-    assert_int_equal(entry->stub_applicable, 1);
-    assert_int_equal(entry->embed_applicable, 1);
+    /* Union-arm section.* names are inventory-only; runtime discovery uses
+     * catalog.section.* and params.inputSections.* without duplicate aliases. */
+    assert_null(cpmdc_feature_find(section_kinds[i]));
   }
 
   assert_non_null(cpmdc_feature_find("catalog.section.EAM"));

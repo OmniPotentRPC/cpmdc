@@ -68,7 +68,7 @@ static void assert_known_sections_are_unique(const char *deck) {
 
 static void test_set_sections_render_into_target_sections(void **state) {
   (void)state;
-  const CPMDCFeatureEntry *set = cpmdc_feature_find("section.set");
+  const CPMDCFeatureEntry *set = cpmdc_feature_find("params.inputSections.set.key");
   assert_non_null(set);
   assert_int_equal(set->embed_applicable, 1);
 
