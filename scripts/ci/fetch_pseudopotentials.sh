@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Assemble the pseudopotential directory of the OpenCPMD test suite from
 # OpenCPMD's Regtests at a fixed commit. Regtests keeps the files in two
-# places: tests/PP_LIBRARY holds the water decks' O_MT_BLYP.psp and
-# H_CVB_BLYP.psp, and tests/PP_LIBRARY/pseudo holds Si_MT_BLYP.psp and
-# Si_MT_PBE.psp, which the Si3N4 and silylamine decks name. OpenCPMD reads
-# every file of a run from one directory, CPMDC_PSEUDO_DIR, so DEST gets
-# the files of PP_LIBRARY and, for names PP_LIBRARY lacks, those of
-# PP_LIBRARY/pseudo.
+# places: tests/PP_LIBRARY holds the water and carbon decks' O_MT_BLYP.psp,
+# H_CVB_BLYP.psp, and C_MT_BLYP.psp, and tests/PP_LIBRARY/pseudo holds
+# Si_MT_BLYP.psp, Si_MT_PBE.psp, and Ge_MT_BLYP.psp, which the Si3N4,
+# silylamine, and Si/Ge decks name. OpenCPMD reads every file of a run from
+# one directory, CPMDC_PSEUDO_DIR, so DEST gets the files of PP_LIBRARY and,
+# for names PP_LIBRARY lacks, those of PP_LIBRARY/pseudo.
 #
 # Usage: fetch_pseudopotentials.sh [--fhi] [--pbe] DEST [CLONE]
 #   DEST is the directory to export as CPMDC_PSEUDO_DIR; CLONE (default
@@ -50,7 +50,7 @@ for file in "$lib"/pseudo/*; do
     cp "$file" "$dest/"
   fi
 done
-for name in O_MT_BLYP.psp H_CVB_BLYP.psp Si_MT_BLYP.psp N_MT_BLYP.psp; do
+for name in O_MT_BLYP.psp H_CVB_BLYP.psp Si_MT_BLYP.psp N_MT_BLYP.psp C_MT_BLYP.psp Ge_MT_BLYP.psp; do
   test -f "$dest/$name" || { echo "fetch_pseudopotentials.sh: $name missing" >&2; exit 1; }
 done
 

@@ -96,7 +96,7 @@ END MODULE
 MODULE cpmd_embed_c_api
   USE, INTRINSIC :: iso_c_binding
   USE, INTRINSIC :: iso_fortran_env, ONLY: real64, error_unit
-  USE, INTRINSIC :: ieee_arithmetic, ONLY: ieee_is_nan
+  USE, INTRINSIC :: ieee_arithmetic, ONLY: ieee_is_finite, ieee_is_nan
   IMPLICIT NONE
   PRIVATE
 
@@ -1748,9 +1748,9 @@ CONTAINS
     CALL append('&CPMD'//NEW_LINE('A'))
     CALL append(' OPTIMIZE WAVEFUNCTION'//NEW_LINE('A'))
     CALL append(' CONVERGENCE ORBITALS'//NEW_LINE('A'))
-    CALL append('  1.0d-5'//NEW_LINE('A'))
+    CALL append('  1.0d-6'//NEW_LINE('A'))
     CALL append(' MAXITER'//NEW_LINE('A'))
-    CALL append('  40'//NEW_LINE('A'))
+    CALL append('  400'//NEW_LINE('A'))
     CALL append(' CENTER MOLECULE OFF'//NEW_LINE('A'))
     CALL append('&END'//NEW_LINE('A'))
     ! The built-in fallback is an isolated Hockney cluster.
@@ -1991,7 +1991,7 @@ CONTAINS
     IF (.NOT. ALLOCATED(deck) .OR. nlen < 1) RETURN
     IF (INDEX(deck(1:nlen), 'MAXITER') > 0 .OR. &
         INDEX(deck(1:nlen), 'maxiter') > 0) RETURN
-    insert = ' MAXITER'//NEW_LINE('A')//'  40'//NEW_LINE('A')
+    insert = ' MAXITER'//NEW_LINE('A')//'  400'//NEW_LINE('A')
     m = LEN_TRIM(insert)
     icpmd = INDEX(deck(1:nlen), '&CPMD')
     IF (icpmd == 0) icpmd = INDEX(deck(1:nlen), '&cpmd')
@@ -3424,7 +3424,7 @@ CONTAINS
     ! a stationary point. Report it as a failure instead, with the last
     ! pass's minimizer, step count, MAXITER and orbital gradient. A stopgm
     ! has its own report.
-    IF (ropt_mod%convwf .AND. ABS(energy_h) > 1.0e-8_c_double) ok = 1_c_int
+    IF (ropt_mod%convwf .AND. ieee_is_finite(energy_h)) ok = 1_c_int
     IF (.NOT. ropt_mod%convwf) THEN
       IF (cpmdc_stop_code() == 0_c_int) &
           CALL cpmdc_note_scf_unconverged(scf_minimizer, scf_steps, &

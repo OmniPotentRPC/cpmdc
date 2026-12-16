@@ -140,6 +140,20 @@ def write_features_c_with_duplicate_row(repo: Path, tmpdir: Path) -> Path:
     return path
 
 
+def write_features_c_with_section_kind_row(repo: Path, tmpdir: Path) -> Path:
+    text = (repo / "src/cpmdc_features.c").read_text(encoding="utf-8")
+    row = '    {"section.cpmd", CPMDC_FEATURE_SECTION, 1, 1},\n'
+    path = tmpdir / "cpmdc_features_section_kind_row.c"
+    path.write_text(
+        text.replace(
+            "\n};\n\n#undef CPMDC_PARAM_FEATURE",
+            f"\n{row}}};\n\n#undef CPMDC_PARAM_FEATURE",
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
 def write_allowlist_with_duplicate(repo: Path, tmpdir: Path) -> Path:
     text = (repo / "schema/inventory/opencpmd_sections.txt").read_text(
         encoding="utf-8"
@@ -242,6 +256,12 @@ def main() -> int:
             checker,
             FEATURES_C=write_features_c_with_duplicate_row(repo, tmpdir),
         )
+        section_kind_c_row_code, section_kind_c_row_output = (
+            run_checker_with_paths(
+                checker,
+                FEATURES_C=write_features_c_with_section_kind_row(repo, tmpdir),
+            )
+        )
         section_feature_mismatch_code, section_feature_mismatch_output = (
             run_checker_with_inventory(
                 checker,
@@ -309,6 +329,16 @@ def main() -> int:
     ):
         print("expected duplicate C feature table failure")
         print(duplicate_c_row_output)
+        return 1
+    expected_section_kind_c_row = (
+        "C table must not contain inventory-only section kind section.cpmd"
+    )
+    if (
+        section_kind_c_row_code == 0
+        or expected_section_kind_c_row not in section_kind_c_row_output
+    ):
+        print("expected inventory-only section.* C table failure")
+        print(section_kind_c_row_output)
         return 1
     expected_section_mismatch = (
         f"section_kinds feature_id/kind mismatch: "
