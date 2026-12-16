@@ -242,8 +242,21 @@ def run(
 
     Without ``launcher``, mdrun runs one thread-MPI rank. With it, ``gmx`` is
     an MPI build and mdrun runs as ``launcher -n ranks gmx mdrun``.
+
+    An MPI launch runs on one host. It sets ``OMPI_MCA_pml`` to ``ob1`` and
+    ``OMPI_MCA_btl`` to ``self,vader``, each only when that variable is not
+    already set in the environment or in ``env_extra``. On a GitHub runner
+    the Azure MANA NIC makes UCX select ``ud_verbs/mana_0`` and
+    ``uct_iface_open`` fails with ``Address not valid``, so ``pml_ucx``
+    aborts in ``MPI_Bcast`` before mdrun starts. ``ob1`` over shared memory
+    needs no network device. The shared-memory BTL is ``vader`` in Open MPI
+    4 and ``sm`` in Open MPI 5, which still accepts ``vader`` as an alias;
+    Open MPI 4 aborts when ``sm`` is named. MPICH ignores the variables.
     """
     env = dict(os.environ, GMX_MAXBACKUP="-1", **(env_extra or {}))
+    if launcher is not None:
+        env.setdefault("OMPI_MCA_pml", "ob1")
+        env.setdefault("OMPI_MCA_btl", "self,vader")
     qmi = ["-qmi", "cpmdc.inp"] if with_qmi else []
     grompp = subprocess.run(
         [gmx, "-quiet", "grompp", "-f", "md.mdp", "-c", "conf.gro", "-p", "topol.top",

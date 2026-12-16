@@ -1145,16 +1145,33 @@ def case_env() -> dict[str, str]:
     Every case runs on one host. On GitHub runners with the Azure MANA NIC,
     UCX finds ``mana_0`` but cannot open it, and Open MPI ranks of the lammps
     environment then hang until the test times out. ``ob1`` over ``self``
-    and ``sm`` needs no network device. MPICH ignores these variables, and
-    values already in the environment win.
+    and ``vader`` needs no network device. The shared-memory BTL is
+    ``vader`` in Open MPI 4 and ``sm`` in Open MPI 5, which still accepts
+    ``vader`` as an alias. Open MPI 4 aborts when ``sm`` is named. MPICH
+    ignores these variables, and values already in the environment win.
     """
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(
         filter(None, [str(ROOT / "python"), env.get("PYTHONPATH", "")])
     )
     env.setdefault("OMPI_MCA_pml", "ob1")
-    env.setdefault("OMPI_MCA_btl", "self,sm")
+    env.setdefault("OMPI_MCA_btl", "self,vader")
     return env
+
+
+def test_case_env_defaults_to_shared_memory(monkeypatch):
+    """MPI cases use ob1 over vader unless the caller set each variable."""
+    monkeypatch.delenv("OMPI_MCA_pml", raising=False)
+    monkeypatch.delenv("OMPI_MCA_btl", raising=False)
+    env = case_env()
+    assert env["OMPI_MCA_pml"] == "ob1"
+    assert env["OMPI_MCA_btl"] == "self,vader"
+
+    monkeypatch.setenv("OMPI_MCA_pml", "ucx")
+    monkeypatch.setenv("OMPI_MCA_btl", "tcp,self")
+    env = case_env()
+    assert env["OMPI_MCA_pml"] == "ucx"
+    assert env["OMPI_MCA_btl"] == "tcp,self"
 
 
 def run_case(case: dict, tmp_path: Path, ranks: int | None) -> dict:
