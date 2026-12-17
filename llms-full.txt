@@ -89,7 +89,7 @@ public change:
 | Public host example docs | `meson test -C build examples-documented --print-errorlogs` |
 | README and build-and-test navigation | `meson test -C build readme-navigation --print-errorlogs` |
 | Reference contract of every public name, no hidden names in the docs | `meson test -C build reference-contract public-api-docs --print-errorlogs` |
-| LLM index files match Org sources | `python3 scripts/generate_llms_txt.py --check` or `meson test -C build llms-txt --print-errorlogs` |
+| `llms.txt` index files match Org sources | `python3 scripts/generate_llms_txt.py --check` or `meson test -C build llms-txt --print-errorlogs` |
 | Snapper prose wrapping stays canonical | `pixi run snapper-check` |
 | `meson.build` files match `meson format` with `meson.format` | `pixi run fmt-meson-check` |
 | Snapper `--write` refuses symlinks and paths outside the repository | `meson test -C build check-snapper --print-errorlogs` |
@@ -417,7 +417,7 @@ Regenerate RST after editing Org sources:
 
 pixi run -e docs mkrst
 
-Regenerate the LLM index files (`llms.txt` and `llms-full.txt`) after editing
+Regenerate the `llms.txt` and `llms-full.txt` index files after editing
 `docs/orgmode/` or `schema/inventory/cpmd_features.json`:
 
 python3 scripts/generate_llms_txt.py
@@ -5206,8 +5206,8 @@ ASE 3.29 and with `MaxwellBoltzmannDistribution` on earlier releases.
 
 The C Cap'n Proto runtime (`c-capnproto`) is vendored in `subprojects/`.
 Meson fetches three subprojects on the first `meson setup`: the shared schema
-(`rgconf-schema`, pinned in `subprojects/rgconf-schema.wrap`),
-`capnp-fortran`, and `minimage`; `-Dwith_readcon=true` adds `readcon-core`.
+(`rgconf-schema`, pinned in `subprojects/rgconf-schema.wrap`), `capnp-fortran`,
+and `minimage`; `-Dwith_readcon=true` adds `readcon-core`.
 On a machine without network access, download them first where the network is
 available:
 
@@ -13438,8 +13438,9 @@ is reserved void in this package).
 
 ## File: docs/orgmode/reference/cpmdparams-schema.org
 
-The schema is
-`schema/Potentials.capnp` (alongside `schema/common.capnp`), a vendored copy of the shared `rgconf` schema pinned in `subprojects/rgconf-schema.wrap`.
+The schema is `schema/Potentials.capnp` (alongside `schema/common.capnp`), a
+vendored copy of the shared `rgconf` schema pinned in
+`subprojects/rgconf-schema.wrap`.
 This page lists the fields that decide what CPMD computes.
 The option mapping (file:cpmd-options.org) lists every typed field with its
 feature ID and deck spelling.
@@ -17291,7 +17292,7 @@ and prints a summary:
 "$CPMDC/build/example_host_step" water.params.bin water.step.bin
 
 energy_h=0.958703877646
-potential_result_size_bytes=792
+potential_result_size_bytes=848
 message=ok
 ener_com_etot=0.958703877646
 ener_com_ekin=0.000000000000

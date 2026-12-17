@@ -43,7 +43,7 @@ public change:
 | Public host example docs | ~meson test -C build examples-documented --print-errorlogs~ |
 | README and build-and-test navigation | ~meson test -C build readme-navigation --print-errorlogs~ |
 | Reference contract of every public name, no hidden names in the docs | ~meson test -C build reference-contract public-api-docs --print-errorlogs~ |
-| LLM index files match Org sources | ~python3 scripts/generate_llms_txt.py --check~ or ~meson test -C build llms-txt --print-errorlogs~ |
+| ~llms.txt~ index files match Org sources | ~python3 scripts/generate_llms_txt.py --check~ or ~meson test -C build llms-txt --print-errorlogs~ |
 | Snapper prose wrapping stays canonical | ~pixi run snapper-check~ |
 | ~meson.build~ files match ~meson format~ with ~meson.format~ | ~pixi run fmt-meson-check~ |
 | Snapper ~--write~ refuses symlinks and paths outside the repository | ~meson test -C build check-snapper --print-errorlogs~ |
@@ -379,7 +379,7 @@ Regenerate RST after editing Org sources:
 pixi run -e docs mkrst
 #+end_src
 
-Regenerate the LLM index files (~llms.txt~ and ~llms-full.txt~) after editing
+Regenerate the ~llms.txt~ and ~llms-full.txt~ index files after editing
 ~docs/orgmode/~ or ~schema/inventory/cpmd_features.json~:
 
 #+begin_src bash

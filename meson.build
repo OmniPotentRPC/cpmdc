@@ -215,7 +215,10 @@ if need_capnp_c
   # Canonical contract pinned via subprojects/rgconf-schema.wrap. The
   # vendored schema/Potentials.capnp and schema/common.capnp must stay
   # byte-identical (schema-sync-potential and schema-sync-common).
-  rgconf_schema = subproject('rgconf-schema', required: get_option('schema_sync'))
+  rgconf_schema = subproject(
+    'rgconf-schema',
+    required: get_option('schema_sync'),
+  )
   rgconf_schema_found = rgconf_schema.found()
   if rgconf_schema_found
     rgconf_potential_capnp = rgconf_schema.get_variable('potential_capnp_file')
