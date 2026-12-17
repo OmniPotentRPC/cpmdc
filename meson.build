@@ -92,8 +92,8 @@ schema_wrap_version = run_command(
   python,
   [
     '-c',
-    'import re, sys; m = re.search(r"directory = potentials-schema-([0-9.]*[0-9])", open(sys.argv[1]).read()); print(m.group(1) if m else "compat")',
-    meson.current_source_dir() / 'subprojects/potentials-schema.wrap',
+    'import re, sys; print("rgconf@" + re.search(r"directory = rgconf-([0-9a-f]+)", open(sys.argv[1]).read()).group(1))',
+    meson.current_source_dir() / 'subprojects/rgconf-schema.wrap',
   ],
   check: true,
 ).stdout().strip()
@@ -212,14 +212,16 @@ if need_capnp_c
   )
   capnp_c_dep = capnp_c_project.get_variable('capnp_c_dep')
   capnpc_c = capnp_c_project.get_variable('capnpc_c')
-  # Canonical contract pinned via subprojects/potentials-schema.wrap; the
-  # vendored schema/Potentials.capnp must stay byte-identical (schema-sync test).
-  potentials_schema_proj = subproject('potentials-schema')
-  potentials_schema_canonical = potentials_schema_proj.get_variable(
-    'potentials_capnp_file',
-  )
+  # Canonical contract pinned via subprojects/rgconf-schema.wrap. The
+  # vendored schema/Potentials.capnp and schema/common.capnp must stay
+  # byte-identical (schema-sync-potential and schema-sync-common).
+  rgconf_schema = subproject('rgconf-schema', required: get_option('schema_sync'))
+  rgconf_schema_found = rgconf_schema.found()
+  if rgconf_schema_found
+    rgconf_potential_capnp = rgconf_schema.get_variable('potential_capnp_file')
+    rgconf_common_capnp = rgconf_schema.get_variable('common_capnp_file')
+  endif
   subdir('schema')
-  potentials_capnp_c_dep = declare_dependency(sources: potentials_capnp_c)
   cpmdc_params_sources = [
     'src/cpmdc_params.c',
     'src/cpmdc_cell_rank.c',
@@ -234,8 +236,11 @@ if need_capnp_c
   capnpc_fortran = capnp_fortran_proj.get_variable('capnpc_fortran')
   potentials_capnp_f = custom_target(
     'potentials-capnp-f',
-    input: meson.current_source_dir() / 'schema' / 'Potentials.capnp',
-    output: 'potentials_capnp.f90',
+    input: [
+      meson.current_source_dir() / 'schema' / 'Potentials.capnp',
+      meson.current_source_dir() / 'schema' / 'common.capnp',
+    ],
+    output: ['potentials_capnp.f90', 'common_capnp.f90'],
     command: [
       python,
       meson.current_source_dir() / 'tools' / 'capnpc_fortran_compile.py',
@@ -244,7 +249,8 @@ if need_capnp_c
       meson.current_source_dir() / 'schema',
       '@OUTDIR@',
       '@INPUT@',
-      '@OUTPUT@',
+      '@OUTPUT0@',
+      '@OUTPUT1@',
     ],
   )
   cpmdc_apply_f = static_library(
@@ -579,6 +585,7 @@ if get_option('with_python')
   )
   install_data(
     'schema/Potentials.capnp',
+    'schema/common.capnp',
     install_dir: py_pkg_dir / 'schema',
     install_tag: 'python-runtime',
   )

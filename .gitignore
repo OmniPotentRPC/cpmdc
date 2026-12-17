@@ -21,6 +21,10 @@ compile_commands.json
 __pycache__/
 *.pyc
 
+# Fetched rgconf schema checkout (pin is subprojects/rgconf-schema.wrap).
+subprojects/rgconf-*/
+subprojects/.wraplock
+
 # CPMD runtime output dropped by embed runs
 /RESTART.*
 /GEOMETRY

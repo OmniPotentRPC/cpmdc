@@ -2,7 +2,7 @@
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
 
 The schema is
-~schema/Potentials.capnp~, a vendored copy of the shared ~potentials-schema~ release pinned in ~subprojects/potentials-schema.wrap~.
+~schema/Potentials.capnp~ (alongside ~schema/common.capnp~), a vendored copy of the shared ~rgconf~ schema pinned in ~subprojects/rgconf-schema.wrap~.
 This page lists the fields that decide what CPMD computes.
 The [[file:cpmd-options.org][option mapping]] lists every typed field with its
 feature ID and deck spelling.

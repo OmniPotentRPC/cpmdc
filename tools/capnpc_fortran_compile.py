@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Run capnpc-fortran and place potentials_capnp.f90 at the Meson @OUTPUT@ path."""
+"""Run capnpc-fortran for Potentials.capnp and the common.capnp it imports.
+
+The plugin writes potentials_capnp.f90 and common_capnp.f90 in the work
+directory. This copies them onto the two output paths the build declared.
+"""
 from __future__ import annotations
 
 import shutil
@@ -9,14 +13,20 @@ from pathlib import Path
 
 
 def main() -> int:
-    if len(sys.argv) != 7:
+    if len(sys.argv) < 8:
         print(
             "usage: capnpc_fortran_compile.py CAPNP CAPNPC_FORTRAN SRC_PREFIX "
-            "WORK_DIR INPUT OUTPUT",
+            "WORK_DIR INPUT... POTENTIALS_F90 COMMON_F90",
             file=sys.stderr,
         )
         return 2
-    capnp, plugin, src_prefix, work_dir, input_path, output_path = sys.argv[1:]
+    capnp, plugin, src_prefix, work_dir = sys.argv[1:5]
+    output_common = Path(sys.argv[-1])
+    output_pot = Path(sys.argv[-2])
+    inputs = sys.argv[5:-2]
+    if not inputs:
+        print("capnpc_fortran_compile.py: no schema inputs", file=sys.stderr)
+        return 2
     work = Path(work_dir)
     work.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -24,23 +34,25 @@ def main() -> int:
             capnp,
             "compile",
             "--src-prefix=" + src_prefix,
+            "-I" + src_prefix,
             "-o" + plugin,
-            input_path,
+            *inputs,
         ],
         check=True,
         cwd=str(work),
     )
-    generated = work / "potentials_capnp.f90"
-    if not generated.is_file():
-        matches = list(work.glob("*_capnp.f90"))
-        if not matches:
-            print("capnpc-fortran produced no *_capnp.f90 in", work, file=sys.stderr)
+    produced = {
+        "potentials_capnp.f90": output_pot,
+        "common_capnp.f90": output_common,
+    }
+    for name, dest in produced.items():
+        generated = work / name
+        if not generated.is_file():
+            print("capnpc-fortran produced no", name, "in", work, file=sys.stderr)
             return 1
-        generated = matches[0]
-    dest = Path(output_path)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    if generated.resolve() != dest.resolve():
-        shutil.copy2(generated, dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if generated.resolve() != dest.resolve():
+            shutil.copy2(generated, dest)
     return 0
 
 

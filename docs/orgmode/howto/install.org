@@ -91,7 +91,7 @@ ASE 3.29 and with ~MaxwellBoltzmannDistribution~ on earlier releases.
 
 The C Cap'n Proto runtime (~c-capnproto~) is vendored in ~subprojects/~.
 Meson fetches three subprojects on the first ~meson setup~: the shared schema
-(~potentials-schema~, pinned in ~subprojects/potentials-schema.wrap~),
+(~rgconf-schema~, pinned in ~subprojects/rgconf-schema.wrap~),
 ~capnp-fortran~, and ~minimage~; ~-Dwith_readcon=true~ adds ~readcon-core~.
 On a machine without network access, download them first where the network is
 available:

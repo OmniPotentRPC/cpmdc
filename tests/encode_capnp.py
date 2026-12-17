@@ -14,7 +14,7 @@ def main() -> int:
     capnp, schema, type_name, input_path, output_path = sys.argv[1:]
     text = Path(input_path).read_bytes()
     encoded = subprocess.run(
-        [capnp, "encode", schema, type_name],
+        [capnp, "encode", "-I" + str(Path(schema).parent), schema, type_name],
         input=text,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

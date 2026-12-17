@@ -24,6 +24,6 @@
     "gromacs_npt_crescale_64w.org"
   ],
   "rules": [
-    "Inputs are Cap'n Proto CPMDParams from potentials-schema."
+    "Inputs are Cap'n Proto CPMDParams from rgconf (potential.capnp)."
   ]
 }

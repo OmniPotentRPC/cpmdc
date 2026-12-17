@@ -5206,7 +5206,7 @@ ASE 3.29 and with `MaxwellBoltzmannDistribution` on earlier releases.
 
 The C Cap'n Proto runtime (`c-capnproto`) is vendored in `subprojects/`.
 Meson fetches three subprojects on the first `meson setup`: the shared schema
-(`potentials-schema`, pinned in `subprojects/potentials-schema.wrap`),
+(`rgconf-schema`, pinned in `subprojects/rgconf-schema.wrap`),
 `capnp-fortran`, and `minimage`; `-Dwith_readcon=true` adds `readcon-core`.
 On a machine without network access, download them first where the network is
 available:
@@ -13439,7 +13439,7 @@ is reserved void in this package).
 ## File: docs/orgmode/reference/cpmdparams-schema.org
 
 The schema is
-`schema/Potentials.capnp`, a vendored copy of the shared `potentials-schema` release pinned in `subprojects/potentials-schema.wrap`.
+`schema/Potentials.capnp` (alongside `schema/common.capnp`), a vendored copy of the shared `rgconf` schema pinned in `subprojects/rgconf-schema.wrap`.
 This page lists the fields that decide what CPMD computes.
 The option mapping (file:cpmd-options.org) lists every typed field with its
 feature ID and deck spelling.
