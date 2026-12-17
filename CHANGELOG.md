@@ -2,6 +2,42 @@
 
 <!-- towncrier release notes start -->
 
+## [0.8.1](https://github.com/OmniPotentRPC/cpmdc/tree/v0.8.1) - 2026-12-17
+
+### Fixed
+
+- `case_env` sets `OMPI_MCA_btl` to `self,vader` for the two-rank LAMMPS cases.
+  The value applies only when the caller has not set that variable.
+  `OMPI_MCA_pml` stays `ob1` under the same rule.
+  The cases run on one host and need only shared memory.
+  Naming the `sm` BTL aborts on Open MPI 4, where that BTL is `vader`.
+  Open MPI 5 accepts `vader` as an alias of its `sm` BTL.
+- `gromacs_case.run` starts MPI `mdrun` with `OMPI_MCA_pml` set to `ob1`.
+  It sets `OMPI_MCA_btl` to `self,vader`, so the ranks talk over shared memory.
+  Each value applies only when the caller has not set that variable.
+  On a GitHub runner with the Azure MANA NIC, UCX cannot open `mana_0`.
+  `pml_ucx` then aborts in `MPI_Bcast` before `mdrun` starts.
+  The route tests run on one host and need only shared memory.
+  Open MPI 5 accepts `vader` as an alias of its `sm` BTL.
+  Open MPI 4 has no working `sm` BTL and aborts when it is named.
+- `tests/run_mpi_test.py` starts Meson MPI tests with `OMPI_MCA_pml` set to `ob1`.
+  It sets `OMPI_MCA_btl` to `self,vader`, so the ranks talk over shared memory.
+  Each value applies only when the caller has not set that variable.
+  The launcher passes those values with `mpirun --mca`.
+  Meson sets `ASAN_OPTIONS` on every test, so every test took the sanitizer path.
+  That path excluded only `pml ucx` and `btl uct,openib`.
+  Open MPI still opened its `ofi` and `tcp` BTLs, which probe network devices.
+  On GitHub runners with the Azure MANA NIC, ranks aborted in `MPI_Allreduce`.
+  The tests run on one host and need only shared memory.
+  Open MPI 5 accepts `vader` as an alias of its `sm` BTL.
+  Open MPI 4 has no working `sm` BTL and aborts when it is named.
+
+### Miscellaneous
+
+- Added 1200x630 Open Graph card, meta description, Twitter card, and JSON-LD
+  metadata to documentation pages.
+
+
 ## [0.8.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.8.0) - 2026-12-08
 
 ### Added
