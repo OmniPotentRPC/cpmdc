@@ -3,8 +3,9 @@ CPMDParams schema fields
 ========================
 
 
-The schema is
-``schema/Potentials.capnp``, a vendored copy of the shared ``potentials-schema`` release pinned in ``subprojects/potentials-schema.wrap``.
+The schema is ``schema/Potentials.capnp`` (alongside ``schema/common.capnp``), a
+vendored copy of the shared ``rgconf`` schema pinned in
+``subprojects/rgconf-schema.wrap``.
 This page lists the fields that decide what CPMD computes.
 The :doc:`option mapping <cpmd-options>` lists every typed field with its
 feature ID and deck spelling.

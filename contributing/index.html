@@ -478,7 +478,7 @@ public change:</p>
 <tr class="row-even"><td><p>Reference contract of every public name, no hidden names in the docs</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">build</span> <span class="pre">reference-contract</span> <span class="pre">public-api-docs</span> <span class="pre">--print-errorlogs</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>LLM index files match Org sources</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code> index files match Org sources</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">scripts/generate_llms_txt.py</span> <span class="pre">--check</span></code> or <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">test</span> <span class="pre">-C</span> <span class="pre">build</span> <span class="pre">llms-txt</span> <span class="pre">--print-errorlogs</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Snapper prose wrapping stays canonical</p></td>
@@ -924,7 +924,7 @@ README to link that page.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>run<span class="w"> </span>-e<span class="w"> </span>docs<span class="w"> </span>mkrst
 </span></pre></div>
 </div>
-<p>Regenerate the LLM index files (<code class="docutils literal notranslate"><span class="pre">llms.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">llms-full.txt</span></code>) after editing
+<p>Regenerate the <code class="docutils literal notranslate"><span class="pre">llms.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">llms-full.txt</span></code> index files after editing
 <code class="docutils literal notranslate"><span class="pre">docs/orgmode/</span></code> or <code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_features.json</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">python3<span class="w"> </span>scripts/generate_llms_txt.py
 </span></pre></div>

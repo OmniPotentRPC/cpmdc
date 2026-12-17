@@ -637,8 +637,8 @@ Its <code class="docutils literal notranslate"><span class="pre">start</span></c
 ASE 3.29 and with <code class="docutils literal notranslate"><span class="pre">MaxwellBoltzmannDistribution</span></code> on earlier releases.</p>
 <p>The C Cap’n Proto runtime (<code class="docutils literal notranslate"><span class="pre">c-capnproto</span></code>) is vendored in <code class="docutils literal notranslate"><span class="pre">subprojects/</span></code>.
 Meson fetches three subprojects on the first <code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span></code>: the shared schema
-(<code class="docutils literal notranslate"><span class="pre">potentials-schema</span></code>, pinned in <code class="docutils literal notranslate"><span class="pre">subprojects/potentials-schema.wrap</span></code>),
-<code class="docutils literal notranslate"><span class="pre">capnp-fortran</span></code>, and <code class="docutils literal notranslate"><span class="pre">minimage</span></code>; <code class="docutils literal notranslate"><span class="pre">-Dwith_readcon=true</span></code> adds <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code>.
+(<code class="docutils literal notranslate"><span class="pre">rgconf-schema</span></code>, pinned in <code class="docutils literal notranslate"><span class="pre">subprojects/rgconf-schema.wrap</span></code>), <code class="docutils literal notranslate"><span class="pre">capnp-fortran</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">minimage</span></code>; <code class="docutils literal notranslate"><span class="pre">-Dwith_readcon=true</span></code> adds <code class="docutils literal notranslate"><span class="pre">readcon-core</span></code>.
 On a machine without network access, download them first where the network is
 available:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>subprojects<span class="w"> </span>download
