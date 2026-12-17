@@ -600,11 +600,13 @@ def _out_array(data: Any, count: int, what: str) -> tuple[Any, Any]:
     return data, (ctypes.c_double * count).from_buffer(data)
 
 
-# ForceInput in schema/Potentials.capnp: two data words (hasCharge,
-# charge, hasMultiplicity, multiplicity; all zero is the schema default)
-# and five pointers (pos, atmnrs, box, lengthUnit, energyUnit).
-_FORCE_INPUT_DATA_WORDS = 2
-_FORCE_INPUT_POINTERS = 5
+# ForceInput in schema/Potentials.capnp: three data words (hasCharge,
+# charge, hasMultiplicity, multiplicity, hasOrbitalKey, orbitalKey,
+# wantStress, wantHessianVector; all zero is the schema default) and
+# seven pointers (pos, atmnrs, box, lengthUnit, energyUnit, neighbors,
+# hessianDisplacement).
+_FORCE_INPUT_DATA_WORDS = 3
+_FORCE_INPUT_POINTERS = 7
 _ELEMENT_BYTE = 2
 _ELEMENT_FOUR_BYTES = 4
 _ELEMENT_EIGHT_BYTES = 5
