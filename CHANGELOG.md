@@ -2,6 +2,42 @@
 
 <!-- towncrier release notes start -->
 
+## [0.9.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.9.0) - 2026-12-17
+
+### Added
+
+- A bond-scan tutorial runs 13 water geometries through one OpenCPMD session, plots the energy along the O-H stretch, and counts the self-consistent field (SCF) iterations with and without stored orbitals.
+  The figures, their data, and the scripts that rerun the scan and redraw them are in `docs/figures/bond-scan/`.
+- The bench/opencpmd_invariance harness measures OpenCPMD rank and thread variation, and exact accumulation under -D__EXACT_ACC.
+  With that switch the gamma atomic H and S overlaps are one binary64 value at ranks 1, 2, 3, and 4.
+- The install and first-energy pages show how to install Pixi, then build the default library and the OpenCPMD-linked library.
+- `cpmdc_cp_step` takes an opt-in Car-Parrinello velocity-Verlet step.
+  `CPMDC_CP_ORTHO_RATTLE` orthonormalises the coefficients with iterative SHAKE and their velocities with RATTLE.
+  `CPMDC_CP_ORTHO_LOWDIN` diagonalises the overlap instead.
+  Session force calls are unchanged.
+  On the three-orbital water model, 2000 steps at a time step of 0.25 atomic units gave a conserved-energy drift of 5.410173338e-2 Ha with RATTLE and 4.314417233e-1 Ha with spectral Löwdin.
+- `cpmdc_session_clear_result_cache()` drops a stored energy and gradient without discarding orbital warm starts.
+  `cpmdc_session_last_result_reused()` reports whether the latest session evaluation returned that stored result.
+
+### Changed
+
+- The eOn tutorial configures the client in the Pixi shell that linked libcpmdc, after that manifest gains rust and eigen. eOn's dev-lite environment does not install Open MPI.
+- The eOn tutorial says conda-forge eon 3.5.0 installs eonclient without Open MPI and does not install libcpmdc.so. That tutorial still builds the client after pixi add rust eigen.
+
+### Fixed
+
+- A library call with no stored orbitals runs PCG MINIMIZE, whichever
+  wavefunction optimiser the deck names, and restores that optimiser for the
+  next warm call. `cpmdc_last_wavefunction_optimiser` and
+  `cpmdc_session_last_wavefunction_optimiser` report the optimiser that ran. ([#cold-pcg-minimize](https://github.com/OmniPotentRPC/cpmdc/issues/cold-pcg-minimize))
+- The OpenCPMD keyword check reads a reader-scoped snapshot of OpenCPMD 062582b7cfd8, so a comment or a keyword from another section no longer counts as parsed.
+  &TDDFT no longer writes CONVERGENCE, which that reader does not test.
+- The first-energy tutorial links its host with `mpif90`, because the default `libcpmdc.so` built in the Pixi environment links Open MPI and a plain `$FC` link cannot find `libmpi.so.40`.
+  Its transcripts are the output of version 0.3.0.
+- The method-deck rebuild keeps non-coordinate &ATOMS directives in the order given.
+  VELOCITIES and METADYNAMICS stay host-owned, and atom indices follow the rebuilt species order.
+
+
 ## [0.8.1](https://github.com/OmniPotentRPC/cpmdc/tree/v0.8.1) - 2026-12-17
 
 ### Fixed
