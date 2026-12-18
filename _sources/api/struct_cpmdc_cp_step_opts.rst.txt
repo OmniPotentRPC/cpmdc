@@ -1,0 +1,79 @@
+.. index:: pair: struct; cpmdc_cp_step_opts
+.. _doxid-structcpmdc__cp__step__opts:
+
+struct cpmdc_cp_step_opts
+=========================
+
+.. toctree::
+	:hidden:
+
+Overview
+~~~~~~~~
+
+
+
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	
+	struct cpmdc_cp_step_opts {
+		// fields
+	
+		double :ref:`dt<doxid-structcpmdc__cp__step__opts_1a7ebc1cb281b31c85c9d55b78f79a87a1>`;
+		int :ref:`ortho<doxid-structcpmdc__cp__step__opts_1aea4d99cd2139cc0801cb5078fe076b82>`;
+		double :ref:`shake_tol<doxid-structcpmdc__cp__step__opts_1accb8d810b6e3ed751949345b2347b8bc>`;
+		int :ref:`shake_max<doxid-structcpmdc__cp__step__opts_1aad78715fb957d39309cc0455eeb0e2be>`;
+	};
+.. _details-structcpmdc__cp__step__opts:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+Fields
+------
+
+.. index:: pair: variable; dt
+.. _doxid-structcpmdc__cp__step__opts_1a7ebc1cb281b31c85c9d55b78f79a87a1:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	double dt
+
+Time step in atomic units.
+
+.. index:: pair: variable; ortho
+.. _doxid-structcpmdc__cp__step__opts_1aea4d99cd2139cc0801cb5078fe076b82:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int ortho
+
+CPMDC_CP_ORTHO_LOWDIN or CPMDC_CP_ORTHO_RATTLE.
+
+.. index:: pair: variable; shake_tol
+.. _doxid-structcpmdc__cp__step__opts_1accb8d810b6e3ed751949345b2347b8bc:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	double shake_tol
+
+Largest allowed absolute overlap error after SHAKE.
+
+.. index:: pair: variable; shake_max
+.. _doxid-structcpmdc__cp__step__opts_1aad78715fb957d39309cc0455eeb0e2be:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int shake_max
+
+Iteration cap for SHAKE.
+
+Ignored by the Löwdin path.
+

@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Minimise a structure from eOn through rgpot - cpmdc 0.8.1 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Install and build" href="../howto/install.html" /><link rel="prev" title="An energy and forces from ASE" href="ase-energy.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Minimise a structure from eOn through rgpot - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Install and build" href="../howto/install.html" /><link rel="prev" title="Scan a bond through one session" href="bond-scan.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/tutorials/eon-rgpot.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -143,6 +143,7 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 _expand"><a class="reference internal" href="first-energy.html">First energy and forces through the C API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="ase-energy.html">An energy and forces from ASE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="bond-scan.html">Scan a bond through one session</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Minimise a structure from eOn through rgpot</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">How-To Guides</span></p>
@@ -159,10 +160,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lammps.html">Run LAMMPS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gromacs.html">Run GROMACS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/mpi.html">Run under mpirun</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/opencpmd-invariance.html">OpenCPMD rank and thread evidence</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
@@ -246,6 +249,18 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCStressTensor.html">struct CPMDCStressTensor</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCWavefunctionOptimiser.html">struct CPMDCWavefunctionOptimiser</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_info.html">struct cpmdc_cp_step_info</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_opts.html">struct cpmdc_cp_step_opts</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_system.html">struct cpmdc_cp_system</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
@@ -300,6 +315,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#what-connects-to-what">What connects to what</a></li>
 <li><a class="reference internal" href="#build-eonclient">Build eonclient</a></li>
 <li><a class="reference internal" href="#prepare-the-run-directory">Prepare the run directory</a></li>
+<li><a class="reference internal" href="#install-the-client">Install the client</a></li>
 <li><a class="reference internal" href="#run-the-minimisation">Run the minimisation</a><ul>
 <li><a class="reference internal" href="#run-on-the-default-build">Run on the default build</a></li>
 <li><a class="reference internal" href="#run-on-opencpmd">Run on OpenCPMD</a></li>
@@ -539,6 +555,57 @@ input.</p>
 <p><code class="docutils literal notranslate"><span class="pre">backend</span> <span class="pre">=</span> <span class="pre">cpmdc</span></code> selects rgpot’s <code class="docutils literal notranslate"><span class="pre">CPMDPot</span></code>.
 <code class="docutils literal notranslate"><span class="pre">params_path</span></code> is read relative to the directory <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> runs in.
 <code class="docutils literal notranslate"><span class="pre">RGPOT_PARAMS_PATH</span></code> in the environment overrides it.</p>
+</section>
+<section id="install-the-client">
+<h2>Install the client<a class="headerlink" href="#install-the-client" title="Link to this heading">#</a></h2>
+<p>The first tutorial installed Pixi and built <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> against OpenCPMD.
+<code class="docutils literal notranslate"><span class="pre">eonclient</span></code> is a second checkout, and it has to load that same Open MPI.
+That <code class="docutils literal notranslate"><span class="pre">mpicc</span></code> is the one in the Pixi shell from the first tutorial.
+eOn’s <code class="docutils literal notranslate"><span class="pre">dev-lite</span></code> environment does not install Open MPI.
+Configuring the client there does not use this wrapper.
+<code class="docutils literal notranslate"><span class="pre">--libdir=lib</span></code> puts <code class="docutils literal notranslate"><span class="pre">libeonclib.so</span></code> on the client’s run path.
+<code class="docutils literal notranslate"><span class="pre">-Drgpot:with_mpi=enabled</span></code> builds calculator groups.
+Leave eOn’s own <code class="docutils literal notranslate"><span class="pre">with_mpi</span></code> off.
+That switch is the client and server, not the calculator groups.
+conda-forge eon 3.5.0 installs <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> without Open MPI.
+That package does not install <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code>.
+A value of <code class="docutils literal notranslate"><span class="pre">ranks_per_image</span></code> above 0 throws on that client.
+This tutorial still builds the client in this shell, after <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">add</span> <span class="pre">rust</span> <span class="pre">eigen</span></code>.</p>
+<p>The eOn build runs <code class="docutils literal notranslate"><span class="pre">cargo</span></code> and looks up Eigen.
+This shell has neither until they are added to the manifest that opened it.
+If <code class="docutils literal notranslate"><span class="pre">pixi</span></code> is missing, install it as the first tutorial does.
+Stay with that manifest:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>add<span class="w"> </span>--manifest-path<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/pixi.toml"</span><span class="w"> </span>rust<span class="w"> </span>eigen
+</span></pre></div>
+</div>
+<p>Open that shell:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>shell<span class="w"> </span>--manifest-path<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/pixi.toml"</span>
+</span></pre></div>
+</div>
+<p>Inside that shell:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>mpicc
+</span><span data-line="2"><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>cargo
+</span><span data-line="3">git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>develop<span class="w"> </span>https://github.com/TheochemUI/eOn.git<span class="w"> </span>../eOn
+</span><span data-line="4"><span class="nb">cd</span><span class="w"> </span>../eOn
+</span><span data-line="5">meson<span class="w"> </span>setup<span class="w"> </span>bbdir<span class="w"> </span>--prefix<span class="o">=</span><span class="s2">"</span><span class="nv">$CONDA_PREFIX</span><span class="s2">"</span><span class="w"> </span>--libdir<span class="o">=</span>lib<span class="w"> </span>--buildtype<span class="o">=</span>release<span class="w"> </span><span class="se">\</span>
+</span><span data-line="6"><span class="w">  </span>--force-fallback-for<span class="o">=</span>nlohmann_json<span class="w"> </span><span class="se">\</span>
+</span><span data-line="7"><span class="w">  </span>-Drgpot:with_mpi<span class="o">=</span>enabled
+</span><span data-line="8">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>bbdir
+</span><span data-line="9">meson<span class="w"> </span>install<span class="w"> </span>-C<span class="w"> </span>bbdir
+</span><span data-line="10">eonclient<span class="w"> </span>--version
+</span><span data-line="11">ldd<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/build-cpmd/libcpmdc.so"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>libmpi
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">eonclient</span> <span class="pre">--version</span></code> prints a version, a short hash, and a compile time.
+<code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">-v</span> <span class="pre">mpicc</span></code> is the wrapper that built both this client and
+<code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code>.
+<code class="docutils literal notranslate"><span class="pre">command</span> <span class="pre">-v</span> <span class="pre">cargo</span></code> is the Rust compiler the eOn build runs.
+The <code class="docutils literal notranslate"><span class="pre">libmpi</span></code> line should sit under this Pixi environment, the one
+<code class="docutils literal notranslate"><span class="pre">mpicc</span></code> belongs to.
+A <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> linked against a different MPI still runs when eOn starts it as
+another process.
+It does not load into this client.
+<code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">add</span></code> records <code class="docutils literal notranslate"><span class="pre">rust</span></code> and <code class="docutils literal notranslate"><span class="pre">eigen</span></code> in the cpmdc manifest.</p>
 </section>
 <section id="run-the-minimisation">
 <h2>Run the minimisation<a class="headerlink" href="#run-the-minimisation" title="Link to this heading">#</a></h2>
@@ -878,10 +945,10 @@ but they exited without <code class="docutils literal notranslate"><span class="
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="ase-energy.html">
+    <a href="bond-scan.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">An energy and forces from ASE</div></div>
+        <span>Previous</span><div class="title">Scan a bond through one session</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="../howto/install.html">
@@ -979,7 +1046,7 @@ but they exited without <code class="docutils literal notranslate"><span class="
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=ec16d22d"></script>
+      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

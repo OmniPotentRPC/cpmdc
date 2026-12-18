@@ -1,0 +1,58 @@
+.. index:: pair: struct; cpmdc_cp_system
+.. _doxid-structcpmdc__cp__system:
+
+struct cpmdc_cp_system
+======================
+
+.. toctree::
+	:hidden:
+
+Overview
+~~~~~~~~
+
+
+
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	
+	struct cpmdc_cp_system {
+		// fields
+	
+		int :target:`n_basis<doxid-structcpmdc__cp__system_1a0ca893e8186a574e2a4aa0efcb3e7617>`;
+		int :target:`n_state<doxid-structcpmdc__cp__system_1a340555812d1c65897c7610d524143799>`;
+		int :target:`n_atom<doxid-structcpmdc__cp__system_1ab51277f2d24ea8ca62800c15afb4f63a>`;
+		double :ref:`mu<doxid-structcpmdc__cp__system_1a7935c0aec7b8fc355dd3c728a9d81c1a>`;
+		const double* :ref:`mass<doxid-structcpmdc__cp__system_1a76a3db0ec7be711edc60d458b15747c1>`;
+	};
+.. _details-structcpmdc__cp__system:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+Fields
+------
+
+.. index:: pair: variable; mu
+.. _doxid-structcpmdc__cp__system_1a7935c0aec7b8fc355dd3c728a9d81c1a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	double mu
+
+Fictitious electronic mass, atomic units.
+
+.. index:: pair: variable; mass
+.. _doxid-structcpmdc__cp__system_1a76a3db0ec7be711edc60d458b15747c1:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	const double* mass
+
+Ionic masses, electron masses, length n_atom.
+

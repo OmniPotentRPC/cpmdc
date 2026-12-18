@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>First energy and forces through the C API - cpmdc 0.8.1 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="An energy and forces from ASE" href="ase-energy.html" /><link rel="prev" title="cpmdc" href="../index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>First energy and forces through the C API - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="An energy and forces from ASE" href="ase-energy.html" /><link rel="prev" title="cpmdc" href="../index.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/tutorials/first-energy.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -143,6 +143,7 @@ data-aria-dark="Switch to auto color mode">
 <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">First energy and forces through the C API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="ase-energy.html">An energy and forces from ASE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="bond-scan.html">Scan a bond through one session</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="eon-rgpot.html">Minimise a structure from eOn through rgpot</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">How-To Guides</span></p>
@@ -159,10 +160,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lammps.html">Run LAMMPS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gromacs.html">Run GROMACS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/mpi.html">Run under mpirun</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/opencpmd-invariance.html">OpenCPMD rank and thread evidence</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
@@ -244,6 +247,18 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCStressTensor.html">struct CPMDCStressTensor</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCWavefunctionOptimiser.html">struct CPMDCWavefunctionOptimiser</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_info.html">struct cpmdc_cp_step_info</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_opts.html">struct cpmdc_cp_step_opts</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_system.html">struct cpmdc_cp_system</a><ul class="simple">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
@@ -400,7 +415,24 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 (Becke, Lee, Yang, Parr) density functional energy.</p>
 <section id="build-the-default-library">
 <h2>Build the default library<a class="headerlink" href="#build-the-default-library" title="Link to this heading">#</a></h2>
-<p>Clone the repository and build it with the checked-in Pixi environment:</p>
+<p>Install Pixi, then clone the repository and build it with the checked-in
+environment.
+A login node does not have the <code class="docutils literal notranslate"><span class="pre">pixi</span></code> command.
+The installer writes <code class="docutils literal notranslate"><span class="pre">~/.pixi/bin/pixi</span></code> and adds that directory to your
+shell startup file.
+It does not need a root account.
+This shell does not reread that file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">curl<span class="w"> </span>-fsSL<span class="w"> </span>https://pixi.sh/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+</span><span data-line="2"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.pixi/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</span><span data-line="3"><span class="nb">hash</span><span class="w"> </span>-r
+</span><span data-line="4">pixi<span class="w"> </span>--version
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">--version</span></code> prints a version line.
+A later login finds <code class="docutils literal notranslate"><span class="pre">pixi</span></code> without the <code class="docutils literal notranslate"><span class="pre">export</span></code>.
+Run the installer on the login node.
+Leave the machine to the compile.
+A CPMD job beside this build on a small node runs out of memory.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OmniPotentRPC/cpmdc.git
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>cpmdc
 </span><span data-line="3">pixi<span class="w"> </span>run<span class="w"> </span>test-stub
@@ -410,7 +442,9 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 <p>The last lines of the test run report no failures.
 The build directory <code class="docutils literal notranslate"><span class="pre">build/</span></code> now contains <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> and the example program
 <code class="docutils literal notranslate"><span class="pre">example_host_step</span></code>.
-<code class="docutils literal notranslate"><span class="pre">CPMDC</span></code> remembers the checkout for the commands below.</p>
+<code class="docutils literal notranslate"><span class="pre">CPMDC</span></code> remembers the checkout for the commands below.
+This build does not run <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code>.
+The energy <code class="docutils literal notranslate"><span class="pre">0.958703657646</span></code> later on this page is the reference spring.</p>
 </section>
 <section id="describe-the-method-and-the-geometry">
 <h2>Describe the method and the geometry<a class="headerlink" href="#describe-the-method-and-the-geometry" title="Link to this heading">#</a></h2>
@@ -477,10 +511,11 @@ and prints a summary:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">energy_h=0.958703877646
 </span><span data-line="2">potential_result_size_bytes=848
 </span><span data-line="3">message=ok
-</span><span data-line="4">ener_com_etot=0.958703877646
-</span><span data-line="5">ener_com_ekin=0.000000000000
-</span><span data-line="6">ener_com_exc=0.000000000000
-</span><span data-line="7">ener_com_eht=0.000000000000
+</span><span data-line="4">wavefunction_optimiser=
+</span><span data-line="5">ener_com_etot=0.958703877646
+</span><span data-line="6">ener_com_ekin=0.000000000000
+</span><span data-line="7">ener_com_exc=0.000000000000
+</span><span data-line="8">ener_com_eht=0.000000000000
 </span></pre></div>
 </div>
 <p>The default build evaluates a deterministic reference function instead of
@@ -554,15 +589,17 @@ force on each atom:</p>
 The default build links the Message Passing Interface (MPI) library whenever
 Meson finds one.
 The Pixi environment provides OpenMPI, so <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> needs <code class="docutils literal notranslate"><span class="pre">libmpi</span></code>.
-Compile with the MPI C wrapper and link with the MPI Fortran wrapper.
-The Fortran wrapper adds the MPI library and the Fortran runtime for <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.</p>
+Compile with the MPI C wrapper and link with <code class="docutils literal notranslate"><span class="pre">mpif90</span></code>, the MPI Fortran wrapper.
+The Fortran wrapper adds the MPI library and the Fortran runtime for <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.
+A plain <code class="docutils literal notranslate"><span class="pre">$FC</span></code> link stops with
+<code class="docutils literal notranslate"><span class="pre">libmpi.so.40,</span> <span class="pre">needed</span> <span class="pre">by</span> <span class="pre">libcpmdc.so,</span> <span class="pre">not</span> <span class="pre">found</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">mpicc<span class="w"> </span>-c<span class="w"> </span>first_forces.c<span class="w"> </span>-I<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/include"</span>
 </span><span data-line="2">mpif90<span class="w"> </span>first_forces.o<span class="w"> </span>-L<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/build"</span><span class="w"> </span>-lcpmdc<span class="w"> </span><span class="se">\</span>
 </span><span data-line="3"><span class="w">  </span>-Wl,-rpath,<span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/build"</span><span class="w"> </span>-o<span class="w"> </span>first_forces
 </span><span data-line="4">./first_forces<span class="w"> </span>water.params.bin<span class="w"> </span>water.step.bin
 </span></pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.8.1 available=0
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.9.0 available=0
 </span><span data-line="2">energy_h=0.95870388
 </span><span data-line="3">force[0] =  -0.053992  -0.053992  -0.055259
 </span><span data-line="4">force[1] =  -0.006749  -0.007771  -0.006116
@@ -581,14 +618,20 @@ apply to the serialized <code class="docutils literal notranslate"><span class="
 <p>The same program and the same two messages now run against the Car-Parrinello
 Molecular Dynamics (CPMD) code itself.
 Three things change: the library, the pseudopotential files, and one environment
-variable.</p>
+variable.
+Stay in the Pixi shell opened above, so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code> and <code class="docutils literal notranslate"><span class="pre">mpif90</span></code> are that
+environment’s Open MPI.
+A <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> you already have is not this build.
+<code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> is the directory that contains <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code>.
+The eOn file route is what launches an existing <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code>.</p>
 <ol class="arabic">
 <li><p>Build a patched OpenCPMD archive with <code class="docutils literal notranslate"><span class="pre">-fPIC</span></code>, as the <a class="reference internal" href="../howto/opencpmd-archive.html"><span class="doc">archive how-to</span></a>
-describes, into <code class="docutils literal notranslate"><span class="pre">/path/to/opencpmd-build</span></code>.</p></li>
+describes, into <code class="docutils literal notranslate"><span class="pre">/path/to/opencpmd-build</span></code>.
+The machine file calls <code class="docutils literal notranslate"><span class="pre">mpif90</span></code> and <code class="docutils literal notranslate"><span class="pre">gcc</span></code> from <code class="docutils literal notranslate"><span class="pre">PATH</span></code> and links OpenBLAS.</p></li>
 <li><p>Link <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> against it, with the MPI compiler wrappers that built OpenCPMD:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">"</span>
 </span><span data-line="2"><span class="nv">CC</span><span class="o">=</span>mpicc<span class="w"> </span><span class="nv">FC</span><span class="o">=</span>mpif90<span class="w"> </span>meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span><span class="se">\</span>
-</span><span data-line="3"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span>/path/to/opencpmd-build<span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">false</span>
+</span><span data-line="3"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build"</span><span class="w"> </span>-Dwith_tests<span class="o">=</span><span class="nb">false</span>
 </span><span data-line="4">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd
 </span><span data-line="5"><span class="nb">cd</span><span class="w"> </span>../cpmdc-tutorial
 </span></pre></div>
@@ -617,7 +660,7 @@ link, for example with <code class="docutils literal notranslate"><span class="p
 CPMD then prints its usual output, which ends with the self-consistent field
 (SCF) iterations and the energy breakdown.
 The program prints the energy and forces last:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.8.1 available=1
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.9.0 available=1
 </span><span data-line="2"> ...
 </span><span data-line="3"> NFI      GEMAX       CNORM           ETOT        DETOT      TCPU
 </span><span data-line="4">   1  4.082E-02   5.185E-03     -16.731578    0.000E+00      0.58
@@ -663,6 +706,8 @@ root-mean-square distance per atom) of the stored geometry; beyond
 (see <a class="reference internal" href="../explanation/wavefunction-state.html"><span class="doc">wavefunction state between calls</span></a>).
 A new session with that same basis starts from those orbitals under the same
 distance rule, including when the atomic numbers are reordered.
+<a class="reference internal" href="bond-scan.html"><span class="doc">Scan a bond through one session</span></a> runs that loop over 13
+geometries and plots the result.
 The <a class="reference internal" href="eon-rgpot.html"><span class="doc">eOn tutorial</span></a> drives exactly that loop from a
 minimiser, and <a class="reference internal" href="../howto/mpi.html"><span class="doc">running under mpirun</span></a> spreads each SCF
 over several ranks.</p>
@@ -776,7 +821,7 @@ over several ranks.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=ec16d22d"></script>
+      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

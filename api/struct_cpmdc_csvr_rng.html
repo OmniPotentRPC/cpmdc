@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>struct cpmdc_csvr_rng - cpmdc 0.8.1 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="struct cpmdc_d3_bj" href="struct_cpmdc_d3_bj.html" /><link rel="prev" title="struct CPMDCStressTensor" href="struct_CPMDCStressTensor.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>struct cpmdc_csvr_rng - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="struct cpmdc_d3_bj" href="struct_cpmdc_d3_bj.html" /><link rel="prev" title="struct cpmdc_cp_system" href="struct_cpmdc_cp_system.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/api/struct_cpmdc_csvr_rng.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -143,6 +143,7 @@ data-aria-dark="Switch to auto color mode">
 <ul>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/first-energy.html">First energy and forces through the C API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/ase-energy.html">An energy and forces from ASE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/bond-scan.html">Scan a bond through one session</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/eon-rgpot.html">Minimise a structure from eOn through rgpot</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">How-To Guides</span></p>
@@ -159,10 +160,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/lammps.html">Run LAMMPS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gromacs.html">Run GROMACS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/mpi.html">Run under mpirun</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/opencpmd-invariance.html">OpenCPMD rank and thread evidence</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
@@ -244,6 +247,18 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="struct_CPMDCStressTensor.html">struct CPMDCStressTensor</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="struct_CPMDCWavefunctionOptimiser.html">struct CPMDCWavefunctionOptimiser</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="struct_cpmdc_cp_step_info.html">struct cpmdc_cp_step_info</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="struct_cpmdc_cp_step_opts.html">struct cpmdc_cp_step_opts</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="struct_cpmdc_cp_system.html">struct cpmdc_cp_system</a><ul class="simple">
 </ul>
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">struct cpmdc_csvr_rng</a><ul class="simple">
@@ -425,10 +440,10 @@ struct cpmdc_csvr_rng {
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="struct_CPMDCStressTensor.html">
+    <a href="struct_cpmdc_cp_system.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">struct CPMDCStressTensor</div></div>
+        <span>Previous</span><div class="title">struct cpmdc_cp_system</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="struct_cpmdc_d3_bj.html">
@@ -526,7 +541,7 @@ struct cpmdc_csvr_rng {
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=ec16d22d"></script>
+      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

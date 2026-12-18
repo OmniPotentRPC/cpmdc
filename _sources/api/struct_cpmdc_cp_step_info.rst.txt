@@ -1,0 +1,92 @@
+.. index:: pair: struct; cpmdc_cp_step_info
+.. _doxid-structcpmdc__cp__step__info:
+
+struct cpmdc_cp_step_info
+=========================
+
+.. toctree::
+	:hidden:
+
+Overview
+~~~~~~~~
+
+
+
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	
+	struct cpmdc_cp_step_info {
+		// fields
+	
+		int :ref:`iterations<doxid-structcpmdc__cp__step__info_1a2dfc89c41cfb9babae3ee4e8f3e8115a>`;
+		int :ref:`scf_iterations<doxid-structcpmdc__cp__step__info_1a24e6d12ea273e63ecebfe168aad9e1cc>`;
+		double :target:`energy<doxid-structcpmdc__cp__step__info_1ae75196559b94ab660b1a85e05be79f04>`;
+		double :target:`ekin_ion<doxid-structcpmdc__cp__step__info_1a30e302187903fe3834f64d9668c49a77>`;
+		double :ref:`ekinc<doxid-structcpmdc__cp__step__info_1afb4745d71bbe79fe98318384abe77c47>`;
+		double :ref:`econs<doxid-structcpmdc__cp__step__info_1a822756359263c923e10a976f4086788e>`;
+		double :ref:`ortho_err<doxid-structcpmdc__cp__step__info_1a26e101c203d2a74587c7b8c20cfa8ffb>`;
+	};
+.. _details-structcpmdc__cp__step__info:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+
+
+Fields
+------
+
+.. index:: pair: variable; iterations
+.. _doxid-structcpmdc__cp__step__info_1a2dfc89c41cfb9babae3ee4e8f3e8115a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int iterations
+
+SHAKE iterations on the RATTLE path, or Jacobi sweeps of the overlap on the Löwdin path.
+
+.. index:: pair: variable; scf_iterations
+.. _doxid-structcpmdc__cp__step__info_1a24e6d12ea273e63ecebfe168aad9e1cc:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int scf_iterations
+
+A Car-Parrinello step does not run an SCF.
+
+This is 0.
+
+.. index:: pair: variable; ekinc
+.. _doxid-structcpmdc__cp__step__info_1afb4745d71bbe79fe98318384abe77c47:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	double ekinc
+
+Fictitious electronic kinetic energy.
+
+.. index:: pair: variable; econs
+.. _doxid-structcpmdc__cp__step__info_1a822756359263c923e10a976f4086788e:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	double econs
+
+energy + ekin_ion + ekinc.
+
+.. index:: pair: variable; ortho_err
+.. _doxid-structcpmdc__cp__step__info_1a26e101c203d2a74587c7b8c20cfa8ffb:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	double ortho_err
+
+Largest absolute entry of C^T C - I after the step.
+

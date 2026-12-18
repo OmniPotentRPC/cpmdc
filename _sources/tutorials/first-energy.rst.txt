@@ -12,7 +12,26 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 Build the default library
 -------------------------
 
-Clone the repository and build it with the checked-in Pixi environment:
+Install Pixi, then clone the repository and build it with the checked-in
+environment.
+A login node does not have the ``pixi`` command.
+The installer writes ``~/.pixi/bin/pixi`` and adds that directory to your
+shell startup file.
+It does not need a root account.
+This shell does not reread that file:
+
+.. code:: bash
+
+    curl -fsSL https://pixi.sh/install.sh | sh
+    export PATH="$HOME/.pixi/bin:$PATH"
+    hash -r
+    pixi --version
+
+``pixi --version`` prints a version line.
+A later login finds ``pixi`` without the ``export``.
+Run the installer on the login node.
+Leave the machine to the compile.
+A CPMD job beside this build on a small node runs out of memory.
 
 .. code:: bash
 
@@ -25,6 +44,8 @@ The last lines of the test run report no failures.
 The build directory ``build/`` now contains ``libcpmdc.so`` and the example program
 ``example_host_step``.
 ``CPMDC`` remembers the checkout for the commands below.
+This build does not run ``cpmd.x``.
+The energy ``0.958703657646`` later on this page is the reference spring.
 
 Describe the method and the geometry
 ------------------------------------
@@ -104,6 +125,7 @@ and prints a summary:
     energy_h=0.958703877646
     potential_result_size_bytes=848
     message=ok
+    wavefunction_optimiser=
     ener_com_etot=0.958703877646
     ener_com_ekin=0.000000000000
     ener_com_exc=0.000000000000
@@ -183,8 +205,10 @@ The link step comes next.
 The default build links the Message Passing Interface (MPI) library whenever
 Meson finds one.
 The Pixi environment provides OpenMPI, so ``libcpmdc.so`` needs ``libmpi``.
-Compile with the MPI C wrapper and link with the MPI Fortran wrapper.
+Compile with the MPI C wrapper and link with ``mpif90``, the MPI Fortran wrapper.
 The Fortran wrapper adds the MPI library and the Fortran runtime for ``libcpmdc``.
+A plain ``$FC`` link stops with
+``libmpi.so.40, needed by libcpmdc.so, not found``.
 
 .. code:: bash
 
@@ -195,7 +219,7 @@ The Fortran wrapper adds the MPI library and the Fortran runtime for ``libcpmdc`
 
 .. code:: text
 
-    cpmdc/0.8.1 available=0
+    cpmdc/0.9.0 available=0
     energy_h=0.95870388
     force[0] =  -0.053992  -0.053992  -0.055259
     force[1] =  -0.006749  -0.007771  -0.006116
@@ -216,9 +240,15 @@ The same program and the same two messages now run against the Car-Parrinello
 Molecular Dynamics (CPMD) code itself.
 Three things change: the library, the pseudopotential files, and one environment
 variable.
+Stay in the Pixi shell opened above, so ``mpicc`` and ``mpif90`` are that
+environment's Open MPI.
+A ``cpmd.x`` you already have is not this build.
+``cpmd_root`` is the directory that contains ``lib/libcpmd.a``.
+The eOn file route is what launches an existing ``cpmd.x``.
 
 1. Build a patched OpenCPMD archive with ``-fPIC``, as the :doc:`archive how-to <../howto/opencpmd-archive>`
    describes, into ``/path/to/opencpmd-build``.
+   The machine file calls ``mpif90`` and ``gcc`` from ``PATH`` and links OpenBLAS.
 
 2. Link ``cpmdc`` against it, with the MPI compiler wrappers that built OpenCPMD:
 
@@ -226,7 +256,7 @@ variable.
 
        cd "$CPMDC"
        CC=mpicc FC=mpif90 meson setup build-cpmd \
-         -Dwith_cpmd=true -Dcpmd_root=/path/to/opencpmd-build -Dwith_tests=false
+         -Dwith_cpmd=true -Dcpmd_root="$CPMDC/../opencpmd-build" -Dwith_tests=false
        meson compile -C build-cpmd
        cd ../cpmdc-tutorial
 
@@ -257,7 +287,7 @@ The program prints the energy and forces last:
 
 .. code:: text
 
-    cpmdc/0.8.1 available=1
+    cpmdc/0.9.0 available=1
      ...
      NFI      GEMAX       CNORM           ETOT        DETOT      TCPU
        1  4.082E-02   5.185E-03     -16.731578    0.000E+00      0.58
@@ -304,6 +334,8 @@ root-mean-square distance per atom) of the stored geometry; beyond
 (see :doc:`wavefunction state between calls <../explanation/wavefunction-state>`).
 A new session with that same basis starts from those orbitals under the same
 distance rule, including when the atomic numbers are reordered.
+:doc:`Scan a bond through one session <bond-scan>` runs that loop over 13
+geometries and plots the result.
 The :doc:`eOn tutorial <eon-rgpot>` drives exactly that loop from a
 minimiser, and :doc:`running under mpirun <../howto/mpi>` spreads each SCF
 over several ranks.

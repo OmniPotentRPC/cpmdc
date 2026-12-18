@@ -20,6 +20,10 @@ Global Namespace
 	struct_CPMDCRankSpread.rst
 	struct_CPMDCResult.rst
 	struct_CPMDCStressTensor.rst
+	struct_CPMDCWavefunctionOptimiser.rst
+	struct_cpmdc_cp_step_info.rst
+	struct_cpmdc_cp_step_opts.rst
+	struct_cpmdc_cp_system.rst
 	struct_cpmdc_csvr_rng.rst
 	struct_cpmdc_d3_bj.rst
 	struct_cpmdc_pwscale_problem.rst
@@ -46,9 +50,24 @@ Overview
 	typedef struct CPMDCPropertySnapshot :ref:`CPMDCPropertySnapshot<doxid-cpmdc_8h_1a0ff3c92e7d255d36b825d98d6f9aaff2>`;
 	typedef struct CPMDCDipole :ref:`CPMDCDipole<doxid-cpmdc_8h_1a31fdea8c4eeaeb610f7602ed106c06d5>`;
 	typedef struct CPMDCStressTensor :ref:`CPMDCStressTensor<doxid-cpmdc_8h_1ab0ed88166123b36bd5f3c01bba3400f4>`;
+	typedef struct CPMDCWavefunctionOptimiser :ref:`CPMDCWavefunctionOptimiser<doxid-cpmdc_8h_1ab71cd651783d185afd8020eceddda18d>`;
 	typedef struct CPMDCRankSpread :ref:`CPMDCRankSpread<doxid-cpmdc_8h_1a9da10067c6b6f8600a794799d2361dce>`;
 	typedef struct CPMDCMethodInfo :ref:`CPMDCMethodInfo<doxid-cpmdc_8h_1aa86d09bfa3f52974f5d62edce9c3eba1>`;
 	typedef struct :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>` :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`;
+	typedef struct cpmdc_cp_system :target:`cpmdc_cp_system<doxid-cpmdc__cp_8h_1a130ef6a9040b55a0847afd33f6ff163f>`;
+
+	typedef int(*) :ref:`cpmdc_cp_force_fn<doxid-cpmdc__cp_8h_1ab42f349fc4223e520294fa2ba0a79e9b>`(
+		void *ctx,
+		const double *R,
+		const double *C,
+		double *energy,
+		double *F_ion,
+		double *f_elec
+		);
+
+	typedef struct cpmdc_cp_step_opts :target:`cpmdc_cp_step_opts<doxid-cpmdc__cp_8h_1af747ad85d2f12fa1b731dd97293bc13e>`;
+	typedef struct cpmdc_cp_step_info :target:`cpmdc_cp_step_info<doxid-cpmdc__cp_8h_1a50ac282a0714a13a8f358d95faa36a19>`;
+	typedef struct cpmdc_cp_work :target:`cpmdc_cp_work<doxid-cpmdc__cp_8h_1afdcdb2d7a992586930ddefe781db0f6c>`;
 	typedef struct cpmdc_csvr_rng :ref:`cpmdc_csvr_rng<doxid-cpmdc__csvr_8h_1adf7ad01aa7b699176946397a8e6b76fd>`;
 	typedef struct cpmdc_d3_bj :ref:`cpmdc_d3_bj<doxid-cpmdc__d3_8h_1afe884ba6e2d39b622ab13f957cfbd833>`;
 	typedef enum :ref:`CPMDCFeatureKind<doxid-cpmdc__features_8h_1af730055345a93286960ba9ef1a3f05b2>` :ref:`CPMDCFeatureKind<doxid-cpmdc__features_8h_1ab8efa8b96095d9bcb86951f47cdf3ddd>`;
@@ -77,10 +96,18 @@ Overview
 	struct :ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`;
 	struct :ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>`;
 	struct :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`;
+	struct :ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`;
+	struct :ref:`cpmdc_cp_step_info<doxid-structcpmdc__cp__step__info>`;
+	struct :ref:`cpmdc_cp_step_opts<doxid-structcpmdc__cp__step__opts>`;
+	struct :ref:`cpmdc_cp_system<doxid-structcpmdc__cp__system>`;
 	struct :ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`;
 	struct :ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`;
 	struct :ref:`cpmdc_pwscale_problem<doxid-structcpmdc__pwscale__problem>`;
 	struct :ref:`cpmdc_pwscale_stats<doxid-structcpmdc__pwscale__stats>`;
+
+	// global variables
+
+	const char*const :target:`cpmdc_atoms_dropped_directives<doxid-cpmdc__atoms__extras_8h_1af7c107d84a91812aa2e341991b4703cf>`[];
 
 	// global functions
 
@@ -103,6 +130,8 @@ Overview
 	void :ref:`cpmdc_session_destroy<doxid-cpmdc_8h_1a6d07b0b1700b5352f1ce33f396a9f578>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session);
 	int :ref:`cpmdc_session_select_orbitals<doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key);
 	int :ref:`cpmdc_session_copy_orbitals<doxid-cpmdc_8h_1ac144893b743198b08c26fdf5e52aaf4c>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long from_key, long long to_key);
+	int :ref:`cpmdc_session_clear_result_cache<doxid-cpmdc_8h_1a35000701ab584c5468e69632a195a7aa>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session);
+	int :ref:`cpmdc_session_last_result_reused<doxid-cpmdc_8h_1a9d5adeb8e51e684be0f9a405ad09c396>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_gradient<doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* grad_h_bohr);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy<doxid-cpmdc_8h_1a3c36a0c86b25223e47eb139ec2d89a33>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_forces<doxid-cpmdc_8h_1ab94170b806559374915fb2510fd46d6b>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* forces_h_bohr);
@@ -138,11 +167,27 @@ Overview
 	int :ref:`cpmdc_last_stress<doxid-cpmdc_8h_1ad1997ec438a489fa8321c36bcf5ec0b7>`(:ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
 	int :ref:`cpmdc_session_last_stress<doxid-cpmdc_8h_1a213829ea7a748a92923d6de4c20e9e50>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCStressTensor<doxid-struct_c_p_m_d_c_stress_tensor>`* out);
 	int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1a8887106fa9386467d98b12ca2d1835c1>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
+	int :ref:`cpmdc_last_wavefunction_optimiser<doxid-cpmdc_8h_1a54cc01634d6936f6707d4f519d18a302>`(:ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out);
+	int :ref:`cpmdc_session_last_wavefunction_optimiser<doxid-cpmdc_8h_1a1f5856623fbbf38b937be09f8bc14ae7>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out);
+	int :ref:`cpmdc_atoms_extras_keep<doxid-cpmdc__atoms__extras_8h_1a14518f5d09ef4041e815a1d04ed25523>`(const char* deck, int deck_len, const int* z, int n_atoms, char* out, int out_cap, int* out_len, char* err, int err_cap);
 	int :ref:`cpmdc_baoab_coefficients<doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a>`(double dt, double kT, double friction, double mass, double* decay, double* noise);
 	int :ref:`cpmdc_baoab_advance<doxid-cpmdc__baoab_8h_1a56fe9a40e0327851989a909001f5697a>`(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* normal);
 	int :ref:`cpmdc_baoab_complete<doxid-cpmdc__baoab_8h_1a41393cbb01be1959ef4864ba5d4f49af>`(int n, double dt, const double* mass, const double* force, double* v);
 	int :ref:`cpmdc_bfgs_step<doxid-cpmdc__bfgs_8h_1a072a6e586ee941d7871c4259ed125f62>`(int n, double* x, const double* force, double* hessian, double* x_prev, double* force_prev, int* ready, double alpha, double max_step);
 	int :ref:`cpmdc_cg_step<doxid-cpmdc__cg_8h_1a6aa99384077f5f36f88bb869b51cf112>`(int n, double* x, const double* force, double* direction, double* force_prev, int* ready, double alpha, double max_step);
+	cpmdc_cp_work* :ref:`cpmdc_cp_work_new<doxid-cpmdc__cp_8h_1afd0aa4fd48264063c9cb05662058810a>`(int n_basis, int n_state, int n_atom);
+	void :ref:`cpmdc_cp_work_free<doxid-cpmdc__cp_8h_1a728d2c9b271bdd31d9e7d5052ea2f270>`(cpmdc_cp_work* work);
+	int :ref:`cpmdc_cp_lowdin<doxid-cpmdc__cp_8h_1a26c36836a8a2c71a3abf7a7b2e226bc8>`(int n_basis, int n_state, const double* C, double* C_out, int* sweeps, double* err);
+	int :ref:`cpmdc_cp_shake<doxid-cpmdc__cp_8h_1afe475e475408907d500639768b5ca334>`(int n_basis, int n_state, const double* C_old, const double* C_pred, double* C_new, double tol, int max_iter, int* iterations, double* err);
+	int :ref:`cpmdc_cp_rattle_velocities<doxid-cpmdc__cp_8h_1aa028f1769efdfd2cdc000e7322c5ae1f>`(int n_basis, int n_state, const double* C, double* U);
+	int :ref:`cpmdc_cp_conserved<doxid-cpmdc__cp_8h_1abfd8e37c6840076e822caf0b0d0312b0>`(const :ref:`cpmdc_cp_system<doxid-structcpmdc__cp__system>`* sys, cpmdc_cp_force_fn force, void* ctx, const double* R, const double* V, const double* C, const double* U, :ref:`cpmdc_cp_step_info<doxid-structcpmdc__cp__step__info>`* info);
+	int :ref:`cpmdc_cp_step<doxid-cpmdc__cp_8h_1a764c121de0c482939a3092178308548a>`(const :ref:`cpmdc_cp_system<doxid-structcpmdc__cp__system>`* sys, const :ref:`cpmdc_cp_step_opts<doxid-structcpmdc__cp__step__opts>`* opt, cpmdc_cp_force_fn force, void* ctx, cpmdc_cp_work* work, double* R, double* V, double* C, double* U, :ref:`cpmdc_cp_step_info<doxid-structcpmdc__cp__step__info>`* info);
+	int :ref:`cpmdc_cp_water_positions<doxid-cpmdc__cp_8h_1abd8ccf25aa3bdfe5f148ee8d6e5c1534>`(double R[9]);
+	int :ref:`cpmdc_cp_water_masses<doxid-cpmdc__cp_8h_1a86ad3910f205daf67cfc0743b503758f>`(double M[3]);
+	int :ref:`cpmdc_cp_water_hamiltonian<doxid-cpmdc__cp_8h_1a321fe0032d98400483212b38b167d6ca>`(const double* R, double H[9]);
+	int :ref:`cpmdc_cp_water_ground_state<doxid-cpmdc__cp_8h_1af86f10ecc39b1d7065c4e5a5d7bd1f69>`(const double* R, double* C, double* energy);
+	int :ref:`cpmdc_cp_water_band_energy<doxid-cpmdc__cp_8h_1a7a3f822467dbf0eb96fdb14e53b8c12e>`(const double* R, double* energy);
+	int :ref:`cpmdc_cp_water_force<doxid-cpmdc__cp_8h_1ad3d2cb45a3b1b746b77a5b42fca0d059>`(void* ctx, const double* R, const double* C, double* energy, double* F_ion, double* f_elec);
 	int :ref:`cpmdc_csvr_rng_seed<doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a>`(:ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, uint64_t seed);
 	int :ref:`cpmdc_csvr_scale<doxid-cpmdc__csvr_8h_1a42dfc65805c2d749e00cc00ba8f6d1e4>`(double kinetic, int ndof, double temperature, double time_step, double time_constant, :ref:`cpmdc_csvr_rng<doxid-structcpmdc__csvr__rng>`* rng, double* scale, double* work);
 	int :ref:`cpmdc_d3_bj_pbe<doxid-cpmdc__d3_8h_1a927d9c833f6dd099186c29f480502320>`(:ref:`cpmdc_d3_bj<doxid-structcpmdc__d3__bj>`* out);
@@ -208,6 +253,11 @@ Overview
 
 	#define :ref:`CPMDC_ABI_VERSION<doxid-cpmdc_8h_1a3e1546a10c3fe2b968f3bfaffd048056>`
 	#define :target:`CPMDC_API<doxid-cpmdc__export_8h_1a0b5fe6242ec8d4974c5abbdf4caa844d>`
+	#define :ref:`CPMDC_CP_ORTHO_LOWDIN<doxid-cpmdc__cp_8h_1a6d19609f672a829c67f592916b5f588f>`
+	#define :target:`CPMDC_CP_ORTHO_RATTLE<doxid-cpmdc__cp_8h_1ae6bf1c67b5e466445f3699130cc35d2b>`
+	#define :target:`CPMDC_CP_WATER_ATOMS<doxid-cpmdc__cp_8h_1a382c99a495113424b51e54426d523b5a>`
+	#define :target:`CPMDC_CP_WATER_BASIS<doxid-cpmdc__cp_8h_1acddc5f16a0935bec2b7ebe927aa4d427>`
+	#define :target:`CPMDC_CP_WATER_STATES<doxid-cpmdc__cp_8h_1ad55d4c1610a439ab60f8a544168826bd>`
 	#define :ref:`CPMDC_GLE_MAX<doxid-cpmdc__gle_8h_1ae231a4b78c82c9ae7accc3eb1b8d35f1>`
 	#define :ref:`CPMDC_PWSCALE_DIST_ATOMS<doxid-cpmdc__pwscale_8h_1ab9a65264d36a4e01979135f1141ead89>`
 	#define :ref:`CPMDC_PWSCALE_DIST_PW<doxid-cpmdc__pwscale_8h_1a13fa481866d4a87b2d01c4782b84edea>`
@@ -340,6 +390,18 @@ Cartesian stress tensor after a successful PEF evaluation.
 
 Layout is row-major [xx, xy, xz, yx, yy, yz, zx, zy, zz] in Hartree/Bohr^3 (OpenCPMD ``paiu/omega`` after ``totstr`` when ``cntltpres``). ``valid`` is set only when that tensor was computed for a periodic cell. A positive cell volume is not enough: an isolated (cluster/Hockney) box leaves ``valid`` unset. Returns 0 when ``out->valid`` is set; -1 when stress was not computed.
 
+.. index:: pair: typedef; CPMDCWavefunctionOptimiser
+.. _doxid-cpmdc_8h_1ab71cd651783d185afd8020eceddda18d:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	typedef struct CPMDCWavefunctionOptimiser CPMDCWavefunctionOptimiser
+
+Wavefunction optimiser that produced the last SCF.
+
+``name`` is NUL-terminated. Spellings are the deck keywords the pass actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS", "STEEPEST DESCENT", or "DEFAULT". A call that does not restore stored orbitals reports "PCG MINIMIZE". A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE". ``valid`` is set only after that pass runs.
+
 .. index:: pair: typedef; CPMDCRankSpread
 .. _doxid-cpmdc_8h_1a9da10067c6b6f8600a794799d2361dce:
 
@@ -373,6 +435,25 @@ Structured section values take precedence over top-level values, as they do when
 	typedef struct :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>` CPMDCSession
 
 Opaque handle for repeated evaluations with one Cap'n Proto parameter set.
+
+.. index:: pair: typedef; cpmdc_cp_force_fn
+.. _doxid-cpmdc__cp_8h_1ab42f349fc4223e520294fa2ba0a79e9b:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	typedef int(*) cpmdc_cp_force_fn(
+		void *ctx,
+		const double *R,
+		const double *C,
+		double *energy,
+		double *F_ion,
+		double *f_elec
+		)
+
+Partial derivatives at fixed coefficients.
+
+f_elec has the layout of C and is minus the derivative of the energy. F_ion is minus the derivative with respect to R, length 3 \* n_atom. Returns 0 on success.
 
 .. index:: pair: typedef; cpmdc_csvr_rng
 .. _doxid-cpmdc__csvr_8h_1adf7ad01aa7b699176946397a8e6b76fd:
@@ -791,6 +872,30 @@ The call duplicates the converged orbitals ``from_key`` held at copy time, and t
 .. rubric:: Returns:
 
 0, or -1 when ``session`` is ``NULL``, no evaluation has run yet, ``from_key`` has no converged orbitals, or the copy cannot be completed. The reason is ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
+
+.. index:: pair: function; cpmdc_session_clear_result_cache
+.. _doxid-cpmdc_8h_1a35000701ab584c5468e69632a195a7aa:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_session_clear_result_cache(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session)
+
+Drop stored energy and gradient without changing electronic orbitals.
+
+The next force request performs an electronic evaluation even when its coordinates match the stored geometry. Orbital keys and their converged warm states stay available. Returns 0, or -1 for a null session.
+
+.. index:: pair: function; cpmdc_session_last_result_reused
+.. _doxid-cpmdc_8h_1a9d5adeb8e51e684be0f9a405ad09c396:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_session_last_result_reused(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session)
+
+Whether the latest session evaluation returns a stored force result.
+
+Returns 1 for reuse, 0 for an electronic call, a failed evaluation, a new session, or an explicitly cleared result cache; returns -1 for null.
 
 .. index:: pair: function; cpmdc_session_energy_gradient
 .. _doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570:
@@ -1224,6 +1329,40 @@ Copy the rank spread of the last evaluation in this process.
 
 Returns 0 when ``out->valid`` is set: the last evaluation ran with ``CPMDC_RANK_CONSENSUS=1`` under a running MPI. A repeat of the stored positions keeps the spread of the evaluation that stored them. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
+.. index:: pair: function; cpmdc_last_wavefunction_optimiser
+.. _doxid-cpmdc_8h_1a54cc01634d6936f6707d4f519d18a302:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_last_wavefunction_optimiser(:ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out)
+
+Copy the optimiser that produced the last SCF.
+
+Same session rule as the other snapshots. Returns 0 when ``out->valid`` is set, -1 when no SCF has stored one or ``out`` is null. Does not write ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
+
+.. index:: pair: function; cpmdc_session_last_wavefunction_optimiser
+.. _doxid-cpmdc_8h_1a1f5856623fbbf38b937be09f8bc14ae7:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_session_last_wavefunction_optimiser(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out)
+
+Copy the optimiser stored on ``session``.
+
+.. index:: pair: function; cpmdc_atoms_extras_keep
+.. _doxid-cpmdc__atoms__extras_8h_1a14518f5d09ef4041e815a1d04ed25523:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_atoms_extras_keep(const char* deck, int deck_len, const int* z, int n_atoms, char* out, int out_cap, int* out_len, char* err, int err_cap)
+
+Copy non-coordinate &ATOMS directives from deck into out, in order.
+
+deck_len is the byte count and deck is not necessarily NUL-terminated. z is the caller atomic-number order (length n_atoms). Species grouping matches embed_method_deck_plus_atoms: first-seen Z, then atoms of that Z in caller order. Bare atom indices on CONSTRAINTS, DUMMY ATOMS, and CHANGE BONDS lines are rewritten into that order. A line whose only token is one integer is a count and is left alone. Floats and tokens that start with '+' or '-' are left alone. ISOTOPE, CONFINEMENT POTENTIAL, ATOMIC CHARGES, and MOVIE TYPE are per species and are copied unchanged. VELOCITIES, METADYNAMICS, coordinate lines, and GENERATE COORDINATES are omitted. Returns 0. Returns -1 and writes a message that names the directive when an atom index is outside 1..n_atoms. out is NUL-terminated when out_cap > \*out_len.
+
 .. index:: pair: function; cpmdc_baoab_coefficients
 .. _doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a:
 
@@ -1293,6 +1432,150 @@ n is the atom count. x, force, direction, and force_prev have 3n entries in xyz 
 A ready value of 0 sets the search direction to force. It does not read direction or force_prev. A ready value of 1 forms the quotient of (force minus force_prev) dotted with force over force_prev dotted with itself. A zero denominator restarts, and the direction becomes force. A negative quotient is replaced by zero. A positive quotient scales the stored direction, and the new direction is force plus that scaled direction. When the gradient dotted with that direction is greater than or equal to zero, the direction becomes the force. The uncapped displacement divides the new direction by alpha. When the largest per-atom Euclidean norm of that displacement is greater than or equal to max_step, the whole displacement is scaled so that norm equals max_step. x gains the displacement. direction then stores the uncapped search direction, force_prev stores the force from this call, and ready becomes 1.
 
 x must not overlap force, direction, or force_prev. force must not overlap direction or force_prev. direction must not overlap force_prev. ready must not overlap any of those buffers. Returns 0, or -1 when an argument is unusable, n is below 1 or greater than INT_MAX/3, the buffers overlap, a position or a force is not finite, ready is 1 and a direction entry or a previous force is not finite, alpha or max_step is not positive or is not finite, ready is not 0 or 1, a dot product or a quotient is not finite, or a result is not finite. When ready is 0 the call does not read direction or force_prev. A failure writes nothing.
+
+.. index:: pair: function; cpmdc_cp_work_new
+.. _doxid-cpmdc__cp_8h_1afd0aa4fd48264063c9cb05662058810a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	cpmdc_cp_work* cpmdc_cp_work_new(int n_basis, int n_state, int n_atom)
+
+Allocate scratch for one system size.
+
+Returns NULL on failure.
+
+.. index:: pair: function; cpmdc_cp_work_free
+.. _doxid-cpmdc__cp_8h_1a728d2c9b271bdd31d9e7d5052ea2f270:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	void cpmdc_cp_work_free(cpmdc_cp_work* work)
+
+Release scratch from cpmdc_cp_work_new.
+
+NULL is accepted.
+
+.. index:: pair: function; cpmdc_cp_lowdin
+.. _doxid-cpmdc__cp_8h_1a26c36836a8a2c71a3abf7a7b2e226bc8:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_lowdin(int n_basis, int n_state, const double* C, double* C_out, int* sweeps, double* err)
+
+Symmetric Löwdin orthonormalisation.
+
+C_out may alias C. Returns 0 on success.
+
+.. index:: pair: function; cpmdc_cp_shake
+.. _doxid-cpmdc__cp_8h_1afe475e475408907d500639768b5ca334:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_shake(int n_basis, int n_state, const double* C_old, const double* C_pred, double* C_new, double tol, int max_iter, int* iterations, double* err)
+
+Iterative SHAKE.
+
+C_new = C_pred + C_old \* lambda, with lambda symmetric, and C_new orthonormal. C_new must not alias C_old. Returns 0 on success.
+
+.. index:: pair: function; cpmdc_cp_rattle_velocities
+.. _doxid-cpmdc__cp_8h_1aa028f1769efdfd2cdc000e7322c5ae1f:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_rattle_velocities(int n_basis, int n_state, const double* C, double* U)
+
+Remove the part of U that changes the orthonormality of C.
+
+Returns 0 on success.
+
+.. index:: pair: function; cpmdc_cp_conserved
+.. _doxid-cpmdc__cp_8h_1abfd8e37c6840076e822caf0b0d0312b0:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_conserved(const :ref:`cpmdc_cp_system<doxid-structcpmdc__cp__system>`* sys, cpmdc_cp_force_fn force, void* ctx, const double* R, const double* V, const double* C, const double* U, :ref:`cpmdc_cp_step_info<doxid-structcpmdc__cp__step__info>`* info)
+
+Conserved Car-Parrinello energy at the current state.
+
+Returns 0 on success.
+
+.. index:: pair: function; cpmdc_cp_step
+.. _doxid-cpmdc__cp_8h_1a764c121de0c482939a3092178308548a:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_step(const :ref:`cpmdc_cp_system<doxid-structcpmdc__cp__system>`* sys, const :ref:`cpmdc_cp_step_opts<doxid-structcpmdc__cp__step__opts>`* opt, cpmdc_cp_force_fn force, void* ctx, cpmdc_cp_work* work, double* R, double* V, double* C, double* U, :ref:`cpmdc_cp_step_info<doxid-structcpmdc__cp__step__info>`* info)
+
+One velocity-Verlet step under orthonormality constraints.
+
+Returns 0 on success.
+
+.. index:: pair: function; cpmdc_cp_water_positions
+.. _doxid-cpmdc__cp_8h_1abd8ccf25aa3bdfe5f148ee8d6e5c1534:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_water_positions(double R[9])
+
+Reference water geometry from tests/force_input_water.capnp.txt, in Bohr.
+
+.. index:: pair: function; cpmdc_cp_water_masses
+.. _doxid-cpmdc__cp_8h_1a86ad3910f205daf67cfc0743b503758f:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_water_masses(double M[3])
+
+Ionic masses of that water, in electron masses.
+
+.. index:: pair: function; cpmdc_cp_water_hamiltonian
+.. _doxid-cpmdc__cp_8h_1a321fe0032d98400483212b38b167d6ca:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_water_hamiltonian(const double* R, double H[9])
+
+Three-orbital Hamiltonian of that water at R.
+
+.. index:: pair: function; cpmdc_cp_water_ground_state
+.. _doxid-cpmdc__cp_8h_1af86f10ecc39b1d7065c4e5a5d7bd1f69:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_water_ground_state(const double* R, double* C, double* energy)
+
+Ground-state coefficients and energy of that Hamiltonian.
+
+.. index:: pair: function; cpmdc_cp_water_band_energy
+.. _doxid-cpmdc__cp_8h_1a7a3f822467dbf0eb96fdb14e53b8c12e:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_water_band_energy(const double* R, double* energy)
+
+Sum of the occupied orbital energies of that Hamiltonian.
+
+.. index:: pair: function; cpmdc_cp_water_force
+.. _doxid-cpmdc__cp_8h_1ad3d2cb45a3b1b746b77a5b42fca0d059:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_cp_water_force(void* ctx, const double* R, const double* C, double* energy, double* F_ion, double* f_elec)
+
+Force callback for the three-orbital water model.
 
 .. index:: pair: function; cpmdc_csvr_rng_seed
 .. _doxid-cpmdc__csvr_8h_1a3e14ba44949d4c245c4b41481ed7e60a:
@@ -2601,6 +2884,20 @@ Macros
 Numeric ABI generation of this header.
 
 Matches the shared-library soversion and :ref:`cpmdc_abi_version() <doxid-cpmdc_8h_1a32d9936fa0bb1380d6da4b8c34c4be44>`; bumps only on an incompatible ABI change.
+
+.. index:: pair: define; CPMDC_CP_ORTHO_LOWDIN
+.. _doxid-cpmdc__cp_8h_1a6d19609f672a829c67f592916b5f588f:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	#define CPMDC_CP_ORTHO_LOWDIN
+
+Opt-in Car-Parrinello velocity Verlet.
+
+A force evaluation still optimises the wavefunction. Nothing here runs unless the caller asks for a step. Coefficient matrices are column-major, one state per column, in atomic units. Positions are Bohr, energies are Hartree, and ionic masses are electron masses.
+
+CPMDC_CP_ORTHO_LOWDIN diagonalises the overlap, which is the Löwdin step OpenCPMD takes when LOWDIN is set. CPMDC_CP_ORTHO_RATTLE solves the same orthonormality constraints iteratively: SHAKE on the coefficients and RATTLE on their velocities.
 
 .. index:: pair: define; CPMDC_GLE_MAX
 .. _doxid-cpmdc__gle_8h_1ae231a4b78c82c9ae7accc3eb1b8d35f1:

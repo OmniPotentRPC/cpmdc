@@ -1,0 +1,35 @@
+.. index:: pair: struct; CPMDCWavefunctionOptimiser
+.. _doxid-struct_c_p_m_d_c_wavefunction_optimiser:
+
+struct CPMDCWavefunctionOptimiser
+=================================
+
+.. toctree::
+	:hidden:
+
+Overview
+~~~~~~~~
+
+Wavefunction optimiser that produced the last SCF. :ref:`More...<details-struct_c_p_m_d_c_wavefunction_optimiser>`
+
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	#include <cpmdc.h>
+	
+	struct CPMDCWavefunctionOptimiser {
+		// fields
+	
+		int :target:`valid<doxid-struct_c_p_m_d_c_wavefunction_optimiser_1a9684f765b75415fbaed2686b68e621f6>`;
+		char :target:`name<doxid-struct_c_p_m_d_c_wavefunction_optimiser_1a4c90d184512d3af418919b1d0ffa1096>`[32];
+	};
+.. _details-struct_c_p_m_d_c_wavefunction_optimiser:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+Wavefunction optimiser that produced the last SCF.
+
+``name`` is NUL-terminated. Spellings are the deck keywords the pass actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS", "STEEPEST DESCENT", or "DEFAULT". A call that does not restore stored orbitals reports "PCG MINIMIZE". A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE". ``valid`` is set only after that pass runs.
+

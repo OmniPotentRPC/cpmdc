@@ -68,14 +68,17 @@ To keep the deck's PCG line instead, use a directive:
 Set only one optimiser in a message.
 Check the rendered ``&CPMD`` section with ``CPMDC_DECK_OUT`` (see :doc:`debugging a deck <debug-deck>`).
 
-ODIIS continuation and when to keep PCG
----------------------------------------
+Cold start, ODIIS continuation, and when to keep PCG
+----------------------------------------------------
 
-``cpmdc`` applies one deck to every call of a session, so the optimiser chosen for
-the warm calls also runs the cold first call from atomic orbitals.
+A call that does not restore stored orbitals (``cfg_warm_steps <= 0``) runs
+``PCG MINIMIZE``, whichever optimiser the deck names, then restores the deck
+flags.
+ODIIS from an atomic guess can converge to a higher electronic state than
+``PCG MINIMIZE`` on the same geometry.
+The next call on the same basis uses the optimiser in the deck.
 
-On the OpenCPMD path the first pass of a call is one ``wfopts`` with the deck's
-optimiser.
+On a warm call the first pass is one ``wfopts`` with the deck's optimiser.
 ``cpmdc`` turns DIIS off and continues once with preconditioned ``PCG MINIMIZE``
 when that pass leaves the orbitals unconverged, DIIS is selected, and ``stopgm``
 has not fired.
@@ -91,6 +94,9 @@ With no converged copy yet, it starts from the orbitals of the pass that just
 returned, instead of rebuilding the atomic guess.
 It runs once per call.
 If the continuation also fails to converge, the call fails.
+``cpmdc_session_last_wavefunction_optimiser`` reports the spelling that produced
+the call (``PCG MINIMIZE``, ``ODIIS``, ``PCG``, ``DIIS``, ``STEEPEST DESCENT``, or
+``DEFAULT``).
 
 Keep ``PCG MINIMIZE`` in the deck when that single continuation still fails, or
 when the first pass hits ``stopgm`` and the continuation is not attempted (see :doc:`troubleshooting <troubleshooting>`).

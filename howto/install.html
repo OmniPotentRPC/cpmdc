@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Install and build - cpmdc 0.8.1 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Build and test cpmdc" href="quickstart.html" /><link rel="prev" title="Minimise a structure from eOn through rgpot" href="../tutorials/eon-rgpot.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Install and build - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Build and test cpmdc" href="quickstart.html" /><link rel="prev" title="Minimise a structure from eOn through rgpot" href="../tutorials/eon-rgpot.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/install.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -143,6 +143,7 @@ data-aria-dark="Switch to auto color mode">
 <ul>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/first-energy.html">First energy and forces through the C API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/ase-energy.html">An energy and forces from ASE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/bond-scan.html">Scan a bond through one session</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/eon-rgpot.html">Minimise a structure from eOn through rgpot</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">How-To Guides</span></p>
@@ -159,10 +160,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">Run LAMMPS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">Run GROMACS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="mpi.html">Run under mpirun</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="opencpmd-invariance.html">OpenCPMD rank and thread evidence</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="wavefunction-optimiser.html">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="check-forces.html">Check forces and stress by finite differences</a></li>
@@ -246,6 +249,18 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCStressTensor.html">struct CPMDCStressTensor</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCWavefunctionOptimiser.html">struct CPMDCWavefunctionOptimiser</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_info.html">struct cpmdc_cp_step_info</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_opts.html">struct cpmdc_cp_step_opts</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_system.html">struct cpmdc_cp_system</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
@@ -299,6 +314,7 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#what-gets-built">What gets built</a></li>
 <li><a class="reference internal" href="#requirements">Requirements</a></li>
+<li><a class="reference internal" href="#install-pixi">Install Pixi</a></li>
 <li><a class="reference internal" href="#build-the-default-library">Build the default library</a></li>
 <li><a class="reference internal" href="#build-against-opencpmd">Build against OpenCPMD</a></li>
 <li><a class="reference internal" href="#install">Install</a></li>
@@ -444,7 +460,7 @@ The tests use it to check the ABI without a working evaluator.</p>
 <td><p>the C ABI from <code class="docutils literal notranslate"><span class="pre">include/cpmdc.h</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>public headers</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_gle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_bfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_cg.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_steep.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_baoab.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rdf.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_neb.h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">include/cpmdc/cpmdc.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_features.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_export.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_cp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_damp.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_gle.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_fire.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_lbfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_bfgs.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_cg.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_steep.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_baoab.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_rdf.h</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_neb.h</span></code></p></td>
 <td><p>declarations for hosts</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">libcpmdc_restart.a</span></code></p></td>
@@ -645,6 +661,38 @@ available:</p>
 </span></pre></div>
 </div>
 </section>
+<section id="install-pixi">
+<h2>Install Pixi<a class="headerlink" href="#install-pixi" title="Link to this heading">#</a></h2>
+<p>Pixi reads <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> and installs Meson, the compilers, Cap’n Proto, and
+Open MPI into one environment.
+A login node does not have the <code class="docutils literal notranslate"><span class="pre">pixi</span></code> command until you install it.
+The installer writes the binary to <code class="docutils literal notranslate"><span class="pre">~/.pixi/bin</span></code> and adds that directory to
+your shell startup file.
+It does not need a root account.
+The shell you are typing in does not reread that file, so add the directory
+to <code class="docutils literal notranslate"><span class="pre">PATH</span></code> for this session:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">curl<span class="w"> </span>-fsSL<span class="w"> </span>https://pixi.sh/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
+</span><span data-line="2"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.pixi/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
+</span><span data-line="3"><span class="nb">hash</span><span class="w"> </span>-r
+</span><span data-line="4">pixi<span class="w"> </span>--version
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">--version</span></code> prints a version line.
+A later login finds <code class="docutils literal notranslate"><span class="pre">pixi</span></code> from the startup file.
+Run the installer on the login node.
+Put the checkout on a filesystem the compute node can read.
+Leave the machine to the compile.
+A CPMD job beside this build on a small node runs out of memory.</p>
+<p>Two libraries follow, and both use this Pixi environment.
+<code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">run</span> <span class="pre">test-stub</span></code> builds the default library.
+Its evaluator is a reference spring, and <code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span></code> is 0.
+The second library links an OpenCPMD archive.
+Build that archive from a <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">shell</span></code> in the checkout, so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mpif90</span></code> are this environment’s Open MPI.
+A <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> you already have is a separate program.
+It is not <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code>.
+The <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> that starts it is the MPI that <code class="docutils literal notranslate"><span class="pre">ldd</span></code> prints for that binary.</p>
+</section>
 <section id="build-the-default-library">
 <h2>Build the default library<a class="headerlink" href="#build-the-default-library" title="Link to this heading">#</a></h2>
 <p>Clone the repository and run the default suite:</p>
@@ -668,16 +716,46 @@ option, installed artifact, and Pixi task.</p>
 <section id="build-against-opencpmd">
 <h2>Build against OpenCPMD<a class="headerlink" href="#build-against-opencpmd" title="Link to this heading">#</a></h2>
 <p>The OpenCPMD archive needs the patches in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> and position-independent
-code; the <a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a> covers that build.
-With the archive in place:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMD_ROOT</span><span class="o">=</span>/path/to/opencpmd-build
-</span><span data-line="2">meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span><span class="se">\</span>
-</span><span data-line="3"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-</span><span data-line="4"><span class="w">  </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-</span><span data-line="5"><span class="w">  </span>-Dwith_tests<span class="o">=</span><span class="nb">true</span>
-</span><span data-line="6">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd
-</span><span data-line="7"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span>/path/to/PP_LIBRARY
-</span><span data-line="8">meson<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-C<span class="w"> </span>build-cpmd<span class="w"> </span>--print-errorlogs
+code.
+The <a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a> says what each patch changes.
+From a checkout of this repository, open the Pixi shell so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mpif90</span></code>, and OpenBLAS are the ones that shell puts on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>.
+<code class="docutils literal notranslate"><span class="pre">CPMDC</span></code> is that checkout.
+<code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> is the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory, the one that holds <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>shell
+</span></pre></div>
+</div>
+<p>Inside that shell:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC</span><span class="o">=</span><span class="nv">$PWD</span>
+</span><span data-line="2">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OpenCPMD/CPMD.git<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd"</span>
+</span><span data-line="3"><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd"</span>
+</span><span data-line="4"><span class="k">for</span><span class="w"> </span>p<span class="w"> </span><span class="k">in</span><span class="w"> </span>embed_geometry<span class="w"> </span>embed_rwfopt<span class="w"> </span>converged_state<span class="w"> </span><span class="se">\</span>
+</span><span data-line="5"><span class="w">         </span>kpoints_inputfile<span class="w"> </span>stopgm_return<span class="w"> </span>tistopgm<span class="w"> </span>c_mem_addrs<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span data-line="6"><span class="w">  </span>patch<span class="w"> </span>-p1<span class="w"> </span>&lt;<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/tools/opencpmd_</span><span class="nv">$p</span><span class="s2">.patch"</span>
+</span><span data-line="7"><span class="k">done</span>
+</span><span data-line="8">cp<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/tools/LINUX-X86_64-GFORTRAN-MPI-PIC"</span><span class="w"> </span>configure/
+</span><span data-line="9">./configure.sh<span class="w"> </span>-DEST<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build"</span><span class="w"> </span>LINUX-X86_64-GFORTRAN-MPI-PIC
+</span><span data-line="10">make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build"</span><span class="w"> </span>-j<span class="w"> </span><span class="m">8</span>
+</span><span data-line="11">make<span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build/obj"</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build/Makefile"</span><span class="w"> </span>timetag.o
+</span><span data-line="12">ls<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build/lib/libcpmd.a"</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="13"><span class="w">   </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build/obj/timetag.o"</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ls</span></code> prints both paths.
+The machine file calls <code class="docutils literal notranslate"><span class="pre">mpif90</span></code> and <code class="docutils literal notranslate"><span class="pre">gcc</span></code> from <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, adds <code class="docutils literal notranslate"><span class="pre">-fPIC</span></code>, and
+sets <code class="docutils literal notranslate"><span class="pre">LIBS</span></code> to <code class="docutils literal notranslate"><span class="pre">-lopenblas</span></code>.
+Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_geometry.patch</span></code> first.
+The loop above does.</p>
+<p>Stay in that shell and link <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> with the same wrappers:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMD_ROOT</span><span class="o">=</span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/../opencpmd-build"</span>
+</span><span data-line="2"><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">"</span>
+</span><span data-line="3"><span class="nv">CC</span><span class="o">=</span>mpicc<span class="w"> </span><span class="nv">FC</span><span class="o">=</span>mpif90<span class="w"> </span>meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span><span class="se">\</span>
+</span><span data-line="4"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="5"><span class="w">  </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+</span><span data-line="6"><span class="w">  </span>-Dwith_tests<span class="o">=</span><span class="nb">true</span>
+</span><span data-line="7">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd
+</span><span data-line="8"><span class="nb">export</span><span class="w"> </span><span class="nv">CPMDC_PSEUDO_DIR</span><span class="o">=</span>/path/to/PP_LIBRARY
+</span><span data-line="9">meson<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-C<span class="w"> </span>build-cpmd<span class="w"> </span>--print-errorlogs
 </span></pre></div>
 </div>
 <p>Configuration stops when
@@ -686,12 +764,10 @@ The live tests run OpenCPMD, which reads the pseudopotentials from
 <code class="docutils literal notranslate"><span class="pre">CPMDC_PSEUDO_DIR</span></code> (see the <a class="reference internal" href="../reference/environment.html"><span class="doc">environment reference</span></a>).</p>
 <p>The link uses the MPI Fortran dependency, OpenBLAS (or LAPACK and BLAS when
 OpenBLAS is absent), FFTW3 when found, <code class="docutils literal notranslate"><span class="pre">libgfortran</span></code>, and <code class="docutils literal notranslate"><span class="pre">libquadmath</span></code>.
-When OpenCPMD was built with MPI compiler wrappers, configure with the same
-wrappers so both sides agree on one MPI:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">CC</span><span class="o">=</span>mpicc<span class="w"> </span><span class="nv">FC</span><span class="o">=</span>mpif90<span class="w"> </span>meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span><span class="se">\</span>
-</span><span data-line="2"><span class="w">  </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span>
-</span></pre></div>
-</div>
+When OpenCPMD was built with OpenMP and FFTW3, pass those libraries in
+<code class="docutils literal notranslate"><span class="pre">LDFLAGS</span></code>, for example <code class="docutils literal notranslate"><span class="pre">-fopenmp</span> <span class="pre">-lfftw3_omp</span> <span class="pre">-lfftw3</span></code>, in front of
+<code class="docutils literal notranslate"><span class="pre">meson</span> <span class="pre">setup</span></code>.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span></code> on this library is 1.</p>
 </section>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading">#</a></h2>
@@ -883,7 +959,7 @@ The published site is <a class="reference external" href="https://cpmdc.rgoswami
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=ec16d22d"></script>
+      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

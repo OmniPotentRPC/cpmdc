@@ -73,6 +73,9 @@ Start Here
    * - Relax a cell or run NPT without Pulay stress
      - Turn on the constant-cutoff functional with ``constant_cutoff=`` or ``system.constantCutoff``
      - :doc:`Relax a cell at a constant cutoff <howto/constant-cutoff>`
+   * - Evaluate many geometries in one session and plot the energy
+     - Loop over bond lengths with ``cpmdc_session_energy_forces``
+     - :doc:`Scan a bond through one session <tutorials/bond-scan>`
    * - Relax a structure from eOn
      - Pass a ``CPMDParams`` file through ``[RgpotPot] params_path``
      - :doc:`eOn through rgpot <tutorials/eon-rgpot>`
@@ -118,6 +121,9 @@ Start Here
    * - Constrain distances between atoms
      - Link ``libcpmdc_rattle``; a session evaluation does not call it
      - :doc:`Constrain distances with RATTLE <howto/rattle>`
+   * - Take a Car-Parrinello step under orthonormality constraints
+     - Call ``cpmdc_cp_step``; a session force evaluation does not
+     - :doc:`Car-Parrinello RATTLE <howto/cp-rattle>`
    * - Thermostat momenta with colored noise
      - Link ``libcpmdc_gle``; a session evaluation does not call it
      - :doc:`Generalized Langevin propagator <howto/gle>`
@@ -148,6 +154,9 @@ Start Here
    * - Benchmark MPI rank scaling for a grid
      - Measure structure-factor rank scaling with the opt-in ``pwscale`` scaffold
      - :doc:`Choose an MPI rank count <howto/pwscale-ranks>`
+   * - Compare an OpenCPMD binary across ranks and threads
+     - Run the bench harness and read the measured tables
+     - :doc:`OpenCPMD rank and thread evidence <howto/opencpmd-invariance>`
    * - Find out why a call failed or an energy is off
      - Match common error strings and failure modes to their fixes
      - :doc:`Troubleshooting <howto/troubleshooting>`
@@ -240,6 +249,7 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
 
    tutorials/first-energy
    tutorials/ase-energy
+   tutorials/bond-scan
    tutorials/eon-rgpot
 
 .. toctree::
@@ -258,10 +268,12 @@ An OpenCPMD archive build links the same C ABI against ``libcpmd.a``.
    howto/lammps
    howto/gromacs
    howto/mpi
+   howto/opencpmd-invariance
    howto/wavefunction-optimiser
    howto/extrapolate-orbitals
    howto/damp
    howto/rattle
+   howto/cp-rattle
    howto/gle
    howto/debug-deck
    howto/check-forces

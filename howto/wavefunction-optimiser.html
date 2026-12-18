@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Choose the wavefunction optimiser - cpmdc 0.8.1 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Extrapolate the orbitals along a trajectory" href="extrapolate-orbitals.html" /><link rel="prev" title="Run under mpirun" href="mpi.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Choose the wavefunction optimiser - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Extrapolate the orbitals along a trajectory" href="extrapolate-orbitals.html" /><link rel="prev" title="OpenCPMD rank and thread evidence" href="opencpmd-invariance.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/wavefunction-optimiser.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -143,6 +143,7 @@ data-aria-dark="Switch to auto color mode">
 <ul>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/first-energy.html">First energy and forces through the C API</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/ase-energy.html">An energy and forces from ASE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/bond-scan.html">Scan a bond through one session</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../tutorials/eon-rgpot.html">Minimise a structure from eOn through rgpot</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">How-To Guides</span></p>
@@ -159,10 +160,12 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="lammps.html">Run LAMMPS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gromacs.html">Run GROMACS on cpmdc forces</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="mpi.html">Run under mpirun</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="opencpmd-invariance.html">OpenCPMD rank and thread evidence</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Choose the wavefunction optimiser</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="extrapolate-orbitals.html">Extrapolate the orbitals along a trajectory</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="damp.html">Step fictitious orbitals with damping</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">Constrain distances with RATTLE</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="check-forces.html">Check forces and stress by finite differences</a></li>
@@ -246,6 +249,18 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCStressTensor.html">struct CPMDCStressTensor</a><ul class="simple">
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCWavefunctionOptimiser.html">struct CPMDCWavefunctionOptimiser</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_info.html">struct cpmdc_cp_step_info</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_step_opts.html">struct cpmdc_cp_step_opts</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_cp_system.html">struct cpmdc_cp_system</a><ul class="simple">
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_cpmdc_csvr_rng.html">struct cpmdc_csvr_rng</a><ul class="simple">
 </ul>
 </li>
@@ -300,7 +315,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#goal">Goal</a></li>
 <li><a class="reference internal" href="#measured-on-the-si3n4-cluster">Measured on the Si3N4 cluster</a></li>
 <li><a class="reference internal" href="#set-odiis-in-the-message">Set ODIIS in the message</a></li>
-<li><a class="reference internal" href="#odiis-continuation-and-when-to-keep-pcg">ODIIS continuation and when to keep PCG</a></li>
+<li><a class="reference internal" href="#cold-start-odiis-continuation-and-when-to-keep-pcg">Cold start, ODIIS continuation, and when to keep PCG</a></li>
 <li><a class="reference internal" href="#always-set-maxiter">Always set MAXITER</a></li>
 <li><a class="reference internal" href="#strict-pcg-line-minimization">Strict PCG line minimization</a></li>
 </ul>
@@ -469,12 +484,15 @@ To keep the deck’s PCG line instead, use a directive:</p>
 <p>Set only one optimiser in a message.
 Check the rendered <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> section with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> (see <a class="reference internal" href="debug-deck.html"><span class="doc">debugging a deck</span></a>).</p>
 </section>
-<section id="odiis-continuation-and-when-to-keep-pcg">
-<h2>ODIIS continuation and when to keep PCG<a class="headerlink" href="#odiis-continuation-and-when-to-keep-pcg" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> applies one deck to every call of a session, so the optimiser chosen for
-the warm calls also runs the cold first call from atomic orbitals.</p>
-<p>On the OpenCPMD path the first pass of a call is one <code class="docutils literal notranslate"><span class="pre">wfopts</span></code> with the deck’s
-optimiser.
+<section id="cold-start-odiis-continuation-and-when-to-keep-pcg">
+<h2>Cold start, ODIIS continuation, and when to keep PCG<a class="headerlink" href="#cold-start-odiis-continuation-and-when-to-keep-pcg" title="Link to this heading">#</a></h2>
+<p>A call that does not restore stored orbitals (<code class="docutils literal notranslate"><span class="pre">cfg_warm_steps</span> <span class="pre">&lt;=</span> <span class="pre">0</span></code>) runs
+<code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, whichever optimiser the deck names, then restores the deck
+flags.
+ODIIS from an atomic guess can converge to a higher electronic state than
+<code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> on the same geometry.
+The next call on the same basis uses the optimiser in the deck.</p>
+<p>On a warm call the first pass is one <code class="docutils literal notranslate"><span class="pre">wfopts</span></code> with the deck’s optimiser.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> turns DIIS off and continues once with preconditioned <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>
 when that pass leaves the orbitals unconverged, DIIS is selected, and <code class="docutils literal notranslate"><span class="pre">stopgm</span></code>
 has not fired.
@@ -489,7 +507,10 @@ is already stored.
 With no converged copy yet, it starts from the orbitals of the pass that just
 returned, instead of rebuilding the atomic guess.
 It runs once per call.
-If the continuation also fails to converge, the call fails.</p>
+If the continuation also fails to converge, the call fails.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_wavefunction_optimiser</span></code> reports the spelling that produced
+the call (<code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code>, <code class="docutils literal notranslate"><span class="pre">PCG</span></code>, <code class="docutils literal notranslate"><span class="pre">DIIS</span></code>, <code class="docutils literal notranslate"><span class="pre">STEEPEST</span> <span class="pre">DESCENT</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">DEFAULT</span></code>).</p>
 <p>Keep <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> in the deck when that single continuation still fails, or
 when the first pass hits <code class="docutils literal notranslate"><span class="pre">stopgm</span></code> and the continuation is not attempted (see <a class="reference internal" href="troubleshooting.html"><span class="doc">troubleshooting</span></a>).
 The optimiser choice does not change the converged state, only the path to it.</p>
@@ -539,10 +560,10 @@ also be checked on the requested system and orbital target.</p>
   </svg>
   <span>Back to top</span>
 </button><div class="navigation flex print:hidden"><div class="navigation-prev">
-    <a href="mpi.html">
+    <a href="opencpmd-invariance.html">
       <i class="i-lucide chevron-left"></i>
       <div class="page-info">
-        <span>Previous</span><div class="title">Run under mpirun</div></div>
+        <span>Previous</span><div class="title">OpenCPMD rank and thread evidence</div></div>
     </a>
   </div><div class="navigation-next">
     <a href="extrapolate-orbitals.html">
@@ -640,7 +661,7 @@ also be checked on the requested system and orbital target.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=ec16d22d"></script>
+      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>
