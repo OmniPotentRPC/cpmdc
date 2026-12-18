@@ -231,6 +231,21 @@ typedef struct CPMDCStressTensor {
 } CPMDCStressTensor;
 
 /**
+ * @brief Wavefunction optimiser that produced the last SCF.
+ *
+ * `name` is NUL-terminated. Spellings are the deck keywords the pass
+ * actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS",
+ * "STEEPEST DESCENT", or "DEFAULT". A call that does not restore stored
+ * orbitals reports "PCG MINIMIZE". A warm call reports the deck
+ * optimiser. An ODIIS pass that continues with PCG MINIMIZE reports
+ * "PCG MINIMIZE". `valid` is set only after that pass runs.
+ */
+typedef struct CPMDCWavefunctionOptimiser {
+  int valid;
+  char name[32];
+} CPMDCWavefunctionOptimiser;
+
+/**
  * @brief How far the ranks of one calculator were from its rank 0.
  *
  * Written by an evaluation that ran with `CPMDC_RANK_CONSENSUS=1` under a
@@ -1156,6 +1171,19 @@ CPMDC_API int cpmdc_session_last_stress(const CPMDCSession *session,
  * write `cpmdc_last_error()`.
  */
 CPMDC_API int cpmdc_last_rank_spread(CPMDCRankSpread *out);
+
+/**
+ * @brief Copy the optimiser that produced the last SCF.
+ *
+ * Same session rule as the other snapshots. Returns 0 when `out->valid`
+ * is set, -1 when no SCF has stored one or `out` is null. Does not write
+ * `cpmdc_last_error()`.
+ */
+CPMDC_API int cpmdc_last_wavefunction_optimiser(CPMDCWavefunctionOptimiser *out);
+
+/** @brief Copy the optimiser stored on @p session. */
+CPMDC_API int cpmdc_session_last_wavefunction_optimiser(
+    const CPMDCSession *session, CPMDCWavefunctionOptimiser *out);
 
 #ifdef __cplusplus
 }

@@ -185,6 +185,11 @@ MODULE cpmd_embed_c_api
     INTEGER(c_int) :: valid
     REAL(c_double) :: values(9)
   END TYPE
+  ! Optimiser that produced the last SCF. 32-byte name includes the NUL.
+  TYPE, BIND(C) :: cpmdc_wavefunction_optimiser
+    INTEGER(c_int) :: valid
+    CHARACTER(KIND=c_char) :: name(32)
+  END TYPE
   TYPE, BIND(C) :: cpmdc_embed_image
     TYPE(cpmdc_energy_components) :: energy
     TYPE(cpmdc_charge_integrals) :: charge
@@ -206,6 +211,7 @@ MODULE cpmd_embed_c_api
     INTEGER(c_int) :: input_deck_len
     CHARACTER(KIND=c_char) :: cpmd_root(1024)
     CHARACTER(KIND=c_char) :: output_dir(1024)
+    TYPE(cpmdc_wavefunction_optimiser) :: wf_optimiser
   END TYPE
   ! The rigid shift of one call on an isolated deck; see embed_recentre_cluster.
   TYPE :: embed_recentring
@@ -3207,6 +3213,60 @@ CONTAINS
     IF (ios /= 0) margin = ieee_value(margin, ieee_quiet_nan)
   END FUNCTION
 
+  FUNCTION deck_contains_token(image, token) RESULT(found)
+    TYPE(cpmdc_embed_image), INTENT(IN) :: image
+    CHARACTER(LEN=*), INTENT(IN) :: token
+    LOGICAL :: found
+    CHARACTER(KIND=c_char), POINTER :: bytes(:)
+    INTEGER :: n, m, i, j
+    found = .FALSE.
+    n = INT(image%input_deck_len)
+    m = LEN(token)
+    IF (.NOT. C_ASSOCIATED(image%input_deck) .OR. n < m .OR. m < 1) RETURN
+    CALL C_F_POINTER(image%input_deck, bytes, [n])
+    DO i = 1, n - m + 1
+      found = .TRUE.
+      DO j = 1, m
+        IF (bytes(i + j - 1) /= token(j:j)) THEN
+          found = .FALSE.
+          EXIT
+        END IF
+      END DO
+      IF (found) RETURN
+    END DO
+  END FUNCTION
+
+  FUNCTION wf_optimiser_label(image) RESULT(label)
+    USE system, ONLY: cntl
+    TYPE(cpmdc_embed_image), INTENT(IN) :: image
+    CHARACTER(LEN=32) :: label
+    IF (cntl%pcg .AND. cntl%pcgmin) THEN
+      label = 'PCG MINIMIZE'
+    ELSE IF (cntl%pcg) THEN
+      label = 'PCG'
+    ELSE IF (cntl%tsde) THEN
+      label = 'STEEPEST DESCENT'
+    ELSE IF (cntl%diis .AND. deck_contains_token(image, 'ODIIS')) THEN
+      label = 'ODIIS'
+    ELSE IF (cntl%diis) THEN
+      label = 'DIIS'
+    ELSE
+      label = 'DEFAULT'
+    END IF
+  END FUNCTION
+
+  SUBROUTINE note_wf_optimiser(image, text)
+    TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
+    CHARACTER(LEN=*), INTENT(IN) :: text
+    INTEGER :: i
+    DO i = 1, SIZE(image%wf_optimiser%name)
+      image%wf_optimiser%name(i) = c_null_char
+    END DO
+    CALL copy_f_to_cchars(text, image%wf_optimiser%name, &
+         SIZE(image%wf_optimiser%name))
+    image%wf_optimiser%valid = 1_c_int
+  END SUBROUTINE
+
   SUBROUTINE embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
       n_external, external_pos, external_q, external_width, external_force, ok)
     USE cpmdc_embed_host_iface, ONLY: cpmdc_scatter_species_gradient, &
@@ -3246,7 +3306,9 @@ CONTAINS
     TYPE(embed_recentring) :: recentre
     REAL(real64) :: omega
     REAL(real64) :: external_ion_energy
-    LOGICAL :: stress_computed, was_diis, was_pcg, was_pcgmin, was_prec
+    LOGICAL :: stress_computed, cold_start
+    LOGICAL :: was_diis, was_pcg, was_pcgmin, was_prec, was_spcg
+    CHARACTER(LEN=32) :: used_opt
     INTEGER :: inwfun_deck, ibench_deck, warm_source
     INTEGER(c_int) :: scf_minimizer, scf_steps, first_minimizer, first_steps
     REAL(c_double) :: scf_gemax_final
@@ -3356,6 +3418,29 @@ CONTAINS
     END IF
     CALL embed_set_charges_snapshot(embed_charges_wanted())
     CALL embed_set_dipole_snapshot(.TRUE.)
+    ! cfg_warm_steps <= 0 means this pass does not restore stored orbitals.
+    ! ODIIS from that guess can finish in a higher state, so the pass uses
+    ! PCG MINIMIZE. The deck flags are put back for the next warm call.
+    cold_start = image%cfg_warm_steps <= 0_c_int
+    IF (cold_start) THEN
+      was_diis = cntl%diis
+      was_pcg = cntl%pcg
+      was_pcgmin = cntl%pcgmin
+      was_prec = cntl%prec
+      was_spcg = ropt_mod%spcg
+      cntl%diis = .FALSE.
+      cntl%pcg = .TRUE.
+      cntl%pcgmin = .TRUE.
+      cntl%prec = .TRUE.
+      ropt_mod%spcg = .TRUE.
+      used_opt = 'PCG MINIMIZE'
+      IF (.NOT. (was_pcg .AND. was_pcgmin .AND. .NOT. was_diis)) THEN
+        IF (paral%io_parent) WRITE(6, '(A)') &
+            ' cpmdc: cold start; using PCG MINIMIZE'
+      END IF
+    ELSE
+      used_opt = wf_optimiser_label(image)
+    END IF
     CALL embed_set_warm_orbitals(.TRUE.)
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
@@ -3392,11 +3477,20 @@ CONTAINS
       scf_minimizer = scf_minimizer_code()
       scf_steps = INT(iteropt%nfi, KIND=c_int)
       scf_gemax_final = REAL(scf_gemax, KIND=c_double)
+      used_opt = 'PCG MINIMIZE'
       cntl%diis = was_diis
       cntl%pcg = was_pcg
       cntl%pcgmin = was_pcgmin
       cntl%prec = was_prec
     END IF
+    IF (cold_start) THEN
+      cntl%diis = was_diis
+      cntl%pcg = was_pcg
+      cntl%pcgmin = was_pcgmin
+      cntl%prec = was_prec
+      ropt_mod%spcg = was_spcg
+    END IF
+    CALL note_wf_optimiser(image, used_opt)
     cnti%inwfun = inwfun_deck
     ibench(1) = ibench_deck
     external_ion_energy = 0.0_real64

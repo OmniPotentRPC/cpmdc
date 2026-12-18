@@ -3099,7 +3099,10 @@ Only a crash before the rename leaves a `.tmp.` file behind, and it can be
 deleted.
 
 # The optimiser on a warm start
-A warm start changes how far the SCF has to go, not how it gets there.
+A call that does not restore stored orbitals runs `PCG MINIMIZE`, whichever
+optimiser the deck names, and then restores the deck's flags.
+A warm start uses the optimiser in the deck.
+That changes how far the SCF has to go, not the positions it starts from.
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while `PCG MINIMIZE` runs a line minimisation per step.
 On the Si3N4 cluster of the route comparison (file:routes.org), the same
@@ -4012,6 +4015,64 @@ and CPMD options (file:../reference/cpmd-options.org) references list the
 call, the keyword, and the message field.
 
 
+## File: docs/orgmode/howto/cp-rattle.org
+
+# Goal
+Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step.
+A host-driven force call still optimises the wavefunction.
+It does not integrate a Car-Parrinello trajectory.
+OpenCPMD orthonormalises a propagation with `ortho`.
+With `LOWDIN` set, `lowdin` in `lowdin_utils` diagonalises the overlap through `dspevy` and applies the symmetric factor of Löwdin (J. Chem. Phys. 18, 365 (1950), doi:10.1063/1.1747632).
+Without that keyword the same routine calls Gram-Schmidt (`rgs`).
+Quantum ESPRESSO `cp.x` selects the iterative orthonormalisation with `orthogonalization = 'ortho'` and warns that `Gram-Schmidt` yields incorrect energies and eigenvalues (cp.x input description (https://www.quantum-espresso.org/Doc/INPUT_CP.html), keywords `orthogonalization`, `ortho_eps`, and `ortho_max`).
+CP2K's production dynamics are Born-Oppenheimer molecular dynamics and the second-generation Car-Parrinello scheme of Kühne and co-workers (J. Chem. Phys. 152, 194103 (2020), doi:10.1063/5.0007045), which keeps the electrons near the ground state with one preconditioned gradient.
+The orbital extrapolation already used between force calls is that Born-Oppenheimer path.
+This page is the constrained Verlet those force calls do not take.
+
+# The step
+`include/cpmdc_cp.h` declares `cpmdc_cp_step`.
+The caller passes positions, ionic velocities, coefficient velocities, and a force callback.
+Nothing in `cpmdc_session_calculate_result()` calls it.
+`CPMDC_CP_ORTHO_LOWDIN` builds the symmetric factor by a Jacobi diagonalisation of the overlap.
+`CPMDC_CP_ORTHO_RATTLE` solves the same constraints iteratively.
+SHAKE (Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), doi:10.1016/0021-9991(77)90098-5) corrects the coefficients by a symmetric multiplier in the column space of the coefficients at the start of the step.
+RATTLE (Andersen, J. Comput. Phys. 52, 24 (1983), doi:10.1016/0021-9991(83)90014-1) adds that multiplier to the half-step velocity and, after the second kick, removes the part of the velocity that would change `C^T C`.
+The conserved energy is the sum of the potential, the ionic kinetic energy, and the fictitious electronic kinetic energy, as in the Car-Parrinello Lagrangian (Car and Parrinello, Phys. Rev. Lett. 55, 2471 (1985), doi:10.1103/PhysRevLett.55.2471; Pastore, Smargiassi, and Buda, Phys. Rev. A 44, 6334 (1991), doi:10.1103/PhysRevA.44.6334).
+A Car-Parrinello step runs no self-consistent field iteration, so the SCF count on this path is zero.
+
+# Water model used for the check
+The ions sit at the geometry in `tests/force_input_water.capnp.txt`.
+One Bohr is 0.529177210903 Å.
+Each atom carries one s function.
+The on-site energies are -0.60 Ha on oxygen and -0.20 Ha on hydrogen.
+The hopping is `-0.25 exp(-1.50 (r - r_OH))` Ha, with `r_OH` the oxygen-hydrogen distance of that geometry.
+Two orbitals are occupied and the electronic energy is twice the sum of the two lowest eigenvalues.
+Harmonic bonds with force constants 0.50 Ha/Bohr² (O-H) and 0.10 Ha/Bohr² (H-H) use the bond lengths of the same geometry as their rest lengths, so the molecule vibrates.
+Masses are 16 u and 1 u, with 1 u = 1822.888486209 electron masses.
+The fictitious electronic mass is 400 and the time step is 0.25 atomic units.
+Velocities start at zero and the coefficients start as the eigenvectors of the Hamiltonian.
+LAPACK `dsyev` gives -1.936667976738 Ha for that electronic energy.
+`tests/test_cp_rattle.c` requires the library value to agree within 1e-10 Ha, the ionic and electronic forces to agree with central differences, the orbitals to stay orthonormal to 1e-10, and an 80-step RATTLE trajectory to keep the conserved-energy drift under 2e-7 Ha and to return the ions to 1e-10 Bohr after the velocities are reversed.
+That test run printed:
+
+water_band_energy_ha=-1.936667976738
+rattle_drift_ha=4.921e-08 rattle_return_rms_bohr=1.282e-16 shake_iterations=240
+
+# Benchmark
+`build/cp-rattle` is compiled at optimisation level 2, with the project's `-ffp-contract=off`.
+`build/cp-rattle 2000 40` times forty repeats of one 2000-step trajectory and reports the maximum departure of the conserved energy from its initial value on that trajectory.
+Both columns below are from one run of that command.
+
+| Path | Time per step (s) | SCF iterations | Overlap iterations per step | Max conserved-energy drift (Ha) |
+|------+-------------------+----------------+-----------------------------+---------------------------------|
+| spectral Löwdin | 3.090078500e-07 | 0 | 0.458500 | 4.314417233e-01 |
+| iterative RATTLE | 3.601468250e-07 | 0 | 3.617000 | 5.410173338e-02 |
+
+On this two-orbital model the Jacobi diagonalisation is the cheaper step.
+The iterative constraint step is the one whose conserved energy stays closer to its initial value.
+The force-call path is unchanged, and RATTLE runs only when the caller selects `CPMDC_CP_ORTHO_RATTLE`.
+
+
 ## File: docs/orgmode/howto/csvr.org
 
 Use CSVR when a host wants canonical ionic velocities and wants the session
@@ -4493,10 +4554,48 @@ On a geometry render that is not the OpenCPMD merge, typed `atoms` sections must
 cover every element present in the step, and a missing `atoms` section covers H
 and O only (CPMD option mapping (file:../reference/cpmd-options.org)).
 On the OpenCPMD path the `&ATOMS` block is rebuilt from each step: elements in
-`atoms.pseudopotentials` supply the file, `LMAX`, `LOC`, and
-`KLEINMAN-BYLANDER`, elements the message omits use the built-in table for H, C,
-N, O, Si, and Ge, and an element in neither is an error
-(writing a CPMDParams message (file:write-cpmdparams.org)).
+`atoms.pseudopotentials` supply the file, `LMAX`, `LOC`,
+`KLEINMAN-BYLANDER`, `RAGGIO`, `NLCC`, and `UPF`, a path ending in `.upf`
+gains `UPF` when that token is absent, elements the message omits use the
+built-in table for H, C, N, O, Si, and Ge, and an element in neither is an
+error (writing a CPMDParams message (file:write-cpmdparams.org)).
+
+# Atoms directives on the rebuild
+A deck that already has a coordinate triple under `&ATOMS` is kept as written.
+A method deck with no coordinate triple is rebuilt: `embed_method_deck_plus_atoms`
+writes one species block per atomic number, in first-seen order, and fills
+coordinates from the step. That rebuild used to drop the rest of `&ATOMS`.
+It now copies these directives, in the order they appear, and inserts them
+before the new `&END`:
+
+- `CONSTRAINTS` through `END CONSTRAINTS`
+- `ISOTOPE`
+- `DUMMY ATOMS`
+- `CHANGE BONDS`
+- `CONFINEMENT POTENTIAL`
+- `ATOMIC CHARGES`
+- `MOVIE TYPE`
+
+`VELOCITIES` and `METADYNAMICS` stay on the host. The list is
+`cpmdc_atoms_dropped_directives` in `include/cpmdc_atoms_extras.h`.
+Coordinate lines and `GENERATE COORDINATES` are omitted, because the step
+owns the geometry. The same inputs produce the same bytes. Deck composition
+does not reduce across ranks.
+
+Bare integers on `CONSTRAINTS`, `DUMMY ATOMS`, and `CHANGE BONDS` lines are
+atom indices in the caller's order. They are rewritten into the
+species-grouped order. A line whose only token is one integer is a count and is not
+an index. A float, and a token that starts with `+` or `-`, is left as
+written (`+1` on `CHANGE BONDS` is a bond flag). An integer outside
+`1..n_atoms` on those lines is an error, and the message names the directive.
+The rebuild does not fall through to a deck that silently drops the block.
+
+`ISOTOPE`, `CONFINEMENT POTENTIAL`, `ATOMIC CHARGES`, and `MOVIE TYPE` are
+one record per species in the order written. Their numbers are not atom
+indices, so the rebuild copies those lines unchanged. A `TYPE2`, `TYPE3`, or
+`TYPE4` dummy line stores its atom count in the first integer of that line.
+That integer is remapped when it lies in `1..n_atoms`. Put a count that must
+stay literal on its own line.
 
 # Keep the wavefunction from a RESTART file
 The binary `RESTART` file is a separate object from the deck keyword.
@@ -4581,6 +4680,10 @@ The page also names the C ABI call that `cpmdc-ipi` makes for each step.
 # Check forces from a live link
 Nuclear forces from repeated SCF calls (file:../explanation/opencpmd-patches.org::*Nuclear forces from repeated SCF calls)
 explains how a live OpenCPMD link exports forces and what makes a call warm.
+A call that does not restore stored orbitals runs `PCG MINIMIZE`, then
+restores the deck flags.
+A later unconverged ODIIS pass continues once with `PCG MINIMIZE` from the
+previous converged copy.
 Check forces and stress by finite differences (file:check-forces.org)
 compares the forces of a session with central differences of its energy.
 
@@ -5138,7 +5241,7 @@ The tests use it to check the ABI without a working evaluator.
 | Artifact | Installed as | Purpose |
 |----------+--------------+---------|
 | `libcpmdc.so` | `lib/libcpmdc.so.MAJOR`, or an unversioned `lib/libcpmdc.so` when `with_python` is on | the C ABI from `include/cpmdc.h` |
-| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h`, `cpmdc_rdf.h`, `cpmdc_neb.h` | declarations for hosts |
+| public headers | `include/cpmdc/cpmdc.h`, `cpmdc_features.h`, `cpmdc_export.h`, `cpmdc_restart.h`, `cpmdc_cp.h`, `cpmdc_damp.h`, `cpmdc_rattle.h`, `cpmdc_gle.h`, `cpmdc_fire.h`, `cpmdc_lbfgs.h`, `cpmdc_bfgs.h`, `cpmdc_cg.h`, `cpmdc_steep.h`, `cpmdc_baoab.h`, `cpmdc_rdf.h`, `cpmdc_neb.h` | declarations for hosts |
 | `libcpmdc_restart.a` | `lib/libcpmdc_restart.a` | reader and writer for CPMD `RESTART` files |
 | `libcpmdc_csvr` | `lib/libcpmdc_csvr.so.0` and `lib/libcpmdc_csvr.a` for `default_library=shared` and for `default_library=static`. A `with_python` build installs `lib/libcpmdc_csvr.a` and an unversioned `lib/libcpmdc_csvr.so` | canonical sampling thermostat, not called by a session |
 | `cpmdc_csvr.h` | `include/cpmdc/cpmdc_csvr.h` | declarations for that thermostat |
@@ -5213,6 +5316,38 @@ available:
 
 meson subprojects download
 
+# Install Pixi
+Pixi reads `pixi.toml` and installs Meson, the compilers, Cap'n Proto, and
+Open MPI into one environment.
+A login node does not have the `pixi` command until you install it.
+The installer writes the binary to `~/.pixi/bin` and adds that directory to
+your shell startup file.
+It does not need a root account.
+The shell you are typing in does not reread that file, so add the directory
+to `PATH` for this session:
+
+curl -fsSL https://pixi.sh/install.sh | sh
+export PATH="$HOME/.pixi/bin:$PATH"
+hash -r
+pixi --version
+
+`pixi --version` prints a version line.
+A later login finds `pixi` from the startup file.
+Run the installer on the login node.
+Put the checkout on a filesystem the compute node can read.
+Leave the machine to the compile.
+A CPMD job beside this build on a small node runs out of memory.
+
+Two libraries follow, and both use this Pixi environment.
+`pixi run test-stub` builds the default library.
+Its evaluator is a reference spring, and `cpmdc_available()` is 0.
+The second library links an OpenCPMD archive.
+Build that archive from a `pixi shell` in the checkout, so `mpicc` and
+`mpif90` are this environment's Open MPI.
+A `cpmd.x` you already have is a separate program.
+It is not `cpmd_root`.
+The `mpirun` that starts it is the MPI that `ldd` prints for that binary.
+
 # Build the default library
 Clone the repository and run the default suite:
 
@@ -5234,11 +5369,42 @@ option, installed artifact, and Pixi task.
 
 # Build against OpenCPMD
 The OpenCPMD archive needs the patches in `tools/` and position-independent
-code; the archive how-to (file:opencpmd-archive.org) covers that build.
-With the archive in place:
+code.
+The archive how-to (file:opencpmd-archive.org) says what each patch changes.
+From a checkout of this repository, open the Pixi shell so `mpicc`,
+`mpif90`, and OpenBLAS are the ones that shell puts on `PATH`.
+`CPMDC` is that checkout.
+`cpmd_root` is the `-DEST` directory, the one that holds `lib/libcpmd.a`.
 
-export CPMD_ROOT=/path/to/opencpmd-build
-meson setup build-cpmd \
+pixi shell
+
+Inside that shell:
+
+export CPMDC=$PWD
+git clone https://github.com/OpenCPMD/CPMD.git "$CPMDC/../opencpmd"
+cd "$CPMDC/../opencpmd"
+for p in embed_geometry embed_rwfopt converged_state \
+         kpoints_inputfile stopgm_return tistopgm c_mem_addrs; do
+  patch -p1 < "$CPMDC/tools/opencpmd_$p.patch"
+done
+cp "$CPMDC/tools/LINUX-X86_64-GFORTRAN-MPI-PIC" configure/
+./configure.sh -DEST="$CPMDC/../opencpmd-build" LINUX-X86_64-GFORTRAN-MPI-PIC
+make -C "$CPMDC/../opencpmd-build" -j 8
+make -C "$CPMDC/../opencpmd-build/obj" -f "$CPMDC/../opencpmd-build/Makefile" timetag.o
+ls "$CPMDC/../opencpmd-build/lib/libcpmd.a" \
+   "$CPMDC/../opencpmd-build/obj/timetag.o"
+
+`ls` prints both paths.
+The machine file calls `mpif90` and `gcc` from `PATH`, adds `-fPIC`, and
+sets `LIBS` to `-lopenblas`.
+Apply `opencpmd_embed_geometry.patch` first.
+The loop above does.
+
+Stay in that shell and link `cpmdc` with the same wrappers:
+
+export CPMD_ROOT="$CPMDC/../opencpmd-build"
+cd "$CPMDC"
+CC=mpicc FC=mpif90 meson setup build-cpmd \
   -Dwith_cpmd=true \
   -Dcpmd_root="$CPMD_ROOT" \
   -Dwith_tests=true
@@ -5253,11 +5419,10 @@ The live tests run OpenCPMD, which reads the pseudopotentials from
 
 The link uses the MPI Fortran dependency, OpenBLAS (or LAPACK and BLAS when
 OpenBLAS is absent), FFTW3 when found, `libgfortran`, and `libquadmath`.
-When OpenCPMD was built with MPI compiler wrappers, configure with the same
-wrappers so both sides agree on one MPI:
-
-CC=mpicc FC=mpif90 meson setup build-cpmd \
-  -Dwith_cpmd=true -Dcpmd_root="$CPMD_ROOT"
+When OpenCPMD was built with OpenMP and FFTW3, pass those libraries in
+`LDFLAGS`, for example `-fopenmp -lfftw3_omp -lfftw3`, in front of
+`meson setup`.
+`cpmdc_available()` on this library is 1.
 
 # Install
 meson setup build-install --prefix "$HOME/.local" -Dwith_tests=false
@@ -6303,6 +6468,28 @@ or `--enable-neon`.
 A library built with only one of those runs only that set.
 
 
+## File: docs/orgmode/howto/opencpmd-invariance.org
+
+# What this page is
+`bench/opencpmd_invariance/` holds a harness that builds OpenCPMD
+`062582b7cfd832d36f88f504cd08e4ead42eb404` and compares `cpmd.x` across MPI
+ranks and OpenMP threads.
+The numbers are measurements of that OpenCPMD revision.
+They are not a statement about `cpmdc`.
+
+# Reproduce
+The inputs, the evidence patch, and the driver live in the bench directory.
+Build notes, the compiler flags, and the result tables are in
+`bench/opencpmd_invariance/README.org`.
+
+bench/opencpmd_invariance/build_opencpmd.sh stock
+python3 bench/opencpmd_invariance/run_grid.py --variants stock
+python3 bench/opencpmd_invariance/analyze.py
+
+The patch is evidence only, not for upstream as is.
+Behavior is selected by `src/evidence_flags.h` in the build tree.
+
+
 ## File: docs/orgmode/howto/pwscale-ranks.org
 
 # Goal
@@ -6581,6 +6768,11 @@ that packs inputs with `array` and `memoryview`.
 Build the default library from a checkout, run its tests, and pick the smallest
 test for a change.
 No OpenCPMD checkout is needed.
+This build does not run `cpmd.x`, and `cpmdc_available()` is 0.
+The OpenCPMD-linked library is the second build on the
+install page (file:install.org).
+Its `cpmd_root` is an OpenCPMD archive, `lib/libcpmd.a`, built with the
+`mpicc` and `mpif90` from this same Pixi environment.
 
 # Build and run the default suite
 The default build compiles the parser, the generated Cap'n Proto readers, the
@@ -7550,12 +7742,15 @@ To keep the deck's PCG line instead, use a directive:
 Set only one optimiser in a message.
 Check the rendered `&CPMD` section with `CPMDC_DECK_OUT` (see debugging a deck (file:debug-deck.org)).
 
-# ODIIS continuation and when to keep PCG
-`cpmdc` applies one deck to every call of a session, so the optimiser chosen for
-the warm calls also runs the cold first call from atomic orbitals.
+# Cold start, ODIIS continuation, and when to keep PCG
+A call that does not restore stored orbitals (`cfg_warm_steps <= 0`) runs
+`PCG MINIMIZE`, whichever optimiser the deck names, then restores the deck
+flags.
+ODIIS from an atomic guess can converge to a higher electronic state than
+`PCG MINIMIZE` on the same geometry.
+The next call on the same basis uses the optimiser in the deck.
 
-On the OpenCPMD path the first pass of a call is one `wfopts` with the deck's
-optimiser.
+On a warm call the first pass is one `wfopts` with the deck's optimiser.
 `cpmdc` turns DIIS off and continues once with preconditioned `PCG MINIMIZE`
 when that pass leaves the orbitals unconverged, DIIS is selected, and `stopgm`
 has not fired.
@@ -7571,6 +7766,9 @@ With no converged copy yet, it starts from the orbitals of the pass that just
 returned, instead of rebuilding the atomic guess.
 It runs once per call.
 If the continuation also fails to converge, the call fails.
+`cpmdc_session_last_wavefunction_optimiser` reports the spelling that produced
+the call (`PCG MINIMIZE`, `ODIIS`, `PCG`, `DIIS`, `STEEPEST DESCENT`, or
+`DEFAULT`).
 
 Keep `PCG MINIMIZE` in the deck when that single continuation still fails, or
 when the first pass hits `stopgm` and the continuation is not attempted (see troubleshooting (file:troubleshooting.org)).
@@ -7823,6 +8021,9 @@ composition requires a new session.
    * - Relax a cell or run NPT without Pulay stress
      - Turn on the constant-cutoff functional with ``constant_cutoff=`` or ``system.constantCutoff``
      - :doc:`Relax a cell at a constant cutoff <howto/constant-cutoff>`
+   * - Evaluate many geometries in one session and plot the energy
+     - Loop over bond lengths with ``cpmdc_session_energy_forces``
+     - :doc:`Scan a bond through one session <tutorials/bond-scan>`
    * - Relax a structure from eOn
      - Pass a ``CPMDParams`` file through ``[RgpotPot] params_path``
      - :doc:`eOn through rgpot <tutorials/eon-rgpot>`
@@ -7868,6 +8069,9 @@ composition requires a new session.
    * - Constrain distances between atoms
      - Link ``libcpmdc_rattle``; a session evaluation does not call it
      - :doc:`Constrain distances with RATTLE <howto/rattle>`
+   * - Take a Car-Parrinello step under orthonormality constraints
+     - Call ``cpmdc_cp_step``; a session force evaluation does not
+     - :doc:`Car-Parrinello RATTLE <howto/cp-rattle>`
    * - Thermostat momenta with colored noise
      - Link ``libcpmdc_gle``; a session evaluation does not call it
      - :doc:`Generalized Langevin propagator <howto/gle>`
@@ -7898,6 +8102,9 @@ composition requires a new session.
    * - Benchmark MPI rank scaling for a grid
      - Measure structure-factor rank scaling with the opt-in ``pwscale`` scaffold
      - :doc:`Choose an MPI rank count <howto/pwscale-ranks>`
+   * - Compare an OpenCPMD binary across ranks and threads
+     - Run the bench harness and read the measured tables
+     - :doc:`OpenCPMD rank and thread evidence <howto/opencpmd-invariance>`
    * - Find out why a call failed or an energy is off
      - Match common error strings and failure modes to their fixes
      - :doc:`Troubleshooting <howto/troubleshooting>`
@@ -7984,6 +8191,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
 
    tutorials/first-energy
    tutorials/ase-energy
+   tutorials/bond-scan
    tutorials/eon-rgpot
 
 .. toctree::
@@ -8002,10 +8210,12 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    howto/lammps
    howto/gromacs
    howto/mpi
+   howto/opencpmd-invariance
    howto/wavefunction-optimiser
    howto/extrapolate-orbitals
    howto/damp
    howto/rattle
+   howto/cp-rattle
    howto/gle
    howto/debug-deck
    howto/check-forces
@@ -8554,7 +8764,7 @@ this ABI; its contract is in the radial distribution reference (file:rdf.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
-`libcpmdc` exports those 57 functions and no other symbol; the exported symbols
+`libcpmdc` exports those 61 functions and no other symbol; the exported symbols
 section below gives the mechanism.
 `schema/inventory/surface_map_abi.txt` records them; it is generated from the
 built library, and the `c-abi-inventory` test fails when the headers, the
@@ -9013,6 +9223,8 @@ result, as a failed cold call does.
 | `int cpmdc_session_last_external_charge_forces(const CPMDCSession *s, double *forces_h_bohr, size_t forces_len)` | copy the `3 * n` MM forces from the last successful evaluation when active charges exist and clear `cpmdc_last_error()`; `n = 0` returns 0 and copies nothing, including a null buffer; a repeat answered from the session cache counts as that evaluation; -1 writes `CPMDC_ERROR_INVALID_ARGUMENT` for a null session, a missing result, the wrong length, or a null buffer when active charges exist |
 | `int cpmdc_session_configure(CPMDCSession *s, const void *config, size_t size)` | replace the configuration from a `PotentialConfig`; same rule, and a failed call keeps the previous parameters and overlay |
 | `void cpmdc_session_destroy(CPMDCSession *s)` | free the session; `NULL` is accepted |
+| `int cpmdc_session_clear_result_cache(CPMDCSession *s)` | drop the stored energy, gradient, and stress cache and keep orbital warm starts; the next matching geometry evaluates again; 0, or -1 for a `NULL` session |
+| `int cpmdc_session_last_result_reused(const CPMDCSession *s)` | 1 when the latest evaluation returned the stored force result, 0 for an electronic call, a failed evaluation, a new session, or a cleared cache, and -1 for a `NULL` session or the link stub |
 | `int cpmdc_session_select_orbitals(CPMDCSession *s, long long key)` | record `key`; the next evaluations start from the orbitals stored under `key`; a key named and replaced before an evaluation parks nothing; every calculator rank names the same key; on an OpenCPMD build `CPMDC_ORBITAL_SLOT_LIMIT` is the most parked orbital copies plus populated extrapolation-history entries, including the selected key's entries, and the reference build, which stores neither, counts parked keys only; an evaluation that would park another copy past that limit fails, `cpmdc_last_error()` and the result message name that variable, and the parked copies already stored are left unchanged; -1 for a `NULL` session |
 | `int cpmdc_session_copy_orbitals(CPMDCSession *s, long long from_key, long long to_key)` | duplicate the converged orbitals of `from_key`, and the geometry they converged at, into `to_key`, replacing any previous copy; the selected key is unchanged; when `to_key` is selected its live store is replaced immediately, otherwise the live store is unchanged; selecting `to_key` afterwards starts from that copy; a donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key; a copy that would park a new key past `CPMDC_ORBITAL_SLOT_LIMIT` returns -1, `cpmdc_last_error()` names that variable, and the copies already stored stay; every calculator rank names the same keys, the same rule `cpmdc_session_select_orbitals()` has; the reference build returns 0 because it has no orbital store, unless the limit is set to a value that is not a positive integer, which fails the call; the link stub returns -1, including a same key copy; -1 for a `NULL` session, before any evaluation, when `from_key` has no converged orbitals, or on backend copy failure |
 
@@ -9273,6 +9485,7 @@ session has run.
 | `int cpmdc_last_dipole(CPMDCDipole *out)` | `int cpmdc_session_last_dipole(const CPMDCSession *s, CPMDCDipole *out)` |
 | `int cpmdc_last_charges(double *charges, size_t length)` | `int cpmdc_session_last_charges(const CPMDCSession *session, double *charges, size_t length)` |
 | `int cpmdc_last_stress(CPMDCStressTensor *out)` | `int cpmdc_session_last_stress(const CPMDCSession *s, CPMDCStressTensor *out)` |
+| `int cpmdc_last_wavefunction_optimiser(CPMDCWavefunctionOptimiser *out)` | `int cpmdc_session_last_wavefunction_optimiser(const CPMDCSession *s, CPMDCWavefunctionOptimiser *out)` |
 
 The gradient accessors take a caller buffer:
 
@@ -9346,6 +9559,14 @@ The spread belongs to the process, not to a session, so it has no
 `cpmdc_session_` form.
 See environment variables (file:environment.org).
 
+The wavefunction-optimiser snapshot names the pass that produced the call.
+A call with no stored orbitals reports `PCG MINIMIZE`.
+A warm call reports the deck optimiser (`ODIIS` when the deck contains that
+keyword and DIIS ran, otherwise `PCG MINIMIZE`, `PCG`, `DIIS`,
+`STEEPEST DESCENT`, or `DEFAULT`).
+An ODIIS pass that continues with `PCG MINIMIZE` reports `PCG MINIMIZE`.
+`valid` stays unset until an SCF pass runs.
+
 # Discovery
 
 | Function | Returns |
@@ -9361,6 +9582,14 @@ the operations `energy`, `forces`, `gradient`, and `stress`, the
 `CommonMethodSpec` fields the overlay lowers, and the `cpmd` `PotentialConfig`
 arm.
 The feature inventory (file:feature-inventory.org) describes the table.
+
+# Car-Parrinello step
+`include/cpmdc_cp.h` declares an opt-in velocity Verlet for orthonormal orbitals.
+`cpmdc_cp_step()` runs only when a caller asks for it.
+`CPMDC_CP_ORTHO_LOWDIN` diagonalises the overlap.
+`CPMDC_CP_ORTHO_RATTLE` iterates the SHAKE and RATTLE constraints.
+The session force calls do not use either path.
+The RATTLE how-to (file:../howto/cp-rattle.org) records the water-model check.
 
 # RESTART file library
 `include/cpmdc_restart.h` declares a separate static library, `libcpmdc_restart`,
@@ -9882,6 +10111,30 @@ A session is created by one of two functions and released by
 | Python | `cpmdc.Session.close` (also on leaving a `with` block and when the object is collected). |
 | Defaults | none |
 
+### `cpmdc_session_clear_result_cache`
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none: the only argument is the session handle. |
+| Ownership | `session` stays owned by the caller. The call frees the stored energy, gradient, charges, and cell cache inside the session. Orbital keys and their converged warm states stay. |
+| Threads and MPI | Not thread-safe: one thread at a time, and never during an evaluation. MPI: local to the rank, no communication; every rank of a calculator clears its own cache before the next evaluation. |
+| Returns and errors | Returns 0 and clears `cpmdc_last_error()`, or -1 for a NULL session (`null session`), which writes `cpmdc_last_error()`. The next force request evaluates even when the coordinates match the dropped geometry. |
+| Python | not wrapped. |
+| Defaults | none |
+
+### `cpmdc_session_last_result_reused`
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none: the only argument is the session handle. |
+| Ownership | `session` stays owned by the caller; the call only reads the flag set by the latest session evaluation. |
+| Threads and MPI | Not thread-safe: one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 1 when the latest evaluation returned a stored force result, 0 for an electronic call, a failed evaluation, a new session, or a cache cleared by `cpmdc_session_clear_result_cache()`, and -1 for a NULL session. `cpmdc_last_error()` is not written. The link stub returns -1. |
+| Python | not wrapped. |
+| Defaults | 0 on a new session |
+
 ### `cpmdc_session_select_orbitals`
 
 | Item | Description |
@@ -10303,6 +10556,30 @@ Each getter copies one snapshot struct and returns 0 when it is valid.
 | Returns and errors | Returns 0 when `out->valid` is set; -1 for a NULL session, a NULL `out`, or an absent snapshot. Does not write `cpmdc_last_error()`. It reads that session's own last result, also after another session has run. The sign is OpenCPMD's, `-(1/V) dE/d(strain)`; ASE's stress is its negative. |
 | Python | `cpmdc.Session.energy_forces` reads the stress; -1 gives `Evaluation.stress_h_bohr3` of `None`. |
 | Defaults | none |
+
+### `cpmdc_last_wavefunction_optimiser`
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | `out` points at one `CPMDCWavefunctionOptimiser` that the call overwrites whole; `name` is a 32-byte NUL-terminated spelling. |
+| Ownership | The caller owns `out`; the library keeps nothing and the copy does not alias library memory. |
+| Threads and MPI | Not thread-safe against a running evaluation: read from the thread that evaluates. MPI: local to each rank, no communication. |
+| Returns and errors | Returns 0 when `out->valid` is set; -1 when no SCF has stored an optimiser or `out` is NULL. Does not write `cpmdc_last_error()`. It reads the calculator that ran last. |
+| Python | not wrapped. |
+| Defaults | `valid` is 0 until an SCF pass runs |
+
+### `cpmdc_session_last_wavefunction_optimiser`
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | `out` points at one `CPMDCWavefunctionOptimiser` that the call overwrites whole. |
+| Ownership | `session` is borrowed and stays owned by the caller; the caller owns `out`. |
+| Threads and MPI | Not thread-safe against a running evaluation: read from the thread that evaluates. MPI: local to each rank, no communication. |
+| Returns and errors | Returns 0 when `out->valid` is set; -1 for a NULL session, a NULL `out`, or an absent snapshot. Does not write `cpmdc_last_error()`. It reads that session's own last result. |
+| Python | not wrapped. |
+| Defaults | `valid` is 0 until an SCF pass runs |
 
 ### `cpmdc_last_rank_spread`
 
@@ -14110,7 +14387,7 @@ These change results on purpose and must be unset in ordinary runs.
 | Variable | Read by | Effect |
 |----------+---------+--------|
 | `CPMD_ROOT`, then `CPMDC_CPMD_ROOT` | `tools/check_feature_inventory.py` (`feature-inventory` test) | OpenCPMD source tree to probe for `inscan('&SECTION')` calls; without it the live completeness check is skipped with a warning |
-| `CPMD_SRC`, then `OPENCPMD_SRC` | `tests/test_cpmd_inscan_token_fidelity.py` | OpenCPMD source tree for the parser token check |
+| `OPENCPMD_READER_TREE` | `tests/test_cpmd_inscan_token_fidelity.py` | OpenCPMD checkout; when set, the test rebuilds the reader-token snapshot and fails if it differs from the committed file |
 | `CPMDC_CPMD_EXE`, then `CPMD_ROOT` | `tools/cpmd_root_probe.py` | the `cpmd.x` to check, or the tree whose `bin/cpmd.x` it checks |
 | `MAKE`, `AR` | `tools/rebuild_opencpmd_embed.sh` | the Make and archiver programs; default `make` and `ar` |
 | `CPMDC_TEST_PARAMS`, `CPMDC_TEST_PERIODIC_PARAMS` | `tests/python/conftest.py` (`python-pytest`) | encoded cluster and periodic water `CPMDParams`; without them the text messages in `tests/` are encoded with `capnp` |
@@ -14236,6 +14513,8 @@ suite selects the last five.
 | `inventory-docs` | this table, the contributing guide, or the option mapping stops naming these tests |
 | `llms-txt` | `llms.txt` or `llms-full.txt` differ from `scripts/generate_llms_txt.py` output |
 | `docs-coverage-inventory` | `scripts/docs_coverage_inventory.py` reports a missing C symbol, Python name, parameter feature, or embed term |
+| `cpmd-inscan-token-fidelity` | a typed `render_*_section` literal is not accepted by that section's readers in `opencpmd_reader_tokens.json`, other than the `P03 typed-carrier-fidelity` carriers |
+| `opencpmd-reader-tokens` | the extractor attributes a comment, a `WRITE` string, or another section's keyword to the wrong section |
 
 Run them together:
 
@@ -14247,6 +14526,58 @@ CPMD_ROOT=/path/to/opencpmd meson test -C build feature-inventory -v
 
 A passing live probe prints `probed /path/to/opencpmd: 25 inscan sections`.
 Without `CPMD_ROOT` the test prints a warning and skips that part.
+
+# Reader token snapshot
+`schema/inventory/opencpmd_reader_tokens.json` holds the keyword literals
+OpenCPMD `062582b7cfd832d36f88f504cd08e4ead42eb404` tests in each input
+section.
+For every section the extractor finds the procedure that calls
+`inscan('&SECTION')` and the readers that procedure calls.
+Fortran comments are removed first.
+A string counts only when `keyword_contains` or `INDEX` tests it on the
+input line (`line`, `previous_line`, or `next_words`), or when
+`index_of_delimiter` tests that keyword.
+A comment, a `WRITE`, or a keyword that belongs to another section stays
+out.
+Delegated readers such as constraints and metadynamics collective
+variables are nested under the section that calls them.
+The file records `extractor_version` and `opencpmd_sha`.
+
+Refresh it from an OpenCPMD checkout:
+
+python3 tools/opencpmd_reader_tokens.py /path/to/OpenCPMD/CPMD \
+  -o schema/inventory/opencpmd_reader_tokens.json
+
+`cpmd-inscan-token-fidelity` reads that snapshot.
+It does not need an OpenCPMD tree.
+Each literal a typed `render_*_section` writes is checked against that
+section's readers.
+`keyword_contains` must match whole words, and an `and` companion is
+required when the reader requires it.
+`INDEX` matches a prefix of a word (`REPL` matches `REPLICA`).
+A line whose words are all literals that section tests is not reported.
+The typed carriers the owning reader would not accept stay expected
+failures with reason `P03 typed-carrier-fidelity`:
+`&VDW` `GRIMME`, `S6`, `RADIUS`;
+`&RESP` `WEIGHT`, `HYPERBOLIC`, `BETA`;
+`&EXTE` `EFIELD`;
+`&VECTORS` `NEWORTHO`, `OVERLAP`;
+`&PATH` `SPRING`;
+`&CPMD` `SHAKE`.
+Nothing else is an expected failure.
+`&TDDFT` does not write `CONVERGENCE`.
+OpenCPMD 062582b tests that keyword in `&LINRES`, and
+`CPMDTddftSection.convergence` stays on the struct.
+Point `OPENCPMD_READER_TREE` at a checkout to rebuild the snapshot and
+fail when it drifts:
+
+OPENCPMD_READER_TREE=/path/to/OpenCPMD/CPMD \
+  meson test -C build cpmd-inscan-token-fidelity -v
+
+`opencpmd-reader-tokens` checks the extractor on a small tree:
+`S6GRIMME` is a `&VDW` literal, `GRIMME` is not, a keyword that exists
+only in a comment is not collected, and a `&CPMD` keyword is not attributed
+to `&VECTORS`.
 
 # Add a row
 Adding a typed keyword touches the schema, the renderer, the C table, the
@@ -16651,6 +16982,8 @@ builds, implemented for the stub, and present as an `abi.*` feature row.
 | `cpmdc_session_set_constant_cutoff` | setup | Y | Y | Y | Y |
 | `cpmdc_session_set_external_charges` | setup | Y | Y | Y | Y |
 | `cpmdc_session_destroy` | lifecycle | Y | Y | Y | Y |
+| `cpmdc_session_clear_result_cache` | lifecycle | Y | Y | Y | Y |
+| `cpmdc_session_last_result_reused` | lifecycle | Y | Y | Y | Y |
 | `cpmdc_session_select_orbitals` | setup | Y | Y | Y | Y |
 | `cpmdc_session_copy_orbitals` | setup | Y | Y | Y | Y |
 | `cpmdc_session_energy_gradient` | step, arrays | Y | Y | Y | Y |
@@ -16692,17 +17025,19 @@ builds, implemented for the stub, and present as an `abi.*` feature row.
 | `cpmdc_session_last_charges` | result snapshot | Y | Y | Y | Y |
 | `cpmdc_session_last_external_charge_forces` | result snapshot | Y | Y | Y | Y |
 | `cpmdc_session_last_stress` | result snapshot | Y | Y | Y | Y |
+| `cpmdc_last_wavefunction_optimiser` | result snapshot | Y | Y | Y | Y |
+| `cpmdc_session_last_wavefunction_optimiser` | result snapshot | Y | Y | Y | Y |
 | `cpmdc_feature_count` | discovery | Y | Y | Y | Y |
 | `cpmdc_feature_table` | discovery | Y | Y | Y | Y |
 | `cpmdc_feature_find` | discovery | Y | Y | Y | Y |
 
-57 symbols in `abi_symbols`, 57 with every column present.
+61 symbols in `abi_symbols`, 61 with every column present.
 
 # Exported symbols
 `schema/inventory/surface_map_abi.txt` is generated by
 `scripts/abi_inventory.py` from the exported symbols of `libcpmdc` (`nm -D --defined-only`, or `nm -gU` on macOS; `NM` names another `nm`) and the declarations in `include/cpmdc.h`
 and `include/cpmdc_features.h`.
-It lists the 57 public functions with their header, the ABI generation
+It lists the 61 public functions with their header, the ABI generation
 (`CPMDC_ABI_VERSION`, 0), and a `@since` column that stays `-` until a
 declaration records a later generation.
 `libcpmdc` exports exactly those symbols: internal glue is hidden (see the C ABI reference (file:c-abi.org)
@@ -16779,6 +17114,171 @@ errors of the calculator with ASE's own tools, against the same reference well.
 Use cpmdc as an ASE calculator (file:../howto/ase.org) lists every property,
 the units, the boundary rules, and the working directory, and shows how to relax
 a structure and its cell with an ASE optimizer.
+
+
+## File: docs/orgmode/tutorials/bond-scan.org
+
+This tutorial stretches both O-H bonds of the water molecule from the first tutorial (file:first-energy.org)
+through 13 lengths, all in one `cpmdc` session, and plots the BLYP (Becke,
+Lee, Yang, Parr) energy along that path.
+It then runs the same scan with the stored orbitals switched off and counts
+the self-consistent field (SCF) iterations each geometry takes.
+You need what the first tutorial left behind: `water.params.bin`, the OpenCPMD
+build in `$CPMDC/build-cpmd`, the `Regtests` pseudopotentials, and a shell
+opened with `pixi shell`.
+
+file:../../figures/bond-scan/session-loop.png
+
+# Write the scan host
+Save this program as `scan_bond.c` in `cpmdc-tutorial`.
+It creates one session and calls `cpmdc_session_energy_forces()` once per bond
+length, from 0.850 to 1.150 Angstrom in steps of 0.025, keeping the 104.5
+degree angle of the first tutorial's geometry:
+
+#include <cpmdc.h>
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+static unsigned char *slurp(const char *path, size_t *size) {
+  FILE *fp = fopen(path, "rb");
+  if (!fp)
+    return NULL;
+  fseek(fp, 0, SEEK_END);
+  long len = ftell(fp);
+  rewind(fp);
+  unsigned char *buf = malloc((size_t)len);
+  *size = fread(buf, 1, (size_t)len, fp);
+  fclose(fp);
+  return buf;
+}
+
+int main(int argc, char **argv) {
+  if (argc != 2) {
+    fprintf(stderr, "usage: %s params.bin\n", argv[0]);
+    return 2;
+  }
+  size_t params_size = 0;
+  unsigned char *params = slurp(argv[1], &params_size);
+  if (!params)
+    return 2;
+  CPMDCSession *session = cpmdc_session_create(params, params_size);
+  if (!session) {
+    fprintf(stderr, "cpmdc_session_create failed: %s\n", cpmdc_last_error());
+    return 1;
+  }
+
+  /* Unit vector from O to the first H, from the first tutorial's geometry. */
+  const double len = sqrt(0.7572 * 0.7572 + 0.5865 * 0.5865);
+  const double uy = 0.7572 / len, uz = -0.5865 / len;
+  const int z[3] = {8, 1, 1};
+
+  for (int i = 0; i <= 12; ++i) {
+    double r = 0.85 + 0.025 * i;
+    double pos[9] = {5.0, 5.0,          5.1173,           /* O */
+                     5.0, 5.0 + r * uy, 5.1173 + r * uz,  /* H */
+                     5.0, 5.0 - r * uy, 5.1173 + r * uz}; /* H */
+    double f[9];
+    CPMDCResult res = cpmdc_session_energy_forces(session, 3, pos, z, f);
+    if (!res.ok) {
+      fprintf(stderr, "r_oh=%.3f failed: %s\n", r, res.message);
+      return 1;
+    }
+    /* Force on the first H along its bond; positive pushes it outward. */
+    double f_bond = f[4] * uy + f[5] * uz;
+    fprintf(stderr, "scan r_oh=%.3f energy_h=%.8f f_bond=%.6f\n", r,
+            res.energy_h, f_bond);
+  }
+
+  cpmdc_session_destroy(session);
+  cpmdc_finalize();
+  free(params);
+  return 0;
+}
+
+The positions are Angstrom, the energy comes back in Hartree, and the forces
+in Hartree/Bohr.
+CPMD (Car-Parrinello Molecular Dynamics) writes its report to standard output,
+so the program writes its own lines to standard error.
+
+# Run the scan
+Build the program against the OpenCPMD library and run it with
+`CPMDC_SCF_STEPS=1`, which makes `cpmdc` report how each SCF started and how
+many iterations it took:
+
+mpicc -c scan_bond.c -I "$CPMDC/include"
+mpif90 scan_bond.o -L "$CPMDC/build-cpmd" -lcpmdc \
+  -Wl,-rpath,"$CPMDC/build-cpmd" -o scan_bond
+export CPMDC_PSEUDO_DIR=$PWD/Regtests/tests/PP_LIBRARY
+OMP_NUM_THREADS=1 CPMDC_SCF_STEPS=1 ./scan_bond water.params.bin \
+  > cpmd.out 2> scan.log
+grep '^scan' scan.log
+
+scan r_oh=0.850 energy_h=-17.01738268 f_bond=0.193634
+scan r_oh=0.875 energy_h=-17.03307972 f_bond=0.140074
+...
+scan r_oh=0.950 energy_h=-17.05508726 f_bond=0.025708
+scan r_oh=0.975 energy_h=-17.05627134 f_bond=0.000233
+scan r_oh=1.000 energy_h=-17.05528930 f_bond=-0.020279
+...
+scan r_oh=1.150 energy_h=-17.02320094 f_bond=-0.079972
+
+Each line is one call on the same session; `scan.csv` beside the figures holds
+all 13.
+`grep cpmdc_ scan.log` shows the SCF behind each call, in the same order.
+The first two calls are:
+
+cpmdc_warm_start -2 periodic=F
+cpmdc_scf_steps 12
+cpmdc_warm_start 0  2.0412414523193152E-002 donor_key=0 periodic=F
+cpmdc_scf_steps 10
+
+The first call has nothing stored (`cpmdc_warm_start -2`) and starts from the
+deck's guess.
+Every later call starts from the orbitals the previous call converged
+(`cpmdc_warm_start 0`).
+Each step moves the two hydrogens by 0.025 Angstrom, a root-mean-square
+distance (RMSD) of 0.0204 Angstrom per atom, well inside the 0.15 Angstrom
+default of `CPMDC_WARM_RMSD`.
+
+# Plot the energy
+file:../../figures/bond-scan/energy.png
+
+Of the 13 lengths, 0.975 Angstrom has the lowest energy, -17.05627134 Hartree,
+and the 0.850 Angstrom end lies 1.058 eV above it.
+The force along the bond, in Hartree/Bohr, is 0.000233 at 0.975 Angstrom and
+-0.020279 at 1.000 Angstrom.
+It changes sign between those two lengths, so the bond length for this method,
+cutoff, and pair of pseudopotentials lies between them.
+A finer step there, or a minimiser, narrows the interval.
+
+# Turn the stored orbitals off
+Set `CPMDC_WARM_RMSD=0` and run the scan again.
+No stored geometry lies within zero distance, so every call starts from the
+deck's guess, as a fresh process would:
+
+OMP_NUM_THREADS=1 CPMDC_SCF_STEPS=1 CPMDC_WARM_RMSD=0 ./scan_bond \
+  water.params.bin > cpmd-cold.out 2> scan-cold.log
+
+file:../../figures/bond-scan/scf-steps.png
+
+From the deck's guess, each geometry takes 12 to 15 iterations, 172 in all.
+With the stored orbitals, the first call still takes 12 and the other twelve
+take 9 or 10, 129 in all.
+The two scans give the same energy at every length to within 6.0e-08 Hartree:
+the stored orbitals change where the SCF starts, not where it ends.
+
+# What you built
+- a host that keeps one session and passes only positions to each call;
+- an energy curve and a force sign change that bracket the bond length;
+- a measured count of the SCF iterations the stored orbitals save.
+
+`docs/figures/bond-scan/run_scan.sh` in the repository reruns both scans from
+this page's program, and `render.sh` redraws the figures.
+Wavefunction state (file:../explanation/wavefunction-state.org) explains
+how `cpmdc` picks the stored orbitals, and the eOn tutorial (file:eon-rgpot.org)
+drives the same kind of loop from a minimiser.
 
 
 ## File: docs/orgmode/tutorials/eon-rgpot.org
@@ -16919,6 +17419,57 @@ params_path = water.params.bin
 `backend = cpmdc` selects rgpot's `CPMDPot`.
 `params_path` is read relative to the directory `eonclient` runs in.
 `RGPOT_PARAMS_PATH` in the environment overrides it.
+
+# Install the client
+The first tutorial installed Pixi and built `libcpmdc.so` against OpenCPMD.
+`eonclient` is a second checkout, and it has to load that same Open MPI.
+That `mpicc` is the one in the Pixi shell from the first tutorial.
+eOn's `dev-lite` environment does not install Open MPI.
+Configuring the client there does not use this wrapper.
+`--libdir=lib` puts `libeonclib.so` on the client's run path.
+`-Drgpot:with_mpi=enabled` builds calculator groups.
+Leave eOn's own `with_mpi` off.
+That switch is the client and server, not the calculator groups.
+conda-forge eon 3.5.0 installs `eonclient` without Open MPI.
+That package does not install `libcpmdc.so`.
+A value of `ranks_per_image` above 0 throws on that client.
+This tutorial still builds the client in this shell, after `pixi add rust eigen`.
+
+The eOn build runs `cargo` and looks up Eigen.
+This shell has neither until they are added to the manifest that opened it.
+If `pixi` is missing, install it as the first tutorial does.
+Stay with that manifest:
+
+pixi add --manifest-path "$CPMDC/pixi.toml" rust eigen
+
+Open that shell:
+
+pixi shell --manifest-path "$CPMDC/pixi.toml"
+
+Inside that shell:
+
+command -v mpicc
+command -v cargo
+git clone -b develop https://github.com/TheochemUI/eOn.git ../eOn
+cd ../eOn
+meson setup bbdir --prefix="$CONDA_PREFIX" --libdir=lib --buildtype=release \
+  --force-fallback-for=nlohmann_json \
+  -Drgpot:with_mpi=enabled
+meson compile -C bbdir
+meson install -C bbdir
+eonclient --version
+ldd "$CPMDC/build-cpmd/libcpmdc.so" | grep libmpi
+
+`eonclient --version` prints a version, a short hash, and a compile time.
+`command -v mpicc` is the wrapper that built both this client and
+`libcpmdc.so`.
+`command -v cargo` is the Rust compiler the eOn build runs.
+The `libmpi` line should sit under this Pixi environment, the one
+`mpicc` belongs to.
+A `cpmd.x` linked against a different MPI still runs when eOn starts it as
+another process.
+It does not load into this client.
+`pixi add` records `rust` and `eigen` in the cpmdc manifest.
 
 # Run the minimisation
 `eonclient` finds `libcpmdc.so` through the environment.
@@ -17220,7 +17771,24 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 (Becke, Lee, Yang, Parr) density functional energy.
 
 # Build the default library
-Clone the repository and build it with the checked-in Pixi environment:
+Install Pixi, then clone the repository and build it with the checked-in
+environment.
+A login node does not have the `pixi` command.
+The installer writes `~/.pixi/bin/pixi` and adds that directory to your
+shell startup file.
+It does not need a root account.
+This shell does not reread that file:
+
+curl -fsSL https://pixi.sh/install.sh | sh
+export PATH="$HOME/.pixi/bin:$PATH"
+hash -r
+pixi --version
+
+`pixi --version` prints a version line.
+A later login finds `pixi` without the `export`.
+Run the installer on the login node.
+Leave the machine to the compile.
+A CPMD job beside this build on a small node runs out of memory.
 
 git clone https://github.com/OmniPotentRPC/cpmdc.git
 cd cpmdc
@@ -17231,6 +17799,8 @@ The last lines of the test run report no failures.
 The build directory `build/` now contains `libcpmdc.so` and the example program
 `example_host_step`.
 `CPMDC` remembers the checkout for the commands below.
+This build does not run `cpmd.x`.
+The energy `0.958703657646` later on this page is the reference spring.
 
 # Describe the method and the geometry
 `cpmdc` takes two messages: `CPMDParams` for the method, written once, and
@@ -17369,8 +17939,10 @@ The link step comes next.
 The default build links the Message Passing Interface (MPI) library whenever
 Meson finds one.
 The Pixi environment provides OpenMPI, so `libcpmdc.so` needs `libmpi`.
-Compile with the MPI C wrapper and link with the MPI Fortran wrapper.
+Compile with the MPI C wrapper and link with `mpif90`, the MPI Fortran wrapper.
 The Fortran wrapper adds the MPI library and the Fortran runtime for `libcpmdc`.
+A plain `$FC` link stops with
+`libmpi.so.40, needed by libcpmdc.so, not found`.
 
 mpicc -c first_forces.c -I "$CPMDC/include"
 mpif90 first_forces.o -L "$CPMDC/build" -lcpmdc \
@@ -17402,15 +17974,21 @@ The same program and the same two messages now run against the Car-Parrinello
 Molecular Dynamics (CPMD) code itself.
 Three things change: the library, the pseudopotential files, and one environment
 variable.
+Stay in the Pixi shell opened above, so `mpicc` and `mpif90` are that
+environment's Open MPI.
+A `cpmd.x` you already have is not this build.
+`cpmd_root` is the directory that contains `lib/libcpmd.a`.
+The eOn file route is what launches an existing `cpmd.x`.
 
 1. Build a patched OpenCPMD archive with `-fPIC`, as the archive how-to (file:../howto/opencpmd-archive.org)
    describes, into `/path/to/opencpmd-build`.
+   The machine file calls `mpif90` and `gcc` from `PATH` and links OpenBLAS.
 2. Link `cpmdc` against it, with the MPI compiler wrappers that built OpenCPMD:
 
    #+begin_src bash
    cd "$CPMDC"
    CC=mpicc FC=mpif90 meson setup build-cpmd \
-     -Dwith_cpmd=true -Dcpmd_root=/path/to/opencpmd-build -Dwith_tests=false
+     -Dwith_cpmd=true -Dcpmd_root="$CPMDC/../opencpmd-build" -Dwith_tests=false
    meson compile -C build-cpmd
    cd ../cpmdc-tutorial
    #+end_src
@@ -17486,6 +18064,8 @@ root-mean-square distance per atom) of the stored geometry; beyond
 (see wavefunction state between calls (file:../explanation/wavefunction-state.org)).
 A new session with that same basis starts from those orbitals under the same
 distance rule, including when the atomic numbers are reordered.
+Scan a bond through one session (file:bond-scan.org) runs that loop over 13
+geometries and plots the result.
 The eOn tutorial (file:eon-rgpot.org) drives exactly that loop from a
 minimiser, and running under mpirun (file:../howto/mpi.org) spreads each SCF
 over several ranks.

@@ -93,7 +93,10 @@ UNIT_WORDS = re.compile(
     re.I,
 )
 OPAQUE_TYPES = {"CPMDCSession", "CPMDCRestart", "cpmdc_restart"}
-NON_QUANTITY_STRUCTS = OPAQUE_TYPES | {"CPMDCFeatureEntry"}
+NON_QUANTITY_STRUCTS = OPAQUE_TYPES | {
+    "CPMDCFeatureEntry",
+    "CPMDCWavefunctionOptimiser",
+}
 EXCEPTION_NAME = re.compile(r"\b[A-Z]\w*(?:Error|Failed|Warning|Exception|Exit)\b")
 WORD_NONE = re.compile(r"^\s*none\b", re.I)
 

@@ -805,6 +805,30 @@ Each getter copies one snapshot struct and returns 0 when it is valid.
 | Python | ~cpmdc.Session.energy_forces~ reads the stress; -1 gives ~Evaluation.stress_h_bohr3~ of ~None~. |
 | Defaults | none |
 
+*** ~cpmdc_last_wavefunction_optimiser~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~out~ points at one ~CPMDCWavefunctionOptimiser~ that the call overwrites whole; ~name~ is a 32-byte NUL-terminated spelling. |
+| Ownership | The caller owns ~out~; the library keeps nothing and the copy does not alias library memory. |
+| Threads and MPI | Not thread-safe against a running evaluation: read from the thread that evaluates. MPI: local to each rank, no communication. |
+| Returns and errors | Returns 0 when ~out->valid~ is set; -1 when no SCF has stored an optimiser or ~out~ is NULL. Does not write ~cpmdc_last_error()~. It reads the calculator that ran last. |
+| Python | not wrapped. |
+| Defaults | ~valid~ is 0 until an SCF pass runs |
+
+*** ~cpmdc_session_last_wavefunction_optimiser~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~out~ points at one ~CPMDCWavefunctionOptimiser~ that the call overwrites whole. |
+| Ownership | ~session~ is borrowed and stays owned by the caller; the caller owns ~out~. |
+| Threads and MPI | Not thread-safe against a running evaluation: read from the thread that evaluates. MPI: local to each rank, no communication. |
+| Returns and errors | Returns 0 when ~out->valid~ is set; -1 for a NULL session, a NULL ~out~, or an absent snapshot. Does not write ~cpmdc_last_error()~. It reads that session's own last result. |
+| Python | not wrapped. |
+| Defaults | ~valid~ is 0 until an SCF pass runs |
+
 *** ~cpmdc_last_rank_spread~
 
 | Item | Description |

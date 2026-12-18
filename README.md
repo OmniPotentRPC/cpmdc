@@ -170,6 +170,9 @@ The [C ABI reference](docs/orgmode/reference/c-abi.org) lists every exported
 function by group, with its units and session rules.
 [Embedding cpmdc](docs/orgmode/howto/embedding.org) shows a session loop that
 sizes the `PotentialResult` buffer and calls `cpmdc_session_calculate_result()`.
+`cpmdc_last_wavefunction_optimiser()` and
+`cpmdc_session_last_wavefunction_optimiser()` report the optimiser that
+produced the last SCF.
 
 `cpmdc_session_clear_result_cache()` discards stored energy, gradient and
 stress results while retaining the electronic wavefunction warm starts.

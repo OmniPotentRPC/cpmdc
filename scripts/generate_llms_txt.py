@@ -340,9 +340,6 @@ def build_llms_txt(root: Path = ROOT) -> str:
     parts.extend(api_summary_lines(root))
     parts.append("")
     parts.append(
-        "AGENTS.md at the repository root describes layout, build, test, and docs for agents."
-    )
-    parts.append(
         f"Full plain text of every page: {SITE}/llms-full.txt (committed as llms-full.txt)."
     )
     parts.append("")

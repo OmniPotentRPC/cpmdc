@@ -74,6 +74,8 @@ static const char *const required_abi_symbols[] = {
     "cpmdc_session_last_dipole",
     "cpmdc_session_last_charges",
     "cpmdc_session_last_stress",
+    "cpmdc_last_wavefunction_optimiser",
+    "cpmdc_session_last_wavefunction_optimiser",
     "cpmdc_session_calculate_forces",
     "cpmdc_session_calculate_result",
     "cpmdc_session_calculate_au",

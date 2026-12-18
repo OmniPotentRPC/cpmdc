@@ -35,7 +35,7 @@ this ABI; its contract is in the [[file:rdf.org][radial distribution reference]]
 Installed headers live under ~include/cpmdc/~; include them as
 ~#include <cpmdc.h>~ with the flags of ~pkg-config --cflags cpmdc~.
 Every function has C linkage, and the header compiles as C and as C++.
-~libcpmdc~ exports those 59 functions and no other symbol; the exported symbols
+~libcpmdc~ exports those 61 functions and no other symbol; the exported symbols
 section below gives the mechanism.
 ~schema/inventory/surface_map_abi.txt~ records them; it is generated from the
 built library, and the ~c-abi-inventory~ test fails when the headers, the
@@ -757,6 +757,7 @@ session has run.
 | ~int cpmdc_last_dipole(CPMDCDipole *out)~ | ~int cpmdc_session_last_dipole(const CPMDCSession *s, CPMDCDipole *out)~ |
 | ~int cpmdc_last_charges(double *charges, size_t length)~ | ~int cpmdc_session_last_charges(const CPMDCSession *session, double *charges, size_t length)~ |
 | ~int cpmdc_last_stress(CPMDCStressTensor *out)~ | ~int cpmdc_session_last_stress(const CPMDCSession *s, CPMDCStressTensor *out)~ |
+| ~int cpmdc_last_wavefunction_optimiser(CPMDCWavefunctionOptimiser *out)~ | ~int cpmdc_session_last_wavefunction_optimiser(const CPMDCSession *s, CPMDCWavefunctionOptimiser *out)~ |
 
 The gradient accessors take a caller buffer:
 
@@ -829,6 +830,14 @@ them.
 The spread belongs to the process, not to a session, so it has no
 ~cpmdc_session_~ form.
 See [[file:environment.org][environment variables]].
+
+The wavefunction-optimiser snapshot names the pass that produced the call.
+A call with no stored orbitals reports ~PCG MINIMIZE~.
+A warm call reports the deck optimiser (~ODIIS~ when the deck contains that
+keyword and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~,
+~STEEPEST DESCENT~, or ~DEFAULT~).
+An ODIIS pass that continues with ~PCG MINIMIZE~ reports ~PCG MINIMIZE~.
+~valid~ stays unset until an SCF pass runs.
 
 * Discovery
 
