@@ -177,6 +177,8 @@ struct CPMDCSession {
   int external_forces_valid;
   /** Non-zero when the last successful gradient is stored. */
   int result_cached;
+  /** Non-zero when the latest call returns the stored result. */
+  int last_result_reused;
   /** Positions, atomic numbers, and gradient of that call. Owned. */
   double *cached_positions_ang;
   int *cached_atomic_numbers;
@@ -3424,12 +3426,15 @@ static CPMDCResult session_energy_gradient_cell(
    * one it reports. */
   if (!session)
     err = "null session";
+  else
+    session->last_result_reused = 0;
   /* A missing buffer is a bad call, including on a session that already
    * stored a result. The cache lookup reads these pointers. */
-  else if (grad_len_from_atoms(n_atoms, NULL) != 0 || !positions_ang ||
-           !atomic_numbers || !grad_h_bohr || (has_cell && !cell_ang))
+  if (!err &&
+      (grad_len_from_atoms(n_atoms, NULL) != 0 || !positions_ang ||
+       !atomic_numbers || !grad_h_bohr || (has_cell && !cell_ang)))
     err = "invalid arguments";
-  else if (!atomic_numbers_in_range(n_atoms, atomic_numbers))
+  if (!err && !atomic_numbers_in_range(n_atoms, atomic_numbers))
     err = "atomic numbers must be in 1..118";
   if (!err && has_cell) {
     int cell_state = cpmdc_cell_rank3_state(cell_ang);
@@ -3517,6 +3522,7 @@ static CPMDCResult session_energy_gradient_cell(
     session->external_forces_valid = 1;
     CPMDCResult cached;
     cached.ok = 1;
+    session->last_result_reused = 1;
     cached.energy_h = session->cached_energy_h;
     cached.message[0] = '\0';
     cpmdc_store_error("");
@@ -3600,6 +3606,21 @@ static CPMDCResult session_energy_gradient_cell(
     }
     return evaluated;
   }
+}
+
+int cpmdc_session_clear_result_cache(CPMDCSession *session) {
+  if (!session) {
+    cpmdc_store_error("null session");
+    return -1;
+  }
+  session_drop_cache(session);
+  session->last_result_reused = 0;
+  cpmdc_store_error("");
+  return 0;
+}
+
+int cpmdc_session_last_result_reused(const CPMDCSession *session) {
+  return session ? session->last_result_reused : -1;
 }
 
 int cpmdc_session_select_orbitals(CPMDCSession *session, long long key) {

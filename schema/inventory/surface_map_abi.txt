@@ -46,6 +46,7 @@ libcpmdc exports these symbols and no other.
 | =cpmdc_session_calculate_au=                  | cpmdc.h          | -   | Y        |
 | =cpmdc_session_calculate_forces=              | cpmdc.h          | -   | Y        |
 | =cpmdc_session_calculate_result=              | cpmdc.h          | -   | Y        |
+| =cpmdc_session_clear_result_cache=            | cpmdc.h          | -   | Y        |
 | =cpmdc_session_configure=                     | cpmdc.h          | -   | Y        |
 | =cpmdc_session_copy_orbitals=                 | cpmdc.h          | -   | Y        |
 | =cpmdc_session_create=                        | cpmdc.h          | -   | Y        |
@@ -63,6 +64,7 @@ libcpmdc exports these symbols and no other.
 | =cpmdc_session_last_md_trajectory_row=        | cpmdc.h          | -   | Y        |
 | =cpmdc_session_last_multi_state_energies=     | cpmdc.h          | -   | Y        |
 | =cpmdc_session_last_property_snapshot=        | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_result_reused=            | cpmdc.h          | -   | Y        |
 | =cpmdc_session_last_stress=                   | cpmdc.h          | -   | Y        |
 | =cpmdc_session_select_orbitals=               | cpmdc.h          | -   | Y        |
 | =cpmdc_session_set_constant_cutoff=           | cpmdc.h          | -   | Y        |
@@ -72,7 +74,7 @@ libcpmdc exports these symbols and no other.
 | =cpmdc_version=                               | cpmdc.h          | -   | Y        |
 
 * Summary
-Public declarations: 57
-Exported cpmdc_ symbols: 57
+Public declarations: 59
+Exported cpmdc_ symbols: 59
 Other exported symbols: 0
 Parity: OK

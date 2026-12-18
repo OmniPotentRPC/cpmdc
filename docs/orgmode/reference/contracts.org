@@ -359,6 +359,30 @@ A session is created by one of two functions and released by
 | Python | ~cpmdc.Session.close~ (also on leaving a ~with~ block and when the object is collected). |
 | Defaults | none |
 
+*** ~cpmdc_session_clear_result_cache~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none: the only argument is the session handle. |
+| Ownership | ~session~ stays owned by the caller. The call frees the stored energy, gradient, charges, and cell cache inside the session. Orbital keys and their converged warm states stay. |
+| Threads and MPI | Not thread-safe: one thread at a time, and never during an evaluation. MPI: local to the rank, no communication; every rank of a calculator clears its own cache before the next evaluation. |
+| Returns and errors | Returns 0 and clears ~cpmdc_last_error()~, or -1 for a NULL session (~null session~), which writes ~cpmdc_last_error()~. The next force request evaluates even when the coordinates match the dropped geometry. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_last_result_reused~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none: the only argument is the session handle. |
+| Ownership | ~session~ stays owned by the caller; the call only reads the flag set by the latest session evaluation. |
+| Threads and MPI | Not thread-safe: one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 1 when the latest evaluation returned a stored force result, 0 for an electronic call, a failed evaluation, a new session, or a cache cleared by ~cpmdc_session_clear_result_cache()~, and -1 for a NULL session. ~cpmdc_last_error()~ is not written. The link stub returns -1. |
+| Python | not wrapped. |
+| Defaults | 0 on a new session |
+
 *** ~cpmdc_session_select_orbitals~
 
 | Item | Description |
