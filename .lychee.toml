@@ -23,4 +23,6 @@ include_fragments = "anchor-only"
 
 exclude = [
   "^https://doi\\.org/",
+  # Published by the docs deploy job itself; bootstrap link-check runs before deploy.
+  "^https://cpmdc\\.rgoswami\\.me/_static/stats\\.json$",
 ]
