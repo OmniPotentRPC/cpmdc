@@ -194,8 +194,10 @@ The link step comes next.
 The default build links the Message Passing Interface (MPI) library whenever
 Meson finds one.
 The Pixi environment provides OpenMPI, so ~libcpmdc.so~ needs ~libmpi~.
-Compile with the MPI C wrapper and link with the MPI Fortran wrapper.
+Compile with the MPI C wrapper and link with ~mpif90~, the MPI Fortran wrapper.
 The Fortran wrapper adds the MPI library and the Fortran runtime for ~libcpmdc~.
+A plain ~$FC~ link stops with
+~libmpi.so.40, needed by libcpmdc.so, not found~.
 
 #+begin_src bash
 mpicc -c first_forces.c -I "$CPMDC/include"
@@ -325,6 +327,8 @@ root-mean-square distance per atom) of the stored geometry; beyond
 (see [[file:../explanation/wavefunction-state.org][wavefunction state between calls]]).
 A new session with that same basis starts from those orbitals under the same
 distance rule, including when the atomic numbers are reordered.
+[[file:bond-scan.org][Scan a bond through one session]] runs that loop over 13
+geometries and plots the result.
 The [[file:eon-rgpot.org][eOn tutorial]] drives exactly that loop from a
 minimiser, and [[file:../howto/mpi.org][running under mpirun]] spreads each SCF
 over several ranks.

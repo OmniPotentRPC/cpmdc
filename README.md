@@ -288,6 +288,9 @@ Read the docs in this order:
 - Tutorials: [first energy and forces](docs/orgmode/tutorials/first-energy.org),
   a C host from the default build to a real OpenCPMD energy;
   [an energy and forces from ASE](docs/orgmode/tutorials/ase-energy.org);
+  [scan a bond through one session](docs/orgmode/tutorials/bond-scan.org),
+  13 geometries, an energy curve, and the self-consistent field iterations
+  that stored orbitals save;
   [eOn through rgpot](docs/orgmode/tutorials/eon-rgpot.org), a minimisation
   driven by eOn with a `CPMDParams` file
 - How-tos: [install and build](docs/orgmode/howto/install.org),

@@ -67,6 +67,9 @@ composition requires a new session.
    * - Relax a cell or run NPT without Pulay stress
      - Turn on the constant-cutoff functional with ``constant_cutoff=`` or ``system.constantCutoff``
      - :doc:`Relax a cell at a constant cutoff <howto/constant-cutoff>`
+   * - Evaluate many geometries in one session and plot the energy
+     - Loop over bond lengths with ``cpmdc_session_energy_forces``
+     - :doc:`Scan a bond through one session <tutorials/bond-scan>`
    * - Relax a structure from eOn
      - Pass a ``CPMDParams`` file through ``[RgpotPot] params_path``
      - :doc:`eOn through rgpot <tutorials/eon-rgpot>`
@@ -238,6 +241,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
 
    tutorials/first-energy
    tutorials/ase-energy
+   tutorials/bond-scan
    tutorials/eon-rgpot
 
 .. toctree::
