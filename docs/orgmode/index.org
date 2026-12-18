@@ -142,6 +142,9 @@ composition requires a new session.
    * - Benchmark MPI rank scaling for a grid
      - Measure structure-factor rank scaling with the opt-in ``pwscale`` scaffold
      - :doc:`Choose an MPI rank count <howto/pwscale-ranks>`
+   * - Compare an OpenCPMD binary across ranks and threads
+     - Run the bench harness and read the measured tables
+     - :doc:`OpenCPMD rank and thread evidence <howto/opencpmd-invariance>`
    * - Find out why a call failed or an energy is off
      - Match common error strings and failure modes to their fixes
      - :doc:`Troubleshooting <howto/troubleshooting>`
@@ -250,6 +253,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/lammps
    howto/gromacs
    howto/mpi
+   howto/opencpmd-invariance
    howto/wavefunction-optimiser
    howto/extrapolate-orbitals
    howto/damp
