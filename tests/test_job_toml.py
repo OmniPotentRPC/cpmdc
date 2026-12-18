@@ -94,3 +94,86 @@ def test_constant_cutoff_table_is_checked(tmp_path, table, message):
     path.write_text(text + "\n[constant_cutoff]\n" + "\n".join(lines) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         tool.load_job(path)
+
+
+def test_load_job_resolves_cpmd_scalars_through_rgconf(tmp_path, monkeypatch):
+    rgconf = pytest.importorskip("rgconf")
+    tool = _tool()
+    calls = []
+    real = rgconf.resolve_ini_fields
+
+    def wrapped(profile, text, path="stdin.ini"):
+        calls.append((profile, text, path))
+        return real(profile, text, path)
+
+    monkeypatch.setattr(rgconf, "resolve_ini_fields", wrapped)
+
+    missing = tmp_path / "missing.toml"
+    missing.write_text('title = "only"\n', encoding="utf-8")
+    with pytest.raises(KeyError) as missing_error:
+        tool.load_job(missing)
+    assert missing_error.value.args == ("functional,cutoff_ry",)
+
+    only_cutoff = tmp_path / "only_cutoff.toml"
+    only_cutoff.write_text("cutoff_ry = 70\n", encoding="utf-8")
+    with pytest.raises(KeyError) as functional_error:
+        tool.load_job(only_cutoff)
+    assert functional_error.value.args == ("functional",)
+
+    only_functional = tmp_path / "only_functional.toml"
+    only_functional.write_text('functional = "BLYP"\n', encoding="utf-8")
+    with pytest.raises(KeyError) as cutoff_error:
+        tool.load_job(only_functional)
+    assert cutoff_error.value.args == ("cutoff_ry",)
+    assert calls == []
+
+    path = tmp_path / "job.toml"
+    path.write_text(
+        "\n".join(
+            (
+                'title = "water"',
+                'functional = "BLYP"',
+                "cutoff_ry = 80",
+                "charge = 2",
+                "multiplicity = 3",
+                'task = "energy"',
+                "",
+            )
+        ),
+        encoding="utf-8",
+    )
+    job = tool.load_job(path)
+    assert calls == [
+        (
+            "rgconfCanonical",
+            "\n".join(
+                (
+                    "[cpmd]",
+                    "functional = BLYP",
+                    "cutoff_ry = 80",
+                    "charge = 2",
+                    "multiplicity = 3",
+                    "title = water",
+                    "[potential.cpmd]",
+                    "task = energy",
+                    "",
+                )
+            ),
+            str(path),
+        )
+    ]
+    assert job["functional"] == "BLYP"
+    assert job["title"] == "water"
+    assert job["task"] == "energy"
+    assert job["cutoff_ry"] == 80.0
+    assert type(job["cutoff_ry"]) is float
+    assert job["charge"] == 2
+    assert type(job["charge"]) is int
+    assert job["multiplicity"] == 3
+    assert type(job["multiplicity"]) is int
+    assert "cutOffRy = 80.0" in tool.capnp_text(job)
+
+    bad = tmp_path / "bad.toml"
+    bad.write_text('functional = "BLYP"\ncutoff_ry = "fast"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match=r"cutoff_ry: expected a number"):
+        tool.load_job(bad)

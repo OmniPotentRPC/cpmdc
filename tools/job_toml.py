@@ -23,8 +23,79 @@ from pathlib import Path
 from typing import Any, Mapping
 
 
+# CPMDParams ini aliases are section "cpmd". `task` has no alias; the
+# catalog key is potential.cpmd.task, so that one line uses that section.
+_CPMD_SCALAR_FIELDS = (
+    ("functional", "potential.cpmd.functional", "cpmd"),
+    ("cutoff_ry", "potential.cpmd.cutOffRy", "cpmd"),
+    ("charge", "potential.cpmd.charge", "cpmd"),
+    ("multiplicity", "potential.cpmd.multiplicity", "cpmd"),
+    ("title", "potential.cpmd.title", "cpmd"),
+    ("task", "potential.cpmd.task", "potential.cpmd"),
+)
+
+
+def _ini_token(value: Any) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, float):
+        return repr(value)
+    if isinstance(value, int):
+        return str(value)
+    text = str(value).replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+    if text != text.strip():
+        return '"' + text + '"'
+    return text
+
+
+def _resolve_cpmd_scalars_with_rgconf(job: dict[str, Any], path: Path) -> None:
+    """Validate present CPMD scalars with `rgconf.resolve_ini_fields`.
+
+    A missing `rgconf` install leaves the TOML values in place. Required-key
+    errors stay `KeyError` from `load_job` so schema defaults cannot fill
+    `functional` or `cutoff_ry`.
+    """
+    try:
+        import rgconf
+    except ImportError:
+        return
+    sections: dict[str, list[str]] = {}
+    for key, _canonical, section in _CPMD_SCALAR_FIELDS:
+        if key not in job:
+            continue
+        sections.setdefault(section, []).append(f"{key} = {_ini_token(job[key])}")
+    if not sections:
+        return
+    chunks = []
+    for section in ("cpmd", "potential.cpmd"):
+        lines = sections.get(section)
+        if lines:
+            chunks.append("[" + section + "]\n" + "\n".join(lines))
+    text = "\n".join(chunks) + "\n"
+    resolved = rgconf.resolve_ini_fields("rgconfCanonical", text, str(path))
+    for key, canonical, _section in _CPMD_SCALAR_FIELDS:
+        if key not in job:
+            continue
+        try:
+            value = resolved[canonical]
+        except KeyError as exc:
+            raise ValueError(f"rgconf left {canonical} unresolved") from exc
+        if value is None:
+            raise ValueError(f"rgconf left {canonical} unset")
+        if key == "cutoff_ry":
+            job[key] = float(value)
+        elif key in ("charge", "multiplicity"):
+            job[key] = int(value)
+        else:
+            job[key] = value
+
+
 def load_job(path: Path) -> dict[str, Any]:
-    """Read a job TOML. `functional` and `cutoff_ry` are required."""
+    """Read a job TOML. `functional` and `cutoff_ry` are required.
+
+    When `rgconf` is installed, `functional`, `cutoff_ry`, `charge`,
+    `multiplicity`, `title`, and `task` are checked against `CPMDParams`.
+    """
     with path.open("rb") as handle:
         job = tomllib.load(handle)
     if not isinstance(job, dict):
@@ -32,6 +103,7 @@ def load_job(path: Path) -> dict[str, Any]:
     missing = [key for key in ("functional", "cutoff_ry") if key not in job]
     if missing:
         raise KeyError(",".join(missing))
+    _resolve_cpmd_scalars_with_rgconf(job, path)
     constant_cutoff(job)
     return job
 
