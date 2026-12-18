@@ -5,9 +5,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 SHA="062582b7cfd832d36f88f504cd08e4ead42eb404"
-SRC_BASE="${OPENCPMD_SRC:-/tmp/opencpmd-src}"
-WORK="${OPENCPMD_WORK:-/tmp/opencpmd-work}"
-DEST="${OPENCPMD_DEST:-/tmp/opencpmd-build}"
+SRC_BASE="${OPENCPMD_SRC:-${ROOT}/opencpmd-src}"
+WORK="${OPENCPMD_WORK:-${ROOT}/opencpmd-work}"
+DEST="${OPENCPMD_DEST:-${ROOT}/opencpmd-build}"
 VARIANT="${1:-stock}"
 BIN_DIR="${ROOT}/bin"
 
@@ -53,8 +53,8 @@ fi
 
 if [[ "${VARIANT}" == "exact" ]]; then
   # Harness plus the exact series. Do not regenerate evidence.patch.
-  WORK="${OPENCPMD_WORK:-/tmp/opencpmd-exact-work}"
-  DEST="${OPENCPMD_DEST:-/tmp/opencpmd-exact-build}"
+  WORK="${OPENCPMD_WORK:-${ROOT}/opencpmd-exact-work}"
+  DEST="${OPENCPMD_DEST:-${ROOT}/opencpmd-exact-build}"
   rm -rf "${WORK}"
   cp -a "${SRC_BASE}" "${WORK}"
   side="$(mktemp -d)"
@@ -103,7 +103,7 @@ if [[ "${VARIANT}" == "stock" || "${VARIANT}" == "fftw" ]]; then
   cfg="LINUX-X86_64-GFORTRAN-MPI-EVIDENCE"
   if [[ "${VARIANT}" == "fftw" ]]; then
     cfg="LINUX-X86_64-GFORTRAN-MPI-EVIDENCE-FFTW"
-    DEST="${OPENCPMD_DEST:-/tmp/opencpmd-build-fftw}"
+    DEST="${OPENCPMD_DEST:-${ROOT}/opencpmd-build-fftw}"
   fi
   cp "${ROOT}/configure/${cfg}" "${WORK}/configure/${cfg}"
   write_flags "${MACROS}"

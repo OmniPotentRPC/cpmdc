@@ -660,36 +660,36 @@ def main() -> int:
 
             tutorial = work / "cpmdc-tutorial"
             tutorial.mkdir()
-            encode(schema, "CPMDParams", found["tutorials/first-energy.org:2"].body)
-            encode(schema, "ForceInput", found["tutorials/first-energy.org:3"].body)
+            encode(schema, "CPMDParams", found["tutorials/first-energy.org:3"].body)
+            encode(schema, "ForceInput", found["tutorials/first-energy.org:4"].body)
             (tutorial / "water.params.txt").write_text(
-                found["tutorials/first-energy.org:2"].body + "\n", encoding="utf-8"
-            )
-            (tutorial / "water.step.txt").write_text(
                 found["tutorials/first-energy.org:3"].body + "\n", encoding="utf-8"
             )
-            shell("tutorials/first-energy.org:4", found["tutorials/first-energy.org:4"].body, tutorial, env)
+            (tutorial / "water.step.txt").write_text(
+                found["tutorials/first-energy.org:4"].body + "\n", encoding="utf-8"
+            )
+            shell("tutorials/first-energy.org:5", found["tutorials/first-energy.org:5"].body, tutorial, env)
             out = shell(
-                "tutorials/first-energy.org:5",
-                at_build(found["tutorials/first-energy.org:5"].body, build),
+                "tutorials/first-energy.org:6",
+                at_build(found["tutorials/first-energy.org:6"].body, build),
                 tutorial,
                 env,
             )
-            expected = found["tutorials/first-energy.org:6"].body
+            expected = found["tutorials/first-energy.org:7"].body
             if stub and out.split() != expected.split():
-                return fail(f"tutorials/first-energy.org:5 printed\n{out}\nnot\n{expected}")
+                return fail(f"tutorials/first-energy.org:6 printed\n{out}\nnot\n{expected}")
             (tutorial / "first_forces.c").write_text(
-                found["tutorials/first-energy.org:7"].body + "\n", encoding="utf-8"
+                found["tutorials/first-energy.org:8"].body + "\n", encoding="utf-8"
             )
             out = shell(
-                "tutorials/first-energy.org:8",
-                at_build(found["tutorials/first-energy.org:8"].body, build),
+                "tutorials/first-energy.org:9",
+                at_build(found["tutorials/first-energy.org:9"].body, build),
                 tutorial,
                 env,
             )
             why = mismatch(
                 out,
-                [found["tutorials/first-energy.org:9"].body, found["tutorials/first-energy.org:13"].body],
+                [found["tutorials/first-energy.org:10"].body, found["tutorials/first-energy.org:14"].body],
             )
             if why:
                 return fail(f"first-energy example mismatch ({why}):\n" + out)
@@ -738,9 +738,9 @@ def main() -> int:
             )
             if sample.returncode != 0:
                 return fail(sample.stdout)
-            shell("README.md:5", found["README.md:5"].body, restart, env)
+            shell("README.md:6", found["README.md:6"].body, restart, env)
             if (restart / "RESTART.1.next").read_bytes() != (restart / "RESTART.1").read_bytes():
-                return fail("README.md:5 changed the positions it read back")
+                return fail("README.md:6 changed the positions it read back")
 
             for key in sorted(COMPILE):
                 compile_fragment(key, found[key].body, root, work)

@@ -59,13 +59,13 @@ bench/opencpmd_invariance/build_opencpmd.sh b_gorder
 bench/opencpmd_invariance/build_opencpmd.sh d_omp
 bench/opencpmd_invariance/build_opencpmd.sh ab
 bench/opencpmd_invariance/build_opencpmd.sh full
-OPENCPMD_WORK=/tmp/opencpmd-work-fftw OPENCPMD_DEST=/tmp/opencpmd-build-fftw \
+OPENCPMD_WORK=opencpmd-work-fftw OPENCPMD_DEST=opencpmd-build-fftw \
   bench/opencpmd_invariance/build_opencpmd.sh fftw
 #+end_src
 
 The OpenCPMD tree must already be at
 ~062582b7cfd832d36f88f504cd08e4ead42eb404~ in ~$OPENCPMD_SRC~
-(default /tmp/opencpmd-src).
+(default ~opencpmd-src~ next to this harness).
 ~patches/evidence.patch~ is the instrumentation.
 It is evidence only, not for upstream as is.
 Behavior is selected by ~src/evidence_flags.h~.
