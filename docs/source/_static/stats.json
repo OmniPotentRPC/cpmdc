@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T06:43:19Z",
+  "updated_utc": "2026-12-18T10:55:27Z",
   "project": {
     "name": "cpmdc",
     "slug": "cpmdc",
@@ -37,7 +37,7 @@
     "release_downloads": 0,
     "contributors": 1,
     "status": "ok",
-    "fetched_at": "2026-12-18T06:43:19Z"
+    "fetched_at": "2026-12-18T10:55:27Z"
   },
   "scholarly": {
     "works": [
@@ -50,7 +50,7 @@
         "openalex_citations": 0,
         "citations": 0,
         "status": "ok",
-        "fetched_at": "2026-12-18T06:43:19Z"
+        "fetched_at": "2026-12-18T10:55:27Z"
       }
     ],
     "zenodo": [],
@@ -58,21 +58,90 @@
     "zenodo_downloads": 0,
     "zenodo_views": 0,
     "status": "ok",
-    "fetched_at": "2026-12-18T06:43:19Z"
+    "fetched_at": "2026-12-18T10:55:27Z"
   },
   "antics": {
     "mode": "share",
     "period": "30d",
     "embed": false,
     "domain": "cpmdc.rgoswami.me",
-    "dashboard_url": "https://antics.turtletech.us",
-    "visitor_days": 0,
-    "pageviews": 0,
-    "top_pages": [],
-    "top_sources": [],
-    "top_countries": [],
+    "dashboard_url": "https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a",
+    "visitor_days": 139,
+    "pageviews": 257,
+    "top_pages": [
+      {
+        "label": "Crawler",
+        "visitors": 98,
+        "pageviews": 198
+      },
+      {
+        "label": "/",
+        "visitors": 5,
+        "pageviews": 8
+      },
+      {
+        "label": "/changelog.html",
+        "visitors": 3,
+        "pageviews": 6
+      },
+      {
+        "label": "/api/struct_cpmdc_pwscale_problem.html",
+        "visitors": 3,
+        "pageviews": 4
+      },
+      {
+        "label": "/api/struct_CPMDCRankSpread.html",
+        "visitors": 2,
+        "pageviews": 4
+      }
+    ],
+    "top_sources": [
+      {
+        "label": "Direct",
+        "visitors": 134,
+        "pageviews": 182
+      },
+      {
+        "label": "www.google.com",
+        "visitors": 1,
+        "pageviews": 83
+      },
+      {
+        "label": "www.aocr.org",
+        "visitors": 4,
+        "pageviews": 8
+      }
+    ],
+    "top_countries": [
+      {
+        "label": "TR",
+        "visitors": 1,
+        "pageviews": 83
+      },
+      {
+        "label": "US",
+        "visitors": 24,
+        "pageviews": 36
+      },
+      {
+        "label": "CN",
+        "visitors": 15,
+        "pageviews": 25
+      },
+      {
+        "label": "SG",
+        "visitors": 11,
+        "pageviews": 17
+      },
+      {
+        "label": "DE",
+        "visitors": 9,
+        "pageviews": 17
+      }
+    ],
     "status": "ok",
-    "fetched_at": "2026-12-18T06:43:19Z"
+    "fetched_at": "2026-12-18T10:55:27Z",
+    "title": "cpmdc"
   },
   "ecosystems": [],
   "totals": {
@@ -94,8 +163,8 @@
       "github_releases": 0,
       "github_stars": 0,
       "citations": 0,
-      "antics_visitor_days": 0,
-      "antics_pageviews": 0
+      "antics_visitor_days": 139,
+      "antics_pageviews": 257
     }
   ]
 }

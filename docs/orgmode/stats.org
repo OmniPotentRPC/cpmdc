@@ -26,9 +26,9 @@ Machine-readable snapshot (including longitudinal history): [[https://cpmdc.rgos
    * - **Scholarly Citations**
      - **0**
      - 1 tracked DOI(s)
-   * - **Distribution Channels**
-     - **2 channels**
-     - PyPI + GitHub
+   * - **Docs Traffic (30d)**
+     - **257 views**
+     - 139 visitor-days (Antics)
 
 .. figure:: /_static/adoption_summary.svg
    :alt: Bar chart of cpmdc cumulative downloads by distribution channel
@@ -53,9 +53,22 @@ Machine-readable snapshot (including longitudinal history): [[https://cpmdc.rgos
 
 * Documentation Traffic
 
-Documentation pages on =cpmdc.rgoswami.me= use cookieless, privacy-respecting [[https://antics.turtletech.us/][Antics]] analytics. View the live read-only public dashboard: [[https://antics.turtletech.us][Antics public dashboard]].
+Documentation pages on =cpmdc.rgoswami.me= use cookieless, privacy-respecting [[https://antics.turtletech.us/][Antics]] analytics. View the live read-only public dashboard: [[https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a][Antics public dashboard]].
+
+| Metric (30d snapshot) | Count |
+|---+---|
+| Visitor-days | 139 |
+| Pageviews | 257 |
+
+| Top Documentation Pages | Visitor-days | Pageviews |
+|---+---+---|
+| =Crawler= | 98 | 198 |
+| =/= | 5 | 8 |
+| =/changelog.html= | 3 | 6 |
+| =/api/struct_cpmdc_pwscale_problem.html= | 3 | 4 |
+| =/api/struct_CPMDCRankSpread.html= | 2 | 4 |
 
 * Updating These Statistics
 
 This page and =docs/source/_static/stats.json= are regenerated automatically each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
-Last updated: *2026-12-18T06:43:19Z*.
+Last updated: *2026-12-18T10:55:27Z*.

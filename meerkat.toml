@@ -13,7 +13,9 @@ pypi = ["cpmdc"]
 [antics]
 domain = "cpmdc.rgoswami.me"
 mode = "share"
-share_token = ""
+share_token = "600ad67a-7787-487a-aa8d-24b0606ef04a"
+dashboard_url = "https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a"
+period = "30d"
 embed = false
 
 [output]
