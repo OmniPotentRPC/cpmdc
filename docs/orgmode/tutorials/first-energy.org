@@ -116,6 +116,7 @@ and prints a summary:
 energy_h=0.958703877646
 potential_result_size_bytes=848
 message=ok
+wavefunction_optimiser=
 ener_com_etot=0.958703877646
 ener_com_ekin=0.000000000000
 ener_com_exc=0.000000000000
