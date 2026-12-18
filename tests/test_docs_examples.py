@@ -712,7 +712,7 @@ def main() -> int:
             config.read(eon / "config.ini")
             if not (eon / config["RgpotPot"]["params_path"]).is_file():
                 return fail("tutorials/eon-rgpot.org:6 params_path names no file in eon-water")
-            shell("tutorials/eon-rgpot.org:15", found["tutorials/eon-rgpot.org:15"].body, eon, env)
+            shell("tutorials/eon-rgpot.org:18", found["tutorials/eon-rgpot.org:18"].body, eon, env)
 
             quick = found["howto/quickstart.org:4"].body.replace("tutorial-work", tmp)
             shell("howto/quickstart.org:4", quick, root, env)
