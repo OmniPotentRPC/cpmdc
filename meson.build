@@ -392,6 +392,7 @@ cpmd_embed_sources = [
   'src/cpmdc_memfd.c',
   'src/cpmdc_embed_host.c',
   'src/cpmdc_geometry.c',
+  'src/cpmdc_cp.c',
   'src/cpmdc_scf_report.c',
   'src/cpmdc_features.c',
   'src/cpmdc_capabilities.c',
@@ -610,6 +611,7 @@ install_headers(
   'include/cpmdc_export.h',
   'include/cpmdc_features.h',
   'include/cpmdc_restart.h',
+  'include/cpmdc_cp.h',
   'include/cpmdc_csvr.h',
   'include/cpmdc_damp.h',
   'include/cpmdc_rattle.h',
@@ -1579,6 +1581,33 @@ if get_option('with_tests')
     dependencies: [minimage_dep, math_dep],
   )
   test('geometry-rmsd', geometry_test)
+  # dsyev is in OpenBLAS, or in liblapack beside libblas.
+  linalg_dep = cc.find_library('openblas', required: false)
+  if linalg_dep.found()
+    linalg_deps = [linalg_dep]
+  else
+    linalg_deps = [cc.find_library('lapack', required: true), cc.find_library('blas', required: true)]
+  endif
+  cp_rattle_test = executable(
+    'test_cp_rattle',
+    ['tests/test_cp_rattle.c', 'src/cpmdc_cp.c'],
+    include_directories: inc,
+    dependencies: [math_dep] + linalg_deps,
+    c_args: common_c_args,
+  )
+  test(
+    'cp-rattle',
+    cp_rattle_test,
+    args: [meson.current_source_dir() / 'tests/force_input_water.capnp.txt'],
+  )
+  cp_rattle_bench = executable(
+    'cp-rattle',
+    ['bench/cp_rattle.c', 'src/cpmdc_cp.c'],
+    include_directories: inc,
+    dependencies: [math_dep],
+    c_args: common_c_args,
+    override_options: ['optimization=2'],
+  )
   damp_electrons_test = executable(
     'test_damp_electrons',
     'tests/test_damp_electrons.c',

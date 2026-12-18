@@ -112,6 +112,9 @@ composition requires a new session.
    * - Constrain distances between atoms
      - Link ``libcpmdc_rattle``; a session evaluation does not call it
      - :doc:`Constrain distances with RATTLE <howto/rattle>`
+   * - Take a Car-Parrinello step under orthonormality constraints
+     - Call ``cpmdc_cp_step``; a session force evaluation does not
+     - :doc:`Car-Parrinello RATTLE <howto/cp-rattle>`
    * - Thermostat momenta with colored noise
      - Link ``libcpmdc_gle``; a session evaluation does not call it
      - :doc:`Generalized Langevin propagator <howto/gle>`
@@ -258,6 +261,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    howto/extrapolate-orbitals
    howto/damp
    howto/rattle
+   howto/cp-rattle
    howto/gle
    howto/debug-deck
    howto/check-forces
