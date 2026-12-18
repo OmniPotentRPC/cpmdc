@@ -21,6 +21,7 @@ ignore = [
   "bench/results/pbe_pseudopotential_headers.org",
   "meson_options.txt",
   "version.txt",
+  "docs/orgmode/stats.org",
   "schema/inventory/*.txt",
   "scripts/abi_baseline.txt",
   "tests/*.txt",

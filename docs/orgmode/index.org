@@ -341,6 +341,7 @@ An OpenCPMD archive build links the same C ABI against ~libcpmd.a~.
    :maxdepth: 1
    :caption: Project
 
+   stats
    changelog
 #+end_export
 

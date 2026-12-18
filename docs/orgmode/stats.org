@@ -1,0 +1,61 @@
+#+OPTIONS: author:nil
+#+TITLE: Usage & Adoption Statistics
+#+AUTHOR: Rohit Goswami
+
+Public, aggregate adoption and distribution metrics for ~cpmdc~ are refreshed automatically each week from public registry and scholarly APIs.
+Machine-readable snapshot (including longitudinal history): [[https://cpmdc.rgoswami.me/_static/stats.json][stats.json]].
+
+#+begin_export rst
+.. note::
+
+   **Privacy guarantee**: ``cpmdc`` contains **zero** runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI), GitHub, and cookieless Antics documentation aggregates.
+
+.. list-table:: Adoption Summary
+   :header-rows: 1
+   :widths: auto
+
+   * - Metric
+     - Value
+     - Scope
+   * - **Total Downloads**
+     - **0**
+     - PyPI + GitHub
+   * - **GitHub Community**
+     - **0 stars | 0 forks**
+     - 4 releases (v0.8.0)
+   * - **Scholarly Citations**
+     - **0**
+     - 1 tracked DOI(s)
+   * - **Distribution Channels**
+     - **2 channels**
+     - PyPI + GitHub
+
+.. figure:: /_static/adoption_summary.svg
+   :alt: Bar chart of cpmdc cumulative downloads by distribution channel
+   :align: center
+   :width: 100%
+
+   Cumulative tracked downloads as of 2026-12-18 UTC (updated weekly via GitHub Actions).
+#+end_export
+
+* Package Registries & Releases
+
+| Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
+|---------+--------------------+--------+-----------------+----------------|
+| [[https://pypi.org/project/cpmdc/][PyPI]] | =cpmdc= | =n/a= | 0 | 0 (30d), 0 releases |
+| [[https://github.com/OmniPotentRPC/cpmdc/releases][GitHub Releases]] | =Release assets & installers= | =v0.8.0= | 0 | 4 tagged releases |
+
+* Scholarly Impact & Reproducibility Archives
+
+| Source | Identifier | Citations / Downloads | Views / Notes |
+|--------+------------+-----------------------+---------------|
+| cpmdc | [[https://doi.org/10.5281/zenodo.23652379][doi:10.5281/zenodo.23652379]] | 0 (Crossref) / 0 (OpenAlex) | paper |
+
+* Documentation Traffic
+
+Documentation pages on =cpmdc.rgoswami.me= use cookieless, privacy-respecting [[https://antics.turtletech.us/][Antics]] analytics. View the live read-only public dashboard: [[https://antics.turtletech.us][Antics public dashboard]].
+
+* Updating These Statistics
+
+This page and =docs/source/_static/stats.json= are regenerated automatically each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
+Last updated: *2026-12-18T06:43:19Z*.

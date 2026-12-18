@@ -1,0 +1,25 @@
+schema_version = 1
+
+[meta]
+software = "cpmdc"
+slug = "cpmdc"
+env_disable = "CPMDC_NO_CITE"
+bibtex_filename = "cpmdc_citations.bib"
+banner_header = "Please cite the following works for the OpenCPMD embedding used in this cpmdc run:"
+
+[[entries]]
+key = "cpmdc_software"
+label = "cpmdc"
+own = true
+always = true
+doi = "10.5281/zenodo.23652379"
+citation = "Goswami, cpmdc: C ABI for embedding OpenCPMD (https://doi.org/10.5281/zenodo.23652379)"
+trigger = "Base cpmdc library (always included)"
+bibtex = '''@software{goswami_cpmdc,
+  author  = {Goswami, Rohit},
+  title   = {cpmdc: C ABI for embedding OpenCPMD},
+  year    = {2026},
+  doi     = {10.5281/zenodo.23652379},
+  url     = {https://github.com/OmniPotentRPC/cpmdc},
+  license = {MIT}
+}'''
