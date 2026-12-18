@@ -47,6 +47,8 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_last_charges",
     "abi.cpmdc_session_last_charges",
     "abi.cpmdc_session_last_stress",
+    "abi.cpmdc_session_clear_result_cache",
+    "abi.cpmdc_session_last_result_reused",
     "abi.cpmdc_last_wavefunction_optimiser",
     "abi.cpmdc_session_last_wavefunction_optimiser",
     "abi.cpmdc_session_calculate_forces",

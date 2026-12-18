@@ -4576,8 +4576,8 @@ before the new `&END`:
 - `ATOMIC CHARGES`
 - `MOVIE TYPE`
 
-`VELOCITIES` and `METADYNAMICS` stay on the host. The list is
-`cpmdc_atoms_dropped_directives` in `include/cpmdc_atoms_extras.h`.
+`VELOCITIES` and `METADYNAMICS` stay on the host. The dropped-directive
+list is in `include/cpmdc_atoms_extras.h`.
 Coordinate lines and `GENERATE COORDINATES` are omitted, because the step
 owns the geometry. The same inputs produce the same bytes. Deck composition
 does not reduce across ranks.
@@ -9567,6 +9567,74 @@ keyword and DIIS ran, otherwise `PCG MINIMIZE`, `PCG`, `DIIS`,
 An ODIIS pass that continues with `PCG MINIMIZE` reports `PCG MINIMIZE`.
 `valid` stays unset until an SCF pass runs.
 
+# `CPMDCWavefunctionOptimiser`
+
+| Field | Meaning |
+|-------+---------|
+| `valid` | non-zero after an SCF pass has stored a spelling |
+| `name` | NUL-terminated spelling, 32 bytes including the NUL |
+
+# Car-Parrinello step functions
+`include/cpmdc_cp.h` declares `cpmdc_cp_system`, `cpmdc_cp_step_opts`,
+`cpmdc_cp_step_info`, `cpmdc_cp_work`, and the force-callback typedef.
+A session force call does not use them.
+
+| Macro | Value |
+|-------+-------|
+| `CPMDC_CP_ORTHO_LOWDIN` | 0, diagonalise the overlap |
+| `CPMDC_CP_ORTHO_RATTLE` | 1, iterative SHAKE and RATTLE |
+| `CPMDC_CP_WATER_ATOMS` | 3 |
+| `CPMDC_CP_WATER_BASIS` | 3 |
+| `CPMDC_CP_WATER_STATES` | 2 |
+
+# `cpmdc_cp_system`
+
+| Field | Meaning |
+|-------|---------|
+| `n_basis` | number of basis functions |
+| `n_state` | number of occupied states |
+| `n_atom` | number of ions |
+| `mu` | fictitious electronic mass |
+| `mass` | ionic masses, length `n_atom` |
+
+# `cpmdc_cp_step_opts`
+
+| Field | Meaning |
+|-------|---------|
+| `dt` | time step |
+| `ortho` | `CPMDC_CP_ORTHO_LOWDIN` or `CPMDC_CP_ORTHO_RATTLE` |
+| `shake_tol` | overlap error cap for SHAKE |
+| `shake_max` | SHAKE iteration cap |
+
+# `cpmdc_cp_step_info`
+
+| Field | Meaning |
+|-------|---------|
+| `iterations` | SHAKE iterations or Jacobi sweeps |
+| `scf_iterations` | always 0; the step runs no SCF |
+| `energy` | potential energy |
+| `ekin_ion` | ionic kinetic energy |
+| `ekinc` | fictitious electronic kinetic energy |
+| `econs` | conserved energy |
+| `ortho_err` | largest absolute overlap error |
+
+| Function | Behaviour |
+|----------+-----------|
+| `cpmdc_cp_work *cpmdc_cp_work_new(int n_basis, int n_state, int n_atom)` | allocate scratch |
+| `void cpmdc_cp_work_free(cpmdc_cp_work *work)` | release that scratch |
+| `int cpmdc_cp_lowdin(int n_basis, int n_state, const double *C, double *C_out, int *sweeps, double *err)` | symmetric Löwdin factor |
+| `int cpmdc_cp_shake(int n_basis, int n_state, const double *C_old, const double *C_pred, double *C_new, double tol, int max_iter, int *iterations, double *err)` | iterative SHAKE |
+| `int cpmdc_cp_rattle_velocities(int n_basis, int n_state, const double *C, double *U)` | project velocities |
+| `int cpmdc_cp_conserved(const cpmdc_cp_system *sys, force_callback force, void *ctx, const double *R, const double *V, const double *C, const double *U, cpmdc_cp_step_info *info)` | conserved energy |
+| `int cpmdc_cp_step(const cpmdc_cp_system *sys, const cpmdc_cp_step_opts *opt, force_callback force, void *ctx, cpmdc_cp_work *work, double *R, double *V, double *C, double *U, cpmdc_cp_step_info *info)` | one constrained Verlet step |
+| `int cpmdc_cp_water_positions(double R[9])` | reference water geometry |
+| `int cpmdc_cp_water_masses(double M[3])` | ionic masses of that water |
+| `int cpmdc_cp_water_hamiltonian(const double *R, double H[9])` | three-orbital Hamiltonian |
+| `int cpmdc_cp_water_ground_state(const double *R, double *C, double *energy)` | ground state of that Hamiltonian |
+| `int cpmdc_cp_water_band_energy(const double *R, double *energy)` | occupied band energy |
+| `int cpmdc_cp_water_force(void *ctx, const double *R, const double *C, double *energy, double *F_ion, double *f_elec)` | force callback for that model |
+| `int cpmdc_atoms_extras_keep(const char *deck, int deck_len, const int *z, int n_atoms, char *out, int out_cap, int *out_len, char *err, int err_cap)` | copy non-coordinate `&ATOMS` directives and remap atom indices |
+
 # Discovery
 
 | Function | Returns |
@@ -11141,6 +11209,15 @@ Python.
 | Units | `energy_h` in Hartree, `gradient_h_bohr` in Hartree/Bohr, `ranks` is a count. |
 | Ownership | Filled by `cpmdc_last_rank_spread()` into a caller-owned struct; no pointers. |
 | Python | Not wrapped. |
+
+## `CPMDCWavefunctionOptimiser`
+
+| Item | Description |
+|--------+--------|
+| Layout | An `int valid`, then `char name[32]`, NUL-terminated. |
+| Units | none: a spelling of the optimiser, not a physical quantity. |
+| Ownership | Filled by `cpmdc_last_wavefunction_optimiser()` or `cpmdc_session_last_wavefunction_optimiser()` into a caller-owned struct; no pointers. |
+| Python | not wrapped. |
 
 ## `CPMDCMethodInfo`
 

@@ -57,7 +57,6 @@ OPENCPMD = {
     "explanation/pbe-water-density.org:1": "an OpenCPMD source tree",
     "explanation/pbe-water-density.org:2": "OpenCPMD builds, pseudopotentials, and days of MPI dynamics",
     "explanation/pbe-water-density.org:3": "an OpenCPMD build and pseudopotentials",
-    "howto/install.org:3": "an OpenCPMD build",
     "howto/install.org:4": "an OpenCPMD build",
     "howto/mpi.org:0": "a multi-rank host on an OpenCPMD build and pseudopotentials",
     "howto/opencpmd-archive.org:0": "clones OpenCPMD",
@@ -69,14 +68,16 @@ OPENCPMD = {
     "howto/opencpmd-archive.org:6": "an OpenCPMD source tree",
     "howto/wavefunction-optimiser.org:2": "an OpenCPMD source tree",
     "reference/feature-inventory.org:2": "an OpenCPMD source tree",
-    "tutorials/eon-rgpot.org:8": "libcpmdc from an OpenCPMD build, pseudopotentials, and eonclient",
     "tutorials/eon-rgpot.org:9": "the run.log of an OpenCPMD run with eonclient",
     "tutorials/eon-rgpot.org:12": "transcript of an OpenCPMD run with eonclient",
-    "tutorials/eon-rgpot.org:16": "libcpmdc from an OpenCPMD build, pseudopotentials, and eonclient",
-    "tutorials/first-energy.org:10": "an OpenCPMD build",
-    "tutorials/first-energy.org:11": "the OpenCPMD pseudopotentials",
-    "tutorials/first-energy.org:12": "an OpenCPMD build and pseudopotentials",
-    "tutorials/first-energy.org:13": "transcript of an OpenCPMD run",
+    "tutorials/first-energy.org:11": "an OpenCPMD build",
+    "tutorials/first-energy.org:12": "the OpenCPMD pseudopotentials",
+    "tutorials/first-energy.org:14": "transcript of an OpenCPMD run",
+    "tutorials/first-energy.org:13": "an OpenCPMD build and pseudopotentials",
+    "howto/opencpmd-invariance.org:0": "an OpenCPMD source tree and binary",
+    "reference/feature-inventory.org:3": "an OpenCPMD source tree",
+    "reference/feature-inventory.org:4": "an OpenCPMD source tree",
+    "tutorials/bond-scan.org:1": "an OpenCPMD build",
 }
 
 # key -> why this process cannot run it
@@ -89,6 +90,7 @@ SKIP = {
     "README.md:6": "needs -Dwith_readcon=true; pixi run test-readcon runs restart-con-golden",
     "README.md:8": "docs build needs the docs pixi environment",
     "README.md:9": "docs export needs emacs and ox-rst",
+    "README.md:10": "docs export needs emacs and ox-rst",
     "contributing/index.org:0": "reconfigures the tree",
     "contributing/index.org:2": "docs build needs the docs pixi environment",
     "contributing/index.org:3": "docs build needs the docs pixi environment",
@@ -111,6 +113,9 @@ SKIP = {
     "howto/install.org:0": "downloads subprojects",
     "howto/install.org:1": "clones the repository",
     "howto/install.org:2": "reconfigures the tree",
+    "howto/install.org:3": "reconfigures the default build",
+    "howto/install.org:9": "installs the package into the caller environment",
+    "howto/install.org:10": "docs build needs the docs pixi environment",
     "howto/install.org:5": "installs into the caller prefix",
     "howto/install.org:6": "installs from PyPI",
     "howto/install.org:7": "builds and installs a wheel into the caller environment",
@@ -158,6 +163,17 @@ SKIP = {
     "tutorials/first-energy.org:1": "opens a pixi shell outside the checkout",
     "tutorials/first-energy.org:6": "expected transcript",
     "tutorials/first-energy.org:9": "expected transcript",
+    "tutorials/first-energy.org:10": "reference transcript",
+    "howto/cp-rattle.org:0": "expected transcript of the water model",
+    "tutorials/bond-scan.org:0": "host program from the tutorial, compiled against an OpenCPMD build",
+    "tutorials/bond-scan.org:2": "expected transcript",
+    "tutorials/bond-scan.org:3": "log transcript",
+    "tutorials/bond-scan.org:4": "needs the tutorial binary linked to an OpenCPMD build",
+    "tutorials/eon-rgpot.org:8": "opens the pixi shell",
+    "tutorials/eon-rgpot.org:16": "transcript of an OpenCPMD minimisation",
+    "tutorials/eon-rgpot.org:18": "encodes the tutorial params file",
+    "tutorials/eon-rgpot.org:19": "needs a built eonclient and four MPI ranks",
+    "tutorials/eon-rgpot.org:20": "expected error transcript",
 }
 
 # key -> the other project whose meson setup the block runs. Its -D options
@@ -165,6 +181,7 @@ SKIP = {
 OTHER_MESON_PROJECT = {
     "tutorials/eon-rgpot.org:2": "rgpot",
     "tutorials/eon-rgpot.org:3": "eOn",
+    "tutorials/eon-rgpot.org:9": "eOn",
 }
 
 # C fragments: hoisted includes, then the body inside a function after PRELUDE.

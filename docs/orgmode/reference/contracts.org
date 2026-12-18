@@ -1390,6 +1390,15 @@ Python.
 | Ownership | Filled by ~cpmdc_last_rank_spread()~ into a caller-owned struct; no pointers. |
 | Python | Not wrapped. |
 
+** ~CPMDCWavefunctionOptimiser~
+
+| Item | Description |
+|--------+--------|
+| Layout | An ~int valid~, then ~char name[32]~, NUL-terminated. |
+| Units | none: a spelling of the optimiser, not a physical quantity. |
+| Ownership | Filled by ~cpmdc_last_wavefunction_optimiser()~ or ~cpmdc_session_last_wavefunction_optimiser()~ into a caller-owned struct; no pointers. |
+| Python | not wrapped. |
+
 ** ~CPMDCMethodInfo~
 
 | Item | Description |

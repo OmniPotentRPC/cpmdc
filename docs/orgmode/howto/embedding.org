@@ -289,8 +289,8 @@ before the new ~&END~:
 - ~ATOMIC CHARGES~
 - ~MOVIE TYPE~
 
-~VELOCITIES~ and ~METADYNAMICS~ stay on the host. The list is
-~cpmdc_atoms_dropped_directives~ in ~include/cpmdc_atoms_extras.h~.
+~VELOCITIES~ and ~METADYNAMICS~ stay on the host. The dropped-directive
+list is in ~include/cpmdc_atoms_extras.h~.
 Coordinate lines and ~GENERATE COORDINATES~ are omitted, because the step
 owns the geometry. The same inputs produce the same bytes. Deck composition
 does not reduce across ranks.

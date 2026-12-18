@@ -46,6 +46,8 @@ PAGES = {
     "include/cpmdc_d3.h": "d3",
     "include/cpmdc_rdf.h": "rdf",
     "include/cpmdc_neb.h": "neb",
+    "include/cpmdc_cp.h": "c-abi",
+    "include/cpmdc_atoms_extras.h": "c-abi",
 }
 
 # The reference page for this header lands in a later commit.

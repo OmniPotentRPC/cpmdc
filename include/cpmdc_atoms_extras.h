@@ -5,7 +5,7 @@
  * P04 (rejecting inert decks) reuses this list. */
 extern const char *const cpmdc_atoms_dropped_directives[];
 
-/* Copy non-coordinate &ATOMS directives from deck into out, in order.
+/** Copy non-coordinate &ATOMS directives from deck into out, in order.
  * deck_len is the byte count and deck is not necessarily NUL-terminated.
  * z is the caller atomic-number order (length n_atoms). Species grouping
  * matches embed_method_deck_plus_atoms: first-seen Z, then atoms of that Z
