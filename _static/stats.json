@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-18T06:43:19Z",
+  "project": {
+    "name": "cpmdc",
+    "slug": "cpmdc",
+    "docs_url": "https://cpmdc.rgoswami.me",
+    "repo": "OmniPotentRPC/cpmdc"
+  },
+  "crates": {},
+  "pypi": {
+    "cpmdc": {
+      "name": "cpmdc",
+      "url": "https://pypi.org/project/cpmdc/",
+      "latest_version": "n/a",
+      "releases": 0,
+      "downloads": 0,
+      "last_month": 0,
+      "last_week": 0,
+      "last_day": 0,
+      "status": "cached",
+      "fetched_at": "2026-12-18T06:43:19Z"
+    }
+  },
+  "conda_forge": {},
+  "npm": {},
+  "cran": {},
+  "github": {
+    "repo": "OmniPotentRPC/cpmdc",
+    "url": "https://github.com/OmniPotentRPC/cpmdc",
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "open_issues": 3,
+    "release_count": 4,
+    "latest_tag": "v0.8.0",
+    "release_downloads": 0,
+    "contributors": 1,
+    "status": "ok",
+    "fetched_at": "2026-12-18T06:43:19Z"
+  },
+  "scholarly": {
+    "works": [
+      {
+        "doi": "10.5281/zenodo.23652379",
+        "label": "cpmdc",
+        "kind": "paper",
+        "own": true,
+        "crossref_citations": 0,
+        "openalex_citations": 0,
+        "citations": 0,
+        "status": "ok",
+        "fetched_at": "2026-12-18T06:43:19Z"
+      }
+    ],
+    "zenodo": [],
+    "total_citations": 0,
+    "zenodo_downloads": 0,
+    "zenodo_views": 0,
+    "status": "ok",
+    "fetched_at": "2026-12-18T06:43:19Z"
+  },
+  "antics": {
+    "mode": "share",
+    "period": "30d",
+    "embed": false,
+    "domain": "cpmdc.rgoswami.me",
+    "dashboard_url": "https://antics.turtletech.us",
+    "visitor_days": 0,
+    "pageviews": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "top_countries": [],
+    "status": "ok",
+    "fetched_at": "2026-12-18T06:43:19Z"
+  },
+  "ecosystems": [],
+  "totals": {
+    "all_downloads": 0,
+    "crates_downloads": 0,
+    "pypi_downloads": 0,
+    "conda_forge_downloads": 0,
+    "github_release_downloads": 0,
+    "zenodo_downloads": 0,
+    "citations": 0
+  },
+  "history": [
+    {
+      "date": "2026-12-18",
+      "all_downloads": 0,
+      "crates_downloads": 0,
+      "pypi_downloads": 0,
+      "conda_forge_downloads": 0,
+      "github_releases": 0,
+      "github_stars": 0,
+      "citations": 0,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    }
+  ]
+}
