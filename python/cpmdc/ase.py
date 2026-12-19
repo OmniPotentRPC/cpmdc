@@ -303,7 +303,7 @@ def _initial_moment(atoms: Atoms) -> int:
     return _integral_total(magmoms, "Atoms.initial_magmoms")
 
 
-def _params_root(blob: bytes) -> tuple[bytearray, int, int]:
+def _params_root(blob: bytes, min_data: int = _PARAMS_SCALAR_BYTES) -> tuple[bytearray, int, int]:
     """Return ``(buffer, data_start, data_bytes)`` for the root ``CPMDParams`` struct."""
     buffer = bytearray(blob)
     where = "the CPMDParams message cannot take a charge or multiplicity from the Atoms"
@@ -327,7 +327,7 @@ def _params_root(blob: bytes) -> tuple[bytearray, int, int]:
         offset -= 1 << 30
     data_bytes = ((pointer >> 32) & 0xFFFF) * _CAPNP_WORD
     start = first + _CAPNP_WORD * (1 + offset)
-    if start < first or start + data_bytes > end or data_bytes < _PARAMS_SCALAR_BYTES:
+    if start < first or start + data_bytes > end or data_bytes < min_data:
         raise CPMDCError(
             f"{where}: the root struct has {data_bytes} data bytes and "
             f"{_PARAMS_SCALAR_BYTES} are needed; encode it with the current schema"
@@ -342,7 +342,8 @@ def _top_level_has_charge(blob: bytes) -> bool:
     A typed ``system`` section is a separate word; the calculator reads that
     charge back from ``cpmdc_params_method`` after an edit.
     """
-    buffer, start, data_bytes = _params_root(blob)
+    # A canonically truncated data section omits trailing zero words. Those bytes are the schema default.
+    buffer, start, data_bytes = _params_root(blob, min_data=0)
     if data_bytes <= _PARAMS_HAS_CHARGE_BYTE:
         return False
     return bool(buffer[start + _PARAMS_HAS_CHARGE_BYTE] & 1)
@@ -497,7 +498,7 @@ class CPMDCCalculator(Calculator):
         A change opens a new session and clears the stored results. The
         old session stays in use when the new one cannot be opened.
         ``parameters`` names a file written by ``Parameters.write``.
-        ``schema`` is deprecated and ignored. Another key raises
+        ``schema`` and ``restart`` are deprecated and ignored. Another key raises
         ``TypeError``, because the CPMDParams message holds the method.
         """
         if "parameters" in kwargs:
@@ -507,6 +508,8 @@ class CPMDCCalculator(Calculator):
         if "schema" in kwargs:
             if kwargs.pop("schema") is not None:
                 _warn_schema(stacklevel=3)
+        if kwargs.pop("restart", None) is not None:
+            warnings.warn(_RESTART_IGNORED, DeprecationWarning, stacklevel=2)
         unknown = sorted(key for key in kwargs if key not in self.default_parameters)
         if unknown:
             raise TypeError(f"unknown calculator parameters: {unknown}; {_METHOD_IN_PARAMS}")

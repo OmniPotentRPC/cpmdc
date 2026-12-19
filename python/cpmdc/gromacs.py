@@ -253,6 +253,9 @@ def qmi_input(
         lines.append(f"  EMBEDDING {embedding}")
     if embedding == "ELECTROSTATIC" and cell == "PERIODIC":
         raise ValueError("periodic electrostatic embedding is unsupported")
+    if embedding == "ELECTROSTATIC" and cell is None:
+        # An omitted cell defaults to PERIODIC when every atom is QM.
+        lines.append("  CELL NONE")
     if qm_charges is not None:
         if embedding != "MECHANICAL":
             raise ValueError("qm_charges needs embedding='MECHANICAL'")
@@ -286,7 +289,7 @@ def qmi_input(
         lines.append(f"  QM_RANKS {ranks}")
     lines.append("&END CPMDC")
     qmmm: list[str] = []
-    if links is not None:
+    if links:
         alpha = None if link_alpha is None else _number(link_alpha, "link_alpha", positive=True)
         if alpha is not None and float(alpha) <= 1.0:
             raise ValueError(f"link_alpha must exceed 1, got {link_alpha!r}")

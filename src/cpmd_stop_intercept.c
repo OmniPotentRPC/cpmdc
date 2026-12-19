@@ -45,4 +45,4 @@ int cpmdc_stop_code(void) { return g_code; }
 
 void end_swap_(void) {}
 void tistopgm_(int *file_unit) { (void)file_unit; }
-void my_stopall_(int *code) { g_code = code ? *code : 1; }
+void my_stopall_(int *code) { cpmdc_note_stop(code ? *code : 0); }

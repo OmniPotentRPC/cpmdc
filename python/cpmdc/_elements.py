@@ -36,7 +36,7 @@ def species_numbers(text: str) -> list[int]:
     for token in re.split(r"[\s,]+", text.strip()):
         if not token:
             continue
-        if token.isdigit():
+        if token.isascii() and token.isdigit():
             number = int(token)
             if not 1 <= number <= len(_SYMBOLS):
                 raise ValueError(f"atomic number {number} is outside 1..{len(_SYMBOLS)}")

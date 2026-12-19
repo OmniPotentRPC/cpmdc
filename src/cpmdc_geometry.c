@@ -2,6 +2,7 @@
 #include "cpmdc_geometry.h"
 
 #include <float.h>
+#include <limits.h>
 #include <math.h>
 #include <minimage.h>
 
@@ -9,6 +10,7 @@
 double cpmdc_geometry_rmsd(int n, const double *a, const double *b,
                           const double *rows, int periodic) {
     if (n <= 0 || !a || !b || (periodic && !rows)) return DBL_MAX;
+    if (n > INT_MAX / 3) return DBL_MAX;
     struct mi_cell cell;
     if (periodic && mi_cell_from_con(rows, &cell) != 0) return DBL_MAX;
     double sum = 0.0;

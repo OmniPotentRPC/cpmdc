@@ -294,6 +294,41 @@ def find_library(path: str | os.PathLike[str] | None = None) -> Path:
     found = ctypes.util.find_library("cpmdc")
     if found:
         located = Path(found)
+        if not located.is_file() and not located.is_absolute():
+            # find_library() on Linux returns a soname with the directory
+            # removed. ldconfig -p still has the real file.
+            filename = located.name
+            resolved = None
+            for key in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+                for entry in os.environ.get(key, "").split(os.pathsep):
+                    if not entry:
+                        continue
+                    candidate = Path(entry) / filename
+                    if candidate.is_file():
+                        resolved = candidate
+                        break
+                if resolved is not None:
+                    break
+            if resolved is None:
+                import subprocess
+                try:
+                    output = subprocess.check_output(
+                        ["ldconfig", "-p"], stderr=subprocess.DEVNULL
+                    )
+                except (OSError, subprocess.CalledProcessError):
+                    output = b""
+                marker = "=> "
+                for line in output.decode("utf-8", "replace").splitlines():
+                    if filename not in line or marker not in line:
+                        continue
+                    candidate = Path(line.split(marker, 1)[1].strip())
+                    if candidate.is_file() and (
+                        candidate.name == filename
+                        or candidate.name.startswith(filename + ".")
+                    ):
+                        resolved = candidate
+                        break
+            located = resolved if resolved is not None else located
         if located.is_file():
             return located
     for relative in (Path("build/libcpmdc.so"), Path("build/libcpmdc.dylib")):

@@ -202,6 +202,10 @@ cpmdc_params_sources = []
 cpmdc_params_deps = []
 cpmdc_params_includes = []
 cpmdc_apply_f_dep = []
+cpmd_embed_f_args = []
+if fc.has_argument('-ffree-line-length-none')
+  cpmd_embed_f_args += ['-ffree-line-length-none']
+endif
 if need_capnp_c
   capnp = find_program('capnp')
   # b_sanitize=none: sanitizer lanes cover first-party code; the vendored
@@ -261,7 +265,7 @@ if need_capnp_c
     [potentials_capnp_f, 'src/cpmdc_embed_apply_params.f90'],
     dependencies: capnp_fortran_dep,
     # Generated Cap'n Proto Fortran exceeds the 132-column free-form default.
-    fortran_args: ['-ffree-line-length-none'],
+    fortran_args: cpmd_embed_f_args,
     install: false,
   )
   cpmdc_apply_f_dep = declare_dependency(
@@ -294,7 +298,6 @@ cpmdc_stub_dep = declare_dependency(
 )
 
 # ISO_C embed without libcpmd: deterministic reference PEF for tests and dlopen users.
-cpmd_embed_f_args = ['-ffree-line-length-none']
 cpmd_embed_link = []
 cpmd_embed_inc = [inc]
 cpmd_extra_objects = []

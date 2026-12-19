@@ -22,7 +22,7 @@ on:
     workflows:
       - Build and Deploy Documentation
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number ||
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_sha ||
     github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.ref !=
     'refs/heads/main' && !startsWith(github.ref, 'refs/tags/')) }}

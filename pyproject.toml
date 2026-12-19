@@ -90,18 +90,32 @@ before-all = """
 set -eu
 pm=$(command -v dnf || command -v yum)
 "$pm" install -y gcc-gfortran
-curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.0 --profile minimal
+rustup_init=$(mktemp)
+curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$rustup_init"
+sh "$rustup_init" -y --default-toolchain 1.99.0 --profile minimal
+rm -f "$rustup_init"
 bash scripts/ci/install_capnp_tool.sh
 """
 
 [tool.cibuildwheel.macos]
 # Homebrew's libgfortran on macos-15 targets macOS 15.0; delocate rejects
 # it under a lower deployment target.
-environment = { MACOSX_DEPLOYMENT_TARGET = "15.0", FC = "gfortran" }
+environment = { MACOSX_DEPLOYMENT_TARGET = "15.0", FC = "gfortran", PATH = "$HOME/.cargo/bin:$PATH" }
 before-all = """
+set -eu
 brew list gcc >/dev/null 2>&1 || brew install gcc
 brew list capnp >/dev/null 2>&1 || brew install capnp
-command -v cargo >/dev/null 2>&1 || brew install rust
+if ! command -v rustup >/dev/null 2>&1; then
+  rustup_init=$(mktemp)
+  curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$rustup_init"
+  sh "$rustup_init" -y --default-toolchain 1.99.0 --profile minimal
+  rm -f "$rustup_init"
+fi
+if [ -f "$HOME/.cargo/env" ]; then
+  . "$HOME/.cargo/env"
+fi
+rustup toolchain install 1.99.0 --profile minimal
+rustup default 1.99.0
 """
 
 [tool.mypy]
