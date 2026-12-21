@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-18T10:55:27Z",
+  "updated_utc": "2026-12-21T14:09:49Z",
   "project": {
     "name": "cpmdc",
     "slug": "cpmdc",
@@ -37,7 +37,7 @@
     "release_downloads": 0,
     "contributors": 1,
     "status": "ok",
-    "fetched_at": "2026-12-18T10:55:27Z"
+    "fetched_at": "2026-12-21T14:09:49Z"
   },
   "scholarly": {
     "works": [
@@ -50,7 +50,7 @@
         "openalex_citations": 0,
         "citations": 0,
         "status": "ok",
-        "fetched_at": "2026-12-18T10:55:27Z"
+        "fetched_at": "2026-12-21T14:09:49Z"
       }
     ],
     "zenodo": [],
@@ -58,7 +58,7 @@
     "zenodo_downloads": 0,
     "zenodo_views": 0,
     "status": "ok",
-    "fetched_at": "2026-12-18T10:55:27Z"
+    "fetched_at": "2026-12-21T14:09:49Z"
   },
   "antics": {
     "mode": "share",
@@ -66,45 +66,45 @@
     "embed": false,
     "domain": "cpmdc.rgoswami.me",
     "dashboard_url": "https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a",
-    "visitor_days": 139,
-    "pageviews": 257,
+    "visitor_days": 189,
+    "pageviews": 536,
     "top_pages": [
       {
         "label": "Crawler",
-        "visitors": 98,
-        "pageviews": 198
+        "visitors": 128,
+        "pageviews": 396
       },
       {
-        "label": "/",
-        "visitors": 5,
-        "pageviews": 8
+        "label": "/contributing/index.html",
+        "visitors": 9,
+        "pageviews": 18
       },
       {
         "label": "/changelog.html",
-        "visitors": 3,
+        "visitors": 5,
+        "pageviews": 10
+      },
+      {
+        "label": "/",
+        "visitors": 6,
+        "pageviews": 10
+      },
+      {
+        "label": "/contributing/developer",
+        "visitors": 4,
         "pageviews": 6
-      },
-      {
-        "label": "/api/struct_cpmdc_pwscale_problem.html",
-        "visitors": 3,
-        "pageviews": 4
-      },
-      {
-        "label": "/api/struct_CPMDCRankSpread.html",
-        "visitors": 2,
-        "pageviews": 4
       }
     ],
     "top_sources": [
       {
-        "label": "Direct",
-        "visitors": 134,
-        "pageviews": 182
+        "label": "www.google.com",
+        "visitors": 3,
+        "pageviews": 294
       },
       {
-        "label": "www.google.com",
-        "visitors": 1,
-        "pageviews": 83
+        "label": "Direct",
+        "visitors": 182,
+        "pageviews": 258
       },
       {
         "label": "www.aocr.org",
@@ -115,32 +115,32 @@
     "top_countries": [
       {
         "label": "TR",
-        "visitors": 1,
-        "pageviews": 83
+        "visitors": 2,
+        "pageviews": 292
       },
       {
         "label": "US",
-        "visitors": 24,
-        "pageviews": 36
+        "visitors": 30,
+        "pageviews": 45
       },
       {
         "label": "CN",
-        "visitors": 15,
-        "pageviews": 25
+        "visitors": 25,
+        "pageviews": 44
       },
       {
         "label": "SG",
-        "visitors": 11,
-        "pageviews": 17
+        "visitors": 16,
+        "pageviews": 25
       },
       {
         "label": "DE",
-        "visitors": 9,
-        "pageviews": 17
+        "visitors": 11,
+        "pageviews": 20
       }
     ],
     "status": "ok",
-    "fetched_at": "2026-12-18T10:55:27Z",
+    "fetched_at": "2026-12-21T14:09:49Z",
     "title": "cpmdc"
   },
   "ecosystems": [],
@@ -165,6 +165,18 @@
       "citations": 0,
       "antics_visitor_days": 139,
       "antics_pageviews": 257
+    },
+    {
+      "date": "2026-12-21",
+      "all_downloads": 0,
+      "crates_downloads": 0,
+      "pypi_downloads": 0,
+      "conda_forge_downloads": 0,
+      "github_releases": 0,
+      "github_stars": 0,
+      "citations": 0,
+      "antics_visitor_days": 189,
+      "antics_pageviews": 536
     }
   ]
 }
