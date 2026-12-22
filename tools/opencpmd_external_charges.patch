@@ -59,3 +59,27 @@ index 3adf268..d7ac256 100644
         ! ..ENERGY VEXT*RHOI AND GRADIENT
         eext2=0._real_8
         eexti=0._real_8
+diff --git a/src/pcgrad_driver.mod.F90 b/src/pcgrad_driver.mod.F90
+index b077611..bd30640 100644
+--- a/src/pcgrad_driver.mod.F90
++++ b/src/pcgrad_driver.mod.F90
+@@ -2,6 +2,7 @@
+ 
+ MODULE pcgrad_driver
+   USE dotp_utils,                      ONLY: dotp
++  USE efld,                            ONLY: textfld
+   USE elct,                            ONLY: crge
+   USE ener,                            ONLY: chrg,&
+                                              ener_c,&
+@@ -359,7 +360,10 @@ CONTAINS
+     CALL dscal(2*ncpw%ngw*nstate,fac,p,1)
+     ! AK  XETOT does not account for QM/MM, so we have to always do it expensively.
+     ! VW  ... for HFX.
+-    IF (cnorm.LT.1.0e-5_real_8.OR.cntl%tinter.OR.lqmmm%qmmm.OR.func1%mhfx.NE.0) THEN
++    ! An external potential acts on the orbitals, but its energy EEXT is not in
++    ! ETOT, so only the forces locate the minimum.
++    IF (cnorm.LT.1.0e-5_real_8.OR.cntl%tinter.OR.lqmmm%qmmm.OR.func1%mhfx.NE.0&
++         .OR.textfld) THEN
+        ! The norm is small.
+        ! To avoid the error between forces and energies
+        ! We use forces for each point to interpolate the new one.

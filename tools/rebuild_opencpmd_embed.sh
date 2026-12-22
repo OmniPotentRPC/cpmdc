@@ -14,9 +14,12 @@ if [[ ! -d "$cpmd_root/obj" || ! -d "$cpmd_root/lib" ]]; then
 fi
 
 # One object per OpenCPMD source file this script recompiles, in module
-# dependency order. opencpmd_omp_info.patch, opencpmd_pcg_step.patch, and
+# dependency order. opencpmd_omp_info.patch and
 # opencpmd_constant_cutoff_precon.patch are rebuilt by their own scripts.
+# opencpmd_pcg_step.patch has one too, for a tree without the others.
 #   error_handling.mod.o   opencpmd_stopgm_return.patch
+#   efld.mod.o             opencpmd_external_charges.patch
+#   eextern_utils.mod.o    opencpmd_external_charges.patch
 #   embed_ctrl.mod.o       opencpmd_embed_geometry.patch (new module),
 #                          opencpmd_embed_teardown.patch,
 #                          opencpmd_embed_extrapolate.patch
@@ -41,6 +44,8 @@ fi
 #   gsortho_utils.mod.o    opencpmd_atomwf_kpts_ortho.patch
 #   atomwf_utils.mod.o     opencpmd_atomwf_kpts_ortho.patch
 #                          atomwf uses gsortho, so gsortho is first
+#   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
+#                          opencpmd_pcg_step.patch; reads efld
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
 #   vpsi_utils.mod.o       whose first-call state the teardown resets
 #   embed_teardown.mod.o   opencpmd_embed_teardown.patch (new module)
@@ -71,6 +76,7 @@ objects=(
   c_mem_utils.o
   gsortho_utils.mod.o
   atomwf_utils.mod.o
+  pcgrad_driver.mod.o
   broyden_utils.mod.o
   calc_alm_utils.mod.o
   chksym_utils.mod.o

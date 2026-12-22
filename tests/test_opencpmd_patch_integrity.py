@@ -82,6 +82,7 @@ PATCHES = {
     "opencpmd_external_charges.patch": (
         "src/efld.mod.F90",
         "src/eextern_utils.mod.F90",
+        "src/pcgrad_driver.mod.F90",
     ),
 }
 
@@ -414,6 +415,29 @@ def assert_atomwf_kpts_ortho(patch: Path) -> None:
             raise AssertionError(f"{patch.name}: missing {needle}")
 
 
+def patched_file(patch: Path, source: str) -> str:
+    """Return the part of a patch that changes one source file."""
+    parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
+    if len(parts) != 2:
+        raise AssertionError(f"{patch.name}: {source} is not patched")
+    return parts[1].split("\ndiff --git ", 1)[0]
+
+
+def assert_external_charges(patch: Path) -> None:
+    text = patch.read_text(encoding="utf-8")
+    if "set_cpmdc_external_force_hook" not in text:
+        raise AssertionError(f"{patch.name}: missing the external force hook")
+    # ETOT lacks the energy of the external potential, so the line search has
+    # to use the orbital forces while one acts.
+    search = patched_file(patch, "src/pcgrad_driver.mod.F90")
+    for needle in (
+        "+  USE efld,                            ONLY: textfld",
+        "+         .OR.textfld) THEN",
+    ):
+        if needle not in search:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+
+
 def assert_patch_application_order(repo: Path) -> None:
     script = (repo / "scripts" / "ci" / "build_opencpmd.sh").read_text(encoding="utf-8")
     match = re.search(r"for p in(.*?); do", script, flags=re.S)
@@ -486,6 +510,8 @@ def main() -> int:
             assert_embed_dipole(patch)
         elif name == "opencpmd_embed_charges.patch":
             assert_embed_charges(patch)
+        elif name == "opencpmd_external_charges.patch":
+            assert_external_charges(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

@@ -195,6 +195,20 @@ When the embed teardown counter moves, those tables are freed and the next call
 builds them again.
 ~cpmd.x~ leaves the counter at zero, so that reset does not run.
 
+* External potentials and the PCG line search
+~eextern~ adds the potential of external charges to the Kohn-Sham potential, so
+the orbital gradient contains it.
+Its energy ~eext~ is kept apart from ~etot~, and ~cpmdc~ adds it after the SCF.
+~linesr~ of ~pcgrad_driver~ compares three values of ~etot~ along the search
+direction until the gradient is small, so next to charges it minimised an energy
+that did not belong to its gradient.
+A cold SCF then took the smallest step again and again and could stop improving
+above the target.
+The external-charge patch selects the branch that locates the minimum from the
+orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
+external potential acts.
+
+* Randomized orbitals at k points
 The k-point orthogonalization patch fixes two heap buffer overflows when
 ~atomwf~ initializes a k-point calculation with more electronic states than
 atomic orbitals (~nstate > atwp%nattot~, or ~nsup > atwp%nattot~ or
