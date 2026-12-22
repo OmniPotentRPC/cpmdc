@@ -215,11 +215,15 @@ static void test_all_results_through_c_and_wire(void **state) {
   assert_int_equal(capn_len(view.dipole), 0);
   assert_true(view.polarizability.p.type != CAPN_NULL);
   assert_int_equal(capn_len(view.polarizability), 9);
+  /* The message has the units of the step, hartree and angstrom. The
+   * snapshot is in Hartree/Bohr. */
   assert_true(view.gradient.p.type != CAPN_NULL);
   assert_true((size_t)capn_len(view.gradient) == prop.hessian_count);
+  assert_true((size_t)capn_len(view.forces) == prop.hessian_count);
   for (size_t i = 0; i < prop.hessian_count; ++i) {
     double w = capn_to_f64(capn_get64(view.gradient, (int)i));
-    assert_true(fabs(w - prop.hessian[i]) < 1e-12);
+    assert_true(w == -capn_to_f64(capn_get64(view.forces, (int)i)));
+    assert_true(fabs(w * CPMDC_BOHR_TO_ANGSTROM - prop.hessian[i]) < 1e-12);
   }
   printf("wire_full components=%d charge=%d md=%d ms=%d grad_len=%d "
          "embedMdPropsSkipped_raw=%d\n",

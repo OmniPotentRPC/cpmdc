@@ -473,7 +473,7 @@ of the atom limit.
 
 | Item | Description |
 |--------+--------|
-| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ energy is in ~energyUnit~, forces in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed; the returned ~energy_h~ is Hartree. |
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ energy is in ~energyUnit~, forces and gradient in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed; the returned ~energy_h~ is Hartree. |
 | Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes; ~potential_result_capnp~ has room for ~potential_result_capnp_capacity_bytes~ bytes and receives one unpacked flat ~PotentialResult~; ~potential_result_capnp_size_bytes~ is one ~size_t~ that receives the byte count. |
 | Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
 | Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |

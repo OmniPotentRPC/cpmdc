@@ -109,7 +109,7 @@ sources directly; the Python package loads only public functions.
 | Positions in array calls | Angstrom, ~3 * n_atoms~ doubles, atom-major (~x0 y0 z0 x1 ...~) |
 | Energy in ~CPMDCResult~ | Hartree |
 | Gradient and force arrays | Hartree/Bohr; forces are the negative gradient |
-| ~PotentialResult~ values | energy in ~ForceInput.energyUnit~, forces in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed |
+| ~PotentialResult~ values | energy in ~ForceInput.energyUnit~, forces and gradient in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed |
 | ~int~ calls | 0 on success, -1 on failure; ~cpmdc_bind_calculator~ returns the calculator index (0 or more) instead of 0 |
 | ~CPMDCResult~ calls | ~ok~ non-zero on success; ~message~ holds ~"ok"~ or the reason |
 | pointer returns | ~NULL~ on failure (~cpmdc_session_create~, ~cpmdc_session_create_from_config~) or when not found (~cpmdc_feature_find~) |
@@ -645,10 +645,11 @@ of the session result call of the NWChem library ~nwchemc~ as well.
 when the ~ForceInput~ does not parse or its geometry is invalid.
 A ~forces_len~ below ~3 * n_atoms~ fails ~cpmdc_session_calculate_forces()~ with
 ~ok == 0~.
-The written ~PotentialResult~ carries ~energy~ and ~forces~ in the requested
-units, ~stress~, ~gradient~, ~dipole~, ~polarizability~, and the ~cpmdc~
+The written ~PotentialResult~ carries ~energy~, ~forces~, ~gradient~, and ~stress~
+in the requested units, ~dipole~, ~polarizability~, and the ~cpmdc~
 extension fields ~energyComponents~, ~chargeIntegrals~, ~multiStateEnergies~,
 and ~mdTrajectoryRow~ with their ~...Valid~ flags.
+~gradient~ is the negative of ~forces~.
 
 ** Session steps in atomic units
 
