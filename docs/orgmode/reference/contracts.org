@@ -466,7 +466,7 @@ of the atom limit.
 | Ownership | ~session~ stays owned by the caller; the caller owns ~positions_ang~, ~atomic_numbers~, ~cell_ang~ and ~hessian_h_bohr2~, and none is kept after the call. |
 | Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
 | Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and the output array is unspecified. A deck whose linear response is not implemented fails before its SCF with ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~ and ~linear response is not implemented with~ followed by what the deck asks for. A NULL array other than ~cell_ang~, or ~n_atoms~ below 1, fails with ~invalid arguments~. An atomic number outside 1..118 fails with ~atomic numbers must be in 1..118~, and a non-zero ~cell_ang~ fails as the ~box~ of ~cpmdc_session_calculate_forces()~ does. A position that is not finite fails before evaluation with ~positions contain a non-finite component~ and ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0. |
-| Python | not wrapped. |
+| Python | ~cpmdc.Session.hessian~ raises ~cpmdc.CPMDCError~, and ~cpmdc.CPMDCUnsupportedResponse~ for a refused deck; the sizes, the range of the atomic numbers and the finiteness are checked first and raise ~ValueError~. |
 | Defaults | ~cell_ang~ NULL is a step without a cell |
 
 *** ~cpmdc_session_polarizability~
@@ -478,7 +478,7 @@ of the atom limit.
 | Ownership | ~session~ stays owned by the caller; the caller owns ~positions_ang~, ~atomic_numbers~, ~cell_ang~ and ~polarizability_bohr3~, and none is kept after the call. |
 | Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
 | Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and the output array is unspecified. A deck whose linear response is not implemented fails before its SCF with ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~ and ~linear response is not implemented with~ followed by what the deck asks for. A NULL array other than ~cell_ang~, or ~n_atoms~ below 1, fails with ~invalid arguments~. An atomic number outside 1..118 fails with ~atomic numbers must be in 1..118~, and a non-zero ~cell_ang~ fails as the ~box~ of ~cpmdc_session_calculate_forces()~ does. A position that is not finite fails before evaluation with ~positions contain a non-finite component~ and ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0. |
-| Python | not wrapped. |
+| Python | ~cpmdc.Session.polarizability~ raises ~cpmdc.CPMDCError~, and ~cpmdc.CPMDCUnsupportedResponse~ for a refused deck; the sizes, the range of the atomic numbers and the finiteness are checked first and raise ~ValueError~. |
 | Defaults | ~cell_ang~ NULL is a step without a cell |
 
 *** ~cpmdc_session_calculate_forces~
@@ -1367,7 +1367,7 @@ Python.
 | Layout | An ~enum~ returned by ~cpmdc_last_error_code()~, with seven constants ~CPMDC_ERROR_NONE~ through ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~. |
 | Units | none |
 | Ownership | Scalar value returned by value; nothing to free. |
-| Python | Exposed as ~cpmdc.CPMDCError.code~ and mapped to ~CPMDCInvalidArgument~, ~CPMDCUnavailable~, ~CPMDCUnsupportedPeriodicEmbedding~, ~CPMDCEvaluationFailed~, and ~CPMDCDeckExternalPotential~. |
+| Python | Exposed as ~cpmdc.CPMDCError.code~ and mapped to ~CPMDCInvalidArgument~, ~CPMDCUnavailable~, ~CPMDCUnsupportedPeriodicEmbedding~, ~CPMDCEvaluationFailed~, ~CPMDCDeckExternalPotential~, and ~CPMDCUnsupportedResponse~. |
 
 ** ~CPMDCResult~
 
@@ -1536,7 +1536,7 @@ Every macro and enum constant of the installed headers.
 | CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING | 3 | ~CPMDCErrorCode~: external charges paired with a periodic cell or a periodic deck, unless ~CPMDC_PERIODIC_EMBEDDING~ is ~1~ on a reference build and the call passes a cell. A periodic deck with no cell still returns it. An OpenCPMD build always returns it. | ~cpmdc.CPMDCUnsupportedPeriodicEmbedding~ |
 | CPMDC_ERROR_EVALUATION_FAILED | 4 | ~CPMDCErrorCode~: SCF or backend evaluation did not produce a valid result. | ~cpmdc.CPMDCEvaluationFailed~ |
 | CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL | 5 | ~CPMDCErrorCode~: session external charges paired with a deck ~EXTERNAL POTENTIAL~ block. | ~cpmdc.CPMDCDeckExternalPotential~ |
-| CPMDC_ERROR_UNSUPPORTED_RESPONSE | 6 | ~CPMDCErrorCode~: a Hessian or a polarizability of a deck whose linear response is not implemented. | none |
+| CPMDC_ERROR_UNSUPPORTED_RESPONSE | 6 | ~CPMDCErrorCode~: a Hessian or a polarizability of a deck whose linear response is not implemented. | ~cpmdc.CPMDCUnsupportedResponse~ |
 | CPMDC_FEATURE_SECTION | 1 | ~CPMDCFeatureKind~: a CPMD input section, such as ~catalog.section.PIMD~. | none |
 | CPMDC_FEATURE_PARAMS | 2 | ~CPMDCFeatureKind~: a ~CPMDParams~ field. | none |
 | CPMDC_FEATURE_ABI | 3 | ~CPMDCFeatureKind~: an exported C function. | none |
@@ -1739,6 +1739,28 @@ The package: sessions, the rgpot-shaped provider and the unit helpers.
 | Ownership and threads | Plain attribute of the exception class and instances. |
 | Raises | none |
 | Defaults | 5 |
+
+*** ~cpmdc.CPMDCUnsupportedResponse~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~CPMDCUnsupportedResponse(cpmdc.CPMDCError)~ |
+| Units | none |
+| Shape and dtype | Subclass of ~cpmdc.CPMDCError~ raised when ~cpmdc_last_error_code()~ returns ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~. |
+| Ownership and threads | Stateless: raised and caught on the calling thread. |
+| Raises | none: this is the exception. |
+| Defaults | ~code = 6~ |
+
+*** ~cpmdc.CPMDCUnsupportedResponse.code~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~code (attribute)~ |
+| Units | none |
+| Shape and dtype | scalar ~int~, equal to ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~. |
+| Ownership and threads | Plain attribute of the exception class and instances. |
+| Raises | none |
+| Defaults | 6 |
 
 *** ~cpmdc.ConstantCutoff~
 
@@ -2080,6 +2102,28 @@ The package: sessions, the rgpot-shaped provider and the unit helpers.
 | Ownership and threads | Returns a new buffer; not thread-safe against evaluation or close on the same session. MPI: local to each rank after an evaluation. |
 | Raises | ~ValueError~ for a negative ~n_charges~; ~CPMDCError~ for a closed session, a library without ~cpmdc_session_last_external_charge_forces~, a mismatched count, before any evaluation with the active external charges, or after a failed evaluation; a repeat answered from the session cache counts as a successful evaluation, and ~n_charges = 0~ returns an empty array. |
 | Defaults | none: ~n_charges~ is required. |
+
+*** ~cpmdc.Session.hessian~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~hessian(positions, atomic_numbers, cell=None)~ |
+| Units | ~positions~ and ~cell~ in Angstrom; returns Hartree/Bohr^2. |
+| Shape and dtype | ~positions~: N rows of three finite floats; ~atomic_numbers~: N integers in 1..118; ~cell~: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or ~None~. Returns ~3 N~ lists of ~3 N~ floats, the coordinates in the order of the positions. |
+| Ownership and threads | The caller keeps every argument; the result is new data. Not thread-safe: the C library keeps the active calculator in process globals, so one session is used by one thread at a time and two sessions are not evaluated at the same time. MPI: the package never calls MPI; an OpenCPMD build runs the collectives of the C call on the calculator communicator, so every rank makes the same call. |
+| Raises | ~CPMDCUnsupportedResponse~ for a deck whose linear response is not implemented, before its SCF; ~ValueError~ and ~TypeError~ as ~Session.energy_forces~; ~CPMDCError~ for a closed session, a library without ~cpmdc_session_hessian~, a change of atom count or composition, a non-zero cell rejected by the C ABI, or a failed step. |
+| Defaults | ~cell~ is ~None~: a step without a cell. |
+
+*** ~cpmdc.Session.polarizability~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~polarizability(positions, atomic_numbers, cell=None)~ |
+| Units | ~positions~ and ~cell~ in Angstrom; returns Bohr^3. |
+| Shape and dtype | ~positions~: N rows of three finite floats; ~atomic_numbers~: N integers in 1..118; ~cell~: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or ~None~. Returns three lists of three floats, the symmetric tensor. |
+| Ownership and threads | The caller keeps every argument; the result is new data. Not thread-safe: the C library keeps the active calculator in process globals, so one session is used by one thread at a time and two sessions are not evaluated at the same time. MPI: the package never calls MPI; an OpenCPMD build runs the collectives of the C call on the calculator communicator, so every rank makes the same call. |
+| Raises | ~CPMDCUnsupportedResponse~ for a deck whose linear response is not implemented, before its SCF; ~ValueError~ and ~TypeError~ as ~Session.energy_forces~; ~CPMDCError~ for a closed session, a library without ~cpmdc_session_polarizability~, a change of atom count or composition, a non-zero cell rejected by the C ABI, or a failed step. |
+| Defaults | ~cell~ is ~None~: a step without a cell. |
 
 *** ~cpmdc.Session.select_orbitals~
 
