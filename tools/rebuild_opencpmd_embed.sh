@@ -22,7 +22,8 @@ fi
 #   eextern_utils.mod.o    opencpmd_external_charges.patch
 #   embed_ctrl.mod.o       opencpmd_embed_geometry.patch (new module),
 #                          opencpmd_embed_teardown.patch,
-#                          opencpmd_embed_extrapolate.patch
+#                          opencpmd_embed_extrapolate.patch,
+#                          opencpmd_embed_response.patch
 #   control_test_utils.mod.o  opencpmd_embed_extrapolate.patch
 #   rinitwf_driver.mod.o   opencpmd_embed_rinitwf.patch
 #   initrun_driver.mod.o   opencpmd_embed_geometry.patch
@@ -34,9 +35,23 @@ fi
 #                          callers keep their objects)
 #   atomc_utils.mod.o      opencpmd_embed_charges.patch (resets the first-call
 #                          spline tables when the embed teardown counter moves)
-#   wfopts_utils.mod.o     opencpmd_embed_dipole.patch and
-#                          opencpmd_embed_charges.patch; reads ddipo_utils
-#                          and atomc_utils, so both objects come first
+#   v1ofrho_p_utils.mod.o  opencpmd_response_isolated.patch
+#   d_mat_p_utils.mod.o    opencpmd_response_isolated.patch
+#   perturbation_p_utils.mod.o  opencpmd_embed_response.patch
+#   pcgrad_p_utils.mod.o   opencpmd_embed_response.patch
+#   rwfopt_p_utils.mod.o   opencpmd_embed_response.patch
+#   respin_p_utils.mod.o   opencpmd_embed_response.patch
+#   raman_p_utils.mod.o    opencpmd_response_isolated.patch and
+#   phonons_p_utils.mod.o  opencpmd_embed_response.patch; both read the
+#                          objects above
+#   do_perturbation_p_utils.mod.o  opencpmd_response_isolated.patch
+#   embed_response.mod.o   opencpmd_embed_response.patch (new module); reads
+#                          do_perturbation_p_utils and respin_p_utils
+#   wfopts_utils.mod.o     opencpmd_embed_dipole.patch,
+#                          opencpmd_embed_charges.patch, and
+#                          opencpmd_embed_response.patch; reads ddipo_utils,
+#                          atomc_utils, and embed_response, so those objects
+#                          come first
 #   updwf_utils.mod.o      opencpmd_converged_state.patch
 #   rkpnt_utils.mod.o      opencpmd_kpoints_inputfile.patch
 #   timer.mod.o            opencpmd_tistopgm.patch
@@ -69,6 +84,16 @@ objects=(
   rwfopt_utils.mod.o
   ddipo_utils.mod.o
   atomc_utils.mod.o
+  v1ofrho_p_utils.mod.o
+  d_mat_p_utils.mod.o
+  perturbation_p_utils.mod.o
+  pcgrad_p_utils.mod.o
+  rwfopt_p_utils.mod.o
+  respin_p_utils.mod.o
+  raman_p_utils.mod.o
+  phonons_p_utils.mod.o
+  do_perturbation_p_utils.mod.o
+  embed_response.mod.o
   wfopts_utils.mod.o
   updwf_utils.mod.o
   rkpnt_utils.mod.o
