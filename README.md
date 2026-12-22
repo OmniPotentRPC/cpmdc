@@ -371,6 +371,7 @@ Read the docs in this order:
 - [Contributing](docs/orgmode/contributing/index.org): the checks behind each
   contract, and the
   [release checklist](docs/orgmode/contributing/developer/release.org)
+- [Usage and adoption statistics](docs/orgmode/stats.org), refreshed every week
 
 Build the documentation site with:
 
