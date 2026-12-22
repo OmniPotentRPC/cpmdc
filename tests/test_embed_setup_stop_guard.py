@@ -30,6 +30,7 @@ SETUP_CALLS = (
     "ratom",
     "vdwin",
     "propin",
+    "embed_read_response",
     "setsys",
     "New(bicanonicalCpmdConfig, bicanonicalCpmdInputConfig)",
     "genxc",

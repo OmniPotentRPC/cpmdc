@@ -17,6 +17,8 @@ adds ownership, thread and MPI behaviour, errors, and defaults.
 | Repeated RPC or optimizer steps | ~cpmdc_session_calculate_result~ | one ~CPMDParams~ session, one ~ForceInput~ per step | serialized ~PotentialResult~ |
 | Repeated native C forces | ~cpmdc_session_energy_forces~ | one ~CPMDParams~ session, C coordinate arrays | Hartree plus Hartree/Bohr forces |
 | Repeated periodic steps without Cap'n Proto | ~cpmdc_session_calculate_au~ | one ~CPMDParams~ session, Bohr positions and an optional cell | Hartree, Hartree/Bohr forces, Hartree virial |
+| Hessian of one geometry | ~cpmdc_session_hessian~, or ~cpmdc_session_calculate_hessian_result~ | one ~CPMDParams~ session, C coordinate arrays, or one ~ForceInput~ | Hartree/Bohr^2 matrix, or serialized ~PotentialResult~ |
+| Dipole polarizability of one geometry | ~cpmdc_session_polarizability~, or ~cpmdc_session_calculate_polarizability_result~ | one ~CPMDParams~ session, C coordinate arrays, or one ~ForceInput~ | nine values in Bohr^3, or serialized ~PotentialResult~ |
 | Single serialized calculation | ~cpmdc_calculate_result~ | ~CPMDParams~ and ~ForceInput~ bytes | serialized ~PotentialResult~ |
 | Scalar compatibility call | ~cpmdc_energy_forces~ | C coordinate arrays plus ~CPMDParams~ bytes | Hartree plus Hartree/Bohr forces |
 | Capability discovery | ~cpmdc_feature_find~ | stable feature ID | ~CPMDCFeatureEntry~ or ~NULL~ |
@@ -27,6 +29,10 @@ It keeps method setup and topology state in one object while preserving the same
 drivers that already use the shared OmniPotentRPC schema.
 The compatibility array calls suit a host that already owns native C arrays and
 only needs Hartree and Hartree/Bohr values.
+
+The Hessian and polarizability calls run the linear response of OpenCPMD on the
+converged orbitals of the step.
+[[file:../reference/c-abi.org::*Hessian and polarizability][The reference]] lists the decks they refuse and the operator each cell uses.
 
 Molecular dynamics engines with their own integrator and units usually want
 ~cpmdc_session_calculate_au()~: one copy of the positions in, the forces and the
@@ -76,6 +82,8 @@ allocating Cap'n Proto buffers:
 | Create a reusable method session | ~abi.cpmdc_session_create~ | ~CPMDParams~ bytes |
 | Replace method setup before topology is accepted | ~abi.cpmdc_session_set_params~ | ~CPMDParams~ bytes |
 | Evaluate one session step into a result message | ~abi.cpmdc_session_calculate_result~ | ~ForceInput~ to ~PotentialResult~ |
+| Evaluate one session step with its Hessian into a result message | ~abi.cpmdc_session_calculate_hessian_result~ | ~ForceInput~ to ~PotentialResult~ |
+| Evaluate one session step with its polarizability into a result message | ~abi.cpmdc_session_calculate_polarizability_result~ | ~ForceInput~ to ~PotentialResult~ |
 | Evaluate one one-shot serialized calculation | ~abi.cpmdc_calculate_result~ | ~CPMDParams~ plus ~ForceInput~ to ~PotentialResult~ |
 
 * Send the message

@@ -152,6 +152,7 @@ Those files are not committed.
 | Optional i-PI protocol | `rgpot-ipi-driver` over `CPMDPot` when the rgpot build has the RPC stack (`--pot "CPMD params FILE"` or `-m CPMD -o params=FILE`, with `--preserve-open-cell`); `cpmdc-ipi` and `cpmdc-ipi-c` remain compatibility fallbacks ([i-PI drivers](docs/orgmode/howto/socket-drivers.org)) |
 | LAMMPS integrating on cpmdc forces | `pair_style cpmdc`, `cpmdc.lammps.FixExternal`, or `cpmdc-mdi` for `fix mdi/qm`, all on `cpmdc_session_calculate_au` |
 | GROMACS integrating on cpmdc forces, QM group or whole system | `libcpmdc_gromacs` linked as libcp2k (`-DGMX_CP2K=ON`), on `cpmdc_session_calculate_au` |
+| Hessian or dipole polarizability of one geometry, analytic with OpenCPMD linked | `cpmdc_session_hessian`, `cpmdc_session_polarizability` |
 | Single serialized calculation | `cpmdc_calculate_result` |
 | Native C compatibility call | `cpmdc_energy_forces` |
 | Runtime capability checks | `cpmdc_feature_find` or `cpmdc_feature_table` |

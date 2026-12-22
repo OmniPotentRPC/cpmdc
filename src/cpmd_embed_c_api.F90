@@ -48,6 +48,11 @@ MODULE cpmdc_embed_host_iface
     SUBROUTINE cpmdc_note_periodic_embedding() &
         BIND(C, NAME='cpmdc_note_periodic_embedding')
     END SUBROUTINE
+    SUBROUTINE cpmdc_note_unsupported_response(msg) &
+        BIND(C, NAME='cpmdc_note_unsupported_response')
+      IMPORT :: c_char
+      CHARACTER(KIND=c_char), INTENT(IN) :: msg(*)
+    END SUBROUTINE
     FUNCTION cpmdc_deck_defines_external_potential(deck, deck_len) &
         BIND(C, NAME='cpmdc_deck_defines_external_potential')
       IMPORT :: c_char, c_int, c_size_t
@@ -212,6 +217,9 @@ MODULE cpmd_embed_c_api
     CHARACTER(KIND=c_char) :: cpmd_root(1024)
     CHARACTER(KIND=c_char) :: output_dir(1024)
     TYPE(cpmdc_wavefunction_optimiser) :: wf_optimiser
+    INTEGER(c_int) :: cfg_polarizability
+    INTEGER(c_int) :: want_polarizability
+    TYPE(c_ptr) :: hessian_h_bohr2
   END TYPE
   ! The rigid shift of one call on an isolated deck; see embed_recentre_cluster.
   TYPE :: embed_recentring
@@ -251,6 +259,9 @@ MODULE cpmd_embed_c_api
   ! in-place cell move takes them; see embed_cell_moves_in_place.
   LOGICAL, SAVE :: embed_setup_ht_set = .FALSE.
   REAL(real64), SAVE :: embed_setup_ht(3, 3) = 0.0_real64
+  ! The deck of the setup has LINEAR RESPONSE and RAMAN in &RESP, which asks
+  ! for the polarizability of every evaluation.
+  LOGICAL, SAVE :: embed_deck_polarizability = .FALSE.
 #endif
 
   TYPE :: embed_knobs
@@ -515,7 +526,6 @@ CONTAINS
   SUBROUTINE snapshot_total_only(image, energy_h)
     TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
     REAL(c_double), INTENT(IN) :: energy_h
-    INTEGER :: i
     CALL clear_last_energy_components(image)
     image%energy%etot = energy_h
     image%energy%valid = 1_c_int
@@ -548,10 +558,8 @@ CONTAINS
     image%prop%dipole = 0.0_c_double
     image%charges%valid = 0_c_int
     image%charges%count = 0_c_size_t
-    image%prop%polarizability_count = 9_c_size_t
-    DO i = 1, 9
-      image%prop%polarizability(i) = 0.0_c_double
-    END DO
+    image%prop%polarizability_count = 0_c_size_t
+    image%prop%polarizability = 0.0_c_double
     image%prop%hessian_count = 0_c_size_t
     image%stress%valid = 0_c_int
     image%stress%values = 0.0_c_double
@@ -716,6 +724,7 @@ CONTAINS
     parm%apbc = 0.0_real64
     CALL clear_embed_basis_latch()
     embed_setup_ht_set = .FALSE.
+    embed_deck_polarizability = .FALSE.
     cpmd_set_up = .FALSE.
     cpmd_setup_started = .FALSE.
 #endif
@@ -2600,7 +2609,7 @@ CONTAINS
       energy_h, grad, n_external, external_pos, external_q, &
       external_width, external_force, ok)
     USE cpmdc_embed_host_iface, ONLY: cpmdc_note_embed_failure, &
-        cpmdc_note_periodic_embedding
+        cpmdc_note_periodic_embedding, cpmdc_note_unsupported_response
     TYPE(embed_knobs) :: knobs
     TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
     INTEGER, INTENT(IN) :: n_atoms, has_cell
@@ -2668,6 +2677,14 @@ CONTAINS
         CALL cpmdc_note_periodic_embedding()
         RETURN
       END IF
+      ! The Ewald induction couples every centre to every other one, and its
+      ! second derivatives are not implemented.
+      IF (reference_wants_polarizability(image) .OR. &
+          C_ASSOCIATED(image%hessian_h_bohr2)) THEN
+        CALL cpmdc_note_unsupported_response('linear response is not '// &
+            'implemented with periodic embedding'//c_null_char)
+        RETURN
+      END IF
       induction_rc = cpmdc_reference_periodic_induction(INT(n_atoms, c_int), &
            pos, z, INT(n_external, c_int), external_pos, external_q, &
            external_width, cell, energy_h, grad, external_force)
@@ -2728,6 +2745,8 @@ CONTAINS
     END DO
     image%prop%hessian_count = INT(n_atoms * 3, KIND=c_size_t)
     image%prop%valid = 1_c_int
+    CALL reference_linear_response(image, n_atoms, pos, z, k, n_external, &
+         external_pos, external_q, external_width)
     ! Strain derivative of this reference energy, Hartree/Bohr^3, with the
     ! OpenCPMD sign: volume * stress = -dE/d(eps). An isolated deck has a
     ! box volume and no tensor. CPMDC_STRESS=0 skips the tensor too.
@@ -2757,6 +2776,101 @@ CONTAINS
         END IF
       END IF
     END IF
+  END SUBROUTINE
+
+  LOGICAL FUNCTION reference_wants_polarizability(image)
+    TYPE(cpmdc_embed_image), INTENT(IN) :: image
+    reference_wants_polarizability = image%cfg_polarizability /= 0_c_int .OR. &
+        image%want_polarizability /= 0_c_int
+  END FUNCTION
+
+  ! Second derivatives of the reference energy, in closed form like its
+  ! gradient. Every centre sits in its own harmonic well and has the
+  ! polarizability alpha = 0.20 Z Bohr^3. In the field F of the external
+  ! charges it gains -1/2 alpha |F|^2, whose second derivative is
+  !   -alpha (J^T J + sum_u F_u d^2 F_u / dr dr),  J = dF/dr.
+  ! A charge q at distance r along the unit vector e contributes q a r e to
+  ! F, and to the sum over u
+  !   q (a' (F e^T + e F^T + (F.e) I) + (r a'' - a') (F.e) e e^T)
+  ! with a the force coefficient of the kernel. r a' = g - 3 a, where g is
+  ! the normalised Gaussian, gives r a'' = -r g / sigma^2 - 4 a'. At r = 0
+  ! the whole term is zero. No energy couples two centres, and neither does
+  ! a block of the matrix.
+  SUBROUTINE reference_linear_response(image, n_atoms, pos, z, k, n_external, &
+      external_pos, external_q, external_width)
+    TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
+    INTEGER, INTENT(IN) :: n_atoms, n_external
+    REAL(c_double), INTENT(IN) :: pos(*), external_pos(*), external_q(*), &
+        external_width(*)
+    INTEGER(c_int), INTENT(IN) :: z(*)
+    REAL(real64), INTENT(IN) :: k
+    REAL(real64), PARAMETER :: bohr_to_ang = 0.529177210903_real64
+    REAL(c_double), POINTER, CONTIGUOUS :: h(:,:)
+    REAL(real64) :: d(3), e(3), field(3), jac(3,3), second(3,3)
+    REAL(real64) :: alpha, along, z_scale, q, rr, sigma, potential, a, aprime, &
+        gauss
+    INTEGER :: i, m, u, v, at
+    IF (reference_wants_polarizability(image)) THEN
+      alpha = 0.0_real64
+      DO i = 1, n_atoms
+        alpha = alpha + 0.20_real64 * REAL(MAX(1, INT(z(i))), KIND=real64)
+      END DO
+      image%prop%polarizability = 0.0_c_double
+      DO u = 1, 3
+        image%prop%polarizability(4*u-3) = REAL(alpha, KIND=c_double)
+      END DO
+      image%prop%polarizability_count = 9_c_size_t
+    END IF
+    IF (.NOT. C_ASSOCIATED(image%hessian_h_bohr2)) RETURN
+    CALL C_F_POINTER(image%hessian_h_bohr2, h, [3 * n_atoms, 3 * n_atoms])
+    h = 0.0_c_double
+    DO i = 1, n_atoms
+      field = 0.0_real64
+      jac = 0.0_real64
+      DO m = 1, n_external
+        CALL seen_from_charge(i, m)
+        field = field + q * a * d
+        DO v = 1, 3
+          jac(v,v) = jac(v,v) + q * a
+          jac(:,v) = jac(:,v) + q * aprime * rr * e(:) * e(v)
+        END DO
+      END DO
+      second = MATMUL(TRANSPOSE(jac), jac)
+      DO m = 1, n_external
+        CALL seen_from_charge(i, m)
+        along = DOT_PRODUCT(field, e)
+        gauss = SQRT(2.0_real64 / ACOS(-1.0_real64)) / sigma**3 * &
+            EXP(-0.5_real64 * (rr / sigma)**2)
+        DO v = 1, 3
+          second(v,v) = second(v,v) + q * aprime * along
+          second(:,v) = second(:,v) + q * (aprime * (field(:) * e(v) + &
+              e(:) * field(v)) - (rr * gauss / sigma**2 + &
+              5.0_real64 * aprime) * along * e(:) * e(v))
+        END DO
+      END DO
+      z_scale = REAL(MAX(1, INT(z(i))), KIND=real64)
+      alpha = 0.20_real64 * z_scale
+      at = 3 * (i - 1)
+      DO v = 1, 3
+        DO u = 1, v
+          h(at+u,at+v) = REAL(-alpha * second(u,v), KIND=c_double)
+          IF (u == v) h(at+v,at+v) = h(at+v,at+v) + REAL(k * z_scale, KIND=c_double)
+          h(at+v,at+u) = h(at+u,at+v)
+        END DO
+      END DO
+    END DO
+  CONTAINS
+    SUBROUTINE seen_from_charge(atom, charge)
+      INTEGER, INTENT(IN) :: atom, charge
+      d = REAL(pos(3*atom-2:3*atom) - external_pos(3*charge-2:3*charge), &
+          KIND=real64) / bohr_to_ang
+      sigma = REAL(external_width(charge), KIND=real64) / bohr_to_ang
+      q = REAL(external_q(charge), KIND=real64)
+      rr = NORM2(d)
+      e = 0.0_real64
+      IF (rr > 0.0_real64) e = d / rr
+      CALL embed_gaussian_kernel(rr, sigma, potential, a, aprime)
+    END SUBROUTINE seen_from_charge
   END SUBROUTINE
 
   LOGICAL FUNCTION reference_stress_wanted()
@@ -2940,10 +3054,8 @@ CONTAINS
         image%prop%dipole(i) = REAL(dipole(i), KIND=c_double)
       END DO
     END IF
-    image%prop%polarizability_count = 9_c_size_t
-    DO i = 1, 9
-      image%prop%polarizability(i) = 0.0_c_double
-    END DO
+    image%prop%polarizability_count = 0_c_size_t
+    image%prop%polarizability = 0.0_c_double
     DO i = 1, n_atoms * 3
       image%prop%hessian(i) = grad(i)
     END DO
@@ -3182,6 +3294,84 @@ CONTAINS
     END DO
   END SUBROUTINE
 
+  ! The response that wfopts left in embed_ctrl, in the caller's atom order.
+  ! OpenCPMD's Hessian H holds for the shifted coordinates y_i = x_i + s(x).
+  ! The energy as a function of x has J^T H J with J = dy/dx, and
+  ! embed_project_gradient applies J^T to a column. External charges do not
+  ! follow the atoms, so the derivative also has the mixed terms of atoms and
+  ! charges in s(x). By translation invariance those cancel the projection up
+  ! to the residual of the grid, and H stays as it is. It lacks only the
+  ! second derivative of the ion-charge energy of add_external_ion_terms.
+  SUBROUTINE store_linear_response(image, n_atoms, origin, recentre, &
+      want_polarizability, want_hessian)
+    USE embed_ctrl, ONLY: embed_hessian, embed_polarizability
+    USE ions, ONLY: ions0, ions1
+    USE coor, ONLY: tau0
+    TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
+    INTEGER, INTENT(IN) :: n_atoms
+    INTEGER(c_int), INTENT(IN) :: origin(*)
+    TYPE(embed_recentring), INTENT(IN) :: recentre
+    LOGICAL, INTENT(IN) :: want_polarizability, want_hessian
+    REAL(c_double), POINTER, CONTIGUOUS :: h(:,:)
+    REAL(c_double) :: no_force(3)
+    REAL(real64) :: d(3), rr, potential, coef, derivative, zq
+    INTEGER :: i, j, m, is, ia, slot, other, at, from, side
+    IF (want_polarizability) THEN
+      DO i = 1, 3
+        DO j = 1, 3
+          image%prop%polarizability(3*(i-1)+j) = &
+              REAL(embed_polarizability(i,j), KIND=c_double)
+        END DO
+      END DO
+      image%prop%polarizability_count = 9_c_size_t
+    END IF
+    IF (.NOT. want_hessian) RETURN
+    CALL C_F_POINTER(image%hessian_h_bohr2, h, [3 * n_atoms, 3 * n_atoms])
+    DO other = 1, n_atoms
+      from = 3 * INT(origin(other))
+      DO slot = 1, n_atoms
+        at = 3 * INT(origin(slot))
+        h(at+1:at+3,from+1:from+3) = REAL( &
+            embed_hessian(3*slot-2:3*slot,3*other-2:3*other), KIND=c_double)
+      END DO
+    END DO
+    IF (embed_external_count > 0) THEN
+      slot = 0
+      DO is = 1, ions1%nsp
+        DO ia = 1, ions0%na(is)
+          slot = slot + 1
+          at = 3 * INT(origin(slot))
+          DO m = 1, embed_external_count
+            d = tau0(:,ia,is) - embed_external_pos(:,m)
+            rr = NORM2(d)
+            CALL embed_gaussian_kernel(rr, embed_external_sigma(m), potential, &
+                 coef, derivative)
+            zq = ions0%zv(is) * embed_external_q(m)
+            DO j = 1, 3
+              h(at+j,at+j) = h(at+j,at+j) - zq * coef
+              IF (rr > 0.0_real64) h(at+1:at+3,at+j) = h(at+1:at+3,at+j) - &
+                   zq * derivative / rr * d(:) * d(j)
+            END DO
+          END DO
+        END DO
+      END DO
+    ELSE
+      no_force = 0.0_c_double
+      DO side = 1, 2
+        DO j = 1, 3 * n_atoms
+          CALL embed_project_gradient(n_atoms, recentre, h(:,j), 0, no_force)
+        END DO
+        h = TRANSPOSE(h)
+      END DO
+    END IF
+    DO j = 2, 3 * n_atoms
+      DO i = 1, j - 1
+        h(i,j) = 0.5_c_double * (h(i,j) + h(j,i))
+        h(j,i) = h(i,j)
+      END DO
+    END DO
+  END SUBROUTINE
+
   ! 2 mass, 1 geometry, 0 off, -1 unknown.
   INTEGER FUNCTION recentre_policy() RESULT(policy)
     CHARACTER(LEN=32) :: v
@@ -3267,12 +3457,18 @@ CONTAINS
     image%wf_optimiser%valid = 1_c_int
   END SUBROUTINE
 
+  ! converged says that this call left converged orbitals in the store. ok is
+  ! zero with it when only the requested linear response failed.
   SUBROUTINE embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
-      n_external, external_pos, external_q, external_width, external_force, ok)
+      n_external, external_pos, external_q, external_width, external_force, &
+      converged, ok)
     USE cpmdc_embed_host_iface, ONLY: cpmdc_scatter_species_gradient, &
         cpmdc_note_embed_failure, cpmdc_note_scf_unconverged, &
         cpmdc_note_deck_external_potential, &
-        cpmdc_note_periodic_embedding
+        cpmdc_note_periodic_embedding, cpmdc_note_unsupported_response
+    USE embed_ctrl, ONLY: embed_response_error, embed_want_hessian, &
+        embed_want_polarizability
+    USE embed_response, ONLY: embed_response_refusal
     USE norm, ONLY: scf_gemax => gemax
     USE wfopts_utils, ONLY: wfopts, embed_set_dipole_snapshot, &
         embed_set_charges_snapshot
@@ -3299,6 +3495,7 @@ CONTAINS
     REAL(c_double), INTENT(OUT) :: energy_h
     REAL(c_double), INTENT(OUT) :: grad(*), external_force(*)
     INTEGER, INTENT(IN) :: n_external
+    LOGICAL, INTENT(OUT) :: converged
     INTEGER(c_int), INTENT(OUT) :: ok
     INTEGER :: ierr, is, ia, k, idx, nmax, i, j, astat, slot
     INTEGER(c_int), ALLOCATABLE :: origin(:)
@@ -3308,6 +3505,8 @@ CONTAINS
     REAL(real64) :: external_ion_energy
     LOGICAL :: stress_computed, cold_start
     LOGICAL :: was_diis, was_pcg, was_pcgmin, was_prec, was_spcg
+    LOGICAL :: want_polarizability, want_hessian
+    CHARACTER(LEN=120) :: refusal
     CHARACTER(LEN=32) :: used_opt
     INTEGER :: inwfun_deck, ibench_deck, warm_source
     INTEGER(c_int) :: scf_minimizer, scf_steps, first_minimizer, first_steps
@@ -3321,6 +3520,7 @@ CONTAINS
       END FUNCTION cpmdc_stop_code
     END INTERFACE
     ok = 0_c_int
+    converged = .FALSE.
     energy_h = 0.0_c_double
     IF (n_atoms <= 0 .OR. n_atoms > HUGE(nmax) / 3) RETURN
     nmax = n_atoms * 3
@@ -3347,6 +3547,18 @@ CONTAINS
         CALL cpmdc_note_embed_failure('cannot allocate external-charge grid'//c_null_char)
       END IF
       RETURN
+    END IF
+    ! OpenCPMD stops in a response it does not have. Name the reason before
+    ! the SCF instead.
+    want_polarizability = image%cfg_polarizability /= 0_c_int .OR. &
+        image%want_polarizability /= 0_c_int .OR. embed_deck_polarizability
+    want_hessian = C_ASSOCIATED(image%hessian_h_bohr2)
+    IF (want_polarizability .OR. want_hessian) THEN
+      refusal = embed_response_refusal(want_hessian)
+      IF (refusal /= ' ') THEN
+        CALL cpmdc_note_unsupported_response(TRIM(refusal)//c_null_char)
+        RETURN
+      END IF
     END IF
     ! The caller (eOn, rgmin, rgsaddle) owns the ionic geometry and the
     ! ionic velocities. initrun -> zhrwf would replace tau0 from RESTART
@@ -3441,6 +3653,10 @@ CONTAINS
     ELSE
       used_opt = wf_optimiser_label(image)
     END IF
+    ! wfopts runs the response from its converged orbitals, so the request
+    ! also holds for the continuation below.
+    embed_want_polarizability = want_polarizability
+    embed_want_hessian = want_hessian
     CALL embed_set_warm_orbitals(.TRUE.)
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
@@ -3483,6 +3699,8 @@ CONTAINS
       cntl%pcgmin = was_pcgmin
       cntl%prec = was_prec
     END IF
+    embed_want_polarizability = .FALSE.
+    embed_want_hessian = .FALSE.
     IF (cold_start) THEN
       cntl%diis = was_diis
       cntl%pcg = was_pcg
@@ -3578,7 +3796,18 @@ CONTAINS
     ! a stationary point. Report it as a failure instead, with the last
     ! pass's minimizer, step count, MAXITER and orbital gradient. A stopgm
     ! has its own report.
-    IF (ropt_mod%convwf .AND. ieee_is_finite(energy_h)) ok = 1_c_int
+    converged = ropt_mod%convwf .AND. ieee_is_finite(energy_h)
+    IF (converged) ok = 1_c_int
+    IF (converged .AND. (want_polarizability .OR. want_hessian) .AND. &
+        cpmdc_stop_code() == 0_c_int) THEN
+      IF (embed_response_error /= ' ') THEN
+        CALL cpmdc_note_embed_failure(TRIM(embed_response_error)//c_null_char)
+        ok = 0_c_int
+      ELSE
+        CALL store_linear_response(image, n_atoms, origin, recentre, &
+             want_polarizability, want_hessian)
+      END IF
+    END IF
     IF (.NOT. ropt_mod%convwf) THEN
       IF (cpmdc_stop_code() == 0_c_int) &
           CALL cpmdc_note_scf_unconverged(scf_minimizer, scf_steps, &
@@ -4146,6 +4375,7 @@ CONTAINS
     USE prng_utils, ONLY: prnginit
     USE gle_utils, ONLY: gle_alloc
     USE vdw_wf_alloc_utils, ONLY: vdw_wf_alloc
+    USE embed_response, ONLY: embed_read_response
     USE parac, ONLY: paral
     USE system, ONLY: cnts, cntl
     USE isos, ONLY: isos1
@@ -4163,7 +4393,8 @@ CONTAINS
     INTEGER(c_int), INTENT(OUT) :: ok
     INTEGER :: ierr, idx, nmax, nlen, mfd
     TYPE(embed_knobs) :: knobs
-    LOGICAL :: tinfo, warm, in_place
+    LOGICAL :: tinfo, warm, in_place, converged, deck_hessian
+    CHARACTER(LEN=120) :: response_error
     CHARACTER(LEN=:), ALLOCATABLE :: deck
     CHARACTER(LEN=64) :: mempath
     CHARACTER(KIND=c_char) :: pp_c(1024)
@@ -4210,11 +4441,11 @@ CONTAINS
       END IF
       CALL embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
            n_external, external_pos, external_q, external_width, &
-           external_force, ok)
+           external_force, converged, ok)
       ierr = cpmdc_restore_host_cwd()
       ! A failed SCF leaves the counter and the previous converged c0.
       ! The next call on this basis is still warm.
-      IF (ok /= 0_c_int) THEN
+      IF (converged) THEN
         image%cfg_warm_steps = image%cfg_warm_steps + 1
         CALL latch_warm_cell(image, cell, has_cell)
         CALL latch_embed_basis(n_atoms, z, knobs)
@@ -4347,6 +4578,12 @@ CONTAINS
     IF (cold_setup_stopped()) RETURN
     CALL propin(tinfo)
     IF (cold_setup_stopped()) RETURN
+    ! PHONON of &RESP has no result in an energy and gradient call. It sets
+    ! the numerics of the response for the calls that ask for the Hessian.
+    CALL embed_read_response(embed_deck_polarizability, deck_hessian, response_error)
+    IF (response_error /= ' ') &
+        CALL cpmdc_note_embed_failure(TRIM(response_error)//c_null_char)
+    IF (cold_setup_stopped()) RETURN
     CALL setsys
     IF (cold_setup_stopped()) RETURN
     CALL New(bicanonicalCpmdConfig, bicanonicalCpmdInputConfig)
@@ -4395,15 +4632,16 @@ CONTAINS
     ! First and later forces: positions only from C arrays (nwchemc geom pattern).
     CALL embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
          n_external, external_pos, external_q, external_width, &
-         external_force, ok)
-    IF (ok /= 0_c_int) THEN
+         external_force, converged, ok)
+    ! The stored orbitals belong to this basis even when the response that
+    ! followed them failed, so the next basis has to drop them.
+    IF (converged) THEN
       image%cfg_warm_steps = 1
       CALL latch_warm_cell(image, cell, has_cell)
       CALL latch_embed_basis(n_atoms, z, knobs)
       IF (.NOT. embed_basis_latched) image%cfg_warm_steps = 0
-    ELSE
-      CALL clear_last_energy_components(image)
     END IF
+    IF (ok == 0_c_int) CALL clear_last_energy_components(image)
     ! The force call writes no RESTART, LATEST, or GEOMETRY.
     IF (cpmdc_restore_host_cwd() /= 0_c_int) THEN
       ! Keep ok from SCF; lost host CWD is non-fatal for the energy itself.

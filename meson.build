@@ -2531,6 +2531,21 @@ if get_option('with_tests')
     suite: ['e2e', 'cmocka'],
     timeout: 600,
   )
+  if not has_cpmd
+    test(
+      'linear-response',
+      executable(
+        'test_linear_response',
+        'tests/test_linear_response.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc] + cpmdc_params_includes,
+        c_args: common_c_args + capnp_generated_c_args,
+      ),
+      args: [water_periodic_params_bin.full_path()],
+      depends: [water_periodic_params_bin],
+      suite: ['e2e', 'cmocka'],
+    )
+  endif
   test(
     'atomic-number-range',
     executable(

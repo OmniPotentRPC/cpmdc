@@ -114,7 +114,7 @@ and prints a summary:
 
 #+begin_src text
 energy_h=0.958703877646
-potential_result_size_bytes=848
+potential_result_size_bytes=776
 message=ok
 wavefunction_optimiser=
 ener_com_etot=0.958703877646

@@ -148,9 +148,10 @@ static void test_all_results_through_c_and_wire(void **state) {
   assert_int_equal(cpmdc_last_property_snapshot(&prop), 0);
   assert_int_equal(prop.valid, 1);
   assert_int_equal(prop.dipole_count, 0);
-  assert_int_equal(prop.polarizability_count, 9);
+  /* Nobody asked for the polarizability. */
+  assert_int_equal(prop.polarizability_count, 0);
   for (int i = 0; i < 9; ++i)
-    assert_true(prop.polarizability[i] == 0.0); /* never computed */
+    assert_true(prop.polarizability[i] == 0.0);
   assert_true(prop.hessian_count >= 3); /* PEF 2 atoms => 6 */
   printf("pod_prop dipole=%zu hess=%zu pol=%zu\n", prop.dipole_count,
          prop.hessian_count, prop.polarizability_count);
@@ -213,8 +214,8 @@ static void test_all_results_through_c_and_wire(void **state) {
   assert_true(capn_to_f64(capn_get64(view.mdTrajectoryRow, 11)) == 0.0);
 
   assert_int_equal(capn_len(view.dipole), 0);
-  assert_true(view.polarizability.p.type != CAPN_NULL);
-  assert_int_equal(capn_len(view.polarizability), 9);
+  assert_int_equal(capn_len(view.polarizability), 0);
+  assert_int_equal(capn_len(view.hessian), 0);
   /* The message has the units of the step, hartree and angstrom. The
    * snapshot is in Hartree/Bohr. */
   assert_true(view.gradient.p.type != CAPN_NULL);
