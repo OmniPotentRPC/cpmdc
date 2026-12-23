@@ -1590,7 +1590,10 @@ if get_option('with_tests')
   if linalg_dep.found()
     linalg_deps = [linalg_dep]
   else
-    linalg_deps = [cc.find_library('lapack', required: true), cc.find_library('blas', required: true)]
+    linalg_deps = [
+      cc.find_library('lapack', required: true),
+      cc.find_library('blas', required: true),
+    ]
   endif
   cp_rattle_test = executable(
     'test_cp_rattle',
@@ -3824,7 +3827,9 @@ if get_option('with_tests')
       'tests/test_atoms_extras_rebuild.c',
       dependencies: [cpmdc_embed_shell_dep, cmocka_dep],
       include_directories: [inc] + cpmdc_params_includes,
-      c_args: common_c_args + capnp_generated_c_args + (has_cpmd ? ['-DCPMDC_HAS_CPMD=1'] : []),
+      c_args: common_c_args + capnp_generated_c_args + (
+        has_cpmd ? ['-DCPMDC_HAS_CPMD=1'] : []
+      ),
     ),
     args: [
       params_atoms_extras_rebuild_bin.full_path(),
