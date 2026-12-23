@@ -291,6 +291,16 @@ The patch allocates a local
 ~smat_c(nleft, MAX(atwp%nattot, nleft))~ around each ~gs_ortho_c~ call and fixes
 the spin-up slice.
 
+* One spin block in the complex overlap
+~ovlap_c~ overlaps both spins on every spin-polarised call.
+The beta block starts at column ~nsup+1~.
+That address is inside the array when the caller still passes both spins, which
+is ~nstate~ equal to ~nsup+nsdown~.
+A caller that already split the spins passes one block, and the beta index lies
+past the end of it.
+The two-spin overlap runs only for the combined count.
+A single block uses one ~zgemm~ of ~nstate~, which is the non-polarised path.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the

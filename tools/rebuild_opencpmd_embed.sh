@@ -59,6 +59,7 @@ fi
 #   gsortho_utils.mod.o    opencpmd_atomwf_kpts_ortho.patch
 #   atomwf_utils.mod.o     opencpmd_atomwf_kpts_ortho.patch
 #                          atomwf uses gsortho, so gsortho is first
+#   ovlap_utils.mod.o      opencpmd_ovlap_lsd.patch
 #   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
 #                          opencpmd_pcg_step.patch; reads efld
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
@@ -137,6 +138,7 @@ objects=(
   vdw_utils.mod.o
   vpsi_utils.mod.o
   embed_teardown.mod.o
+  ovlap_utils.mod.o
 )
 "$make_program" \
   -C "$cpmd_root/obj" \
