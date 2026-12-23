@@ -771,7 +771,7 @@ CONTAINS
     CALL C_F_POINTER(image_c, image)
 #if defined(CPMDC_HAS_CPMD)
     IF (embed_basis_latched .AND. n_atoms > 0) THEN
-      knobs = knobs_of(image)
+      CALL read_knobs(image, knobs)
       IF (embed_basis_changed(image, INT(n_atoms), atomic_numbers, cell_ang, &
           INT(has_cell), knobs)) THEN
         IF (.NOT. embed_cell_moves_in_place(INT(n_atoms), atomic_numbers, &
@@ -984,9 +984,12 @@ CONTAINS
     END DO
   END SUBROUTINE
 
-  FUNCTION knobs_of(image) RESULT(k)
+  ! Read the method settings of an image into the record of the caller.
+  ! It is a subroutine because GCC 15.2 at -O2 returns a record by value
+  ! without the bytes of its deferred-length component.
+  SUBROUTINE read_knobs(image, k)
     TYPE(cpmdc_embed_image), INTENT(IN) :: image
-    TYPE(embed_knobs) :: k
+    TYPE(embed_knobs), INTENT(OUT) :: k
     k%input_deck = ''
     IF (image%cfg_set == 0_c_int) RETURN
     CALL copy_cchars_to_f(image%functional, 64, k%functional)
@@ -998,7 +1001,7 @@ CONTAINS
     IF (C_ASSOCIATED(image%input_deck) .AND. image%input_deck_len > 0) &
         CALL cptr_to_alloc(image%input_deck, INT(image%input_deck_len), k%input_deck)
     CALL copy_cchars_to_f(image%cpmd_root, 1024, k%cpmd_root)
-  END FUNCTION
+  END SUBROUTINE
 
   FUNCTION cpmdc_embed_set_config(functional, functional_len, cutoff_ry, charge, &
       multiplicity, input_deck, input_deck_len, cpmd_root, cpmd_root_len, image_c) &
@@ -2590,7 +2593,7 @@ CONTAINS
     IF (deck_cap < 2) RETURN
     IF (.NOT. C_ASSOCIATED(image_c)) RETURN
     CALL C_F_POINTER(image_c, image)
-    knobs = knobs_of(image)
+    CALL read_knobs(image, knobs)
     CALL embed_compose_cold_deck(INT(n_atoms), positions_ang, atomic_numbers, &
          cell_ang, INT(has_cell), deck, nlen, ierr, knobs)
     IF (ierr /= 0 .OR. nlen < 1 .OR. .NOT. ALLOCATED(deck)) RETURN
@@ -2641,7 +2644,7 @@ CONTAINS
         INTEGER(c_int) :: rc
       END FUNCTION
     END INTERFACE
-    knobs = knobs_of(image)
+    CALL read_knobs(image, knobs)
     ok = 0_c_int
     energy_h = 0.0_c_double
     IF (n_atoms <= 0 .OR. n_atoms > HUGE(i) / 3) RETURN
@@ -4417,7 +4420,7 @@ CONTAINS
     ! the copy before rwfopt when any of those change. A new session and
     ! a reordering of the same atomic numbers are not a new basis, and
     ! neither is a cell that embed_cell_moves_in_place accepts.
-    knobs = knobs_of(image)
+    CALL read_knobs(image, knobs)
     warm = .FALSE.
     in_place = .FALSE.
     IF (embed_basis_latched) THEN
