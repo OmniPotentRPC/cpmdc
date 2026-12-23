@@ -3178,10 +3178,11 @@ Only a crash before the rename leaves a `.tmp.` file behind, and it can be
 deleted.
 
 # The optimiser on a warm start
-A call that does not restore stored orbitals runs `PCG MINIMIZE`, whichever
-optimiser the deck names, and then restores the deck's flags.
-A warm start uses the optimiser in the deck.
-That changes how far the SCF has to go, not the positions it starts from.
+A warm start changes how far the SCF has to go, not the optimiser: the deck
+chooses that for every call.
+Only a deck that names both `ODIIS` and `PCG MINIMIZE` tells the two starts
+apart, with `PCG MINIMIZE` from the guess and ODIIS from stored orbitals (see
+choosing the optimiser (file:../howto/wavefunction-optimiser.org)).
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while `PCG MINIMIZE` runs a line minimisation per step.
 On the Si3N4 cluster of the route comparison (file:routes.org), the same
@@ -4808,10 +4809,9 @@ The page also names the C ABI call that `cpmdc-ipi` makes for each step.
 # Check forces from a live link
 Nuclear forces from repeated SCF calls (file:../explanation/opencpmd-patches.org::*Nuclear forces from repeated SCF calls)
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs `PCG MINIMIZE`, then restores
-the deck flags.
-A later unconverged ODIIS pass continues once with `PCG MINIMIZE` from the
-previous converged copy.
+Every call runs the optimiser of the deck.
+An unconverged ODIIS pass continues once with `PCG MINIMIZE`, from the previous
+converged copy when there is one.
 Check forces and stress by finite differences (file:check-forces.org)
 compares the forces of a session with central differences of its energy.
 
@@ -7872,18 +7872,36 @@ To keep the deck's PCG line instead, use a directive:
            maxIter = 400,
            directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) )
 
-Set only one optimiser in a message.
 Check the rendered `&CPMD` section with `CPMDC_DECK_OUT` (see debugging a deck (file:debug-deck.org)).
 
-# Cold start, ODIIS continuation, and when to keep PCG
-A call that does not restore stored orbitals (`cfg_warm_steps <= 0`) runs
-`PCG MINIMIZE`, whichever optimiser the deck names, then restores the deck
-flags.
-ODIIS from an atomic guess can converge to a higher electronic state than
-`PCG MINIMIZE` on the same geometry.
-The next call on the same basis uses the optimiser in the deck.
+# Use PCG MINIMIZE from the guess and ODIIS from stored orbitals
+The deck chooses the optimiser of every call, the first one included.
+Name both optimisers to give the two kinds of start one each:
 
-On a warm call the first pass is one `wfopts` with the deck's optimiser.
+( cpmd = ( optimizeWavefunction = true,
+           convergenceOrbitals = 1.0e-5,
+           maxIter = 400,
+           odiisVectors = 10,
+           directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) )
+
+A pass that starts from the deck's guess then runs `PCG MINIMIZE`, and a pass
+that starts from stored orbitals runs ODIIS.
+The guess is the start of the first call of a setup, and of a call whose
+geometry is farther than `CPMDC_WARM_RMSD` from every stored one (see
+environment variables (file:../reference/environment.org)).
+`cpmd.x` reads the same deck as an ODIIS deck.
+
+The CPMD manual, in its section on wavefunction convergence, calls the
+conjugate gradient minimizer with line search much more robust and recommends it
+from the start for spin-polarised and larger systems: where the energy has
+negative curvature, as it can near a guess, DIIS moves in the wrong direction.
+ODIIS alone is the cheaper choice where it converges.
+For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
+13 steps with DIIS and 14 with `PCG MINIMIZE`, and each of the latter costs about
+two energy evaluations.
+
+# ODIIS continuation, and when to keep PCG
+The first pass of a call is one `wfopts` with the optimiser chosen above.
 `cpmdc` turns DIIS off and continues once with preconditioned `PCG MINIMIZE`
 when that pass leaves the orbitals unconverged, DIIS is selected, and `stopgm`
 has not fired.
@@ -7905,7 +7923,8 @@ the call (`PCG MINIMIZE`, `ODIIS`, `PCG`, `DIIS`, `STEEPEST DESCENT`, or
 
 Keep `PCG MINIMIZE` in the deck when that single continuation still fails, or
 when the first pass hits `stopgm` and the continuation is not attempted (see troubleshooting (file:troubleshooting.org)).
-The optimiser choice does not change the converged state, only the path to it.
+Two optimisers that reach the same electronic state agree within the orbital
+convergence, as in the table above.
 
 # Always set MAXITER
 Without `maxIter`, the OpenCPMD path inserts `MAXITER 40` into the first deck.
@@ -9772,10 +9791,11 @@ The spread belongs to the process, not to a session, so it has no
 See environment variables (file:environment.org).
 
 The wavefunction-optimiser snapshot names the pass that produced the call.
-A call with no stored orbitals reports `PCG MINIMIZE`.
-A warm call reports the deck optimiser (`ODIIS` when the deck contains that
-keyword and DIIS ran, otherwise `PCG MINIMIZE`, `PCG`, `DIIS`,
-`STEEPEST DESCENT`, or `DEFAULT`).
+That is the optimiser of the deck (`ODIIS` when the deck contains that keyword
+and DIIS ran, otherwise `PCG MINIMIZE`, `PCG`, `DIIS`, `STEEPEST DESCENT`, or
+`DEFAULT`).
+A deck with both `ODIIS` and `PCG MINIMIZE` reports `PCG MINIMIZE` for a pass
+from the guess and `ODIIS` for a pass from stored orbitals.
 An ODIIS pass that continues with `PCG MINIMIZE` reports `PCG MINIMIZE`.
 `valid` stays unset until an SCF pass runs.
 

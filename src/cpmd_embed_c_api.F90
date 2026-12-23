@@ -3633,10 +3633,14 @@ CONTAINS
     END IF
     CALL embed_set_charges_snapshot(embed_charges_wanted())
     CALL embed_set_dipole_snapshot(.TRUE.)
-    ! cfg_warm_steps <= 0 means this pass does not restore stored orbitals.
-    ! ODIIS from that guess can finish in a higher state, so the pass uses
-    ! PCG MINIMIZE. The deck flags are put back for the next warm call.
-    cold_start = image%cfg_warm_steps <= 0_c_int
+    ! The deck chooses the optimiser. Under ODIIS OpenCPMD drops the PCG of
+    ! a deck that names PCG MINIMIZE as well, but keeps cntl%pcgmin, and
+    ! that deck asks for PCG MINIMIZE from the guess and ODIIS from stored
+    ! orbitals. The guess is the start of the first pass of a setup, and of
+    ! a geometry too far from every stored one. The flags are put back for
+    ! the next call.
+    cold_start = cntl%pcgmin .AND. (warm_source == -1 .OR. &
+        (image%cfg_warm_steps <= 0_c_int .AND. .NOT. embed_basis_latched))
     IF (cold_start) THEN
       was_diis = cntl%diis
       was_pcg = cntl%pcg

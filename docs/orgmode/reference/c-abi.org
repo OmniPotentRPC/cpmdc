@@ -910,10 +910,11 @@ The spread belongs to the process, not to a session, so it has no
 See [[file:environment.org][environment variables]].
 
 The wavefunction-optimiser snapshot names the pass that produced the call.
-A call with no stored orbitals reports ~PCG MINIMIZE~.
-A warm call reports the deck optimiser (~ODIIS~ when the deck contains that
-keyword and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~,
-~STEEPEST DESCENT~, or ~DEFAULT~).
+That is the optimiser of the deck (~ODIIS~ when the deck contains that keyword
+and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~, or
+~DEFAULT~).
+A deck with both ~ODIIS~ and ~PCG MINIMIZE~ reports ~PCG MINIMIZE~ for a pass
+from the guess and ~ODIIS~ for a pass from stored orbitals.
 An ODIIS pass that continues with ~PCG MINIMIZE~ reports ~PCG MINIMIZE~.
 ~valid~ stays unset until an SCF pass runs.
 

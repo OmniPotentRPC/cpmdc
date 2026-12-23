@@ -409,10 +409,9 @@ The page also names the C ABI call that ~cpmdc-ipi~ makes for each step.
 * Check forces from a live link
 [[file:../explanation/opencpmd-patches.org::*Nuclear forces from repeated SCF calls][Nuclear forces from repeated SCF calls]]
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs ~PCG MINIMIZE~, then restores
-the deck flags.
-A later unconverged ODIIS pass continues once with ~PCG MINIMIZE~ from the
-previous converged copy.
+Every call runs the optimiser of the deck.
+An unconverged ODIIS pass continues once with ~PCG MINIMIZE~, from the previous
+converged copy when there is one.
 [[file:check-forces.org][Check forces and stress by finite differences]]
 compares the forces of a session with central differences of its energy.
 
