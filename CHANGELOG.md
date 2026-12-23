@@ -2,6 +2,66 @@
 
 <!-- towncrier release notes start -->
 
+## [0.10.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.10.0) - 2026-12-23
+
+### Added
+
+- `cpmdc_session_hessian` returns the second derivatives of the energy in
+  Hartree/Bohr^2, and `cpmdc_session_polarizability` the static polarizability in
+  Bohr^3.
+  With OpenCPMD both come from density functional perturbation theory on the
+  converged orbitals, so one call costs one SCF and one linear response per
+  nuclear coordinate or field direction.
+  `cpmdc_session_calculate_hessian_result` and
+  `cpmdc_session_calculate_polarizability_result` write the same values into a
+  `PotentialResult`, and `cpmdc_capabilities_result` lists both operations.
+  A setup whose response OpenCPMD does not have, such as k points or exact
+  exchange, fails before the SCF with `CPMDC_ERROR_UNSUPPORTED_RESPONSE` and a
+  message that names it.
+  Python has `Session.hessian`, `Session.polarizability`, and
+  `CPMDCUnsupportedResponse`.
+  `tools/opencpmd_response_isolated.patch` and `tools/opencpmd_embed_response.patch`
+  have to be applied to the OpenCPMD tree.
+
+### Changed
+
+- `CPMDCPropertySnapshot.polarizability_count` is 9 when an evaluation computed
+  the polarizability and 0 otherwise, and `PotentialResult.polarizability` is
+  empty when it is 0.
+  Both held nine zeros after every evaluation.
+  `propParams.polarizability` asks each evaluation for the polarizability.
+  It no longer writes `POLARIZABILITY` into `&PROP`, which OpenCPMD uses in a
+  `PROPERTIES` run only.
+
+### Fixed
+
+- A cold SCF next to external charges converges like the SCF of the bare molecule.
+  The PCG line search compared total energies that lack the energy of the charges,
+  and could stall above `CONVERGENCE ORBITALS`.
+  `tools/opencpmd_external_charges.patch` changes `pcgrad_driver` for this, so the
+  OpenCPMD tree has to be rebuilt.
+- A deck with `LINEAR RESPONSE` and `&RESP RAMAN` returns the polarizability with
+  every evaluation, and `&RESP PHONON` sets the numerics of the calls that ask for
+  the Hessian.
+  The embedded setup did not read `&RESP`, and the default Poisson solver of an
+  isolated cell stopped the evaluation.
+- A library built with GCC 15.2 at `-O2` or higher reads its input deck.
+  The optimiser had dropped the bytes of the deck, so the embed worked on
+  undefined text.
+- Every `PotentialResult` with forces carries `forcesValid = true` and
+  `forceEvalCount = 1`, the defaults of the schema.
+  The writer had zeroed both, so a message with forces said that they were not
+  valid.
+- `PotentialResult.gradient` is in the energy and length units of the
+  `ForceInput`, as the schema says.
+  It was in Hartree/Bohr whatever units the request named.
+
+### Developer
+
+- `pwscale-agreement` checks that a build without `-Dwith_pwscale_cuda` reports
+  the CUDA transform as unavailable and leaves the caller's arrays alone.
+
+
 ## [0.9.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.9.0) - 2026-12-17
 
 ### Added

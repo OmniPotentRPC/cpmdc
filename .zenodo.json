@@ -3,8 +3,8 @@
   "description": "cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools. It gives non-Fortran callers one stable boundary for CPMD setup, geometry steps, feature discovery, and result messages.",
   "upload_type": "software",
   "license": "MIT",
-  "publication_date": "2026-11-24",
-  "version": "0.9.0",
+  "publication_date": "2026-12-23",
+  "version": "0.10.0",
   "keywords": ["CPMD", "OpenCPMD", "ASE", "rgpot", "capnproto", "ctypes"],
   "creators": [
     {
