@@ -1649,6 +1649,85 @@ When the embed teardown counter moves, those tables are freed and the next call
 builds them again.
 `cpmd.x` leaves the counter at zero, so that reset does not run.
 
+# Linear response from the converged orbitals
+OpenCPMD computes a polarizability with `&RESP RAMAN` and the second derivatives
+of the energy with `&RESP PHONON`.
+Both solve the first-order equations of density functional perturbation theory
+for the orbitals of a finished SCF (Putrino, Sebastiani and Parrinello, J. Chem.
+Phys. 113, 7102 (2000), doi:10.1063/1.1312830 (https://doi.org/10.1063/1.1312830)).
+`cpmd.x` reads that section when the deck has `LINEAR RESPONSE` and writes the
+results to the files `POLARIZABILITY` and `HESSIAN`.
+The setup of an embedded run did not read the section, and no routine handed
+either result to its caller.
+
+The response patch adds the module `embed_response`.
+`embed_read_response` takes the place of the `&RESP` reader in the setup.
+With `LINEAR RESPONSE` in the deck it reads the section: `RAMAN` asks for the
+polarizability in every evaluation, and `PHONON` sets the numerics for the calls
+that ask for the Hessian.
+Any other deck gets the defaults of `&RESP` and the orbital tolerance of the SCF
+when that is tighter.
+`wfopts` calls `embed_run_response` after the SCF, the dipole, and the charges,
+while `c0` is still allocated.
+It returns at once unless `embed_want_polarizability` or `embed_want_hessian` is
+set, runs
+`do_perturbation` for each of them, and leaves the symmetrised tensors in `embed_ctrl`.
+`do_perturbation` overwrites the energies, the charges, the forces, the
+convergence state, and the dipole moment.
+`embed_run_response` puts them back, so an evaluation returns the same energy
+and forces with or without a request.
+The files of the two response types are written only when `embed_write_files` is
+true.
+
+The first-order Hamiltonian of OpenCPMD has the kinetic, local, nonlocal,
+Hartree, and LDA or GGA terms for filled orbitals at the Gamma point.
+`embed_response_refusal` names the first term of the setup that it lacks: k
+points, ultrasoft pseudopotentials, nonlinear core corrections, exact exchange,
+a meta-GGA, a Hubbard term, partly filled orbitals, and the others in its list.
+`libcpmdc` asks before the SCF, so such a request costs no SCF and does not
+reach the `stopgm` calls of `do_perturbation`.
+A response whose orbitals stop short of their tolerance is reported as a failed
+request and returns no tensor.
+
+Four response routines allocate work arrays on their first call.
+They compare the count they last saw with
+`embed_responses`, which `embed_run_response` moves before each response, and
+start again when it changed, because another basis can have come between two
+requests.
+`cpmd.x` leaves the requests false and the count at zero.
+
+The isolated-cell patch changes the response itself, for `cpmd.x` too.
+`do_perturbation` stopped for `POISSON SOLVER HOCKNEY`, because it multiplies
+densities by the Coulomb kernel `scg`, which that solver does not have.
+`hartree_p` applies the kernel of the solver in use, for Hockney the two parts
+`hipz` and `hip` of the ground state, and the first-order potential, the
+Hessian, and the atomic charges now call it.
+A Hessian in a periodic cell or with `POISSON SOLVER TUCKERMAN` keeps its value
+to rounding.
+`raman_p` builds the dipole operator from the phase factors of the Berry-phase
+position operator.
+In a cell with edge L that operator is sin(2 pi x / L) L / (2 pi) instead of x,
+which made the polarizability of water in an 8 Angstrom cell 14 to 23 percent
+too small.
+In a cell that is isolated in all three directions the patch multiplies the
+orbitals by the position on the real-space grid, with the jump half a cell away
+from the centre of the ions.
+Periodic cells, wires, and slabs keep the Berry-phase operator.
+
+# External potentials and the PCG line search
+`eextern` adds the potential of external charges to the Kohn-Sham potential, so
+the orbital gradient contains it.
+Its energy `eext` is kept apart from `etot`, and `cpmdc` adds it after the SCF.
+`linesr` of `pcgrad_driver` compares three values of `etot` along the search
+direction until the gradient is small, so next to charges it minimised an energy
+that did not belong to its gradient.
+A cold SCF then took the smallest step again and again and could stop improving
+above the target.
+The external-charge patch selects the branch that locates the minimum from the
+orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
+external potential acts.
+
+# Randomized orbitals at k points
 The k-point orthogonalization patch fixes two heap buffer overflows when
 `atomwf` initializes a k-point calculation with more electronic states than
 atomic orbitals (`nstate > atwp%nattot`, or `nsup > atwp%nattot` or
@@ -4018,49 +4097,81 @@ call, the keyword, and the message field.
 ## File: docs/orgmode/howto/cp-rattle.org
 
 # Goal
-Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step.
+Advance orbitals with velocity Verlet under the orthonormality constraints, and
+report the conserved energy of that step.
 A host-driven force call still optimises the wavefunction.
 It does not integrate a Car-Parrinello trajectory.
 OpenCPMD orthonormalises a propagation with `ortho`.
-With `LOWDIN` set, `lowdin` in `lowdin_utils` diagonalises the overlap through `dspevy` and applies the symmetric factor of Löwdin (J. Chem. Phys. 18, 365 (1950), doi:10.1063/1.1747632).
+With `LOWDIN` set, `lowdin` in `lowdin_utils` diagonalises the overlap through
+`dspevy` and applies the symmetric factor of Löwdin (J. Chem. Phys. 18, 365
+(1950), doi:10.1063/1.1747632).
 Without that keyword the same routine calls Gram-Schmidt (`rgs`).
-Quantum ESPRESSO `cp.x` selects the iterative orthonormalisation with `orthogonalization = 'ortho'` and warns that `Gram-Schmidt` yields incorrect energies and eigenvalues (cp.x input description (https://www.quantum-espresso.org/Doc/INPUT_CP.html), keywords `orthogonalization`, `ortho_eps`, and `ortho_max`).
-CP2K's production dynamics are Born-Oppenheimer molecular dynamics and the second-generation Car-Parrinello scheme of Kühne and co-workers (J. Chem. Phys. 152, 194103 (2020), doi:10.1063/5.0007045), which keeps the electrons near the ground state with one preconditioned gradient.
-The orbital extrapolation already used between force calls is that Born-Oppenheimer path.
+Quantum ESPRESSO `cp.x` selects the iterative orthonormalisation with
+`orthogonalization = 'ortho'` and warns that `Gram-Schmidt` yields incorrect
+energies and eigenvalues
+(cp.x input description (https://www.quantum-espresso.org/Doc/INPUT_CP.html),
+keywords `orthogonalization`, `ortho_eps`, and `ortho_max`).
+CP2K's production dynamics are Born-Oppenheimer molecular dynamics and the
+second-generation Car-Parrinello scheme of Kühne and co-workers (J. Chem. Phys.
+152, 194103 (2020), doi:10.1063/5.0007045), which keeps the electrons near the
+ground state with one preconditioned gradient.
+The orbital extrapolation already used between force calls is that
+Born-Oppenheimer path.
 This page is the constrained Verlet those force calls do not take.
 
 # The step
 `include/cpmdc_cp.h` declares `cpmdc_cp_step`.
-The caller passes positions, ionic velocities, coefficient velocities, and a force callback.
+The caller passes positions, ionic velocities, coefficient velocities, and a
+force callback.
 Nothing in `cpmdc_session_calculate_result()` calls it.
-`CPMDC_CP_ORTHO_LOWDIN` builds the symmetric factor by a Jacobi diagonalisation of the overlap.
+`CPMDC_CP_ORTHO_LOWDIN` builds the symmetric factor by a Jacobi diagonalisation
+of the overlap.
 `CPMDC_CP_ORTHO_RATTLE` solves the same constraints iteratively.
-SHAKE (Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), doi:10.1016/0021-9991(77)90098-5) corrects the coefficients by a symmetric multiplier in the column space of the coefficients at the start of the step.
-RATTLE (Andersen, J. Comput. Phys. 52, 24 (1983), doi:10.1016/0021-9991(83)90014-1) adds that multiplier to the half-step velocity and, after the second kick, removes the part of the velocity that would change `C^T C`.
-The conserved energy is the sum of the potential, the ionic kinetic energy, and the fictitious electronic kinetic energy, as in the Car-Parrinello Lagrangian (Car and Parrinello, Phys. Rev. Lett. 55, 2471 (1985), doi:10.1103/PhysRevLett.55.2471; Pastore, Smargiassi, and Buda, Phys. Rev. A 44, 6334 (1991), doi:10.1103/PhysRevA.44.6334).
-A Car-Parrinello step runs no self-consistent field iteration, so the SCF count on this path is zero.
+SHAKE (Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), doi:10.1016/0021-9991(77)90098-5)
+corrects the coefficients by a symmetric multiplier in the column space of the
+coefficients at the start of the step.
+RATTLE (Andersen, J. Comput. Phys. 52, 24 (1983), doi:10.1016/0021-9991(83)90014-1)
+adds that multiplier to the half-step velocity and, after the second kick,
+removes the part of the velocity that would change `C^T C`.
+The conserved energy is the sum of the potential, the ionic kinetic energy, and
+the fictitious electronic kinetic energy, as in the Car-Parrinello Lagrangian
+(Car and Parrinello, Phys. Rev. Lett. 55, 2471 (1985), doi:10.1103/PhysRevLett.55.2471; Pastore, Smargiassi, and Buda, Phys. Rev. A 44, 6334 (1991), doi:10.1103/PhysRevA.44.6334).
+A Car-Parrinello step runs no self-consistent field iteration, so the SCF count
+on this path is zero.
 
 # Water model used for the check
 The ions sit at the geometry in `tests/force_input_water.capnp.txt`.
 One Bohr is 0.529177210903 Å.
 Each atom carries one s function.
 The on-site energies are -0.60 Ha on oxygen and -0.20 Ha on hydrogen.
-The hopping is `-0.25 exp(-1.50 (r - r_OH))` Ha, with `r_OH` the oxygen-hydrogen distance of that geometry.
-Two orbitals are occupied and the electronic energy is twice the sum of the two lowest eigenvalues.
-Harmonic bonds with force constants 0.50 Ha/Bohr² (O-H) and 0.10 Ha/Bohr² (H-H) use the bond lengths of the same geometry as their rest lengths, so the molecule vibrates.
+The hopping is `-0.25 exp(-1.50 (r - r_OH))` Ha, with `r_OH` the oxygen-hydrogen
+distance of that geometry.
+Two orbitals are occupied and the electronic energy is twice the sum of the two
+lowest eigenvalues.
+Harmonic bonds with force constants 0.50 Ha/Bohr² (O-H) and 0.10 Ha/Bohr² (H-H)
+use the bond lengths of the same geometry as their rest lengths, so the molecule
+vibrates.
 Masses are 16 u and 1 u, with 1 u = 1822.888486209 electron masses.
 The fictitious electronic mass is 400 and the time step is 0.25 atomic units.
-Velocities start at zero and the coefficients start as the eigenvectors of the Hamiltonian.
+Velocities start at zero and the coefficients start as the eigenvectors of the
+Hamiltonian.
 LAPACK `dsyev` gives -1.936667976738 Ha for that electronic energy.
-`tests/test_cp_rattle.c` requires the library value to agree within 1e-10 Ha, the ionic and electronic forces to agree with central differences, the orbitals to stay orthonormal to 1e-10, and an 80-step RATTLE trajectory to keep the conserved-energy drift under 2e-7 Ha and to return the ions to 1e-10 Bohr after the velocities are reversed.
+`tests/test_cp_rattle.c` requires the library value to agree within 1e-10 Ha,
+the ionic and electronic forces to agree with central differences, the orbitals
+to stay orthonormal to 1e-10, and an 80-step RATTLE trajectory to keep the
+conserved-energy drift under 2e-7 Ha and to return the ions to 1e-10 Bohr after
+the velocities are reversed.
 That test run printed:
 
 water_band_energy_ha=-1.936667976738
 rattle_drift_ha=4.921e-08 rattle_return_rms_bohr=1.282e-16 shake_iterations=240
 
 # Benchmark
-`build/cp-rattle` is compiled at optimisation level 2, with the project's `-ffp-contract=off`.
-`build/cp-rattle 2000 40` times forty repeats of one 2000-step trajectory and reports the maximum departure of the conserved energy from its initial value on that trajectory.
+`build/cp-rattle` is compiled at optimisation level 2, with the project's
+`-ffp-contract=off`.
+`build/cp-rattle 2000 40` times forty repeats of one 2000-step trajectory and
+reports the maximum departure of the conserved energy from its initial value on
+that trajectory.
 Both columns below are from one run of that command.
 
 | Path | Time per step (s) | SCF iterations | Overlap iterations per step | Max conserved-energy drift (Ha) |
@@ -4069,8 +4180,10 @@ Both columns below are from one run of that command.
 | iterative RATTLE | 3.601468250e-07 | 0 | 3.617000 | 5.410173338e-02 |
 
 On this two-orbital model the Jacobi diagonalisation is the cheaper step.
-The iterative constraint step is the one whose conserved energy stays closer to its initial value.
-The force-call path is unchanged, and RATTLE runs only when the caller selects `CPMDC_CP_ORTHO_RATTLE`.
+The iterative constraint step is the one whose conserved energy stays closer to
+its initial value.
+The force-call path is unchanged, and RATTLE runs only when the caller selects
+`CPMDC_CP_ORTHO_RATTLE`.
 
 
 ## File: docs/orgmode/howto/csvr.org
@@ -4312,6 +4425,8 @@ adds ownership, thread and MPI behaviour, errors, and defaults.
 | Repeated RPC or optimizer steps | `cpmdc_session_calculate_result` | one `CPMDParams` session, one `ForceInput` per step | serialized `PotentialResult` |
 | Repeated native C forces | `cpmdc_session_energy_forces` | one `CPMDParams` session, C coordinate arrays | Hartree plus Hartree/Bohr forces |
 | Repeated periodic steps without Cap'n Proto | `cpmdc_session_calculate_au` | one `CPMDParams` session, Bohr positions and an optional cell | Hartree, Hartree/Bohr forces, Hartree virial |
+| Hessian of one geometry | `cpmdc_session_hessian`, or `cpmdc_session_calculate_hessian_result` | one `CPMDParams` session, C coordinate arrays, or one `ForceInput` | Hartree/Bohr^2 matrix, or serialized `PotentialResult` |
+| Dipole polarizability of one geometry | `cpmdc_session_polarizability`, or `cpmdc_session_calculate_polarizability_result` | one `CPMDParams` session, C coordinate arrays, or one `ForceInput` | nine values in Bohr^3, or serialized `PotentialResult` |
 | Single serialized calculation | `cpmdc_calculate_result` | `CPMDParams` and `ForceInput` bytes | serialized `PotentialResult` |
 | Scalar compatibility call | `cpmdc_energy_forces` | C coordinate arrays plus `CPMDParams` bytes | Hartree plus Hartree/Bohr forces |
 | Capability discovery | `cpmdc_feature_find` | stable feature ID | `CPMDCFeatureEntry` or `NULL` |
@@ -4322,6 +4437,12 @@ It keeps method setup and topology state in one object while preserving the same
 drivers that already use the shared OmniPotentRPC schema.
 The compatibility array calls suit a host that already owns native C arrays and
 only needs Hartree and Hartree/Bohr values.
+
+The Hessian and polarizability calls run the linear response of OpenCPMD on the
+converged orbitals of the step.
+The decks they refuse and the operator each cell uses are listed in the
+reference
+(Hessian and polarizability (file:../reference/c-abi.org::*Hessian and polarizability)).
 
 Molecular dynamics engines with their own integrator and units usually want
 `cpmdc_session_calculate_au()`: one copy of the positions in, the forces and the
@@ -4369,6 +4490,8 @@ allocating Cap'n Proto buffers:
 | Create a reusable method session | `abi.cpmdc_session_create` | `CPMDParams` bytes |
 | Replace method setup before topology is accepted | `abi.cpmdc_session_set_params` | `CPMDParams` bytes |
 | Evaluate one session step into a result message | `abi.cpmdc_session_calculate_result` | `ForceInput` to `PotentialResult` |
+| Evaluate one session step with its Hessian into a result message | `abi.cpmdc_session_calculate_hessian_result` | `ForceInput` to `PotentialResult` |
+| Evaluate one session step with its polarizability into a result message | `abi.cpmdc_session_calculate_polarizability_result` | `ForceInput` to `PotentialResult` |
 | Evaluate one one-shot serialized calculation | `abi.cpmdc_calculate_result` | `CPMDParams` plus `ForceInput` to `PotentialResult` |
 
 # Send the message
@@ -4554,17 +4677,18 @@ On a geometry render that is not the OpenCPMD merge, typed `atoms` sections must
 cover every element present in the step, and a missing `atoms` section covers H
 and O only (CPMD option mapping (file:../reference/cpmd-options.org)).
 On the OpenCPMD path the `&ATOMS` block is rebuilt from each step: elements in
-`atoms.pseudopotentials` supply the file, `LMAX`, `LOC`,
-`KLEINMAN-BYLANDER`, `RAGGIO`, `NLCC`, and `UPF`, a path ending in `.upf`
-gains `UPF` when that token is absent, elements the message omits use the
-built-in table for H, C, N, O, Si, and Ge, and an element in neither is an
-error (writing a CPMDParams message (file:write-cpmdparams.org)).
+`atoms.pseudopotentials` supply the file, `LMAX`, `LOC`, `KLEINMAN-BYLANDER`,
+`RAGGIO`, `NLCC`, and `UPF`, a path ending in `.upf` gains `UPF` when that token
+is absent, elements the message omits use the built-in table for H, C, N, O, Si,
+and Ge, and an element in neither is an error
+(writing a CPMDParams message (file:write-cpmdparams.org)).
 
 # Atoms directives on the rebuild
 A deck that already has a coordinate triple under `&ATOMS` is kept as written.
-A method deck with no coordinate triple is rebuilt: `embed_method_deck_plus_atoms`
-writes one species block per atomic number, in first-seen order, and fills
-coordinates from the step. That rebuild used to drop the rest of `&ATOMS`.
+A method deck with no coordinate triple is rebuilt:
+`embed_method_deck_plus_atoms` writes one species block per atomic number, in
+first-seen order, and fills coordinates from the step.
+That rebuild used to drop the rest of `&ATOMS`.
 It now copies these directives, in the order they appear, and inserts them
 before the new `&END`:
 
@@ -4576,26 +4700,30 @@ before the new `&END`:
 - `ATOMIC CHARGES`
 - `MOVIE TYPE`
 
-`VELOCITIES` and `METADYNAMICS` stay on the host. The dropped-directive
-list is in `include/cpmdc_atoms_extras.h`.
-Coordinate lines and `GENERATE COORDINATES` are omitted, because the step
-owns the geometry. The same inputs produce the same bytes. Deck composition
-does not reduce across ranks.
+`VELOCITIES` and `METADYNAMICS` stay on the host.
+The dropped-directive list is in `include/cpmdc_atoms_extras.h`.
+Coordinate lines and `GENERATE COORDINATES` are omitted, because the step owns
+the geometry.
+The same inputs produce the same bytes.
+Deck composition does not reduce across ranks.
 
-Bare integers on `CONSTRAINTS`, `DUMMY ATOMS`, and `CHANGE BONDS` lines are
-atom indices in the caller's order. They are rewritten into the
-species-grouped order. A line whose only token is one integer is a count and is not
-an index. A float, and a token that starts with `+` or `-`, is left as
-written (`+1` on `CHANGE BONDS` is a bond flag). An integer outside
-`1..n_atoms` on those lines is an error, and the message names the directive.
+Bare integers on `CONSTRAINTS`, `DUMMY ATOMS`, and `CHANGE BONDS` lines are atom
+indices in the caller's order.
+They are rewritten into the species-grouped order.
+A line whose only token is one integer is a count and is not an index.
+A float, and a token that starts with `+` or `-`, is left as written (`+1` on
+`CHANGE BONDS` is a bond flag).
+An integer outside `1..n_atoms` on those lines is an error, and the message
+names the directive.
 The rebuild does not fall through to a deck that silently drops the block.
 
-`ISOTOPE`, `CONFINEMENT POTENTIAL`, `ATOMIC CHARGES`, and `MOVIE TYPE` are
-one record per species in the order written. Their numbers are not atom
-indices, so the rebuild copies those lines unchanged. A `TYPE2`, `TYPE3`, or
-`TYPE4` dummy line stores its atom count in the first integer of that line.
-That integer is remapped when it lies in `1..n_atoms`. Put a count that must
-stay literal on its own line.
+`ISOTOPE`, `CONFINEMENT POTENTIAL`, `ATOMIC CHARGES`, and `MOVIE TYPE` are one
+record per species in the order written.
+Their numbers are not atom indices, so the rebuild copies those lines unchanged.
+A `TYPE2`, `TYPE3`, or `TYPE4` dummy line stores its atom count in the first
+integer of that line.
+That integer is remapped when it lies in `1..n_atoms`.
+Put a count that must stay literal on its own line.
 
 # Keep the wavefunction from a RESTART file
 The binary `RESTART` file is a separate object from the deck keyword.
@@ -4680,8 +4808,8 @@ The page also names the C ABI call that `cpmdc-ipi` makes for each step.
 # Check forces from a live link
 Nuclear forces from repeated SCF calls (file:../explanation/opencpmd-patches.org::*Nuclear forces from repeated SCF calls)
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs `PCG MINIMIZE`, then
-restores the deck flags.
+A call that does not restore stored orbitals runs `PCG MINIMIZE`, then restores
+the deck flags.
 A later unconverged ODIIS pass continues once with `PCG MINIMIZE` from the
 previous converged copy.
 Check forces and stress by finite differences (file:check-forces.org)
@@ -5317,14 +5445,14 @@ available:
 meson subprojects download
 
 # Install Pixi
-Pixi reads `pixi.toml` and installs Meson, the compilers, Cap'n Proto, and
-Open MPI into one environment.
+Pixi reads `pixi.toml` and installs Meson, the compilers, Cap'n Proto, and Open
+MPI into one environment.
 A login node does not have the `pixi` command until you install it.
-The installer writes the binary to `~/.pixi/bin` and adds that directory to
-your shell startup file.
+The installer writes the binary to `~/.pixi/bin` and adds that directory to your
+shell startup file.
 It does not need a root account.
-The shell you are typing in does not reread that file, so add the directory
-to `PATH` for this session:
+The shell you are typing in does not reread that file, so add the directory to
+`PATH` for this session:
 
 curl -fsSL https://pixi.sh/install.sh | sh
 export PATH="$HOME/.pixi/bin:$PATH"
@@ -5342,8 +5470,8 @@ Two libraries follow, and both use this Pixi environment.
 `pixi run test-stub` builds the default library.
 Its evaluator is a reference spring, and `cpmdc_available()` is 0.
 The second library links an OpenCPMD archive.
-Build that archive from a `pixi shell` in the checkout, so `mpicc` and
-`mpif90` are this environment's Open MPI.
+Build that archive from a `pixi shell` in the checkout, so `mpicc` and `mpif90`
+are this environment's Open MPI.
 A `cpmd.x` you already have is a separate program.
 It is not `cpmd_root`.
 The `mpirun` that starts it is the MPI that `ldd` prints for that binary.
@@ -5371,8 +5499,8 @@ option, installed artifact, and Pixi task.
 The OpenCPMD archive needs the patches in `tools/` and position-independent
 code.
 The archive how-to (file:opencpmd-archive.org) says what each patch changes.
-From a checkout of this repository, open the Pixi shell so `mpicc`,
-`mpif90`, and OpenBLAS are the ones that shell puts on `PATH`.
+From a checkout of this repository, open the Pixi shell so `mpicc`, `mpif90`,
+and OpenBLAS are the ones that shell puts on `PATH`.
 `CPMDC` is that checkout.
 `cpmd_root` is the `-DEST` directory, the one that holds `lib/libcpmd.a`.
 
@@ -5395,8 +5523,8 @@ ls "$CPMDC/../opencpmd-build/lib/libcpmd.a" \
    "$CPMDC/../opencpmd-build/obj/timetag.o"
 
 `ls` prints both paths.
-The machine file calls `mpif90` and `gcc` from `PATH`, adds `-fPIC`, and
-sets `LIBS` to `-lopenblas`.
+The machine file calls `mpif90` and `gcc` from `PATH`, adds `-fPIC`, and sets
+`LIBS` to `-lopenblas`.
 Apply `opencpmd_embed_geometry.patch` first.
 The loop above does.
 
@@ -6244,7 +6372,9 @@ GCC 14 rejects the stock return of a pointer from that function.
 | `opencpmd_pcg_step.patch` (optional) | `src/pcgrad_driver.mod.F90` | the PCG line minimisation can suppress its interpolated step for strict orbital targets; see the optimiser how-to (file:wavefunction-optimiser.org) |
 | `opencpmd_constant_cutoff_precon.patch` (optional) | `src/hesele_utils.mod.F90` | with `CONSTANT CUTOFF` the ODIIS preconditioner misses the penalty on plane waves above E0, ODIIS stops at its step limit, and `cpmdc` falls back to PCG: a water stress call at 60 Ry took 42.5 s instead of 7.1 s; see relaxing a cell at a constant cutoff (file:constant-cutoff.org) |
 | `opencpmd_atomwf_kpts_ortho.patch` | `src/atomwf_utils.mod.F90`, `src/gsortho_utils.mod.F90` | k-point atomic wavefunction initialization with randomized extra states overflows `zmatat` because `gs_ortho_c` passes `2*np*n0` to `mp_sum` on a `COMPLEX(real_8)` array and `atomwf` passes `zmatat(atwp%nattot, atwp%nattot)` instead of sizing the orthogonalization scratch to `(nleft, MAX(atwp%nattot, nleft))` |
-| `opencpmd_external_charges.patch` | `src/efld.mod.F90`, `src/eextern_utils.mod.F90` | external-charge embedding has no density-force hook on the real-space grid, and `libcpmdc` does not link against `set_cpmdc_external_force_hook` |
+| `opencpmd_external_charges.patch` | `src/efld.mod.F90`, `src/eextern_utils.mod.F90`, `src/pcgrad_driver.mod.F90` | external-charge embedding has no density-force hook on the real-space grid, and `libcpmdc` does not link against `set_cpmdc_external_force_hook`; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target |
+| `opencpmd_response_isolated.patch` | `src/v1ofrho_p_utils.mod.F90`, `src/d_mat_p_utils.mod.F90`, `src/phonons_p_utils.mod.F90`, `src/raman_p_utils.mod.F90`, `src/do_perturbation_p_utils.mod.F90` | linear response stops with `HOCKNEY NOT IMPLEMENTED` for `POISSON SOLVER HOCKNEY`, the default of an isolated `cpmdc` cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator |
+| `opencpmd_embed_response.patch` | `src/embed_response.mod.F90`, `src/embed_ctrl.mod.F90`, `src/embed_teardown.mod.F90`, `src/wfopts_utils.mod.F90`, `src/respin_p_utils.mod.F90`, `src/rwfopt_p_utils.mod.F90`, `src/pcgrad_p_utils.mod.F90`, `src/perturbation_p_utils.mod.F90`, `src/raman_p_utils.mod.F90`, `src/phonons_p_utils.mod.F90`, `src/SOURCES` | an in-process evaluation has no Hessian and no polarizability, and `libcpmdc` does not link, because it calls `embed_read_response` and `embed_response_refusal` |
 
 The loops below apply every patch but the optional
 `pcg_step` and `constant_cutoff_precon`; `scripts/ci/build_opencpmd.sh` applies
@@ -6273,6 +6403,9 @@ Apply `opencpmd_embed_extrapolate.patch` after the teardown patch, whose lines
 in `embed_ctrl` it follows.
 Apply `opencpmd_embed_dipole.patch` after it.
 Apply `opencpmd_embed_charges.patch` after the dipole patch.
+Apply `opencpmd_response_isolated.patch` and then
+`opencpmd_embed_response.patch` last: the second one changes routines that the
+first one, the teardown patch, and the charge patch have changed.
 
 # Build a patched tree
 Start from an OpenCPMD source checkout and apply the patches before the first
@@ -6284,7 +6417,7 @@ git checkout 062582b7cfd832d36f88f504cd08e4ead42eb404
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges; do
+         atomwf_kpts_ortho external_charges response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 
@@ -6323,7 +6456,7 @@ cd /path/to/opencpmd-source
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges; do
+         atomwf_kpts_ortho external_charges response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 /path/to/cpmdc/tools/rebuild_opencpmd_embed.sh /path/to/opencpmd-build
@@ -6335,10 +6468,11 @@ done
 `initrun_driver.mod.o`, `rwfopt_utils.mod.o`,
 `ddipo_utils.mod.o`, `wfopts_utils.mod.o`,
 `updwf_utils.mod.o`, `rkpnt_utils.mod.o`, `timer.mod.o`, `c_mem_utils.o`,
-`gsortho_utils.mod.o`, `atomwf_utils.mod.o`, the 34 modules of the teardown
-patch, and `embed_teardown.mod.o` after them, and `scex_utils.mod.o` for the
-module order, with one Make job, then replaces those members with `ar r` and
-runs `ranlib`.
+`gsortho_utils.mod.o`, `atomwf_utils.mod.o`,
+`pcgrad_driver.mod.o`, the nine linear-response modules that the two response patches change, `embed_response.mod.o`,
+the 34 modules of the teardown patch, and
+`embed_teardown.mod.o` after them, and `scex_utils.mod.o` for the module order,
+with one Make job, then replaces those members with `ar r` and runs `ranlib`.
 `tests/test_opencpmd_embed_objects.py` fails when a source file in `tools/opencpmd_*.patch`
 has no object in that list or in the dedicated rebuild scripts.
 It runs one job because gfortran stores a copy of
@@ -6769,10 +6903,9 @@ Build the default library from a checkout, run its tests, and pick the smallest
 test for a change.
 No OpenCPMD checkout is needed.
 This build does not run `cpmd.x`, and `cpmdc_available()` is 0.
-The OpenCPMD-linked library is the second build on the
-install page (file:install.org).
-Its `cpmd_root` is an OpenCPMD archive, `lib/libcpmd.a`, built with the
-`mpicc` and `mpif90` from this same Pixi environment.
+The OpenCPMD-linked library is the second build on the install page (file:install.org).
+Its `cpmd_root` is an OpenCPMD archive, `lib/libcpmd.a`, built with the `mpicc`
+and `mpif90` from this same Pixi environment.
 
 # Build and run the default suite
 The default build compiles the parser, the generated Cap'n Proto readers, the
@@ -8291,6 +8424,7 @@ An OpenCPMD archive build links the same C ABI against `libcpmd.a`.
    :maxdepth: 1
    :caption: Project
 
+   stats
    changelog
 
 # Citation
@@ -8764,7 +8898,7 @@ this ABI; its contract is in the radial distribution reference (file:rdf.org).
 Installed headers live under `include/cpmdc/`; include them as
 `#include <cpmdc.h>` with the flags of `pkg-config --cflags cpmdc`.
 Every function has C linkage, and the header compiles as C and as C++.
-`libcpmdc` exports those 61 functions and no other symbol; the exported symbols
+`libcpmdc` exports those 66 functions and no other symbol; the exported symbols
 section below gives the mechanism.
 `schema/inventory/surface_map_abi.txt` records them; it is generated from the
 built library, and the `c-abi-inventory` test fails when the headers, the
@@ -8838,15 +8972,15 @@ sources directly; the Python package loads only public functions.
 | Positions in array calls | Angstrom, `3 * n_atoms` doubles, atom-major (`x0 y0 z0 x1 ...`) |
 | Energy in `CPMDCResult` | Hartree |
 | Gradient and force arrays | Hartree/Bohr; forces are the negative gradient |
-| `PotentialResult` values | energy in `ForceInput.energyUnit`, forces in `energyUnit` per `lengthUnit`, stress in `energyUnit` per `lengthUnit` cubed |
+| `PotentialResult` values | energy in `ForceInput.energyUnit`, forces and gradient in `energyUnit` per `lengthUnit`, Hessian in `energyUnit` per `lengthUnit` squared, stress in `energyUnit` per `lengthUnit` cubed; the dipole in electron Bohr and the polarizability in Bohr^3 whatever the units |
 | `int` calls | 0 on success, -1 on failure; `cpmdc_bind_calculator` returns the calculator index (0 or more) instead of 0 |
 | `CPMDCResult` calls | `ok` non-zero on success; `message` holds `"ok"` or the reason |
 | pointer returns | `NULL` on failure (`cpmdc_session_create`, `cpmdc_session_create_from_config`) or when not found (`cpmdc_feature_find`) |
-| `size_t` returns | 0 on failure (`cpmdc_potential_result_size_for_force_input`) |
+| `size_t` returns | 0 on failure (`cpmdc_potential_result_size_for_force_input`, `cpmdc_hessian_result_size_for_force_input`) |
 | failure text | `cpmdc_last_error()`, per thread, for the calls listed under Library status (*Library status); snapshot getters do not write it |
 | names | functions `cpmdc_` and snake case, types `CPMDC` and CamelCase, macros and enum constants `CPMDC_` and upper case |
 | argument order | session, atom count, positions, atomic numbers, cell, then the outputs; a size follows the buffer it measures |
-| unit suffixes | `_ang` Angstrom, `_bohr` Bohr, `_h` Hartree, `_h_bohr` Hartree/Bohr, `_bytes` bytes |
+| unit suffixes | `_ang` Angstrom, `_bohr` Bohr, `_bohr3` Bohr^3, `_h` Hartree, `_h_bohr` Hartree/Bohr, `_h_bohr2` Hartree/Bohr^2, `_bytes` bytes |
 | Ownership | the caller owns every buffer it passes; the library copies what it keeps |
 | Threads | one process-wide CPMD state; serialize calls into one library instance |
 
@@ -8929,7 +9063,7 @@ Each snapshot struct starts with `int valid`, set by a successful evaluation.
 | `CPMDCChargeIntegrals` | `csumg`, `csumr`, `csums`, `csumsabs` from `chrg` | electrons |
 | `CPMDCMultiStateEnergies` | `count` doubles in `values[64]` from `ener_c` and `ener_d` | Hartree |
 | `CPMDCMDTrajectoryRow` | `count` doubles in `values[32]`: `etot ekin epseu enl eht exc ehep ehee ehii esr eself EKINC` | Hartree |
-| `CPMDCPropertySnapshot` | deprecated nuclear-gradient name `hessian[4096]`, optional molecular dipole in `dipole[3]`, polarizability in `polarizability[9]`, each with a count | atomic units (Hartree/Bohr for the gradient) |
+| `CPMDCPropertySnapshot` | deprecated nuclear-gradient name `hessian[4096]`, optional molecular dipole in `dipole[3]`, optional polarizability in `polarizability[9]`, each with a count | atomic units (Hartree/Bohr for the gradient) |
 | `CPMDCDipole` | `valid` and the molecular dipole in `values[3]` | electron Bohr |
 | `CPMDCStressTensor` | row-major `values[9]`, `paiu/omega` | Hartree/Bohr^3 |
 | `CPMDCRankSpread` | `ranks`, `energy_h`, `gradient_h_bohr` (see Results of the last evaluation (*Results of the last evaluation)) | Hartree, Hartree/Bohr |
@@ -8951,6 +9085,7 @@ optimisation.
 `CPMDCPropertySnapshot.hessian` and `hessian_count` are deprecated because the
 values are the nuclear gradient, not a Hessian.
 Use `cpmdc_last_gradient()` or `cpmdc_session_last_gradient()`.
+The second derivatives come from `cpmdc_session_hessian()`.
 The legacy array fixes the current maximum at 4096 gradient components, or 1365
 atoms.
 An evaluation with more atoms fails before it runs, with
@@ -9013,8 +9148,8 @@ a call filled.
 | `hessian[4096]` | `CPMDCPropertySnapshot` | deprecated nuclear gradient dE/dR in Hartree/Bohr packed as `n_atoms * 3`; use the gradient accessors. Evaluations above its 4096-component capacity fail instead of truncating |
 | `dipole_count` | `CPMDCPropertySnapshot` | `size_t`, the number of doubles copied into `dipole` |
 | `dipole[3]` | `CPMDCPropertySnapshot` | molecular dipole in electron Bohr when OpenCPMD recomputed it for the current geometry; unavailable otherwise |
-| `polarizability_count` | `CPMDCPropertySnapshot` | `size_t`, the number of doubles copied into `polarizability` |
-| `polarizability[9]` | `CPMDCPropertySnapshot` | always zeros, in atomic units (Bohr^3), with `polarizability_count` 9: no build computes it |
+| `polarizability_count` | `CPMDCPropertySnapshot` | `size_t`, 9 when the evaluation computed the polarizability, 0 otherwise |
+| `polarizability[9]` | `CPMDCPropertySnapshot` | static dipole polarizability of the electrons, row-major `[xx, xy, xz, yx, yy, yz, zx, zy, zz]`, Bohr^3; zeros when the count is 0. `cpmdc_session_polarizability()` or the parameters ask for it |
 | `values[3]` | `CPMDCDipole` | Cartesian molecular dipole, electron Bohr; see the periodic-cell caveat on the struct in `cpmdc.h` |
 | `values[9]` | `CPMDCStressTensor` | row-major `[xx, xy, xz, yx, yy, yz, zx, zy, zz]`, Hartree/Bohr^3 |
 | `ranks` | `CPMDCRankSpread` | `int`, ranks in the calculator communicator |
@@ -9046,7 +9181,7 @@ a call filled.
 | `int cpmdc_available(void)` | 1 when OpenCPMD is linked, ready, and not finalized; 0 on the reference build; 0 after finalize and from the link stub |
 | `void cpmdc_finalize(void)` | reference and OpenCPMD builds: marks the runtime finalized; later calls that need it fail with `CPMD embed not available`, but a session evaluation that repeats the step the session stored last still returns 0 from the session's cache; the link stub does nothing and its evaluations always fail with `OpenCPMD embed not available in cpmdc stub` followed by the called function's name in parentheses; no build calls `MPI_Finalize` |
 | `const char *cpmdc_last_error(void)` | per-thread text of the last failing public call, empty after a success |
-| `CPMDCErrorCode cpmdc_last_error_code(void)` | machine-readable code for that failure; periodic electrostatic embedding is `CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING`, and a deck `EXTERNAL POTENTIAL` combined with session charges is `CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL` |
+| `CPMDCErrorCode cpmdc_last_error_code(void)` | machine-readable code for that failure; periodic electrostatic embedding is `CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING`, a deck `EXTERNAL POTENTIAL` combined with session charges is `CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL`, and a Hessian or polarizability of a deck without a linear response is `CPMDC_ERROR_UNSUPPORTED_RESPONSE` |
 
 | `CPMDCErrorCode` constant | Value | Meaning |
 |---------------------------+-------+---------|
@@ -9056,14 +9191,15 @@ a call filled.
 | `CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING` | 3 | session charges with a periodic cell or a periodic deck, unless `CPMDC_PERIODIC_EMBEDDING` is `1` on a reference build and the call passes a cell; a periodic deck with no cell still returns this; an OpenCPMD build always returns this |
 | `CPMDC_ERROR_EVALUATION_FAILED` | 4 | the evaluation ran and produced no result |
 | `CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL` | 5 | session charges with a deck `EXTERNAL POTENTIAL` or `EXTERNAL POTENTIAL ADD` |
+| `CPMDC_ERROR_UNSUPPORTED_RESPONSE` | 6 | a Hessian or a polarizability of a deck whose linear response is not implemented; see Hessian and polarizability (*Hessian and polarizability) |
 
 `cpmdc_last_error()` is written by `cpmdc_params_method()`,
 `cpmdc_set_params()`,
 `cpmdc_configure()`, `cpmdc_bind_calculator()`, `cpmdc_adopt_calculator_comm()`,
 `cpmdc_session_create()`,
 `cpmdc_session_set_params()`, `cpmdc_session_select_orbitals()`,
-`cpmdc_session_copy_orbitals()`, `cpmdc_session_create_from_config()`, `cpmdc_session_configure()`, `cpmdc_potential_result_size_for_force_input()`, and every evaluation entry point, `cpmdc_session_calculate_au()`
-among them.
+`cpmdc_session_copy_orbitals()`, `cpmdc_session_create_from_config()`, `cpmdc_session_configure()`, `cpmdc_potential_result_size_for_force_input()`, `cpmdc_hessian_result_size_for_force_input()`, and every evaluation entry point, `cpmdc_session_calculate_au()`,
+`cpmdc_session_hessian()`, and `cpmdc_session_polarizability()` among them.
 `cpmdc_session_set_constant_cutoff()` writes it too.
 When the call returns `CPMDCResult`, the text matches `message`, including a
 missing pseudopotential directory.
@@ -9345,12 +9481,83 @@ A different method or composition runs setup on the next evaluation (see wavefun
 These calls pass no cell: the deck's `CELL` applies, or a 12 Angstrom cube when
 the deck has none.
 
+## Hessian and polarizability
+
+| Function | Output |
+|----------+--------|
+| `CPMDCResult cpmdc_session_hessian(CPMDCSession *s, int n_atoms, const double *positions_ang, const int *atomic_numbers, const double *cell_ang, double *hessian_h_bohr2)` | the `(3 * n_atoms)^2` second derivatives of the energy in the nuclear positions, row-major, Hartree/Bohr^2 |
+| `CPMDCResult cpmdc_session_polarizability(CPMDCSession *s, int n_atoms, const double *positions_ang, const int *atomic_numbers, const double *cell_ang, double *polarizability_bohr3)` | the static dipole polarizability of the electrons at fixed nuclei, nine doubles `[xx, xy, xz, yx, yy, yz, zx, zy, zz]`, Bohr^3 |
+
+Element `(3 a + i) * 3 n_atoms + 3 b + j` of the Hessian is \(\partial^2 E /
+\partial R_{ai} \partial R_{bj}\) in the caller's atom order.
+The polarizability is
+\(\alpha_{ij} = -\partial^2 E / \partial F_i \partial F_j\) in the field \(F\).
+Both are symmetric.
+`cell_ang` is `NULL` for a step without a cell, or nine doubles in Angstrom, one
+lattice vector per row, with the rules of `ForceInput.box` above.
+`energy_h` of the result is the energy of the step.
+
+With OpenCPMD linked, both are analytic.
+The call converges the orbitals and then their first-order response to each
+nuclear displacement, or to a field along each axis (Putrino, Sebastiani, and
+Parrinello, J. Chem. Phys. 113, 7102 (2000), doi:10.1063/1.1312830 (https://doi.org/10.1063/1.1312830)).
+`do_perturbation` of OpenCPMD runs, the code behind `LINEAR RESPONSE` with
+`PHONON` and `RAMAN` in `&RESP`.
+The response stops at `CONVERGENCE ORBITALS` of the deck or at 1e-5, whichever
+is smaller.
+A deck with `LINEAR RESPONSE` in `&CPMD` sets it in `&RESP` instead.
+A Hessian costs one response per nuclear coordinate, and a polarizability three.
+Central differences of the forces cost two SCF runs per coordinate and carry the
+error of the step.
+
+| Cell | Position operator of the polarizability |
+|------+-----------------------------------------|
+| isolated in all three directions | the position operator in real space; the result is the molecule's polarizability |
+| any other | the Berry-phase position operator, whose error falls with the square of the cell's size; the result is the response of the cell dipole to the macroscopic field |
+
+These decks have no linear response in OpenCPMD.
+The call fails before the SCF with `CPMDC_ERROR_UNSUPPORTED_RESPONSE` and
+`linear response is not implemented with` followed by the name in the table.
+
+| Named in the message | Refused for |
+|----------------------+-------------|
+| `k points`, `ultrasoft pseudopotentials`, `point group symmetry`, `an extended Ewald sum`, `nonlinear core corrections`, `a meta-GGA functional`, `exact exchange`, `a Hubbard term`, `a self-interaction correction`, `an external field`, `low-spin excited states`, `a broken-symmetry state`, `TDDFT`, `constrained DFT`, `partly filled or empty orbitals` | both |
+| `a dispersion correction`, `an external potential from a file` | the Hessian |
+
+Central differences of `cpmdc_session_energy_gradient()` give the Hessian of
+such a deck.
+
+An isolated deck moves the atoms rigidly to the middle of the cell before the
+SCF (`CPMDC_RECENTER`).
+The Hessian is that of the energy with this motion included, so its rows sum to
+zero over the atoms.
+With external charges set, the charges stay where they are while the atoms move.
+The Hessian then holds their forces on the electrons and on the ions, and it
+keeps the translation error of the real-space grid.
+A block between two atoms does not contain that error, and the block of an atom
+with itself does.
+It falls with `cutOffRy`.
+
+The reference build answers from its closed forms.
+`polarizability = true` in a `CPMDPropSection`, or `LINEAR RESPONSE` with
+`RAMAN` in `&RESP`, computes the polarizability with every evaluation.
+An evaluation of a deck without a response then fails with
+`CPMDC_ERROR_UNSUPPORTED_RESPONSE`.
+The step's energy, gradient, and snapshots are stored as after
+`cpmdc_session_energy_gradient()`.
+A repeat of `cpmdc_session_polarizability()` at the same step returns the stored
+tensor.
+A repeat of `cpmdc_session_hessian()` evaluates again, because a stored step
+holds no Hessian.
+
 ## Session message steps
 
 | Function | Output |
 |----------+--------|
 | `CPMDCResult cpmdc_session_calculate_forces(CPMDCSession *s, const void *force_input, size_t size, double *forces_h_bohr, size_t forces_len)` | energy in Hartree and forces in Hartree/Bohr; `forces_len >= 3 * n_atoms` |
 | `CPMDCResult cpmdc_session_calculate_result(CPMDCSession *s, const void *force_input, size_t size, void *out, size_t capacity, size_t *out_size)` | a serialized `PotentialResult` in `out`, its byte count in `*out_size` |
+| `CPMDCResult cpmdc_session_calculate_hessian_result(CPMDCSession *s, const void *force_input, size_t size, void *out, size_t capacity, size_t *out_size)` | the same with `PotentialResult.hessian`, the matrix of `cpmdc_session_hessian()` in `energyUnit` per `lengthUnit` squared |
+| `CPMDCResult cpmdc_session_calculate_polarizability_result(CPMDCSession *s, const void *force_input, size_t size, void *out, size_t capacity, size_t *out_size)` | the same with `PotentialResult.polarizability`, the tensor of `cpmdc_session_polarizability()` in Bohr^3 |
 
 `cpmdc_session_calculate_forces()` and `cpmdc_session_calculate_result()`
 enforce the `ForceInput.box` rules above before fixing the session topology: a
@@ -9374,10 +9581,14 @@ of the session result call of the NWChem library `nwchemc` as well.
 when the `ForceInput` does not parse or its geometry is invalid.
 A `forces_len` below `3 * n_atoms` fails `cpmdc_session_calculate_forces()` with
 `ok == 0`.
-The written `PotentialResult` carries `energy` and `forces` in the requested
-units, `stress`, `gradient`, `dipole`, `polarizability`, and the `cpmdc`
-extension fields `energyComponents`, `chargeIntegrals`, `multiStateEnergies`,
-and `mdTrajectoryRow` with their `...Valid` flags.
+The written `PotentialResult` carries `energy`, `forces`, `gradient`, and
+`stress` in the requested units, `dipole`, and the `cpmdc` extension fields
+`energyComponents`, `chargeIntegrals`, `multiStateEnergies`, and
+`mdTrajectoryRow` with their `...Valid` flags.
+`gradient` is the negative of `forces`.
+`polarizability` is empty unless this call or the parameters asked for it, and
+`hessian` is empty in every result but that of
+`cpmdc_session_calculate_hessian_result()`.
 
 ## Session steps in atomic units
 
@@ -9453,7 +9664,8 @@ QM/MM interface (see GROMACS (file:../howto/gromacs.org)).
 |----------+-----------|
 | `CPMDCResult cpmdc_calculate_result(const void *params, size_t params_size, const void *force_input, size_t force_size, void *out, size_t capacity, size_t *out_size)` | create a session, evaluate one step, destroy the session |
 | `CPMDCResult cpmdc_calculate_result_from_config(const void *config, size_t config_size, ...)` | the same with a `PotentialConfig` |
-| `size_t cpmdc_potential_result_size_for_force_input(const void *force_input, size_t size)` | bytes needed for one `PotentialResult`; parses geometry only; 0 when the message is invalid or too large |
+| `size_t cpmdc_potential_result_size_for_force_input(const void *force_input, size_t size)` | bytes needed for one `PotentialResult` without a Hessian; parses geometry only; 0 when the message is invalid or too large |
+| `size_t cpmdc_hessian_result_size_for_force_input(const void *force_input, size_t size)` | the same with the `(3 * n_atoms)^2` values of `cpmdc_session_calculate_hessian_result()` |
 
 A one-shot call reuses the stored orbitals when its basis matches the previous
 call in the process.
@@ -9646,18 +9858,20 @@ A session force call does not use them.
 
 Call `cpmdc_capabilities_result(NULL, 0, &size)` to query the size.
 The message names the backend, its version, the ABI generation, availability,
-the operations `energy`, `forces`, `gradient`, and `stress`, the
-`CommonMethodSpec` fields the overlay lowers, and the `cpmd` `PotentialConfig`
-arm.
+the operations `energy`, `forces`, `gradient`, `hessian`, `polarizability`, and
+`stress`, the `CommonMethodSpec` fields the overlay lowers, and the `cpmd`
+`PotentialConfig` arm.
 The feature inventory (file:feature-inventory.org) describes the table.
 
 # Car-Parrinello step
-`include/cpmdc_cp.h` declares an opt-in velocity Verlet for orthonormal orbitals.
+`include/cpmdc_cp.h` declares an opt-in velocity Verlet for orthonormal
+orbitals.
 `cpmdc_cp_step()` runs only when a caller asks for it.
 `CPMDC_CP_ORTHO_LOWDIN` diagonalises the overlap.
 `CPMDC_CP_ORTHO_RATTLE` iterates the SHAKE and RATTLE constraints.
 The session force calls do not use either path.
-The RATTLE how-to (file:../howto/cp-rattle.org) records the water-model check.
+The RATTLE how-to (file:../howto/cp-rattle.org) records the water-model
+check.
 
 # RESTART file library
 `include/cpmdc_restart.h` declares a separate static library, `libcpmdc_restart`,
@@ -10277,6 +10491,30 @@ of the atom limit.
 | Python | `cpmdc.Session.energy_forces` without a cell raises `cpmdc.CPMDCError`; the sizes, the range of the atomic numbers and the finiteness are checked first and raise `ValueError`. |
 | Defaults | none |
 
+### `cpmdc_session_hessian`
+
+| Item | Description |
+|--------+--------|
+| Units | `positions_ang` and `cell_ang` in Angstrom; `hessian_h_bohr2` in Hartree/Bohr^2; the returned energy in Hartree. |
+| Layout | `positions_ang` is `3 * n_atoms` doubles, atom-major, C order; `atomic_numbers` is `n_atoms` ints in 1..118; `cell_ang` is NULL or nine doubles, row-major, one lattice vector per row; `hessian_h_bohr2` is `(3 * n_atoms)^2` doubles, row-major and symmetric, element `(3 a + i) * 3 n_atoms + 3 b + j` the derivative in coordinate `i` of atom `a` and coordinate `j` of atom `b`. |
+| Ownership | `session` stays owned by the caller; the caller owns `positions_ang`, `atomic_numbers`, `cell_ang` and `hessian_h_bohr2`, and none is kept after the call. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls `MPI_Allreduce` from `rank_consensus_all` on the session cache path when `CPMDC_RANK_CONSENSUS` is `1` and MPI is initialized. |
+| Returns and errors | `ok` is non-zero on success and `cpmdc_last_error()` is empty. `ok` is 0, `energy_h` is 0 and `message` names the reason on failure; the same text is `cpmdc_last_error()` and the output array is unspecified. A deck whose linear response is not implemented fails before its SCF with `CPMDC_ERROR_UNSUPPORTED_RESPONSE` and `linear response is not implemented with` followed by what the deck asks for. A NULL array other than `cell_ang`, or `n_atoms` below 1, fails with `invalid arguments`. An atomic number outside 1..118 fails with `atomic numbers must be in 1..118`, and a non-zero `cell_ang` fails as the `box` of `cpmdc_session_calculate_forces()` does. A position that is not finite fails before evaluation with `positions contain a non-finite component` and `CPMDC_ERROR_INVALID_ARGUMENT`, and `energy_h` stays 0. |
+| Python | `cpmdc.Session.hessian` raises `cpmdc.CPMDCError`, and `cpmdc.CPMDCUnsupportedResponse` for a refused deck; the sizes, the range of the atomic numbers and the finiteness are checked first and raise `ValueError`. |
+| Defaults | `cell_ang` NULL is a step without a cell |
+
+### `cpmdc_session_polarizability`
+
+| Item | Description |
+|--------+--------|
+| Units | `positions_ang` and `cell_ang` in Angstrom; `polarizability_bohr3` in Bohr^3; the returned energy in Hartree. |
+| Layout | `positions_ang` is `3 * n_atoms` doubles, atom-major, C order; `atomic_numbers` is `n_atoms` ints in 1..118; `cell_ang` is NULL or nine doubles, row-major, one lattice vector per row; `polarizability_bohr3` is nine doubles, row-major `xx xy xz yx yy yz zx zy zz`, symmetric. |
+| Ownership | `session` stays owned by the caller; the caller owns `positions_ang`, `atomic_numbers`, `cell_ang` and `polarizability_bohr3`, and none is kept after the call. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls `MPI_Allreduce` from `rank_consensus_all` on the session cache path when `CPMDC_RANK_CONSENSUS` is `1` and MPI is initialized. |
+| Returns and errors | `ok` is non-zero on success and `cpmdc_last_error()` is empty. `ok` is 0, `energy_h` is 0 and `message` names the reason on failure; the same text is `cpmdc_last_error()` and the output array is unspecified. A deck whose linear response is not implemented fails before its SCF with `CPMDC_ERROR_UNSUPPORTED_RESPONSE` and `linear response is not implemented with` followed by what the deck asks for. A NULL array other than `cell_ang`, or `n_atoms` below 1, fails with `invalid arguments`. An atomic number outside 1..118 fails with `atomic numbers must be in 1..118`, and a non-zero `cell_ang` fails as the `box` of `cpmdc_session_calculate_forces()` does. A position that is not finite fails before evaluation with `positions contain a non-finite component` and `CPMDC_ERROR_INVALID_ARGUMENT`, and `energy_h` stays 0. |
+| Python | `cpmdc.Session.polarizability` raises `cpmdc.CPMDCError`, and `cpmdc.CPMDCUnsupportedResponse` for a refused deck; the sizes, the range of the atomic numbers and the finiteness are checked first and raise `ValueError`. |
+| Defaults | `cell_ang` NULL is a step without a cell |
+
 ### `cpmdc_session_calculate_forces`
 
 | Item | Description |
@@ -10293,11 +10531,35 @@ of the atom limit.
 
 | Item | Description |
 |--------+--------|
-| Units | `force_input_capnp` carries its own `lengthUnit` and `energyUnit`; the `PotentialResult` energy is in `energyUnit`, forces in `energyUnit` per `lengthUnit`, stress in `energyUnit` per `lengthUnit` cubed; the returned `energy_h` is Hartree. |
+| Units | `force_input_capnp` carries its own `lengthUnit` and `energyUnit`; the `PotentialResult` energy is in `energyUnit`, forces and gradient in `energyUnit` per `lengthUnit`, stress in `energyUnit` per `lengthUnit` cubed; the returned `energy_h` is Hartree. |
 | Layout | `force_input_capnp` is `force_input_capnp_size_bytes` bytes; `potential_result_capnp` has room for `potential_result_capnp_capacity_bytes` bytes and receives one unpacked flat `PotentialResult`; `potential_result_capnp_size_bytes` is one `size_t` that receives the byte count. |
 | Ownership | `session` stays owned by the caller; the caller owns `force_input_capnp`, `potential_result_capnp` and `potential_result_capnp_size_bytes`; the written message does not alias the session. |
 | Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls `MPI_Allreduce` from `rank_consensus_all` on the session cache path when `CPMDC_RANK_CONSENSUS` is `1` and MPI is initialized. |
 | Returns and errors | `ok` is 0 with `message` and `cpmdc_last_error()` naming the reason for a NULL session or buffer, an invalid message (including a `box` length other than 0 or 9 with `invalid ForceInput geometry`), an atomic number outside 1..118, a non-zero `box` failing finiteness (`cell contains a non-finite component`), rank 3 under `sigma_max * 3 * DBL_EPSILON` (`cell does not have three independent vectors`), or Angstrom volume underflow (`cell volume is too small for binary64`) before topology is fixed, an isolated deck given a diagonal box with a non-positive entry, a topology change, or a failed evaluation (including `cell volume is too large for binary64` or `cell volume is not representable for stress` in the reference evaluator). An isolated deck accepts an off-diagonal box as `CLUSTER` with `CELL VECTORS`. A position that is not finite fails before evaluation with `positions contain a non-finite component` and `CPMDC_ERROR_INVALID_ARGUMENT`, and `energy_h` stays 0. `*potential_result_capnp_size_bytes` is written before the capacity is checked: a capacity that is too small gives `ok` 0 with `PotentialResult buffer too small` and no evaluation. |
+| Python | not wrapped. |
+| Defaults | none |
+
+### `cpmdc_session_calculate_hessian_result`
+
+| Item | Description |
+|--------+--------|
+| Units | `force_input_capnp` carries its own `lengthUnit` and `energyUnit`; the `PotentialResult` holds what `cpmdc_session_calculate_result()` writes and `hessian` in `energyUnit` per `lengthUnit` squared; the returned `energy_h` is Hartree. |
+| Layout | `force_input_capnp` is `force_input_capnp_size_bytes` bytes; `potential_result_capnp` has room for `potential_result_capnp_capacity_bytes` bytes and receives one unpacked flat `PotentialResult`; `potential_result_capnp_size_bytes` is one `size_t` that receives the byte count. |
+| Ownership | `session` stays owned by the caller; the caller owns `force_input_capnp`, `potential_result_capnp` and `potential_result_capnp_size_bytes`; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls `MPI_Allreduce` from `rank_consensus_all` on the session cache path when `CPMDC_RANK_CONSENSUS` is `1` and MPI is initialized. |
+| Returns and errors | `ok` is non-zero on success and `cpmdc_last_error()` is empty. `ok` is 0 with `message` and `cpmdc_last_error()` naming the reason for every failure of `cpmdc_session_calculate_result()`, with the capacity checked against `cpmdc_hessian_result_size_for_force_input()`. A deck whose linear response is not implemented fails before its SCF with `CPMDC_ERROR_UNSUPPORTED_RESPONSE` and `linear response is not implemented with` followed by what the deck asks for. |
+| Python | not wrapped. |
+| Defaults | none |
+
+### `cpmdc_session_calculate_polarizability_result`
+
+| Item | Description |
+|--------+--------|
+| Units | `force_input_capnp` carries its own `lengthUnit` and `energyUnit`; the `PotentialResult` holds what `cpmdc_session_calculate_result()` writes and `polarizability` in Bohr^3 whatever the units; the returned `energy_h` is Hartree. |
+| Layout | `force_input_capnp` is `force_input_capnp_size_bytes` bytes; `potential_result_capnp` has room for `potential_result_capnp_capacity_bytes` bytes and receives one unpacked flat `PotentialResult`; `potential_result_capnp_size_bytes` is one `size_t` that receives the byte count. |
+| Ownership | `session` stays owned by the caller; the caller owns `force_input_capnp`, `potential_result_capnp` and `potential_result_capnp_size_bytes`; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls `MPI_Allreduce` from `rank_consensus_all` on the session cache path when `CPMDC_RANK_CONSENSUS` is `1` and MPI is initialized. |
+| Returns and errors | `ok` is non-zero on success and `cpmdc_last_error()` is empty. `ok` is 0 with `message` and `cpmdc_last_error()` naming the reason for every failure of `cpmdc_session_calculate_result()`, with the capacity checked against `cpmdc_potential_result_size_for_force_input()`. A deck whose linear response is not implemented fails before its SCF with `CPMDC_ERROR_UNSUPPORTED_RESPONSE` and `linear response is not implemented with` followed by what the deck asks for. |
 | Python | not wrapped. |
 | Defaults | none |
 
@@ -10350,6 +10612,18 @@ Each call creates a session, evaluates one step and destroys the session.
 | Ownership | The caller owns `force_input_capnp`; nothing is kept. |
 | Threads and MPI | Thread-safe for distinct inputs apart from `cpmdc_last_error()`, which is per thread. MPI: local, no communication, no evaluation. |
 | Returns and errors | Returns the byte count; 0 when the message is invalid or too large for the C ABI, with the reason in `cpmdc_last_error()`. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+### `cpmdc_hessian_result_size_for_force_input`
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | `force_input_capnp` is `force_input_capnp_size_bytes` bytes of one unpacked flat `ForceInput`. |
+| Ownership | The caller owns `force_input_capnp`; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from `cpmdc_last_error()`, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count with the `(3 * n_atoms)^2` Hessian values; 0 when the message is invalid or too large for the C ABI, with the reason in `cpmdc_last_error()`. A success clears it. |
 | Python | not wrapped. |
 | Defaults | none |
 
@@ -11124,10 +11398,10 @@ Python.
 
 | Item | Description |
 |--------+--------|
-| Layout | An `enum` returned by `cpmdc_last_error_code()`, with six constants `CPMDC_ERROR_NONE` through `CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL`. |
+| Layout | An `enum` returned by `cpmdc_last_error_code()`, with seven constants `CPMDC_ERROR_NONE` through `CPMDC_ERROR_UNSUPPORTED_RESPONSE`. |
 | Units | none |
 | Ownership | Scalar value returned by value; nothing to free. |
-| Python | Exposed as `cpmdc.CPMDCError.code` and mapped to `CPMDCInvalidArgument`, `CPMDCUnavailable`, `CPMDCUnsupportedPeriodicEmbedding`, `CPMDCEvaluationFailed`, and `CPMDCDeckExternalPotential`. |
+| Python | Exposed as `cpmdc.CPMDCError.code` and mapped to `CPMDCInvalidArgument`, `CPMDCUnavailable`, `CPMDCUnsupportedPeriodicEmbedding`, `CPMDCEvaluationFailed`, `CPMDCDeckExternalPotential`, and `CPMDCUnsupportedResponse`. |
 
 ## `CPMDCResult`
 
@@ -11179,7 +11453,7 @@ Python.
 | Item | Description |
 |--------+--------|
 | Layout | An `int valid`, then `size_t hessian_count` and `double hessian[4096]`, `size_t dipole_count` and `double dipole[3]`, `size_t polarizability_count` and `double polarizability[9]`. |
-| Units | Atomic units: `hessian` holds the nuclear gradient in Hartree/Bohr, `dipole` is the molecular dipole in electron Bohr, and `polarizability` is always zeros. Evaluations above the 4096-component gradient capacity fail instead of truncating. |
+| Units | Atomic units: `hessian` holds the nuclear gradient in Hartree/Bohr, `dipole` is the molecular dipole in electron Bohr, and `polarizability` is the dipole polarizability in Bohr^3 with `polarizability_count` 9 when the evaluation computed it, 0 otherwise. Evaluations above the 4096-component gradient capacity fail instead of truncating. |
 | Ownership | Filled by `cpmdc_last_property_snapshot()` into a caller-owned struct; no pointers. |
 | Python | Not wrapped. |
 
@@ -11296,6 +11570,7 @@ Every macro and enum constant of the installed headers.
 | CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING | 3 | `CPMDCErrorCode`: external charges paired with a periodic cell or a periodic deck, unless `CPMDC_PERIODIC_EMBEDDING` is `1` on a reference build and the call passes a cell. A periodic deck with no cell still returns it. An OpenCPMD build always returns it. | `cpmdc.CPMDCUnsupportedPeriodicEmbedding` |
 | CPMDC_ERROR_EVALUATION_FAILED | 4 | `CPMDCErrorCode`: SCF or backend evaluation did not produce a valid result. | `cpmdc.CPMDCEvaluationFailed` |
 | CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL | 5 | `CPMDCErrorCode`: session external charges paired with a deck `EXTERNAL POTENTIAL` block. | `cpmdc.CPMDCDeckExternalPotential` |
+| CPMDC_ERROR_UNSUPPORTED_RESPONSE | 6 | `CPMDCErrorCode`: a Hessian or a polarizability of a deck whose linear response is not implemented. | `cpmdc.CPMDCUnsupportedResponse` |
 | CPMDC_FEATURE_SECTION | 1 | `CPMDCFeatureKind`: a CPMD input section, such as `catalog.section.PIMD`. | none |
 | CPMDC_FEATURE_PARAMS | 2 | `CPMDCFeatureKind`: a `CPMDParams` field. | none |
 | CPMDC_FEATURE_ABI | 3 | `CPMDCFeatureKind`: an exported C function. | none |
@@ -11498,6 +11773,28 @@ The package: sessions, the rgpot-shaped provider and the unit helpers.
 | Ownership and threads | Plain attribute of the exception class and instances. |
 | Raises | none |
 | Defaults | 5 |
+
+### `cpmdc.CPMDCUnsupportedResponse`
+
+| Item | Description |
+|--------+--------|
+| Signature | `CPMDCUnsupportedResponse(cpmdc.CPMDCError)` |
+| Units | none |
+| Shape and dtype | Subclass of `cpmdc.CPMDCError` raised when `cpmdc_last_error_code()` returns `CPMDC_ERROR_UNSUPPORTED_RESPONSE`. |
+| Ownership and threads | Stateless: raised and caught on the calling thread. |
+| Raises | none: this is the exception. |
+| Defaults | `code = 6` |
+
+### `cpmdc.CPMDCUnsupportedResponse.code`
+
+| Item | Description |
+|--------+--------|
+| Signature | `code (attribute)` |
+| Units | none |
+| Shape and dtype | scalar `int`, equal to `CPMDC_ERROR_UNSUPPORTED_RESPONSE`. |
+| Ownership and threads | Plain attribute of the exception class and instances. |
+| Raises | none |
+| Defaults | 6 |
 
 ### `cpmdc.ConstantCutoff`
 
@@ -11839,6 +12136,28 @@ The package: sessions, the rgpot-shaped provider and the unit helpers.
 | Ownership and threads | Returns a new buffer; not thread-safe against evaluation or close on the same session. MPI: local to each rank after an evaluation. |
 | Raises | `ValueError` for a negative `n_charges`; `CPMDCError` for a closed session, a library without `cpmdc_session_last_external_charge_forces`, a mismatched count, before any evaluation with the active external charges, or after a failed evaluation; a repeat answered from the session cache counts as a successful evaluation, and `n_charges = 0` returns an empty array. |
 | Defaults | none: `n_charges` is required. |
+
+### `cpmdc.Session.hessian`
+
+| Item | Description |
+|--------+--------|
+| Signature | `hessian(positions, atomic_numbers, cell=None)` |
+| Units | `positions` and `cell` in Angstrom; returns Hartree/Bohr^2. |
+| Shape and dtype | `positions`: N rows of three finite floats; `atomic_numbers`: N integers in 1..118; `cell`: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or `None`. Returns `3 N` lists of `3 N` floats, the coordinates in the order of the positions. |
+| Ownership and threads | The caller keeps every argument; the result is new data. Not thread-safe: the C library keeps the active calculator in process globals, so one session is used by one thread at a time and two sessions are not evaluated at the same time. MPI: the package never calls MPI; an OpenCPMD build runs the collectives of the C call on the calculator communicator, so every rank makes the same call. |
+| Raises | `CPMDCUnsupportedResponse` for a deck whose linear response is not implemented, before its SCF; `ValueError` and `TypeError` as `Session.energy_forces`; `CPMDCError` for a closed session, a library without `cpmdc_session_hessian`, a change of atom count or composition, a non-zero cell rejected by the C ABI, or a failed step. |
+| Defaults | `cell` is `None`: a step without a cell. |
+
+### `cpmdc.Session.polarizability`
+
+| Item | Description |
+|--------+--------|
+| Signature | `polarizability(positions, atomic_numbers, cell=None)` |
+| Units | `positions` and `cell` in Angstrom; returns Bohr^3. |
+| Shape and dtype | `positions`: N rows of three finite floats; `atomic_numbers`: N integers in 1..118; `cell`: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or `None`. Returns three lists of three floats, the symmetric tensor. |
+| Ownership and threads | The caller keeps every argument; the result is new data. Not thread-safe: the C library keeps the active calculator in process globals, so one session is used by one thread at a time and two sessions are not evaluated at the same time. MPI: the package never calls MPI; an OpenCPMD build runs the collectives of the C call on the calculator communicator, so every rank makes the same call. |
+| Raises | `CPMDCUnsupportedResponse` for a deck whose linear response is not implemented, before its SCF; `ValueError` and `TypeError` as `Session.energy_forces`; `CPMDCError` for a closed session, a library without `cpmdc_session_polarizability`, a change of atom count or composition, a non-zero cell rejected by the C ABI, or a failed step. |
+| Defaults | `cell` is `None`: a step without a cell. |
 
 ### `cpmdc.Session.select_orbitals`
 
@@ -12804,6 +13123,13 @@ page.
 | `generic` | `CPMDGenericSection` | Arbitrary `&NAME` … `&END` |
 | `set` | `CPMDSetDirective` | Embed-path logical `SECTION.KEYWORD` merged into the section |
 | `raw` | `Text` | Full section text inserted as-is |
+
+`polarizability` in a typed `propParams` section writes no keyword.
+`POLARIZABILITY` of `&PROP` reads a number of states from the next line and acts
+in a `PROPERTIES` run only.
+The field asks each evaluation for the polarizability, as
+`cpmdc_session_polarizability()` does for one step (see the C ABI reference (file:c-abi.org::*Hessian and polarizability)).
+`linearResponse` with `RAMAN` in `&RESP` asks for the same.
 
 Missing core sections receive minimal defaults from the renderer so a sparse
 `CPMDParams` still produces a valid-looking deck for debugging.
@@ -14606,18 +14932,16 @@ Without `CPMD_ROOT` the test prints a warning and skips that part.
 
 # Reader token snapshot
 `schema/inventory/opencpmd_reader_tokens.json` holds the keyword literals
-OpenCPMD `062582b7cfd832d36f88f504cd08e4ead42eb404` tests in each input
-section.
+OpenCPMD `062582b7cfd832d36f88f504cd08e4ead42eb404` tests in each input section.
 For every section the extractor finds the procedure that calls
 `inscan('&SECTION')` and the readers that procedure calls.
 Fortran comments are removed first.
-A string counts only when `keyword_contains` or `INDEX` tests it on the
-input line (`line`, `previous_line`, or `next_words`), or when
-`index_of_delimiter` tests that keyword.
-A comment, a `WRITE`, or a keyword that belongs to another section stays
-out.
-Delegated readers such as constraints and metadynamics collective
-variables are nested under the section that calls them.
+A string counts only when
+`keyword_contains` or `INDEX` tests it on the input line (`line`, `previous_line`,
+or `next_words`), or when `index_of_delimiter` tests that keyword.
+A comment, a `WRITE`, or a keyword that belongs to another section stays out.
+Delegated readers such as constraints and metadynamics collective variables are
+nested under the section that calls them.
 The file records `extractor_version` and `opencpmd_sha`.
 
 Refresh it from an OpenCPMD checkout:
@@ -14627,34 +14951,29 @@ python3 tools/opencpmd_reader_tokens.py /path/to/OpenCPMD/CPMD \
 
 `cpmd-inscan-token-fidelity` reads that snapshot.
 It does not need an OpenCPMD tree.
-Each literal a typed `render_*_section` writes is checked against that
-section's readers.
-`keyword_contains` must match whole words, and an `and` companion is
-required when the reader requires it.
+Each literal a typed `render_*_section` writes is checked against that section's
+readers.
+`keyword_contains` must match whole words, and an `and` companion is required
+when the reader requires it.
 `INDEX` matches a prefix of a word (`REPL` matches `REPLICA`).
 A line whose words are all literals that section tests is not reported.
-The typed carriers the owning reader would not accept stay expected
-failures with reason `P03 typed-carrier-fidelity`:
-`&VDW` `GRIMME`, `S6`, `RADIUS`;
-`&RESP` `WEIGHT`, `HYPERBOLIC`, `BETA`;
-`&EXTE` `EFIELD`;
-`&VECTORS` `NEWORTHO`, `OVERLAP`;
-`&PATH` `SPRING`;
-`&CPMD` `SHAKE`.
+The typed carriers the owning reader would not accept stay expected failures
+with reason `P03 typed-carrier-fidelity`: `&VDW` `GRIMME`, `S6`, `RADIUS`;
+`&RESP` `WEIGHT`, `HYPERBOLIC`, `BETA`; `&EXTE` `EFIELD`; `&VECTORS` `NEWORTHO`,
+`OVERLAP`; `&PATH` `SPRING`; `&CPMD` `SHAKE`.
 Nothing else is an expected failure.
 `&TDDFT` does not write `CONVERGENCE`.
 OpenCPMD 062582b tests that keyword in `&LINRES`, and
 `CPMDTddftSection.convergence` stays on the struct.
-Point `OPENCPMD_READER_TREE` at a checkout to rebuild the snapshot and
-fail when it drifts:
+Point `OPENCPMD_READER_TREE` at a checkout to rebuild the snapshot and fail when
+it drifts:
 
 OPENCPMD_READER_TREE=/path/to/OpenCPMD/CPMD \
   meson test -C build cpmd-inscan-token-fidelity -v
 
-`opencpmd-reader-tokens` checks the extractor on a small tree:
-`S6GRIMME` is a `&VDW` literal, `GRIMME` is not, a keyword that exists
-only in a comment is not collected, and a `&CPMD` keyword is not attributed
-to `&VECTORS`.
+`opencpmd-reader-tokens` checks the extractor on a small tree: `S6GRIMME` is a
+`&VDW` literal, `GRIMME` is not, a keyword that exists only in a comment is not
+collected, and a `&CPMD` keyword is not attributed to `&VECTORS`.
 
 # Add a row
 Adding a typed keyword touches the schema, the renderer, the C table, the
@@ -16147,8 +16466,9 @@ None of them writes `cpmdc_last_error()`; the return code is the whole report.
 "MPI in the build" means that Meson found the MPI C compiler wrapper and passed
 `-DCPMDC_PWSCALE_HAVE_MPI=1` to `src/cpmdc_pwscale.c`.
 "CUDA in the build" means `-Dwith_pwscale_cuda=true`: Meson then needs `nvcc`,
-compiles the kernel for `sm_70`, and links `src/cpmdc_pwscale_cuda.cu` in place
-of the stub.
+compiles the kernel for `sm_70`, and links `src/cpmdc_pwscale_cuda.cu`.
+A build without it links `src/cpmdc_pwscale_cuda_stub.c`, the fallback whose
+answers are in the table.
 A CUDA build on a host without a device still returns
 `CPMDC_PWSCALE_ERR_NOCUDA` from `cpmdc_pwscale_eval_cuda`.
 
@@ -16488,7 +16808,7 @@ Builds with `-Dwith_pwscale=true` run the `pwscale` suite:
 
 | Test | What it checks |
 |------+----------------|
-| `pwscale-agreement`, also under 2, 4, and 8 ranks | threads and ranks against the serial loop, and the energy against an independent sum |
+| `pwscale-agreement`, also under 2, 4, and 8 ranks | threads and ranks against the serial loop, and the energy against an independent sum; the CUDA calls against the serial loop with a device, and their `CPMDC_PWSCALE_ERR_NOCUDA` answer without one |
 | `pwscale-oracle` | the independent sum in `tests/pwscale_oracle.py` |
 | `pwscale-collectives-2`, `-4` | the collectives of one call, counted through the PMPI shim, and the bytes of the result |
 | `pwscale-mpi-fault` | that a failure on one rank is reported on every rank; `CPMDC_PWSCALE_MPI_FAULT` injects it (see the environment reference (file:environment.org)) |
@@ -16544,6 +16864,7 @@ GROMACS' unit factors; it imports nothing outside the standard library.
 | `CPMDCUnsupportedPeriodicEmbedding` | `CPMDCError` subclass for external charges with a periodic cell or a periodic deck, unless `CPMDC_PERIODIC_EMBEDDING` is `1` on a reference build and the call passes a cell; a periodic deck with no cell still raises it; an OpenCPMD build still raises it; `CPMDCUnsupportedPeriodicEmbedding.code` is `3` |
 | `CPMDCEvaluationFailed` | `CPMDCError` subclass for an evaluation that ran and produced no result; `CPMDCEvaluationFailed.code` is `4` |
 | `CPMDCDeckExternalPotential` | `CPMDCError` subclass for session charges combined with a deck `EXTERNAL POTENTIAL` or `EXTERNAL POTENTIAL ADD`; `CPMDCDeckExternalPotential.code` is `5` |
+| `CPMDCUnsupportedResponse` | `CPMDCError` subclass for a Hessian or a polarizability of a deck whose linear response is not implemented; `CPMDCUnsupportedResponse.code` is `6` |
 | `CpmdcError` | deprecated alias of `CPMDCError`, the same class; reading it warns with `DeprecationWarning` |
 | `MethodInfo` | `MethodInfo(functional, charge, multiplicity)`: frozen dataclass of the effective method settings decoded from `CPMDParams` (all three fields required) |
 | `MethodInfo.functional`, `MethodInfo.charge`, `MethodInfo.multiplicity` | `functional` as the functional token (`str`), `charge` as the total system charge in elementary charges (`int`), and `multiplicity` as the spin multiplicity (dimensionless `int`) |
@@ -16555,6 +16876,8 @@ GROMACS' unit factors; it imports nothing outside the standard library.
 | `ConstantCutoff.todict` | `todict()`: return `dict[str, float]` of the non-`None` fields in Rydberg as JSON data |
 | `Session` | `Session(params, *, library=None, schema=None, constant_cutoff=None)`: one `CPMDCSession` handle and context manager; `params` is serialized `CPMDParams` `bytes` or a file path (required); `library=None` is a `libcpmdc` path or `None` for `find_library`; `constant_cutoff=None` takes what `ConstantCutoff.coerce` takes (in Rydberg) and calls `cpmdc_session_set_constant_cutoff()`; `schema=None` is deprecated and ignored (`DeprecationWarning` when not `None`); raises `CPMDCError`, `FileNotFoundError`, `TypeError`, or `ValueError` |
 | `Session.energy_forces` | `energy_forces(positions, atomic_numbers, cell=None)`: evaluate one geometry from Angstrom `positions` of shape (N, 3), N integer `atomic_numbers` in 1..118, and optional Angstrom `cell=None` (3x3 or nine row-major floats, encoded as `ForceInput` in process, or `None` for an isolated system); returns `Evaluation` in Hartree, Hartree/Bohr, and Hartree/Bohr^3; raises `CPMDCError`, `TypeError`, or `ValueError` |
+| `Session.hessian` | `hessian(positions, atomic_numbers, cell=None)`: second derivatives of the energy in the nuclear positions through `cpmdc_session_hessian()`, from the arguments of `Session.energy_forces`; returns `3 * N` rows of `3 * N` values in Hartree/Bohr^2, the coordinates in the order of the positions; analytic from linear response with OpenCPMD linked, which costs one response per coordinate; raises `CPMDCUnsupportedResponse` before the SCF for a deck whose linear response is not implemented, and `CPMDCError`, `TypeError`, or `ValueError` |
+| `Session.polarizability` | `polarizability(positions, atomic_numbers, cell=None)`: static dipole polarizability of the electrons at fixed nuclei through `cpmdc_session_polarizability()`, from the arguments of `Session.energy_forces`; returns the symmetric 3x3 tensor in Bohr^3; raises as `Session.hessian` |
 | `Session.calculate_au` | `calculate_au(positions_bohr, atomic_numbers, cell_bohr=None, *, forces=None, virial=None)`: one step through `cpmdc_session_calculate_au()` from `3 * N` Bohr coordinates in `positions_bohr` (flat or N rows), N integer `atomic_numbers` in 1..118, and optional `cell_bohr=None` (nine Bohr values or three rows with one vector per row, or `None`); returns `(energy_h, forces, virial)` with `energy_h` in Hartree, `3 * N` forces in Hartree/Bohr, and the nine-component row-major virial `-dE/d(strain)` in Hartree (zero without a cell or stress tensor); C-contiguous `float64` and `int32` inputs pass without a copy, and writable `forces=None` and `virial=None` `float64` buffers are filled in place when given (otherwise new `array('d')` buffers are returned); raises `CPMDCError`, `TypeError`, or `ValueError` |
 | `Session.set_external_charges` | `set_external_charges(positions_angstrom, charges_e, widths_angstrom=None)`: replace the Gaussian MM point charges used by later evaluations; `positions_angstrom` holds `3 * M` Angstrom coordinates, `charges_e` `M` charges in units of the elementary charge, and `widths_angstrom=None` `M` Gaussian standard deviations in Angstrom (the library default, 0.30 Angstrom, when `None`); empty arrays clear the charges; a width below `1e-12` Angstrom raises `CPMDCInvalidArgument` and keeps the previous charges; a non-finite value raises `ValueError`; a library without `cpmdc_session_set_external_charges` raises `CPMDCError` |
 | `Session.external_charge_forces_au` | `external_charge_forces_au(n_charges)`: `3 * n_charges` forces on the MM charges of the last successful evaluation when active charges exist, in Hartree/Bohr, or an empty array when `n_charges` is 0; a repeat answered from the session cache counts as that evaluation; raises `CPMDCInvalidArgument` before a successful step, after a failed step, or on a wrong count, `CPMDCError` on a library without `cpmdc_session_last_external_charge_forces`, and `ValueError` for a negative count |
@@ -16658,6 +16981,8 @@ A session does not call this step.
 | `Session.set_external_charges` with a width below `1e-12` Angstrom, a null buffer, or a failed charge copy; `Session.external_charge_forces_au` before a successful step, after a failed step, or with the wrong count | `CPMDCInvalidArgument` |
 | session charges with a periodic cell or a periodic deck, unless `CPMDC_PERIODIC_EMBEDDING` is `1` on a reference build and the call passes a cell; a periodic deck with no cell still raises this | `CPMDCUnsupportedPeriodicEmbedding` |
 | session charges with a deck `EXTERNAL POTENTIAL` or `EXTERNAL POTENTIAL ADD` | `CPMDCDeckExternalPotential` |
+| `Session.hessian` or `Session.polarizability` with a deck whose linear response is not implemented | `CPMDCUnsupportedResponse` |
+| `Session.hessian` or `Session.polarizability` on a library without `cpmdc_session_hessian` or `cpmdc_session_polarizability` | `CPMDCError` with code `0` |
 | `Session.set_external_charges` or `Session.external_charge_forces_au` on a library without `cpmdc_session_set_external_charges` or `cpmdc_session_last_external_charge_forces` | `CPMDCError` with code `0` |
 | a `CPMDCCalculator` step that the library rejects | `cpmdc.ase.CalculationFailed`, which is a `CPMDCError` and ASE's `CalculationFailed` |
 | missing `params` file | `FileNotFoundError` |
@@ -17066,12 +17391,17 @@ builds, implemented for the stub, and present as an `abi.*` feature row.
 | `cpmdc_session_energy_gradient` | step, arrays | Y | Y | Y | Y |
 | `cpmdc_session_energy` | step, arrays | Y | Y | Y | Y |
 | `cpmdc_session_energy_forces` | step, arrays | Y | Y | Y | Y |
+| `cpmdc_session_hessian` | step, arrays | Y | Y | Y | Y |
+| `cpmdc_session_polarizability` | step, arrays | Y | Y | Y | Y |
 | `cpmdc_session_calculate_forces` | step, message | Y | Y | Y | Y |
 | `cpmdc_session_calculate_result` | step, message | Y | Y | Y | Y |
+| `cpmdc_session_calculate_hessian_result` | step, message | Y | Y | Y | Y |
+| `cpmdc_session_calculate_polarizability_result` | step, message | Y | Y | Y | Y |
 | `cpmdc_session_calculate_au` | step, arrays | Y | Y | Y | Y |
 | `cpmdc_calculate_result` | step, message | Y | Y | Y | Y |
 | `cpmdc_calculate_result_from_config` | step, message | Y | Y | Y | Y |
 | `cpmdc_potential_result_size_for_force_input` | result size | Y | Y | Y | Y |
+| `cpmdc_hessian_result_size_for_force_input` | result size | Y | Y | Y | Y |
 | `cpmdc_capabilities_result` | discovery | Y | Y | Y | Y |
 | `cpmdc_version` | lifecycle | Y | Y | Y | Y |
 | `cpmdc_abi_version` | lifecycle | Y | Y | Y | Y |
@@ -17108,13 +17438,13 @@ builds, implemented for the stub, and present as an `abi.*` feature row.
 | `cpmdc_feature_table` | discovery | Y | Y | Y | Y |
 | `cpmdc_feature_find` | discovery | Y | Y | Y | Y |
 
-61 symbols in `abi_symbols`, 61 with every column present.
+66 symbols in `abi_symbols`, 66 with every column present.
 
 # Exported symbols
 `schema/inventory/surface_map_abi.txt` is generated by
 `scripts/abi_inventory.py` from the exported symbols of `libcpmdc` (`nm -D --defined-only`, or `nm -gU` on macOS; `NM` names another `nm`) and the declarations in `include/cpmdc.h`
 and `include/cpmdc_features.h`.
-It lists the 61 public functions with their header, the ABI generation
+It lists the 66 public functions with their header, the ABI generation
 (`CPMDC_ABI_VERSION`, 0), and a `@since` column that stays `-` until a
 declaration records a later generation.
 `libcpmdc` exports exactly those symbols: internal glue is hidden (see the C ABI reference (file:c-abi.org)
@@ -17142,6 +17472,78 @@ MOLSTATES, MTS, NLCC, PATH, PIMD, POTENTIAL, PROP, PTDDFT, RESP, SYSTEM, TDDFT,
 VDW, VECTORS, WAVEFUNCTION.
 
 QMMM, PROPERTIES, BICANONICAL, and CDFT are `&CPMD` keywords, not sections.
+
+
+## File: docs/orgmode/stats.org
+
+Public, aggregate adoption and distribution metrics for `cpmdc` are refreshed automatically each week from public registry and scholarly APIs.
+Machine-readable snapshot (including longitudinal history): stats.json (https://cpmdc.rgoswami.me/_static/stats.json).
+
+.. note::
+
+   **Privacy guarantee**: ``cpmdc`` contains **zero** runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI), GitHub, and cookieless Antics documentation aggregates.
+
+.. list-table:: Adoption Summary
+   :header-rows: 1
+   :widths: auto
+
+   * - Metric
+     - Value
+     - Scope
+   * - **Total Downloads**
+     - **0**
+     - PyPI + GitHub
+   * - **GitHub Community**
+     - **0 stars | 0 forks**
+     - 4 releases (v0.8.0)
+   * - **Scholarly Citations**
+     - **0**
+     - 1 tracked DOI(s)
+   * - **Docs Traffic (30d)**
+     - **536 views**
+     - 189 visitor-days (Antics)
+
+.. figure:: /_static/adoption_summary.svg
+   :alt: Bar chart of cpmdc cumulative downloads by distribution channel
+   :align: center
+   :width: 100%
+
+   Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).
+
+# Package Registries & Releases
+
+| Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
+|---------+--------------------+--------+-----------------+----------------|
+| PyPI (https://pypi.org/project/cpmdc/) | `cpmdc` | `n/a` | 0 | 0 (30d), 0 releases |
+| GitHub Releases (https://github.com/OmniPotentRPC/cpmdc/releases) | `Release assets & installers` | `v0.8.0` | 0 | 4 tagged releases |
+
+# Scholarly Impact & Reproducibility Archives
+
+| Source | Identifier | Citations / Downloads | Views / Notes |
+|--------+------------+-----------------------+---------------|
+| cpmdc | doi:10.5281/zenodo.23652379 (https://doi.org/10.5281/zenodo.23652379) | 0 (Crossref) / 0 (OpenAlex) | paper |
+
+# Documentation Traffic
+
+Documentation pages on `cpmdc.rgoswami.me` use cookieless, privacy-respecting Antics (https://antics.turtletech.us/) analytics. View the live read-only public dashboard: Antics public dashboard (https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a).
+
+| Metric (30d snapshot) | Count |
+|---+---|
+| Visitor-days | 189 |
+| Pageviews | 536 |
+
+| Top Documentation Pages | Visitor-days | Pageviews |
+|---+---+---|
+| `Crawler` | 128 | 396 |
+| `/contributing/index.html` | 9 | 18 |
+| `/changelog.html` | 5 | 10 |
+| `/` | 6 | 10 |
+| `/contributing/developer` | 4 | 6 |
+
+# Updating These Statistics
+
+This page and `docs/source/_static/stats.json` are regenerated automatically each week by `.github/workflows/update_stats.yml` using `TurtleTech-ehf/meerkat`.
+Last updated: *2026-12-21T14:09:49Z*.
 
 
 ## File: docs/orgmode/tutorials/ase-energy.org
@@ -17196,10 +17598,10 @@ a structure and its cell with an ASE optimizer.
 ## File: docs/orgmode/tutorials/bond-scan.org
 
 This tutorial stretches both O-H bonds of the water molecule from the first tutorial (file:first-energy.org)
-through 13 lengths, all in one `cpmdc` session, and plots the BLYP (Becke,
-Lee, Yang, Parr) energy along that path.
-It then runs the same scan with the stored orbitals switched off and counts
-the self-consistent field (SCF) iterations each geometry takes.
+through 13 lengths, all in one `cpmdc` session, and plots the BLYP (Becke, Lee,
+Yang, Parr) energy along that path.
+It then runs the same scan with the stored orbitals switched off and counts the
+self-consistent field (SCF) iterations each geometry takes.
 You need what the first tutorial left behind: `water.params.bin`, the OpenCPMD
 build in `$CPMDC/build-cpmd`, the `Regtests` pseudopotentials, and a shell
 opened with `pixi shell`.
@@ -17209,8 +17611,8 @@ file:../../figures/bond-scan/session-loop.png
 # Write the scan host
 Save this program as `scan_bond.c` in `cpmdc-tutorial`.
 It creates one session and calls `cpmdc_session_energy_forces()` once per bond
-length, from 0.850 to 1.150 Angstrom in steps of 0.025, keeping the 104.5
-degree angle of the first tutorial's geometry:
+length, from 0.850 to 1.150 Angstrom in steps of 0.025, keeping the 104.5 degree
+angle of the first tutorial's geometry:
 
 #include <cpmdc.h>
 
@@ -17274,8 +17676,8 @@ int main(int argc, char **argv) {
   return 0;
 }
 
-The positions are Angstrom, the energy comes back in Hartree, and the forces
-in Hartree/Bohr.
+The positions are Angstrom, the energy comes back in Hartree, and the forces in
+Hartree/Bohr.
 CPMD (Car-Parrinello Molecular Dynamics) writes its report to standard output,
 so the program writes its own lines to standard error.
 
@@ -17315,9 +17717,9 @@ The first call has nothing stored (`cpmdc_warm_start -2`) and starts from the
 deck's guess.
 Every later call starts from the orbitals the previous call converged
 (`cpmdc_warm_start 0`).
-Each step moves the two hydrogens by 0.025 Angstrom, a root-mean-square
-distance (RMSD) of 0.0204 Angstrom per atom, well inside the 0.15 Angstrom
-default of `CPMDC_WARM_RMSD`.
+Each step moves the two hydrogens by 0.025 Angstrom, a root-mean-square distance
+(RMSD) of 0.0204 Angstrom per atom, well inside the 0.15 Angstrom default of
+`CPMDC_WARM_RMSD`.
 
 # Plot the energy
 file:../../figures/bond-scan/energy.png
@@ -17353,8 +17755,8 @@ the stored orbitals change where the SCF starts, not where it ends.
 
 `docs/figures/bond-scan/run_scan.sh` in the repository reruns both scans from
 this page's program, and `render.sh` redraws the figures.
-Wavefunction state (file:../explanation/wavefunction-state.org) explains
-how `cpmdc` picks the stored orbitals, and the eOn tutorial (file:eon-rgpot.org)
+Wavefunction state (file:../explanation/wavefunction-state.org) explains how
+`cpmdc` picks the stored orbitals, and the eOn tutorial (file:eon-rgpot.org)
 drives the same kind of loop from a minimiser.
 
 
@@ -17510,7 +17912,8 @@ That switch is the client and server, not the calculator groups.
 conda-forge eon 3.5.0 installs `eonclient` without Open MPI.
 That package does not install `libcpmdc.so`.
 A value of `ranks_per_image` above 0 throws on that client.
-This tutorial still builds the client in this shell, after `pixi add rust eigen`.
+This tutorial still builds the client in this shell, after
+`pixi add rust eigen`.
 
 The eOn build runs `cargo` and looks up Eigen.
 This shell has neither until they are added to the manifest that opened it.
@@ -17538,11 +17941,10 @@ eonclient --version
 ldd "$CPMDC/build-cpmd/libcpmdc.so" | grep libmpi
 
 `eonclient --version` prints a version, a short hash, and a compile time.
-`command -v mpicc` is the wrapper that built both this client and
-`libcpmdc.so`.
+`command -v mpicc` is the wrapper that built both this client and `libcpmdc.so`.
 `command -v cargo` is the Rust compiler the eOn build runs.
-The `libmpi` line should sit under this Pixi environment, the one
-`mpicc` belongs to.
+The `libmpi` line should sit under this Pixi environment, the one `mpicc`
+belongs to.
 A `cpmd.x` linked against a different MPI still runs when eOn starts it as
 another process.
 It does not load into this client.
@@ -17851,8 +18253,8 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 Install Pixi, then clone the repository and build it with the checked-in
 environment.
 A login node does not have the `pixi` command.
-The installer writes `~/.pixi/bin/pixi` and adds that directory to your
-shell startup file.
+The installer writes `~/.pixi/bin/pixi` and adds that directory to your shell
+startup file.
 It does not need a root account.
 This shell does not reread that file:
 
@@ -17939,7 +18341,7 @@ and prints a summary:
 "$CPMDC/build/example_host_step" water.params.bin water.step.bin
 
 energy_h=0.958703877646
-potential_result_size_bytes=848
+potential_result_size_bytes=776
 message=ok
 wavefunction_optimiser=
 ener_com_etot=0.958703877646
@@ -18019,8 +18421,7 @@ Meson finds one.
 The Pixi environment provides OpenMPI, so `libcpmdc.so` needs `libmpi`.
 Compile with the MPI C wrapper and link with `mpif90`, the MPI Fortran wrapper.
 The Fortran wrapper adds the MPI library and the Fortran runtime for `libcpmdc`.
-A plain `$FC` link stops with
-`libmpi.so.40, needed by libcpmdc.so, not found`.
+A plain `$FC` link stops with `libmpi.so.40, needed by libcpmdc.so, not found`.
 
 mpicc -c first_forces.c -I "$CPMDC/include"
 mpif90 first_forces.o -L "$CPMDC/build" -lcpmdc \
@@ -18032,7 +18433,7 @@ mpif90 first_forces.o -L "$CPMDC/build" -lcpmdc \
 # version = open("version.txt").read().strip()
 # cog.out(re.sub(r"^cpmdc/\S+", f"cpmdc/{version}", cog.previous, flags=re.M))
 # ]]]
-cpmdc/0.9.0 available=0
+cpmdc/0.10.0 available=0
 energy_h=0.95870388
 force[0] =  -0.053992  -0.053992  -0.055259
 force[1] =  -0.006749  -0.007771  -0.006116
@@ -18098,7 +18499,7 @@ The program prints the energy and forces last:
 # version = open("version.txt").read().strip()
 # cog.out(re.sub(r"^cpmdc/\S+", f"cpmdc/{version}", cog.previous, flags=re.M))
 # ]]]
-cpmdc/0.9.0 available=1
+cpmdc/0.10.0 available=1
  ...
  NFI      GEMAX       CNORM           ETOT        DETOT      TCPU
    1  4.082E-02   5.185E-03     -16.731578    0.000E+00      0.58

@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CPMD option mapping - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Feature inventory" href="feature-inventory.html" /><link rel="prev" title="CPMDParams schema fields" href="cpmdparams-schema.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CPMD option mapping - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Feature inventory" href="feature-inventory.html" /><link rel="prev" title="CPMDParams schema fields" href="cpmdparams-schema.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/reference/cpmd-options.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="CPMD option mapping"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="CPMD option mapping — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/reference/cpmd-options.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/reference/cpmd-options.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CPMD option mapping">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -835,6 +845,12 @@ page.</p>
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">polarizability</span></code> in a typed <code class="docutils literal notranslate"><span class="pre">propParams</span></code> section writes no keyword.
+<code class="docutils literal notranslate"><span class="pre">POLARIZABILITY</span></code> of <code class="docutils literal notranslate"><span class="pre">&amp;PROP</span></code> reads a number of states from the next line and acts
+in a <code class="docutils literal notranslate"><span class="pre">PROPERTIES</span></code> run only.
+The field asks each evaluation for the polarizability, as
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability()</span></code> does for one step (see <a class="reference internal" href="c-abi.html"><span class="doc">the C ABI reference</span></a>).
+<code class="docutils literal notranslate"><span class="pre">linearResponse</span></code> with <code class="docutils literal notranslate"><span class="pre">RAMAN</span></code> in <code class="docutils literal notranslate"><span class="pre">&amp;RESP</span></code> asks for the same.</p>
 <p>Missing core sections receive minimal defaults from the renderer so a sparse
 <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> still produces a valid-looking deck for debugging.
 When structured <code class="docutils literal notranslate"><span class="pre">dft</span></code> or <code class="docutils literal notranslate"><span class="pre">system</span></code> sections provide scalar method values
@@ -4935,7 +4951,7 @@ is reserved void in this package).</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

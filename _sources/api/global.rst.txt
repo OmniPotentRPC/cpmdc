@@ -135,12 +135,17 @@ Overview
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_gradient<doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* grad_h_bohr);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy<doxid-cpmdc_8h_1a3c36a0c86b25223e47eb139ec2d89a33>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_energy_forces<doxid-cpmdc_8h_1ab94170b806559374915fb2510fd46d6b>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, double* forces_h_bohr);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_hessian<doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, const double* cell_ang, double* hessian_h_bohr2);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_polarizability<doxid-cpmdc_8h_1abc74e9fa39828b5abb75d7f22d0b06bc>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, const double* cell_ang, double* polarizability_bohr3);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_forces<doxid-cpmdc_8h_1a9f5e4a955e689dcf3e06b52e68b6adb1>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, double* forces_h_bohr, size_t forces_len);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_result<doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_hessian_result<doxid-cpmdc_8h_1a3a1b43a50b18c5bd4e95d340ac0bcb40>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_session_calculate_polarizability_result<doxid-cpmdc_8h_1a10a03e0bc28e11dc435479df7f4e8ebb>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
 	int :ref:`cpmdc_session_calculate_au<doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_bohr, const int* atomic_numbers, const double* cell_bohr, double* energy_h, double* forces_h_bohr, double* virial_h);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_calculate_result<doxid-cpmdc_8h_1a9b206e2d2173eafb39c00977101da25b>`(const void* params_capnp, size_t params_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
 	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` :ref:`cpmdc_calculate_result_from_config<doxid-cpmdc_8h_1ae25fc395d2c702ceb3604b211c31101c>`(const void* config_capnp, size_t config_capnp_size_bytes, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes);
 	size_t :ref:`cpmdc_potential_result_size_for_force_input<doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>`(const void* force_input_capnp, size_t force_input_capnp_size_bytes);
+	size_t :ref:`cpmdc_hessian_result_size_for_force_input<doxid-cpmdc_8h_1a7d65add281430ff138dc82fc88a4bb0f>`(const void* force_input_capnp, size_t force_input_capnp_size_bytes);
 	int :ref:`cpmdc_capabilities_result<doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>`(void* capabilities_capnp, size_t capabilities_capnp_capacity_bytes, size_t* capabilities_capnp_size_bytes);
 	const char* :ref:`cpmdc_version<doxid-cpmdc_8h_1a4d5a0eade3deceabe9f7e48e7a45d430>`(void);
 	const char* :ref:`cpmdc_last_error<doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>`(void);
@@ -360,9 +365,9 @@ PROP-style property snapshot after a successful evaluation.
 
 * dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when ``dipole_count == 3``
 
-* polarizability[9]: always zeros, with count 9; no build computes it
+* polarizability[9]: static dipole polarizability of the electrons in Bohr^3, row-major, when ``polarizability_count == 9``. The count is 0 unless ``:ref:`cpmdc_session_polarizability() <doxid-cpmdc_8h_1abc74e9fa39828b5abb75d7f22d0b06bc>``` or the parameters asked for it.
 
-* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>` instead. A full Hessian needs a dedicated PROP/Hessian run.
+* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>` instead. The second derivatives come from :ref:`cpmdc_session_hessian() <doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>`.
 
 The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a larger system instead of truncating its gradient.
 
@@ -933,6 +938,40 @@ Compute energy and nuclear forces with session-owned parameters.
 
 Positions are Angstrom. The forces buffer must have ``n_atoms * 3`` doubles and is filled in Hartree/Bohr.
 
+.. index:: pair: function; cpmdc_session_hessian
+.. _doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_hessian(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, const double* cell_ang, double* hessian_h_bohr2)
+
+Compute the Hessian of the energy in the nuclear positions.
+
+``hessian_h_bohr2`` receives ``(3 * n_atoms)^2`` doubles in Hartree/Bohr^2, row-major and in the caller's atom order: element ``(3 a + i) * 3 n_atoms + 3 b + j`` is ``d^2E / dR_ai dR_bj``. The matrix is symmetric. On failure its contents are unspecified. ``cell_ang`` is ``NULL`` for a step without a cell, or 9 doubles in Angstrom, row-major with one lattice vector per row, the layout of ``ForceInput.box``.
+
+With OpenCPMD linked the Hessian is analytic: the call converges the orbitals and then their first-order response to every nuclear displacement (Putrino, Sebastiani, and Parrinello, J. Chem. Phys. 113, 7102 (2000)). That response stops at ``CONVERGENCE ORBITALS`` of the deck or at 1e-5, whichever is smaller. A deck with ``LINEAR RESPONSE`` in ``&CPMD`` sets it in ``&RESP`` instead. A deck whose response OpenCPMD does not have fails with ``:ref:`CPMDC_ERROR_UNSUPPORTED_RESPONSE <doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1a674974e6627a0bd7dcc90c20f1571c69>``` before its SCF, and ``message`` names what the deck asks for; central differences of ``:ref:`cpmdc_session_energy_gradient() <doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>``` give its Hessian.
+
+Without external charges an isolated deck moves the atoms rigidly to the middle of the cell (``CPMDC_RECENTER``). The Hessian is that of the energy with this motion included, so a rigid translation costs nothing. External charges stay where they are while the atoms move: the Hessian includes their forces on the electrons and the ions, and it keeps the small translation error of the grid.
+
+The energy, gradient, and snapshots of the step are stored as after ``:ref:`cpmdc_session_energy_gradient() <doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>```. A repeat of the call evaluates again, because a stored step holds no Hessian. The topology rules of ``:ref:`cpmdc_session_energy_gradient() <doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>``` apply, and with OpenCPMD linked the call is collective on the calculator communicator.
+
+.. index:: pair: function; cpmdc_session_polarizability
+.. _doxid-cpmdc_8h_1abc74e9fa39828b5abb75d7f22d0b06bc:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_polarizability(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int n_atoms, const double* positions_ang, const int* atomic_numbers, const double* cell_ang, double* polarizability_bohr3)
+
+Compute the static dipole polarizability of the electrons.
+
+``polarizability_bohr3`` receives 9 doubles in Bohr^3, row-major ``[xx, xy, xz, yx, yy, yz, zx, zy, zz]``, at fixed nuclei: ``alpha_ij = -d^2E / dF_i dF_j`` in the field ``F``. On failure its contents are unspecified. ``cell_ang`` is as for ``:ref:`cpmdc_session_hessian() <doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>```.
+
+With OpenCPMD linked the call converges the orbitals and then their first-order response to a field along each axis (Putrino, Sebastiani, and Parrinello, J. Chem. Phys. 113, 7102 (2000)); ``&RESP`` and the refusals are those of ``:ref:`cpmdc_session_hessian() <doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>```. A cell that is isolated in all three directions uses the position operator. Any other cell uses the Berry-phase position operator, whose error falls with the square of the cell's size, and the result is the response of the cell dipole to the macroscopic field.
+
+The energy, gradient, and snapshots of the step are stored as after ``:ref:`cpmdc_session_energy_gradient() <doxid-cpmdc_8h_1a6d79318bc9f2eae253d4906376123570>```, with ``polarizability_count`` 9 in ``:ref:`CPMDCPropertySnapshot <doxid-struct_c_p_m_d_c_property_snapshot>```. A repeat of the step returns the stored tensor. ``polarizability = true`` in a ``CPMDPropSection`` of the parameters, or ``LINEAR RESPONSE`` with ``RAMAN`` in ``&RESP``, computes it with every evaluation instead; an evaluation of a deck without a response then fails with ``:ref:`CPMDC_ERROR_UNSUPPORTED_RESPONSE <doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1a674974e6627a0bd7dcc90c20f1571c69>```.
+
 .. index:: pair: function; cpmdc_session_calculate_forces
 .. _doxid-cpmdc_8h_1a9f5e4a955e689dcf3e06b52e68b6adb1:
 
@@ -958,6 +997,30 @@ Compute forces for one ``ForceInput`` step and write ``PotentialResult``.
 Direct-call socket entry point: method state in the session, geometry in ``ForceInput``, output energy/forces converted to ``ForceInput.energyUnit`` and ``energyUnit / lengthUnit``.
 
 When ``potential_result_capnp_capacity_bytes`` is too small, or ``potential_result_capnp`` is ``NULL``, returns ``ok == 0``, writes the required byte count to ``potential_result_capnp_size_bytes``, and does not evaluate CPMD. ``potential_result_capnp_size_bytes`` is required: a ``NULL`` there fails with ``ok == 0``. It is set to 0 when the ``ForceInput`` does not parse or its geometry is invalid. Size the buffer with ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>```. A position that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. That failure is reported before the property gradient snapshot limit.
+
+.. index:: pair: function; cpmdc_session_calculate_hessian_result
+.. _doxid-cpmdc_8h_1a3a1b43a50b18c5bd4e95d340ac0bcb40:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_calculate_hessian_result(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
+
+Compute one ``ForceInput`` step with its Hessian and write ``PotentialResult``.
+
+The message carries what ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>``` writes and ``PotentialResult.hessian``, the row-major ``(3 * n_atoms)^2`` matrix of ``:ref:`cpmdc_session_hessian() <doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>``` in ``energyUnit / lengthUnit^2``. Size the buffer with ``:ref:`cpmdc_hessian_result_size_for_force_input() <doxid-cpmdc_8h_1a7d65add281430ff138dc82fc88a4bb0f>```; the rules for a buffer that is too small are those of ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>```.
+
+.. index:: pair: function; cpmdc_session_calculate_polarizability_result
+.. _doxid-cpmdc_8h_1a10a03e0bc28e11dc435479df7f4e8ebb:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	:ref:`CPMDCResult<doxid-struct_c_p_m_d_c_result>` cpmdc_session_calculate_polarizability_result(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* force_input_capnp, size_t force_input_capnp_size_bytes, void* potential_result_capnp, size_t potential_result_capnp_capacity_bytes, size_t* potential_result_capnp_size_bytes)
+
+Compute one ``ForceInput`` step with its polarizability and write ``PotentialResult``.
+
+The message carries what ``:ref:`cpmdc_session_calculate_result() <doxid-cpmdc_8h_1ac63ef923626641269d88b5319f5eed8a>``` writes and ``PotentialResult.polarizability``, the 9 values of ``:ref:`cpmdc_session_polarizability() <doxid-cpmdc_8h_1abc74e9fa39828b5abb75d7f22d0b06bc>``` in Bohr^3 whatever units the ``ForceInput`` names. Size the buffer with ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>```.
 
 .. index:: pair: function; cpmdc_session_calculate_au
 .. _doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9:
@@ -1031,6 +1094,18 @@ Byte count needed for a ``PotentialResult`` for the given ``ForceInput``.
 
 Parses geometry only; does not initialize or evaluate CPMD. Returns 0 when the message is invalid or too large for the C ABI. That failure is reported through ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
 
+.. index:: pair: function; cpmdc_hessian_result_size_for_force_input
+.. _doxid-cpmdc_8h_1a7d65add281430ff138dc82fc88a4bb0f:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	size_t cpmdc_hessian_result_size_for_force_input(const void* force_input_capnp, size_t force_input_capnp_size_bytes)
+
+Byte count needed for a ``PotentialResult`` with a Hessian.
+
+``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>``` plus the ``(3 * n_atoms)^2`` values that ``:ref:`cpmdc_session_calculate_hessian_result() <doxid-cpmdc_8h_1a3a1b43a50b18c5bd4e95d340ac0bcb40>``` adds. Returns 0 under the same conditions.
+
 .. index:: pair: function; cpmdc_capabilities_result
 .. _doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7:
 
@@ -1065,7 +1140,7 @@ Compiled library version string: ``cpmdc/`` followed by the version, or ``cpmdc-
 
 Diagnostic for the most recent public call on this thread that reports failure through this string.
 
-Written by ``:ref:`cpmdc_params_method() <doxid-cpmdc_8h_1a71d022a7686c1a4490c121f547e2bb93>```, ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>```, ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```, ``:ref:`cpmdc_bind_calculator() <doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953>```, ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275>```, ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>```, ``:ref:`cpmdc_session_set_params() <doxid-cpmdc_8h_1a0ffb70752daab4a244e5ffd58eaa6db5>```, ``:ref:`cpmdc_session_set_constant_cutoff() <doxid-cpmdc_8h_1aebb451479c6e268114b8c9ab4917102b>```, ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>```, ``:ref:`cpmdc_session_copy_orbitals() <doxid-cpmdc_8h_1ac144893b743198b08c26fdf5e52aaf4c>```, ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>```, ``:ref:`cpmdc_session_configure() <doxid-cpmdc_8h_1a9390ba94fbc7816b7badeeaedbbffb55>```, ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>```, and every evaluation entry point (``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>```, ``:ref:`cpmdc_energy_gradient() <doxid-cpmdc_8h_1a525b75c1e47dd8595be42d2175f9f64f>```, ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>```, the session variants, ``:ref:`cpmdc_session_calculate_au() <doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9>```, and the calculate-result calls). When the call returns ``:ref:`CPMDCResult <doxid-struct_c_p_m_d_c_result>```, the text matches ``message``, including a missing pseudopotential directory. Empty after a successful call.
+Written by ``:ref:`cpmdc_params_method() <doxid-cpmdc_8h_1a71d022a7686c1a4490c121f547e2bb93>```, ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>```, ``:ref:`cpmdc_configure() <doxid-cpmdc_8h_1a63e0e322b316e71ce331fb8bd720a278>```, ``:ref:`cpmdc_bind_calculator() <doxid-cpmdc_8h_1a7e3d1f5e69de7f1bc8218d7e5b7c8953>```, ``:ref:`cpmdc_adopt_calculator_comm() <doxid-cpmdc_8h_1af51ea5fe4538337ebd01bf1e421fe275>```, ``:ref:`cpmdc_session_create() <doxid-cpmdc_8h_1a08b6b5b994b9754e6c853d3dd46c7745>```, ``:ref:`cpmdc_session_set_params() <doxid-cpmdc_8h_1a0ffb70752daab4a244e5ffd58eaa6db5>```, ``:ref:`cpmdc_session_set_constant_cutoff() <doxid-cpmdc_8h_1aebb451479c6e268114b8c9ab4917102b>```, ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>```, ``:ref:`cpmdc_session_copy_orbitals() <doxid-cpmdc_8h_1ac144893b743198b08c26fdf5e52aaf4c>```, ``:ref:`cpmdc_session_create_from_config() <doxid-cpmdc_8h_1a42fcd68eb0fc7a563dba31de8aae65d4>```, ``:ref:`cpmdc_session_configure() <doxid-cpmdc_8h_1a9390ba94fbc7816b7badeeaedbbffb55>```, ``:ref:`cpmdc_potential_result_size_for_force_input() <doxid-cpmdc_8h_1a50c58b775c95334c2842f3d07c247408>```, ``:ref:`cpmdc_hessian_result_size_for_force_input() <doxid-cpmdc_8h_1a7d65add281430ff138dc82fc88a4bb0f>```, and every evaluation entry point (``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>```, ``:ref:`cpmdc_energy_gradient() <doxid-cpmdc_8h_1a525b75c1e47dd8595be42d2175f9f64f>```, ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>```, the session variants, ``:ref:`cpmdc_session_hessian() <doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>```, ``:ref:`cpmdc_session_polarizability() <doxid-cpmdc_8h_1abc74e9fa39828b5abb75d7f22d0b06bc>```, ``:ref:`cpmdc_session_calculate_au() <doxid-cpmdc_8h_1a244102ff3f113509e3c1038e3bf3e2c9>```, and the calculate-result calls). When the call returns ``:ref:`CPMDCResult <doxid-struct_c_p_m_d_c_result>```, the text matches ``message``, including a missing pseudopotential directory. Empty after a successful call.
 
 Snapshot readers (``:ref:`cpmdc_last_stress() <doxid-cpmdc_8h_1ad1997ec438a489fa8321c36bcf5ec0b7>``` and the other ``cpmdc_last_*`` / ``cpmdc_session_last_*`` getters) do not write it, except ``:ref:`cpmdc_session_last_external_charge_forces() <doxid-cpmdc_8h_1ac87de3093f5b55ffb432500ca78fa4b4>```, which writes this string and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` on every failure and clears both on success. For the other readers, -1 means the snapshot is absent or the output pointer is null. ``:ref:`cpmdc_adopted_comm() <doxid-cpmdc_8h_1a88b631a01e268dfef527641fb8b3ce32>``` and ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>``` do not write it either. A capabilities return of -1 is the size query.
 

@@ -203,6 +203,91 @@ When the embed teardown counter moves, those tables are freed and the next call
 builds them again.
 ``cpmd.x`` leaves the counter at zero, so that reset does not run.
 
+Linear response from the converged orbitals
+-------------------------------------------
+
+OpenCPMD computes a polarizability with ``&RESP RAMAN`` and the second derivatives
+of the energy with ``&RESP PHONON``.
+Both solve the first-order equations of density functional perturbation theory
+for the orbitals of a finished SCF (Putrino, Sebastiani and Parrinello, J. Chem.
+Phys. 113, 7102 (2000), `doi:10.1063/1.1312830 <https://doi.org/10.1063/1.1312830>`_).
+``cpmd.x`` reads that section when the deck has ``LINEAR RESPONSE`` and writes the
+results to the files ``POLARIZABILITY`` and ``HESSIAN``.
+The setup of an embedded run did not read the section, and no routine handed
+either result to its caller.
+
+The response patch adds the module ``embed_response``.
+``embed_read_response`` takes the place of the ``&RESP`` reader in the setup.
+With ``LINEAR RESPONSE`` in the deck it reads the section: ``RAMAN`` asks for the
+polarizability in every evaluation, and ``PHONON`` sets the numerics for the calls
+that ask for the Hessian.
+Any other deck gets the defaults of ``&RESP`` and the orbital tolerance of the SCF
+when that is tighter.
+``wfopts`` calls ``embed_run_response`` after the SCF, the dipole, and the charges,
+while ``c0`` is still allocated.
+It returns at once unless ``embed_want_polarizability`` or ``embed_want_hessian`` is
+set, runs
+``do_perturbation`` for each of them, and leaves the symmetrised tensors in ``embed_ctrl``.
+``do_perturbation`` overwrites the energies, the charges, the forces, the
+convergence state, and the dipole moment.
+``embed_run_response`` puts them back, so an evaluation returns the same energy
+and forces with or without a request.
+The files of the two response types are written only when ``embed_write_files`` is
+true.
+
+The first-order Hamiltonian of OpenCPMD has the kinetic, local, nonlocal,
+Hartree, and LDA or GGA terms for filled orbitals at the Gamma point.
+``embed_response_refusal`` names the first term of the setup that it lacks: k
+points, ultrasoft pseudopotentials, nonlinear core corrections, exact exchange,
+a meta-GGA, a Hubbard term, partly filled orbitals, and the others in its list.
+``libcpmdc`` asks before the SCF, so such a request costs no SCF and does not
+reach the ``stopgm`` calls of ``do_perturbation``.
+A response whose orbitals stop short of their tolerance is reported as a failed
+request and returns no tensor.
+
+Four response routines allocate work arrays on their first call.
+They compare the count they last saw with
+``embed_responses``, which ``embed_run_response`` moves before each response, and
+start again when it changed, because another basis can have come between two
+requests.
+``cpmd.x`` leaves the requests false and the count at zero.
+
+The isolated-cell patch changes the response itself, for ``cpmd.x`` too.
+``do_perturbation`` stopped for ``POISSON SOLVER HOCKNEY``, because it multiplies
+densities by the Coulomb kernel ``scg``, which that solver does not have.
+``hartree_p`` applies the kernel of the solver in use, for Hockney the two parts
+``hipz`` and ``hip`` of the ground state, and the first-order potential, the
+Hessian, and the atomic charges now call it.
+A Hessian in a periodic cell or with ``POISSON SOLVER TUCKERMAN`` keeps its value
+to rounding.
+``raman_p`` builds the dipole operator from the phase factors of the Berry-phase
+position operator.
+In a cell with edge L that operator is sin(2 pi x / L) L / (2 pi) instead of x,
+which made the polarizability of water in an 8 Angstrom cell 14 to 23 percent
+too small.
+In a cell that is isolated in all three directions the patch multiplies the
+orbitals by the position on the real-space grid, with the jump half a cell away
+from the centre of the ions.
+Periodic cells, wires, and slabs keep the Berry-phase operator.
+
+External potentials and the PCG line search
+-------------------------------------------
+
+``eextern`` adds the potential of external charges to the Kohn-Sham potential, so
+the orbital gradient contains it.
+Its energy ``eext`` is kept apart from ``etot``, and ``cpmdc`` adds it after the SCF.
+``linesr`` of ``pcgrad_driver`` compares three values of ``etot`` along the search
+direction until the gradient is small, so next to charges it minimised an energy
+that did not belong to its gradient.
+A cold SCF then took the smallest step again and again and could stop improving
+above the target.
+The external-charge patch selects the branch that locates the minimum from the
+orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
+external potential acts.
+
+Randomized orbitals at k points
+-------------------------------
+
 The k-point orthogonalization patch fixes two heap buffer overflows when
 ``atomwf`` initializes a k-point calculation with more electronic states than
 atomic orbitals (``nstate > atwp%nattot``, or ``nsup > atwp%nattot`` or

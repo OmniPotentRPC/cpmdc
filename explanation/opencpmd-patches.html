@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>How the OpenCPMD patches work - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="SIMD paths and dispatch" href="simd-paths.html" /><link rel="prev" title="The PBE density of water against Miceli et al." href="pbe-water-density.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>How the OpenCPMD patches work - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="SIMD paths and dispatch" href="simd-paths.html" /><link rel="prev" title="The PBE density of water against Miceli et al." href="pbe-water-density.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/explanation/opencpmd-patches.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="How the OpenCPMD patches work"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="How the OpenCPMD patches work — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/explanation/opencpmd-patches.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/explanation/opencpmd-patches.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How the OpenCPMD patches work">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -333,6 +343,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#what-the-patches-change">What the patches change</a></li>
 <li><a class="reference internal" href="#dipoles-from-repeated-scf-calls">Dipoles from repeated SCF calls</a></li>
 <li><a class="reference internal" href="#hirshfeld-charges-from-a-second-density-build">Hirshfeld charges from a second density build</a></li>
+<li><a class="reference internal" href="#linear-response-from-the-converged-orbitals">Linear response from the converged orbitals</a></li>
+<li><a class="reference internal" href="#external-potentials-and-the-pcg-line-search">External potentials and the PCG line search</a></li>
+<li><a class="reference internal" href="#randomized-orbitals-at-k-points">Randomized orbitals at k points</a></li>
 <li><a class="reference internal" href="#nuclear-forces-from-repeated-scf-calls">Nuclear forces from repeated SCF calls</a></li>
 <li><a class="reference internal" href="#why-the-mpi-sentinels-stay-exported">Why the MPI sentinels stay exported</a></li>
 </ul>
@@ -614,6 +627,85 @@ points leave the snapshot invalid and do not call <code class="docutils literal 
 When the embed teardown counter moves, those tables are freed and the next call
 builds them again.
 <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> leaves the counter at zero, so that reset does not run.</p>
+</section>
+<section id="linear-response-from-the-converged-orbitals">
+<h2>Linear response from the converged orbitals<a class="headerlink" href="#linear-response-from-the-converged-orbitals" title="Link to this heading">#</a></h2>
+<p>OpenCPMD computes a polarizability with <code class="docutils literal notranslate"><span class="pre">&amp;RESP</span> <span class="pre">RAMAN</span></code> and the second derivatives
+of the energy with <code class="docutils literal notranslate"><span class="pre">&amp;RESP</span> <span class="pre">PHONON</span></code>.
+Both solve the first-order equations of density functional perturbation theory
+for the orbitals of a finished SCF (Putrino, Sebastiani and Parrinello, J. Chem.
+Phys. 113, 7102 (2000), <a class="reference external" href="https://doi.org/10.1063/1.1312830">doi:10.1063/1.1312830</a>).
+<code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> reads that section when the deck has <code class="docutils literal notranslate"><span class="pre">LINEAR</span> <span class="pre">RESPONSE</span></code> and writes the
+results to the files <code class="docutils literal notranslate"><span class="pre">POLARIZABILITY</span></code> and <code class="docutils literal notranslate"><span class="pre">HESSIAN</span></code>.
+The setup of an embedded run did not read the section, and no routine handed
+either result to its caller.</p>
+<p>The response patch adds the module <code class="docutils literal notranslate"><span class="pre">embed_response</span></code>.
+<code class="docutils literal notranslate"><span class="pre">embed_read_response</span></code> takes the place of the <code class="docutils literal notranslate"><span class="pre">&amp;RESP</span></code> reader in the setup.
+With <code class="docutils literal notranslate"><span class="pre">LINEAR</span> <span class="pre">RESPONSE</span></code> in the deck it reads the section: <code class="docutils literal notranslate"><span class="pre">RAMAN</span></code> asks for the
+polarizability in every evaluation, and <code class="docutils literal notranslate"><span class="pre">PHONON</span></code> sets the numerics for the calls
+that ask for the Hessian.
+Any other deck gets the defaults of <code class="docutils literal notranslate"><span class="pre">&amp;RESP</span></code> and the orbital tolerance of the SCF
+when that is tighter.
+<code class="docutils literal notranslate"><span class="pre">wfopts</span></code> calls <code class="docutils literal notranslate"><span class="pre">embed_run_response</span></code> after the SCF, the dipole, and the charges,
+while <code class="docutils literal notranslate"><span class="pre">c0</span></code> is still allocated.
+It returns at once unless <code class="docutils literal notranslate"><span class="pre">embed_want_polarizability</span></code> or <code class="docutils literal notranslate"><span class="pre">embed_want_hessian</span></code> is
+set, runs
+<code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code> for each of them, and leaves the symmetrised tensors in <code class="docutils literal notranslate"><span class="pre">embed_ctrl</span></code>.
+<code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code> overwrites the energies, the charges, the forces, the
+convergence state, and the dipole moment.
+<code class="docutils literal notranslate"><span class="pre">embed_run_response</span></code> puts them back, so an evaluation returns the same energy
+and forces with or without a request.
+The files of the two response types are written only when <code class="docutils literal notranslate"><span class="pre">embed_write_files</span></code> is
+true.</p>
+<p>The first-order Hamiltonian of OpenCPMD has the kinetic, local, nonlocal,
+Hartree, and LDA or GGA terms for filled orbitals at the Gamma point.
+<code class="docutils literal notranslate"><span class="pre">embed_response_refusal</span></code> names the first term of the setup that it lacks: k
+points, ultrasoft pseudopotentials, nonlinear core corrections, exact exchange,
+a meta-GGA, a Hubbard term, partly filled orbitals, and the others in its list.
+<code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> asks before the SCF, so such a request costs no SCF and does not
+reach the <code class="docutils literal notranslate"><span class="pre">stopgm</span></code> calls of <code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code>.
+A response whose orbitals stop short of their tolerance is reported as a failed
+request and returns no tensor.</p>
+<p>Four response routines allocate work arrays on their first call.
+They compare the count they last saw with
+<code class="docutils literal notranslate"><span class="pre">embed_responses</span></code>, which <code class="docutils literal notranslate"><span class="pre">embed_run_response</span></code> moves before each response, and
+start again when it changed, because another basis can have come between two
+requests.
+<code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> leaves the requests false and the count at zero.</p>
+<p>The isolated-cell patch changes the response itself, for <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> too.
+<code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code> stopped for <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code>, because it multiplies
+densities by the Coulomb kernel <code class="docutils literal notranslate"><span class="pre">scg</span></code>, which that solver does not have.
+<code class="docutils literal notranslate"><span class="pre">hartree_p</span></code> applies the kernel of the solver in use, for Hockney the two parts
+<code class="docutils literal notranslate"><span class="pre">hipz</span></code> and <code class="docutils literal notranslate"><span class="pre">hip</span></code> of the ground state, and the first-order potential, the
+Hessian, and the atomic charges now call it.
+A Hessian in a periodic cell or with <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">TUCKERMAN</span></code> keeps its value
+to rounding.
+<code class="docutils literal notranslate"><span class="pre">raman_p</span></code> builds the dipole operator from the phase factors of the Berry-phase
+position operator.
+In a cell with edge L that operator is sin(2 pi x / L) L / (2 pi) instead of x,
+which made the polarizability of water in an 8 Angstrom cell 14 to 23 percent
+too small.
+In a cell that is isolated in all three directions the patch multiplies the
+orbitals by the position on the real-space grid, with the jump half a cell away
+from the centre of the ions.
+Periodic cells, wires, and slabs keep the Berry-phase operator.</p>
+</section>
+<section id="external-potentials-and-the-pcg-line-search">
+<h2>External potentials and the PCG line search<a class="headerlink" href="#external-potentials-and-the-pcg-line-search" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">eextern</span></code> adds the potential of external charges to the Kohn-Sham potential, so
+the orbital gradient contains it.
+Its energy <code class="docutils literal notranslate"><span class="pre">eext</span></code> is kept apart from <code class="docutils literal notranslate"><span class="pre">etot</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> adds it after the SCF.
+<code class="docutils literal notranslate"><span class="pre">linesr</span></code> of <code class="docutils literal notranslate"><span class="pre">pcgrad_driver</span></code> compares three values of <code class="docutils literal notranslate"><span class="pre">etot</span></code> along the search
+direction until the gradient is small, so next to charges it minimised an energy
+that did not belong to its gradient.
+A cold SCF then took the smallest step again and again and could stop improving
+above the target.
+The external-charge patch selects the branch that locates the minimum from the
+orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
+external potential acts.</p>
+</section>
+<section id="randomized-orbitals-at-k-points">
+<h2>Randomized orbitals at k points<a class="headerlink" href="#randomized-orbitals-at-k-points" title="Link to this heading">#</a></h2>
 <p>The k-point orthogonalization patch fixes two heap buffer overflows when
 <code class="docutils literal notranslate"><span class="pre">atomwf</span></code> initializes a k-point calculation with more electronic states than
 atomic orbitals (<code class="docutils literal notranslate"><span class="pre">nstate</span> <span class="pre">&gt;</span> <span class="pre">atwp%nattot</span></code>, or <code class="docutils literal notranslate"><span class="pre">nsup</span> <span class="pre">&gt;</span> <span class="pre">atwp%nattot</span></code> or
@@ -752,7 +844,7 @@ OpenCPMD is linked.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

@@ -38,9 +38,9 @@ PROP-style property snapshot after a successful evaluation.
 
 * dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when ``:ref:`dipole_count <doxid-struct_c_p_m_d_c_property_snapshot_1af22f800017ca74f8ac3d58766c0c7d7e>` == 3``
 
-* polarizability[9]: always zeros, with count 9; no build computes it
+* polarizability[9]: static dipole polarizability of the electrons in Bohr^3, row-major, when ``:ref:`polarizability_count <doxid-struct_c_p_m_d_c_property_snapshot_1aa375aea8f4d2476b4d3e8857e1c1e128>` == 9``. The count is 0 unless ``:ref:`cpmdc_session_polarizability() <doxid-cpmdc_8h_1abc74e9fa39828b5abb75d7f22d0b06bc>``` or the parameters asked for it.
 
-* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>` instead. A full Hessian needs a dedicated PROP/Hessian run.
+* hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms\*3]. Use :ref:`cpmdc_last_gradient() <doxid-cpmdc_8h_1a61b71d4bf82e61693f2b29bb54d10f76>` or :ref:`cpmdc_session_last_gradient() <doxid-cpmdc_8h_1aa14e6cb84dd27ff65ec420b9116a3b38>` instead. The second derivatives come from :ref:`cpmdc_session_hessian() <doxid-cpmdc_8h_1a1a3689f9ca8db85fa8fa63e0d1d614ce>`.
 
 The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a larger system instead of truncating its gradient.
 
@@ -107,7 +107,7 @@ Molecular dipole in electron Bohr; meaningful only when count is 3.
 
 	size_t polarizability_count
 
-Number of doubles copied into ``:ref:`polarizability <doxid-struct_c_p_m_d_c_property_snapshot_1a0165ad7c4fe23bd81b91210082cf75cd>```.
+9 when this evaluation computed the polarizability, 0 otherwise.
 
 .. index:: pair: variable; polarizability
 .. _doxid-struct_c_p_m_d_c_property_snapshot_1a0165ad7c4fe23bd81b91210082cf75cd:
@@ -117,5 +117,5 @@ Number of doubles copied into ``:ref:`polarizability <doxid-struct_c_p_m_d_c_pro
 
 	double polarizability[9]
 
-Always zeros: no build computes the polarizability.
+Row-major ``[xx, xy, xz, yx, yy, yz, zx, zy, zz]``, Bohr^3; meaningful only when the count is 9, zeros otherwise.
 

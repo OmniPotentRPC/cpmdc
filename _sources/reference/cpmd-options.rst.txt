@@ -278,6 +278,13 @@ page.
     | ``raw``          | ``Text``                 | Full section text inserted as-is                                                                                                                                                                                          |
     +------------------+--------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
+``polarizability`` in a typed ``propParams`` section writes no keyword.
+``POLARIZABILITY`` of ``&PROP`` reads a number of states from the next line and acts
+in a ``PROPERTIES`` run only.
+The field asks each evaluation for the polarizability, as
+``cpmdc_session_polarizability()`` does for one step (see :doc:`the C ABI reference <c-abi>`).
+``linearResponse`` with ``RAMAN`` in ``&RESP`` asks for the same.
+
 Missing core sections receive minimal defaults from the renderer so a sparse
 ``CPMDParams`` still produces a valid-looking deck for debugging.
 When structured ``dft`` or ``system`` sections provide scalar method values

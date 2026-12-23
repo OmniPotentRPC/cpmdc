@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Feature inventory - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Public C surface map" href="surface-map.html" /><link rel="prev" title="CPMD option mapping" href="cpmd-options.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Feature inventory - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Public C surface map" href="surface-map.html" /><link rel="prev" title="CPMD option mapping" href="cpmd-options.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/reference/feature-inventory.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Feature inventory"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="Feature inventory — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/reference/feature-inventory.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/reference/feature-inventory.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Feature inventory">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -652,18 +662,16 @@ Without <code class="docutils literal notranslate"><span class="pre">CPMD_ROOT</
 <section id="reader-token-snapshot">
 <h2>Reader token snapshot<a class="headerlink" href="#reader-token-snapshot" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">schema/inventory/opencpmd_reader_tokens.json</span></code> holds the keyword literals
-OpenCPMD <code class="docutils literal notranslate"><span class="pre">062582b7cfd832d36f88f504cd08e4ead42eb404</span></code> tests in each input
-section.
+OpenCPMD <code class="docutils literal notranslate"><span class="pre">062582b7cfd832d36f88f504cd08e4ead42eb404</span></code> tests in each input section.
 For every section the extractor finds the procedure that calls
 <code class="docutils literal notranslate"><span class="pre">inscan('&amp;SECTION')</span></code> and the readers that procedure calls.
 Fortran comments are removed first.
-A string counts only when <code class="docutils literal notranslate"><span class="pre">keyword_contains</span></code> or <code class="docutils literal notranslate"><span class="pre">INDEX</span></code> tests it on the
-input line (<code class="docutils literal notranslate"><span class="pre">line</span></code>, <code class="docutils literal notranslate"><span class="pre">previous_line</span></code>, or <code class="docutils literal notranslate"><span class="pre">next_words</span></code>), or when
-<code class="docutils literal notranslate"><span class="pre">index_of_delimiter</span></code> tests that keyword.
-A comment, a <code class="docutils literal notranslate"><span class="pre">WRITE</span></code>, or a keyword that belongs to another section stays
-out.
-Delegated readers such as constraints and metadynamics collective
-variables are nested under the section that calls them.
+A string counts only when
+<code class="docutils literal notranslate"><span class="pre">keyword_contains</span></code> or <code class="docutils literal notranslate"><span class="pre">INDEX</span></code> tests it on the input line (<code class="docutils literal notranslate"><span class="pre">line</span></code>, <code class="docutils literal notranslate"><span class="pre">previous_line</span></code>,
+or <code class="docutils literal notranslate"><span class="pre">next_words</span></code>), or when <code class="docutils literal notranslate"><span class="pre">index_of_delimiter</span></code> tests that keyword.
+A comment, a <code class="docutils literal notranslate"><span class="pre">WRITE</span></code>, or a keyword that belongs to another section stays out.
+Delegated readers such as constraints and metadynamics collective variables are
+nested under the section that calls them.
 The file records <code class="docutils literal notranslate"><span class="pre">extractor_version</span></code> and <code class="docutils literal notranslate"><span class="pre">opencpmd_sha</span></code>.</p>
 <p>Refresh it from an OpenCPMD checkout:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">python3<span class="w"> </span>tools/opencpmd_reader_tokens.py<span class="w"> </span>/path/to/OpenCPMD/CPMD<span class="w"> </span><span class="se">\</span>
@@ -672,34 +680,29 @@ The file records <code class="docutils literal notranslate"><span class="pre">ex
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">cpmd-inscan-token-fidelity</span></code> reads that snapshot.
 It does not need an OpenCPMD tree.
-Each literal a typed <code class="docutils literal notranslate"><span class="pre">render_*_section</span></code> writes is checked against that
-section’s readers.
-<code class="docutils literal notranslate"><span class="pre">keyword_contains</span></code> must match whole words, and an <code class="docutils literal notranslate"><span class="pre">and</span></code> companion is
-required when the reader requires it.
+Each literal a typed <code class="docutils literal notranslate"><span class="pre">render_*_section</span></code> writes is checked against that section’s
+readers.
+<code class="docutils literal notranslate"><span class="pre">keyword_contains</span></code> must match whole words, and an <code class="docutils literal notranslate"><span class="pre">and</span></code> companion is required
+when the reader requires it.
 <code class="docutils literal notranslate"><span class="pre">INDEX</span></code> matches a prefix of a word (<code class="docutils literal notranslate"><span class="pre">REPL</span></code> matches <code class="docutils literal notranslate"><span class="pre">REPLICA</span></code>).
 A line whose words are all literals that section tests is not reported.
-The typed carriers the owning reader would not accept stay expected
-failures with reason <code class="docutils literal notranslate"><span class="pre">P03</span> <span class="pre">typed-carrier-fidelity</span></code>:
-<code class="docutils literal notranslate"><span class="pre">&amp;VDW</span></code> <code class="docutils literal notranslate"><span class="pre">GRIMME</span></code>, <code class="docutils literal notranslate"><span class="pre">S6</span></code>, <code class="docutils literal notranslate"><span class="pre">RADIUS</span></code>;
-<code class="docutils literal notranslate"><span class="pre">&amp;RESP</span></code> <code class="docutils literal notranslate"><span class="pre">WEIGHT</span></code>, <code class="docutils literal notranslate"><span class="pre">HYPERBOLIC</span></code>, <code class="docutils literal notranslate"><span class="pre">BETA</span></code>;
-<code class="docutils literal notranslate"><span class="pre">&amp;EXTE</span></code> <code class="docutils literal notranslate"><span class="pre">EFIELD</span></code>;
-<code class="docutils literal notranslate"><span class="pre">&amp;VECTORS</span></code> <code class="docutils literal notranslate"><span class="pre">NEWORTHO</span></code>, <code class="docutils literal notranslate"><span class="pre">OVERLAP</span></code>;
-<code class="docutils literal notranslate"><span class="pre">&amp;PATH</span></code> <code class="docutils literal notranslate"><span class="pre">SPRING</span></code>;
-<code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> <code class="docutils literal notranslate"><span class="pre">SHAKE</span></code>.
+The typed carriers the owning reader would not accept stay expected failures
+with reason <code class="docutils literal notranslate"><span class="pre">P03</span> <span class="pre">typed-carrier-fidelity</span></code>: <code class="docutils literal notranslate"><span class="pre">&amp;VDW</span></code> <code class="docutils literal notranslate"><span class="pre">GRIMME</span></code>, <code class="docutils literal notranslate"><span class="pre">S6</span></code>, <code class="docutils literal notranslate"><span class="pre">RADIUS</span></code>;
+<code class="docutils literal notranslate"><span class="pre">&amp;RESP</span></code> <code class="docutils literal notranslate"><span class="pre">WEIGHT</span></code>, <code class="docutils literal notranslate"><span class="pre">HYPERBOLIC</span></code>, <code class="docutils literal notranslate"><span class="pre">BETA</span></code>; <code class="docutils literal notranslate"><span class="pre">&amp;EXTE</span></code> <code class="docutils literal notranslate"><span class="pre">EFIELD</span></code>; <code class="docutils literal notranslate"><span class="pre">&amp;VECTORS</span></code> <code class="docutils literal notranslate"><span class="pre">NEWORTHO</span></code>,
+<code class="docutils literal notranslate"><span class="pre">OVERLAP</span></code>; <code class="docutils literal notranslate"><span class="pre">&amp;PATH</span></code> <code class="docutils literal notranslate"><span class="pre">SPRING</span></code>; <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> <code class="docutils literal notranslate"><span class="pre">SHAKE</span></code>.
 Nothing else is an expected failure.
 <code class="docutils literal notranslate"><span class="pre">&amp;TDDFT</span></code> does not write <code class="docutils literal notranslate"><span class="pre">CONVERGENCE</span></code>.
 OpenCPMD 062582b tests that keyword in <code class="docutils literal notranslate"><span class="pre">&amp;LINRES</span></code>, and
 <code class="docutils literal notranslate"><span class="pre">CPMDTddftSection.convergence</span></code> stays on the struct.
-Point <code class="docutils literal notranslate"><span class="pre">OPENCPMD_READER_TREE</span></code> at a checkout to rebuild the snapshot and
-fail when it drifts:</p>
+Point <code class="docutils literal notranslate"><span class="pre">OPENCPMD_READER_TREE</span></code> at a checkout to rebuild the snapshot and fail when
+it drifts:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">OPENCPMD_READER_TREE</span><span class="o">=</span>/path/to/OpenCPMD/CPMD<span class="w"> </span><span class="se">\</span>
 </span><span data-line="2"><span class="w">  </span>meson<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-C<span class="w"> </span>build<span class="w"> </span>cpmd-inscan-token-fidelity<span class="w"> </span>-v
 </span></pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">opencpmd-reader-tokens</span></code> checks the extractor on a small tree:
-<code class="docutils literal notranslate"><span class="pre">S6GRIMME</span></code> is a <code class="docutils literal notranslate"><span class="pre">&amp;VDW</span></code> literal, <code class="docutils literal notranslate"><span class="pre">GRIMME</span></code> is not, a keyword that exists
-only in a comment is not collected, and a <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> keyword is not attributed
-to <code class="docutils literal notranslate"><span class="pre">&amp;VECTORS</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">opencpmd-reader-tokens</span></code> checks the extractor on a small tree: <code class="docutils literal notranslate"><span class="pre">S6GRIMME</span></code> is a
+<code class="docutils literal notranslate"><span class="pre">&amp;VDW</span></code> literal, <code class="docutils literal notranslate"><span class="pre">GRIMME</span></code> is not, a keyword that exists only in a comment is not
+collected, and a <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> keyword is not attributed to <code class="docutils literal notranslate"><span class="pre">&amp;VECTORS</span></code>.</p>
 </section>
 <section id="add-a-row">
 <h2>Add a row<a class="headerlink" href="#add-a-row" title="Link to this heading">#</a></h2>
@@ -772,7 +775,7 @@ lists the files and the focused test command.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Take a Car-Parrinello step with iterative RATTLE - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Thermostat momenta with a generalized Langevin propagator" href="gle.html" /><link rel="prev" title="Constrain distances with RATTLE" href="rattle.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Take a Car-Parrinello step with iterative RATTLE - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Thermostat momenta with a generalized Langevin propagator" href="gle.html" /><link rel="prev" title="Constrain distances with RATTLE" href="rattle.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/cp-rattle.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Take a Car-Parrinello step with iterative RATTLE"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="Take a Car-Parrinello step with iterative RATTLE — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/howto/cp-rattle.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/howto/cp-rattle.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Take a Car-Parrinello step with iterative RATTLE">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -426,28 +436,48 @@ data-aria-dark="Switch to auto color mode">
 <h1>Take a Car-Parrinello step with iterative RATTLE<a class="headerlink" href="#take-a-car-parrinello-step-with-iterative-rattle" title="Link to this heading">#</a></h1>
 <section id="goal">
 <h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
-<p>Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step.
+<p>Advance orbitals with velocity Verlet under the orthonormality constraints, and
+report the conserved energy of that step.
 A host-driven force call still optimises the wavefunction.
 It does not integrate a Car-Parrinello trajectory.
 OpenCPMD orthonormalises a propagation with <code class="docutils literal notranslate"><span class="pre">ortho</span></code>.
-With <code class="docutils literal notranslate"><span class="pre">LOWDIN</span></code> set, <code class="docutils literal notranslate"><span class="pre">lowdin</span></code> in <code class="docutils literal notranslate"><span class="pre">lowdin_utils</span></code> diagonalises the overlap through <code class="docutils literal notranslate"><span class="pre">dspevy</span></code> and applies the symmetric factor of Löwdin (J. Chem. Phys. 18, 365 (1950), <a class="reference external" href="https://doi.org/10.1063/1.1747632">https://doi.org/10.1063/1.1747632</a>).
+With <code class="docutils literal notranslate"><span class="pre">LOWDIN</span></code> set, <code class="docutils literal notranslate"><span class="pre">lowdin</span></code> in <code class="docutils literal notranslate"><span class="pre">lowdin_utils</span></code> diagonalises the overlap through
+<code class="docutils literal notranslate"><span class="pre">dspevy</span></code> and applies the symmetric factor of Löwdin (J. Chem. Phys. 18, 365
+(1950), <a class="reference external" href="https://doi.org/10.1063/1.1747632">https://doi.org/10.1063/1.1747632</a>).
 Without that keyword the same routine calls Gram-Schmidt (<code class="docutils literal notranslate"><span class="pre">rgs</span></code>).
-Quantum ESPRESSO <code class="docutils literal notranslate"><span class="pre">cp.x</span></code> selects the iterative orthonormalisation with <code class="docutils literal notranslate"><span class="pre">orthogonalization</span> <span class="pre">=</span> <span class="pre">'ortho'</span></code> and warns that <code class="docutils literal notranslate"><span class="pre">Gram-Schmidt</span></code> yields incorrect energies and eigenvalues (<a class="reference external" href="https://www.quantum-espresso.org/Doc/INPUT_CP.html">cp.x input description</a>, keywords <code class="docutils literal notranslate"><span class="pre">orthogonalization</span></code>, <code class="docutils literal notranslate"><span class="pre">ortho_eps</span></code>, and <code class="docutils literal notranslate"><span class="pre">ortho_max</span></code>).
-CP2K’s production dynamics are Born-Oppenheimer molecular dynamics and the second-generation Car-Parrinello scheme of Kühne and co-workers (J. Chem. Phys. 152, 194103 (2020), <a class="reference external" href="https://doi.org/10.1063/5.0007045">https://doi.org/10.1063/5.0007045</a>), which keeps the electrons near the ground state with one preconditioned gradient.
-The orbital extrapolation already used between force calls is that Born-Oppenheimer path.
+Quantum ESPRESSO <code class="docutils literal notranslate"><span class="pre">cp.x</span></code> selects the iterative orthonormalisation with
+<code class="docutils literal notranslate"><span class="pre">orthogonalization</span> <span class="pre">=</span> <span class="pre">'ortho'</span></code> and warns that <code class="docutils literal notranslate"><span class="pre">Gram-Schmidt</span></code> yields incorrect
+energies and eigenvalues
+(<a class="reference external" href="https://www.quantum-espresso.org/Doc/INPUT_CP.html">cp.x input description</a>,
+keywords <code class="docutils literal notranslate"><span class="pre">orthogonalization</span></code>, <code class="docutils literal notranslate"><span class="pre">ortho_eps</span></code>, and <code class="docutils literal notranslate"><span class="pre">ortho_max</span></code>).
+CP2K’s production dynamics are Born-Oppenheimer molecular dynamics and the
+second-generation Car-Parrinello scheme of Kühne and co-workers (J. Chem. Phys.
+152, 194103 (2020), <a class="reference external" href="https://doi.org/10.1063/5.0007045">https://doi.org/10.1063/5.0007045</a>), which keeps the electrons near the
+ground state with one preconditioned gradient.
+The orbital extrapolation already used between force calls is that
+Born-Oppenheimer path.
 This page is the constrained Verlet those force calls do not take.</p>
 </section>
 <section id="the-step">
 <h2>The step<a class="headerlink" href="#the-step" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">include/cpmdc_cp.h</span></code> declares <code class="docutils literal notranslate"><span class="pre">cpmdc_cp_step</span></code>.
-The caller passes positions, ionic velocities, coefficient velocities, and a force callback.
+The caller passes positions, ionic velocities, coefficient velocities, and a
+force callback.
 Nothing in <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code> calls it.
-<code class="docutils literal notranslate"><span class="pre">CPMDC_CP_ORTHO_LOWDIN</span></code> builds the symmetric factor by a Jacobi diagonalisation of the overlap.
+<code class="docutils literal notranslate"><span class="pre">CPMDC_CP_ORTHO_LOWDIN</span></code> builds the symmetric factor by a Jacobi diagonalisation
+of the overlap.
 <code class="docutils literal notranslate"><span class="pre">CPMDC_CP_ORTHO_RATTLE</span></code> solves the same constraints iteratively.
-SHAKE (Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), <a class="reference external" href="https://doi.org/10.1016/0021-9991(77)90098-5">https://doi.org/10.1016/0021-9991(77)90098-5</a>) corrects the coefficients by a symmetric multiplier in the column space of the coefficients at the start of the step.
-RATTLE (Andersen, J. Comput. Phys. 52, 24 (1983), <a class="reference external" href="https://doi.org/10.1016/0021-9991(83)90014-1">https://doi.org/10.1016/0021-9991(83)90014-1</a>) adds that multiplier to the half-step velocity and, after the second kick, removes the part of the velocity that would change <code class="docutils literal notranslate"><span class="pre">C^T</span> <span class="pre">C</span></code>.
-The conserved energy is the sum of the potential, the ionic kinetic energy, and the fictitious electronic kinetic energy, as in the Car-Parrinello Lagrangian (Car and Parrinello, Phys. Rev. Lett. 55, 2471 (1985), <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.55.2471">https://doi.org/10.1103/PhysRevLett.55.2471</a>; Pastore, Smargiassi, and Buda, Phys. Rev. A 44, 6334 (1991), <a class="reference external" href="https://doi.org/10.1103/PhysRevA.44.6334">https://doi.org/10.1103/PhysRevA.44.6334</a>).
-A Car-Parrinello step runs no self-consistent field iteration, so the SCF count on this path is zero.</p>
+SHAKE (Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), <a class="reference external" href="https://doi.org/10.1016/0021-9991(77)90098-5">https://doi.org/10.1016/0021-9991(77)90098-5</a>)
+corrects the coefficients by a symmetric multiplier in the column space of the
+coefficients at the start of the step.
+RATTLE (Andersen, J. Comput. Phys. 52, 24 (1983), <a class="reference external" href="https://doi.org/10.1016/0021-9991(83)90014-1">https://doi.org/10.1016/0021-9991(83)90014-1</a>)
+adds that multiplier to the half-step velocity and, after the second kick,
+removes the part of the velocity that would change <code class="docutils literal notranslate"><span class="pre">C^T</span> <span class="pre">C</span></code>.
+The conserved energy is the sum of the potential, the ionic kinetic energy, and
+the fictitious electronic kinetic energy, as in the Car-Parrinello Lagrangian
+(Car and Parrinello, Phys. Rev. Lett. 55, 2471 (1985), <a class="reference external" href="https://doi.org/10.1103/PhysRevLett.55.2471">https://doi.org/10.1103/PhysRevLett.55.2471</a>; Pastore, Smargiassi, and Buda, Phys. Rev. A 44, 6334 (1991), <a class="reference external" href="https://doi.org/10.1103/PhysRevA.44.6334">https://doi.org/10.1103/PhysRevA.44.6334</a>).
+A Car-Parrinello step runs no self-consistent field iteration, so the SCF count
+on this path is zero.</p>
 </section>
 <section id="water-model-used-for-the-check">
 <h2>Water model used for the check<a class="headerlink" href="#water-model-used-for-the-check" title="Link to this heading">#</a></h2>
@@ -455,14 +485,23 @@ A Car-Parrinello step runs no self-consistent field iteration, so the SCF count 
 One Bohr is 0.529177210903 Å.
 Each atom carries one s function.
 The on-site energies are -0.60 Ha on oxygen and -0.20 Ha on hydrogen.
-The hopping is <code class="docutils literal notranslate"><span class="pre">-0.25</span> <span class="pre">exp(-1.50</span> <span class="pre">(r</span> <span class="pre">-</span> <span class="pre">r_OH))</span></code> Ha, with <code class="docutils literal notranslate"><span class="pre">r_OH</span></code> the oxygen-hydrogen distance of that geometry.
-Two orbitals are occupied and the electronic energy is twice the sum of the two lowest eigenvalues.
-Harmonic bonds with force constants 0.50 Ha/Bohr² (O-H) and 0.10 Ha/Bohr² (H-H) use the bond lengths of the same geometry as their rest lengths, so the molecule vibrates.
+The hopping is <code class="docutils literal notranslate"><span class="pre">-0.25</span> <span class="pre">exp(-1.50</span> <span class="pre">(r</span> <span class="pre">-</span> <span class="pre">r_OH))</span></code> Ha, with <code class="docutils literal notranslate"><span class="pre">r_OH</span></code> the oxygen-hydrogen
+distance of that geometry.
+Two orbitals are occupied and the electronic energy is twice the sum of the two
+lowest eigenvalues.
+Harmonic bonds with force constants 0.50 Ha/Bohr² (O-H) and 0.10 Ha/Bohr² (H-H)
+use the bond lengths of the same geometry as their rest lengths, so the molecule
+vibrates.
 Masses are 16 u and 1 u, with 1 u = 1822.888486209 electron masses.
 The fictitious electronic mass is 400 and the time step is 0.25 atomic units.
-Velocities start at zero and the coefficients start as the eigenvectors of the Hamiltonian.
+Velocities start at zero and the coefficients start as the eigenvectors of the
+Hamiltonian.
 LAPACK <code class="docutils literal notranslate"><span class="pre">dsyev</span></code> gives -1.936667976738 Ha for that electronic energy.
-<code class="docutils literal notranslate"><span class="pre">tests/test_cp_rattle.c</span></code> requires the library value to agree within 1e-10 Ha, the ionic and electronic forces to agree with central differences, the orbitals to stay orthonormal to 1e-10, and an 80-step RATTLE trajectory to keep the conserved-energy drift under 2e-7 Ha and to return the ions to 1e-10 Bohr after the velocities are reversed.
+<code class="docutils literal notranslate"><span class="pre">tests/test_cp_rattle.c</span></code> requires the library value to agree within 1e-10 Ha,
+the ionic and electronic forces to agree with central differences, the orbitals
+to stay orthonormal to 1e-10, and an 80-step RATTLE trajectory to keep the
+conserved-energy drift under 2e-7 Ha and to return the ions to 1e-10 Bohr after
+the velocities are reversed.
 That test run printed:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">water_band_energy_ha=-1.936667976738
 </span><span data-line="2">rattle_drift_ha=4.921e-08 rattle_return_rms_bohr=1.282e-16 shake_iterations=240
@@ -471,8 +510,11 @@ That test run printed:</p>
 </section>
 <section id="benchmark">
 <h2>Benchmark<a class="headerlink" href="#benchmark" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">build/cp-rattle</span></code> is compiled at optimisation level 2, with the project’s <code class="docutils literal notranslate"><span class="pre">-ffp-contract=off</span></code>.
-<code class="docutils literal notranslate"><span class="pre">build/cp-rattle</span> <span class="pre">2000</span> <span class="pre">40</span></code> times forty repeats of one 2000-step trajectory and reports the maximum departure of the conserved energy from its initial value on that trajectory.
+<p><code class="docutils literal notranslate"><span class="pre">build/cp-rattle</span></code> is compiled at optimisation level 2, with the project’s
+<code class="docutils literal notranslate"><span class="pre">-ffp-contract=off</span></code>.
+<code class="docutils literal notranslate"><span class="pre">build/cp-rattle</span> <span class="pre">2000</span> <span class="pre">40</span></code> times forty repeats of one 2000-step trajectory and
+reports the maximum departure of the conserved energy from its initial value on
+that trajectory.
 Both columns below are from one run of that command.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -501,8 +543,10 @@ Both columns below are from one run of that command.</p>
 </table>
 </div>
 <p>On this two-orbital model the Jacobi diagonalisation is the cheaper step.
-The iterative constraint step is the one whose conserved energy stays closer to its initial value.
-The force-call path is unchanged, and RATTLE runs only when the caller selects <code class="docutils literal notranslate"><span class="pre">CPMDC_CP_ORTHO_RATTLE</span></code>.</p>
+The iterative constraint step is the one whose conserved energy stays closer to
+its initial value.
+The force-call path is unchanged, and RATTLE runs only when the caller selects
+<code class="docutils literal notranslate"><span class="pre">CPMDC_CP_ORTHO_RATTLE</span></code>.</p>
 </section>
 </section>
 
@@ -569,7 +613,7 @@ The force-call path is unchanged, and RATTLE runs only when the caller selects <
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

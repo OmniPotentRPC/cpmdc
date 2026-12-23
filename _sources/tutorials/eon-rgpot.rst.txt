@@ -175,7 +175,8 @@ That switch is the client and server, not the calculator groups.
 conda-forge eon 3.5.0 installs ``eonclient`` without Open MPI.
 That package does not install ``libcpmdc.so``.
 A value of ``ranks_per_image`` above 0 throws on that client.
-This tutorial still builds the client in this shell, after ``pixi add rust eigen``.
+This tutorial still builds the client in this shell, after
+``pixi add rust eigen``.
 
 The eOn build runs ``cargo`` and looks up Eigen.
 This shell has neither until they are added to the manifest that opened it.
@@ -209,11 +210,10 @@ Inside that shell:
     ldd "$CPMDC/build-cpmd/libcpmdc.so" | grep libmpi
 
 ``eonclient --version`` prints a version, a short hash, and a compile time.
-``command -v mpicc`` is the wrapper that built both this client and
-``libcpmdc.so``.
+``command -v mpicc`` is the wrapper that built both this client and ``libcpmdc.so``.
 ``command -v cargo`` is the Rust compiler the eOn build runs.
-The ``libmpi`` line should sit under this Pixi environment, the one
-``mpicc`` belongs to.
+The ``libmpi`` line should sit under this Pixi environment, the one ``mpicc``
+belongs to.
 A ``cpmd.x`` linked against a different MPI still runs when eOn starts it as
 another process.
 It does not load into this client.

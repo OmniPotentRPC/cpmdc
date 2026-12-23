@@ -57,8 +57,9 @@ None of them writes ``cpmdc_last_error()``; the return code is the whole report.
 "MPI in the build" means that Meson found the MPI C compiler wrapper and passed
 ``-DCPMDC_PWSCALE_HAVE_MPI=1`` to ``src/cpmdc_pwscale.c``.
 "CUDA in the build" means ``-Dwith_pwscale_cuda=true``: Meson then needs ``nvcc``,
-compiles the kernel for ``sm_70``, and links ``src/cpmdc_pwscale_cuda.cu`` in place
-of the stub.
+compiles the kernel for ``sm_70``, and links ``src/cpmdc_pwscale_cuda.cu``.
+A build without it links ``src/cpmdc_pwscale_cuda_stub.c``, the fallback whose
+answers are in the table.
 A CUDA build on a host without a device still returns
 ``CPMDC_PWSCALE_ERR_NOCUDA`` from ``cpmdc_pwscale_eval_cuda``.
 
@@ -557,23 +558,23 @@ Builds with ``-Dwith_pwscale=true`` run the ``pwscale`` suite:
 
 .. table::
 
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | Test                                                | What it checks                                                                                                                                    |
-    +=====================================================+===================================================================================================================================================+
-    | ``pwscale-agreement``, also under 2, 4, and 8 ranks | threads and ranks against the serial loop, and the energy against an independent sum                                                              |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-oracle``                                  | the independent sum in ``tests/pwscale_oracle.py``                                                                                                |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-collectives-2``, ``-4``                   | the collectives of one call, counted through the PMPI shim, and the bytes of the result                                                           |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-mpi-fault``                               | that a failure on one rank is reported on every rank; ``CPMDC_PWSCALE_MPI_FAULT`` injects it (see the :doc:`environment reference <environment>`) |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-logger``                                  | that a timed row carries its own gaps and that a poisoned sample does not pass                                                                    |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-fft-fail``                                | that FFT allocation and planning failures return an error instead of using an incomplete plan                                                     |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-cuda-include``                            | the ``nvcc`` target in ``meson.build``, read as text, holds the include directory and the CUDA source name                                        |
-    +-----------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------+
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | Test                                                | What it checks                                                                                                                                                                                        |
+    +=====================================================+=======================================================================================================================================================================================================+
+    | ``pwscale-agreement``, also under 2, 4, and 8 ranks | threads and ranks against the serial loop, and the energy against an independent sum; the CUDA calls against the serial loop with a device, and their ``CPMDC_PWSCALE_ERR_NOCUDA`` answer without one |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``pwscale-oracle``                                  | the independent sum in ``tests/pwscale_oracle.py``                                                                                                                                                    |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``pwscale-collectives-2``, ``-4``                   | the collectives of one call, counted through the PMPI shim, and the bytes of the result                                                                                                               |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``pwscale-mpi-fault``                               | that a failure on one rank is reported on every rank; ``CPMDC_PWSCALE_MPI_FAULT`` injects it (see the :doc:`environment reference <environment>`)                                                     |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``pwscale-logger``                                  | that a timed row carries its own gaps and that a poisoned sample does not pass                                                                                                                        |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``pwscale-fft-fail``                                | that FFT allocation and planning failures return an error instead of using an incomplete plan                                                                                                         |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``pwscale-cuda-include``                            | the ``nvcc`` target in ``meson.build``, read as text, holds the include directory and the CUDA source name                                                                                            |
+    +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 The ``reference-contract`` test fails when a function, type, constant, or struct
 field of the header is missing from this page.

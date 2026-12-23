@@ -4,10 +4,10 @@ Scan a bond through one session
 
 
 This tutorial stretches both O-H bonds of the water molecule from the :doc:`first tutorial <first-energy>`
-through 13 lengths, all in one ``cpmdc`` session, and plots the BLYP (Becke,
-Lee, Yang, Parr) energy along that path.
-It then runs the same scan with the stored orbitals switched off and counts
-the self-consistent field (SCF) iterations each geometry takes.
+through 13 lengths, all in one ``cpmdc`` session, and plots the BLYP (Becke, Lee,
+Yang, Parr) energy along that path.
+It then runs the same scan with the stored orbitals switched off and counts the
+self-consistent field (SCF) iterations each geometry takes.
 You need what the first tutorial left behind: ``water.params.bin``, the OpenCPMD
 build in ``$CPMDC/build-cpmd``, the ``Regtests`` pseudopotentials, and a shell
 opened with ``pixi shell``.
@@ -21,8 +21,8 @@ Write the scan host
 
 Save this program as ``scan_bond.c`` in ``cpmdc-tutorial``.
 It creates one session and calls ``cpmdc_session_energy_forces()`` once per bond
-length, from 0.850 to 1.150 Angstrom in steps of 0.025, keeping the 104.5
-degree angle of the first tutorial's geometry:
+length, from 0.850 to 1.150 Angstrom in steps of 0.025, keeping the 104.5 degree
+angle of the first tutorial's geometry:
 
 .. code:: c
 
@@ -88,8 +88,8 @@ degree angle of the first tutorial's geometry:
       return 0;
     }
 
-The positions are Angstrom, the energy comes back in Hartree, and the forces
-in Hartree/Bohr.
+The positions are Angstrom, the energy comes back in Hartree, and the forces in
+Hartree/Bohr.
 CPMD (Car-Parrinello Molecular Dynamics) writes its report to standard output,
 so the program writes its own lines to standard error.
 
@@ -137,9 +137,9 @@ The first call has nothing stored (``cpmdc_warm_start -2``) and starts from the
 deck's guess.
 Every later call starts from the orbitals the previous call converged
 (``cpmdc_warm_start 0``).
-Each step moves the two hydrogens by 0.025 Angstrom, a root-mean-square
-distance (RMSD) of 0.0204 Angstrom per atom, well inside the 0.15 Angstrom
-default of ``CPMDC_WARM_RMSD``.
+Each step moves the two hydrogens by 0.025 Angstrom, a root-mean-square distance
+(RMSD) of 0.0204 Angstrom per atom, well inside the 0.15 Angstrom default of
+``CPMDC_WARM_RMSD``.
 
 Plot the energy
 ---------------
@@ -189,6 +189,6 @@ What you built
 
 ``docs/figures/bond-scan/run_scan.sh`` in the repository reruns both scans from
 this page's program, and ``render.sh`` redraws the figures.
-:doc:`Wavefunction state <../explanation/wavefunction-state>` explains
-how ``cpmdc`` picks the stored orbitals, and the :doc:`eOn tutorial <eon-rgpot>`
+:doc:`Wavefunction state <../explanation/wavefunction-state>` explains how
+``cpmdc`` picks the stored orbitals, and the :doc:`eOn tutorial <eon-rgpot>`
 drives the same kind of loop from a minimiser.

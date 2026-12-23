@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Build the OpenCPMD archive for embedding - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Write a CPMDParams message" href="write-cpmdparams.html" /><link rel="prev" title="Build and test cpmdc" href="quickstart.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Build the OpenCPMD archive for embedding - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Write a CPMDParams message" href="write-cpmdparams.html" /><link rel="prev" title="Build and test cpmdc" href="quickstart.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/opencpmd-archive.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Build the OpenCPMD archive for embedding"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="Build the OpenCPMD archive for embedding — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/howto/opencpmd-archive.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/howto/opencpmd-archive.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build the OpenCPMD archive for embedding">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -516,8 +526,16 @@ GCC 14 rejects the stock return of a pointer from that function.
 <td><p>k-point atomic wavefunction initialization with randomized extra states overflows <code class="docutils literal notranslate"><span class="pre">zmatat</span></code> because <code class="docutils literal notranslate"><span class="pre">gs_ortho_c</span></code> passes <code class="docutils literal notranslate"><span class="pre">2*np*n0</span></code> to <code class="docutils literal notranslate"><span class="pre">mp_sum</span></code> on a <code class="docutils literal notranslate"><span class="pre">COMPLEX(real_8)</span></code> array and <code class="docutils literal notranslate"><span class="pre">atomwf</span></code> passes <code class="docutils literal notranslate"><span class="pre">zmatat(atwp%nattot,</span> <span class="pre">atwp%nattot)</span></code> instead of sizing the orthogonalization scratch to <code class="docutils literal notranslate"><span class="pre">(nleft,</span> <span class="pre">MAX(atwp%nattot,</span> <span class="pre">nleft))</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">opencpmd_external_charges.patch</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">src/efld.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/eextern_utils.mod.F90</span></code></p></td>
-<td><p>external-charge embedding has no density-force hook on the real-space grid, and <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> does not link against <code class="docutils literal notranslate"><span class="pre">set_cpmdc_external_force_hook</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/efld.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/eextern_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/pcgrad_driver.mod.F90</span></code></p></td>
+<td><p>external-charge embedding has no density-force hook on the real-space grid, and <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> does not link against <code class="docutils literal notranslate"><span class="pre">set_cpmdc_external_force_hook</span></code>; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">opencpmd_response_isolated.patch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/v1ofrho_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/d_mat_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/phonons_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/raman_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/do_perturbation_p_utils.mod.F90</span></code></p></td>
+<td><p>linear response stops with <code class="docutils literal notranslate"><span class="pre">HOCKNEY</span> <span class="pre">NOT</span> <span class="pre">IMPLEMENTED</span></code> for <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code>, the default of an isolated <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">opencpmd_embed_response.patch</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">src/embed_response.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/embed_ctrl.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/embed_teardown.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/wfopts_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/respin_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/rwfopt_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/pcgrad_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/perturbation_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/raman_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/phonons_p_utils.mod.F90</span></code>, <code class="docutils literal notranslate"><span class="pre">src/SOURCES</span></code></p></td>
+<td><p>an in-process evaluation has no Hessian and no polarizability, and <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> does not link, because it calls <code class="docutils literal notranslate"><span class="pre">embed_read_response</span></code> and <code class="docutils literal notranslate"><span class="pre">embed_response_refusal</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -546,7 +564,10 @@ the rwfopt patch.
 Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_extrapolate.patch</span></code> after the teardown patch, whose lines
 in <code class="docutils literal notranslate"><span class="pre">embed_ctrl</span></code> it follows.
 Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_dipole.patch</span></code> after it.
-Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_charges.patch</span></code> after the dipole patch.</p>
+Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_charges.patch</span></code> after the dipole patch.
+Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_response_isolated.patch</span></code> and then
+<code class="docutils literal notranslate"><span class="pre">opencpmd_embed_response.patch</span></code> last: the second one changes routines that the
+first one, the teardown patch, and the charge patch have changed.</p>
 </section>
 <section id="build-a-patched-tree">
 <h2>Build a patched tree<a class="headerlink" href="#build-a-patched-tree" title="Link to this heading">#</a></h2>
@@ -558,7 +579,7 @@ build:</p>
 </span><span data-line="4"><span class="k">for</span><span class="w"> </span>p<span class="w"> </span><span class="k">in</span><span class="w"> </span>embed_rinitwf<span class="w"> </span>embed_geometry<span class="w"> </span>embed_rwfopt<span class="w"> </span>converged_state<span class="w"> </span><span class="se">\</span>
 </span><span data-line="5"><span class="w">         </span>kpoints_inputfile<span class="w"> </span>stopgm_return<span class="w"> </span>tistopgm<span class="w"> </span>c_mem_addrs<span class="w"> </span><span class="se">\</span>
 </span><span data-line="6"><span class="w">         </span>embed_teardown<span class="w"> </span>embed_extrapolate<span class="w"> </span>embed_dipole<span class="w"> </span>embed_charges<span class="w"> </span>omp_info<span class="w"> </span><span class="se">\</span>
-</span><span data-line="7"><span class="w">         </span>atomwf_kpts_ortho<span class="w"> </span>external_charges<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span data-line="7"><span class="w">         </span>atomwf_kpts_ortho<span class="w"> </span>external_charges<span class="w"> </span>response_isolated<span class="w"> </span>embed_response<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 </span><span data-line="8"><span class="w">  </span>patch<span class="w"> </span>-p1<span class="w"> </span>&lt;<span class="w"> </span>/path/to/cpmdc/tools/opencpmd_<span class="nv">$p</span>.patch
 </span><span data-line="9"><span class="k">done</span>
 </span></pre></div>
@@ -598,7 +619,7 @@ rebuild only the affected members:</p>
 </span><span data-line="2"><span class="k">for</span><span class="w"> </span>p<span class="w"> </span><span class="k">in</span><span class="w"> </span>embed_rinitwf<span class="w"> </span>embed_geometry<span class="w"> </span>embed_rwfopt<span class="w"> </span>converged_state<span class="w"> </span><span class="se">\</span>
 </span><span data-line="3"><span class="w">         </span>kpoints_inputfile<span class="w"> </span>stopgm_return<span class="w"> </span>tistopgm<span class="w"> </span>c_mem_addrs<span class="w"> </span><span class="se">\</span>
 </span><span data-line="4"><span class="w">         </span>embed_teardown<span class="w"> </span>embed_extrapolate<span class="w"> </span>embed_dipole<span class="w"> </span>embed_charges<span class="w"> </span>omp_info<span class="w"> </span><span class="se">\</span>
-</span><span data-line="5"><span class="w">         </span>atomwf_kpts_ortho<span class="w"> </span>external_charges<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span data-line="5"><span class="w">         </span>atomwf_kpts_ortho<span class="w"> </span>external_charges<span class="w"> </span>response_isolated<span class="w"> </span>embed_response<span class="p">;</span><span class="w"> </span><span class="k">do</span>
 </span><span data-line="6"><span class="w">  </span>patch<span class="w"> </span>-p1<span class="w"> </span>&lt;<span class="w"> </span>/path/to/cpmdc/tools/opencpmd_<span class="nv">$p</span>.patch
 </span><span data-line="7"><span class="k">done</span>
 </span><span data-line="8">/path/to/cpmdc/tools/rebuild_opencpmd_embed.sh<span class="w"> </span>/path/to/opencpmd-build
@@ -611,10 +632,11 @@ rebuild only the affected members:</p>
 <code class="docutils literal notranslate"><span class="pre">initrun_driver.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">rwfopt_utils.mod.o</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ddipo_utils.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">wfopts_utils.mod.o</span></code>,
 <code class="docutils literal notranslate"><span class="pre">updwf_utils.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">rkpnt_utils.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">timer.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">c_mem_utils.o</span></code>,
-<code class="docutils literal notranslate"><span class="pre">gsortho_utils.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">atomwf_utils.mod.o</span></code>, the 34 modules of the teardown
-patch, and <code class="docutils literal notranslate"><span class="pre">embed_teardown.mod.o</span></code> after them, and <code class="docutils literal notranslate"><span class="pre">scex_utils.mod.o</span></code> for the
-module order, with one Make job, then replaces those members with <code class="docutils literal notranslate"><span class="pre">ar</span> <span class="pre">r</span></code> and
-runs <code class="docutils literal notranslate"><span class="pre">ranlib</span></code>.
+<code class="docutils literal notranslate"><span class="pre">gsortho_utils.mod.o</span></code>, <code class="docutils literal notranslate"><span class="pre">atomwf_utils.mod.o</span></code>,
+<code class="docutils literal notranslate"><span class="pre">pcgrad_driver.mod.o</span></code>, the nine linear-response modules that the two response patches change, <code class="docutils literal notranslate"><span class="pre">embed_response.mod.o</span></code>,
+the 34 modules of the teardown patch, and
+<code class="docutils literal notranslate"><span class="pre">embed_teardown.mod.o</span></code> after them, and <code class="docutils literal notranslate"><span class="pre">scex_utils.mod.o</span></code> for the module order,
+with one Make job, then replaces those members with <code class="docutils literal notranslate"><span class="pre">ar</span> <span class="pre">r</span></code> and runs <code class="docutils literal notranslate"><span class="pre">ranlib</span></code>.
 <code class="docutils literal notranslate"><span class="pre">tests/test_opencpmd_embed_objects.py</span></code> fails when a source file in <code class="docutils literal notranslate"><span class="pre">tools/opencpmd_*.patch</span></code>
 has no object in that list or in the dedicated rebuild scripts.
 It runs one job because gfortran stores a copy of
@@ -807,7 +829,7 @@ A library built with only one of those runs only that set.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

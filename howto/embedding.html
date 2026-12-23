@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Embedding cpmdc - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Call cpmdc from Python" href="python.html" /><link rel="prev" title="Write a CPMDParams message" href="write-cpmdparams.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Embedding cpmdc - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Call cpmdc from Python" href="python.html" /><link rel="prev" title="Write a CPMDParams message" href="write-cpmdparams.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/embedding.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Embedding cpmdc"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="Embedding cpmdc — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/howto/embedding.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/howto/embedding.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Embedding cpmdc">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -471,6 +481,16 @@ adds ownership, thread and MPI behaviour, errors, and defaults.</p>
 <td><p>one <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> session, Bohr positions and an optional cell</p></td>
 <td><p>Hartree, Hartree/Bohr forces, Hartree virial</p></td>
 </tr>
+<tr class="row-odd"><td><p>Hessian of one geometry</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_session_hessian</span></code>, or <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_hessian_result</span></code></p></td>
+<td><p>one <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> session, C coordinate arrays, or one <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code></p></td>
+<td><p>Hartree/Bohr<sup>2</sup>  matrix, or serialized <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Dipole polarizability of one geometry</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability</span></code>, or <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_polarizability_result</span></code></p></td>
+<td><p>one <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> session, C coordinate arrays, or one <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code></p></td>
+<td><p>nine values in Bohr<sup>3</sup>, or serialized <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code></p></td>
+</tr>
 <tr class="row-odd"><td><p>Single serialized calculation</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc_calculate_result</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> and <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> bytes</p></td>
@@ -495,6 +515,11 @@ It keeps method setup and topology state in one object while preserving the same
 drivers that already use the shared OmniPotentRPC schema.
 The compatibility array calls suit a host that already owns native C arrays and
 only needs Hartree and Hartree/Bohr values.</p>
+<p>The Hessian and polarizability calls run the linear response of OpenCPMD on the
+converged orbitals of the step.
+The decks they refuse and the operator each cell uses are listed in the
+reference
+(<a class="reference internal" href="../reference/c-abi.html"><span class="doc">Hessian and polarizability</span></a>).</p>
 <p>Molecular dynamics engines with their own integrator and units usually want
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code>: one copy of the positions in, the forces and the
 virial out.
@@ -556,6 +581,14 @@ allocating Cap’n Proto buffers:</p>
 </tr>
 <tr class="row-odd"><td><p>Evaluate one session step into a result message</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">abi.cpmdc_session_calculate_result</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> to <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Evaluate one session step with its Hessian into a result message</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">abi.cpmdc_session_calculate_hessian_result</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> to <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Evaluate one session step with its polarizability into a result message</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">abi.cpmdc_session_calculate_polarizability_result</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> to <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Evaluate one one-shot serialized calculation</p></td>
@@ -801,18 +834,19 @@ Choose the least lossy structured carrier:</p>
 cover every element present in the step, and a missing <code class="docutils literal notranslate"><span class="pre">atoms</span></code> section covers H
 and O only (<a class="reference internal" href="../reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>).
 On the OpenCPMD path the <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code> block is rebuilt from each step: elements in
-<code class="docutils literal notranslate"><span class="pre">atoms.pseudopotentials</span></code> supply the file, <code class="docutils literal notranslate"><span class="pre">LMAX</span></code>, <code class="docutils literal notranslate"><span class="pre">LOC</span></code>,
-<code class="docutils literal notranslate"><span class="pre">KLEINMAN-BYLANDER</span></code>, <code class="docutils literal notranslate"><span class="pre">RAGGIO</span></code>, <code class="docutils literal notranslate"><span class="pre">NLCC</span></code>, and <code class="docutils literal notranslate"><span class="pre">UPF</span></code>, a path ending in <code class="docutils literal notranslate"><span class="pre">.upf</span></code>
-gains <code class="docutils literal notranslate"><span class="pre">UPF</span></code> when that token is absent, elements the message omits use the
-built-in table for H, C, N, O, Si, and Ge, and an element in neither is an
-error (<a class="reference internal" href="write-cpmdparams.html"><span class="doc">writing a CPMDParams message</span></a>).</p>
+<code class="docutils literal notranslate"><span class="pre">atoms.pseudopotentials</span></code> supply the file, <code class="docutils literal notranslate"><span class="pre">LMAX</span></code>, <code class="docutils literal notranslate"><span class="pre">LOC</span></code>, <code class="docutils literal notranslate"><span class="pre">KLEINMAN-BYLANDER</span></code>,
+<code class="docutils literal notranslate"><span class="pre">RAGGIO</span></code>, <code class="docutils literal notranslate"><span class="pre">NLCC</span></code>, and <code class="docutils literal notranslate"><span class="pre">UPF</span></code>, a path ending in <code class="docutils literal notranslate"><span class="pre">.upf</span></code> gains <code class="docutils literal notranslate"><span class="pre">UPF</span></code> when that token
+is absent, elements the message omits use the built-in table for H, C, N, O, Si,
+and Ge, and an element in neither is an error
+(<a class="reference internal" href="write-cpmdparams.html"><span class="doc">writing a CPMDParams message</span></a>).</p>
 </section>
 <section id="atoms-directives-on-the-rebuild">
 <h2>Atoms directives on the rebuild<a class="headerlink" href="#atoms-directives-on-the-rebuild" title="Link to this heading">#</a></h2>
 <p>A deck that already has a coordinate triple under <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code> is kept as written.
-A method deck with no coordinate triple is rebuilt: <code class="docutils literal notranslate"><span class="pre">embed_method_deck_plus_atoms</span></code>
-writes one species block per atomic number, in first-seen order, and fills
-coordinates from the step. That rebuild used to drop the rest of <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code>.
+A method deck with no coordinate triple is rebuilt:
+<code class="docutils literal notranslate"><span class="pre">embed_method_deck_plus_atoms</span></code> writes one species block per atomic number, in
+first-seen order, and fills coordinates from the step.
+That rebuild used to drop the rest of <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code>.
 It now copies these directives, in the order they appear, and inserts them
 before the new <code class="docutils literal notranslate"><span class="pre">&amp;END</span></code>:</p>
 <ul class="simple">
@@ -824,24 +858,28 @@ before the new <code class="docutils literal notranslate"><span class="pre">&amp
 <li><p><code class="docutils literal notranslate"><span class="pre">ATOMIC</span> <span class="pre">CHARGES</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">MOVIE</span> <span class="pre">TYPE</span></code></p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">VELOCITIES</span></code> and <code class="docutils literal notranslate"><span class="pre">METADYNAMICS</span></code> stay on the host. The dropped-directive
-list is in <code class="docutils literal notranslate"><span class="pre">include/cpmdc_atoms_extras.h</span></code>.
-Coordinate lines and <code class="docutils literal notranslate"><span class="pre">GENERATE</span> <span class="pre">COORDINATES</span></code> are omitted, because the step
-owns the geometry. The same inputs produce the same bytes. Deck composition
-does not reduce across ranks.</p>
-<p>Bare integers on <code class="docutils literal notranslate"><span class="pre">CONSTRAINTS</span></code>, <code class="docutils literal notranslate"><span class="pre">DUMMY</span> <span class="pre">ATOMS</span></code>, and <code class="docutils literal notranslate"><span class="pre">CHANGE</span> <span class="pre">BONDS</span></code> lines are
-atom indices in the caller’s order. They are rewritten into the
-species-grouped order. A line whose only token is one integer is a count and is not
-an index. A float, and a token that starts with <code class="docutils literal notranslate"><span class="pre">+</span></code> or <code class="docutils literal notranslate"><span class="pre">-</span></code>, is left as
-written (<code class="docutils literal notranslate"><span class="pre">+1</span></code> on <code class="docutils literal notranslate"><span class="pre">CHANGE</span> <span class="pre">BONDS</span></code> is a bond flag). An integer outside
-<code class="docutils literal notranslate"><span class="pre">1..n_atoms</span></code> on those lines is an error, and the message names the directive.
+<p><code class="docutils literal notranslate"><span class="pre">VELOCITIES</span></code> and <code class="docutils literal notranslate"><span class="pre">METADYNAMICS</span></code> stay on the host.
+The dropped-directive list is in <code class="docutils literal notranslate"><span class="pre">include/cpmdc_atoms_extras.h</span></code>.
+Coordinate lines and <code class="docutils literal notranslate"><span class="pre">GENERATE</span> <span class="pre">COORDINATES</span></code> are omitted, because the step owns
+the geometry.
+The same inputs produce the same bytes.
+Deck composition does not reduce across ranks.</p>
+<p>Bare integers on <code class="docutils literal notranslate"><span class="pre">CONSTRAINTS</span></code>, <code class="docutils literal notranslate"><span class="pre">DUMMY</span> <span class="pre">ATOMS</span></code>, and <code class="docutils literal notranslate"><span class="pre">CHANGE</span> <span class="pre">BONDS</span></code> lines are atom
+indices in the caller’s order.
+They are rewritten into the species-grouped order.
+A line whose only token is one integer is a count and is not an index.
+A float, and a token that starts with <code class="docutils literal notranslate"><span class="pre">+</span></code> or <code class="docutils literal notranslate"><span class="pre">-</span></code>, is left as written (<code class="docutils literal notranslate"><span class="pre">+1</span></code> on
+<code class="docutils literal notranslate"><span class="pre">CHANGE</span> <span class="pre">BONDS</span></code> is a bond flag).
+An integer outside <code class="docutils literal notranslate"><span class="pre">1..n_atoms</span></code> on those lines is an error, and the message
+names the directive.
 The rebuild does not fall through to a deck that silently drops the block.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ISOTOPE</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFINEMENT</span> <span class="pre">POTENTIAL</span></code>, <code class="docutils literal notranslate"><span class="pre">ATOMIC</span> <span class="pre">CHARGES</span></code>, and <code class="docutils literal notranslate"><span class="pre">MOVIE</span> <span class="pre">TYPE</span></code> are
-one record per species in the order written. Their numbers are not atom
-indices, so the rebuild copies those lines unchanged. A <code class="docutils literal notranslate"><span class="pre">TYPE2</span></code>, <code class="docutils literal notranslate"><span class="pre">TYPE3</span></code>, or
-<code class="docutils literal notranslate"><span class="pre">TYPE4</span></code> dummy line stores its atom count in the first integer of that line.
-That integer is remapped when it lies in <code class="docutils literal notranslate"><span class="pre">1..n_atoms</span></code>. Put a count that must
-stay literal on its own line.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ISOTOPE</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFINEMENT</span> <span class="pre">POTENTIAL</span></code>, <code class="docutils literal notranslate"><span class="pre">ATOMIC</span> <span class="pre">CHARGES</span></code>, and <code class="docutils literal notranslate"><span class="pre">MOVIE</span> <span class="pre">TYPE</span></code> are one
+record per species in the order written.
+Their numbers are not atom indices, so the rebuild copies those lines unchanged.
+A <code class="docutils literal notranslate"><span class="pre">TYPE2</span></code>, <code class="docutils literal notranslate"><span class="pre">TYPE3</span></code>, or <code class="docutils literal notranslate"><span class="pre">TYPE4</span></code> dummy line stores its atom count in the first
+integer of that line.
+That integer is remapped when it lies in <code class="docutils literal notranslate"><span class="pre">1..n_atoms</span></code>.
+Put a count that must stay literal on its own line.</p>
 </section>
 <section id="keep-the-wavefunction-from-a-restart-file">
 <h2>Keep the wavefunction from a RESTART file<a class="headerlink" href="#keep-the-wavefunction-from-a-restart-file" title="Link to this heading">#</a></h2>
@@ -926,8 +964,8 @@ The page also names the C ABI call that <code class="docutils literal notranslat
 <h2>Check forces from a live link<a class="headerlink" href="#check-forces-from-a-live-link" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../explanation/opencpmd-patches.html"><span class="doc">Nuclear forces from repeated SCF calls</span></a>
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, then
-restores the deck flags.
+A call that does not restore stored orbitals runs <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, then restores
+the deck flags.
 A later unconverged ODIIS pass continues once with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> from the
 previous converged copy.
 <a class="reference internal" href="check-forces.html"><span class="doc">Check forces and stress by finite differences</span></a>
@@ -1008,7 +1046,7 @@ the forces are right.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

@@ -27,15 +27,15 @@ Machine-readable snapshot (including longitudinal history): `stats.json <https:/
      - **0**
      - 1 tracked DOI(s)
    * - **Docs Traffic (30d)**
-     - **257 views**
-     - 139 visitor-days (Antics)
+     - **536 views**
+     - 189 visitor-days (Antics)
 
 .. figure:: /_static/adoption_summary.svg
    :alt: Bar chart of cpmdc cumulative downloads by distribution channel
    :align: center
    :width: 100%
 
-   Cumulative tracked downloads as of 2026-12-18 UTC (updated weekly via GitHub Actions).
+   Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).
 
 Package Registries & Releases
 -----------------------------
@@ -71,29 +71,29 @@ Documentation pages on ``cpmdc.rgoswami.me`` use cookieless, privacy-respecting 
     +-----------------------+-------+
     | Metric (30d snapshot) | Count |
     +=======================+=======+
-    | Visitor-days          |   139 |
+    | Visitor-days          |   189 |
     +-----------------------+-------+
-    | Pageviews             |   257 |
+    | Pageviews             |   536 |
     +-----------------------+-------+
 
 .. table::
 
-    +--------------------------------------------+--------------+-----------+
-    | Top Documentation Pages                    | Visitor-days | Pageviews |
-    +============================================+==============+===========+
-    | ``Crawler``                                |           98 |       198 |
-    +--------------------------------------------+--------------+-----------+
-    | ``/``                                      |            5 |         8 |
-    +--------------------------------------------+--------------+-----------+
-    | ``/changelog.html``                        |            3 |         6 |
-    +--------------------------------------------+--------------+-----------+
-    | ``/api/struct_cpmdc_pwscale_problem.html`` |            3 |         4 |
-    +--------------------------------------------+--------------+-----------+
-    | ``/api/struct_CPMDCRankSpread.html``       |            2 |         4 |
-    +--------------------------------------------+--------------+-----------+
+    +------------------------------+--------------+-----------+
+    | Top Documentation Pages      | Visitor-days | Pageviews |
+    +==============================+==============+===========+
+    | ``Crawler``                  |          128 |       396 |
+    +------------------------------+--------------+-----------+
+    | ``/contributing/index.html`` |            9 |        18 |
+    +------------------------------+--------------+-----------+
+    | ``/changelog.html``          |            5 |        10 |
+    +------------------------------+--------------+-----------+
+    | ``/``                        |            6 |        10 |
+    +------------------------------+--------------+-----------+
+    | ``/contributing/developer``  |            4 |         6 |
+    +------------------------------+--------------+-----------+
 
 Updating These Statistics
 -------------------------
 
 This page and ``docs/source/_static/stats.json`` are regenerated automatically each week by ``.github/workflows/update_stats.yml`` using ``TurtleTech-ehf/meerkat``.
-Last updated: **2026-12-18T10:55:27Z**.
+Last updated: **2026-12-21T14:09:49Z**.

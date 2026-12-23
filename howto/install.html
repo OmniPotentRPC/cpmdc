@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Install and build - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Build and test cpmdc" href="quickstart.html" /><link rel="prev" title="Minimise a structure from eOn through rgpot" href="../tutorials/eon-rgpot.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Install and build - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Build and test cpmdc" href="quickstart.html" /><link rel="prev" title="Minimise a structure from eOn through rgpot" href="../tutorials/eon-rgpot.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/install.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Install and build"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="Install and build — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/howto/install.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/howto/install.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install and build">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -681,14 +691,14 @@ available:</p>
 </section>
 <section id="install-pixi">
 <h2>Install Pixi<a class="headerlink" href="#install-pixi" title="Link to this heading">#</a></h2>
-<p>Pixi reads <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> and installs Meson, the compilers, Cap’n Proto, and
-Open MPI into one environment.
+<p>Pixi reads <code class="docutils literal notranslate"><span class="pre">pixi.toml</span></code> and installs Meson, the compilers, Cap’n Proto, and Open
+MPI into one environment.
 A login node does not have the <code class="docutils literal notranslate"><span class="pre">pixi</span></code> command until you install it.
-The installer writes the binary to <code class="docutils literal notranslate"><span class="pre">~/.pixi/bin</span></code> and adds that directory to
-your shell startup file.
+The installer writes the binary to <code class="docutils literal notranslate"><span class="pre">~/.pixi/bin</span></code> and adds that directory to your
+shell startup file.
 It does not need a root account.
-The shell you are typing in does not reread that file, so add the directory
-to <code class="docutils literal notranslate"><span class="pre">PATH</span></code> for this session:</p>
+The shell you are typing in does not reread that file, so add the directory to
+<code class="docutils literal notranslate"><span class="pre">PATH</span></code> for this session:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">curl<span class="w"> </span>-fsSL<span class="w"> </span>https://pixi.sh/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
 </span><span data-line="2"><span class="nb">export</span><span class="w"> </span><span class="nv">PATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.pixi/bin:</span><span class="nv">$PATH</span><span class="s2">"</span>
 </span><span data-line="3"><span class="nb">hash</span><span class="w"> </span>-r
@@ -705,8 +715,8 @@ A CPMD job beside this build on a small node runs out of memory.</p>
 <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">run</span> <span class="pre">test-stub</span></code> builds the default library.
 Its evaluator is a reference spring, and <code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span></code> is 0.
 The second library links an OpenCPMD archive.
-Build that archive from a <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">shell</span></code> in the checkout, so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code> and
-<code class="docutils literal notranslate"><span class="pre">mpif90</span></code> are this environment’s Open MPI.
+Build that archive from a <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">shell</span></code> in the checkout, so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code> and <code class="docutils literal notranslate"><span class="pre">mpif90</span></code>
+are this environment’s Open MPI.
 A <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> you already have is a separate program.
 It is not <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code>.
 The <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> that starts it is the MPI that <code class="docutils literal notranslate"><span class="pre">ldd</span></code> prints for that binary.</p>
@@ -736,8 +746,8 @@ option, installed artifact, and Pixi task.</p>
 <p>The OpenCPMD archive needs the patches in <code class="docutils literal notranslate"><span class="pre">tools/</span></code> and position-independent
 code.
 The <a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a> says what each patch changes.
-From a checkout of this repository, open the Pixi shell so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code>,
-<code class="docutils literal notranslate"><span class="pre">mpif90</span></code>, and OpenBLAS are the ones that shell puts on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>.
+From a checkout of this repository, open the Pixi shell so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code>, <code class="docutils literal notranslate"><span class="pre">mpif90</span></code>,
+and OpenBLAS are the ones that shell puts on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>.
 <code class="docutils literal notranslate"><span class="pre">CPMDC</span></code> is that checkout.
 <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> is the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory, the one that holds <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>shell
@@ -760,8 +770,8 @@ From a checkout of this repository, open the Pixi shell so <code class="docutils
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">ls</span></code> prints both paths.
-The machine file calls <code class="docutils literal notranslate"><span class="pre">mpif90</span></code> and <code class="docutils literal notranslate"><span class="pre">gcc</span></code> from <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, adds <code class="docutils literal notranslate"><span class="pre">-fPIC</span></code>, and
-sets <code class="docutils literal notranslate"><span class="pre">LIBS</span></code> to <code class="docutils literal notranslate"><span class="pre">-lopenblas</span></code>.
+The machine file calls <code class="docutils literal notranslate"><span class="pre">mpif90</span></code> and <code class="docutils literal notranslate"><span class="pre">gcc</span></code> from <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, adds <code class="docutils literal notranslate"><span class="pre">-fPIC</span></code>, and sets
+<code class="docutils literal notranslate"><span class="pre">LIBS</span></code> to <code class="docutils literal notranslate"><span class="pre">-lopenblas</span></code>.
 Apply <code class="docutils literal notranslate"><span class="pre">opencpmd_embed_geometry.patch</span></code> first.
 The loop above does.</p>
 <p>Stay in that shell and link <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> with the same wrappers:</p>
@@ -933,7 +943,7 @@ The published site is <a class="reference external" href="https://cpmdc.rgoswami
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

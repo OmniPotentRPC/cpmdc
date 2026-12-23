@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>struct CPMDCPropertySnapshot - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="struct CPMDCRankSpread" href="struct_CPMDCRankSpread.html" /><link rel="prev" title="struct CPMDCMultiStateEnergies" href="struct_CPMDCMultiStateEnergies.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>struct CPMDCPropertySnapshot - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="struct CPMDCRankSpread" href="struct_CPMDCRankSpread.html" /><link rel="prev" title="struct CPMDCMultiStateEnergies" href="struct_CPMDCMultiStateEnergies.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/api/struct_CPMDCPropertySnapshot.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="struct CPMDCPropertySnapshot"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="struct CPMDCPropertySnapshot — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/api/struct_CPMDCPropertySnapshot.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/api/struct_CPMDCPropertySnapshot.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="struct CPMDCPropertySnapshot">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -457,8 +467,8 @@ struct CPMDCPropertySnapshot {
 <p>PROP-style property snapshot after a successful evaluation.</p>
 <ul class="simple">
 <li><p>dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current geometry when <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1af22f800017ca74f8ac3d58766c0c7d7e"><span class="std std-ref"><span class="pre">dipole_count</span></span></a> <span class="pre">==</span> <span class="pre">3</span></code></p></li>
-<li><p>polarizability[9]: always zeros, with count 9; no build computes it</p></li>
-<li><p>hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms*3]. Use <a class="reference internal" href="global.html#doxid-cpmdc-8h-1a61b71d4bf82e61693f2b29bb54d10f76"><span class="std std-ref">cpmdc_last_gradient()</span></a> or <a class="reference internal" href="global.html#doxid-cpmdc-8h-1aa14e6cb84dd27ff65ec420b9116a3b38"><span class="std std-ref">cpmdc_session_last_gradient()</span></a> instead. A full Hessian needs a dedicated PROP/Hessian run.</p></li>
+<li><p>polarizability[9]: static dipole polarizability of the electrons in Bohr^3, row-major, when <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1aa375aea8f4d2476b4d3e8857e1c1e128"><span class="std std-ref"><span class="pre">polarizability_count</span></span></a> <span class="pre">==</span> <span class="pre">9</span></code>. The count is 0 unless <code class="docutils literal notranslate"><a class="reference internal" href="global.html#doxid-cpmdc-8h-1abc74e9fa39828b5abb75d7f22d0b06bc"><span class="std std-ref"><span class="pre">cpmdc_session_polarizability()</span></span></a></code> or the parameters asked for it.</p></li>
+<li><p>hessian[]: deprecated name of the nuclear gradient dE/dR packed as [n_atoms*3]. Use <a class="reference internal" href="global.html#doxid-cpmdc-8h-1a61b71d4bf82e61693f2b29bb54d10f76"><span class="std std-ref">cpmdc_last_gradient()</span></a> or <a class="reference internal" href="global.html#doxid-cpmdc-8h-1aa14e6cb84dd27ff65ec420b9116a3b38"><span class="std std-ref">cpmdc_session_last_gradient()</span></a> instead. The second derivatives come from <a class="reference internal" href="global.html#doxid-cpmdc-8h-1a1a3689f9ca8db85fa8fa63e0d1d614ce"><span class="std std-ref">cpmdc_session_hessian()</span></a>.</p></li>
 </ul>
 <p>The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a larger system instead of truncating its gradient.</p>
 <section id="fields">
@@ -475,9 +485,9 @@ struct CPMDCPropertySnapshot {
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1a29b033740147bb25af1b397e20bc7aa9"><span id="index-5"></span>double dipole[3]</pre>
 <p>Molecular dipole in electron Bohr; meaningful only when count is 3.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1aa375aea8f4d2476b4d3e8857e1c1e128"><span id="index-6"></span>size_t polarizability_count</pre>
-<p>Number of doubles copied into <code class="docutils literal notranslate"><a class="reference internal" href="#doxid-struct-c-p-m-d-c-property-snapshot-1a0165ad7c4fe23bd81b91210082cf75cd"><span class="std std-ref"><span class="pre">polarizability</span></span></a></code>.</p>
+<p>9 when this evaluation computed the polarizability, 0 otherwise.</p>
 <pre class="highlight doxyrest-title-code-block literal-block" id="doxid-struct-c-p-m-d-c-property-snapshot-1a0165ad7c4fe23bd81b91210082cf75cd"><span id="index-7"></span>double polarizability[9]</pre>
-<p>Always zeros: no build computes the polarizability.</p>
+<p>Row-major <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Bohr^3; meaningful only when the count is 9, zeros otherwise.</p>
 </section>
 </section>
 </section>
@@ -545,7 +555,7 @@ struct CPMDCPropertySnapshot {
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

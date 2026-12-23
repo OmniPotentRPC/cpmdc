@@ -21,6 +21,7 @@ Machine-readable reason for the most recent failing public call. :ref:`More...<d
 	    :target:`CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1a1fd8a36a19a8e17f7777c7b95a2ed65f>` = 3,
 	    :target:`CPMDC_ERROR_EVALUATION_FAILED<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1ae8916f093391cbc226ae31503aee31b1>`              = 4,
 	    :ref:`CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1a1d1e44a4251228eb7c8b8cdcd710ac61>`        = 5,
+	    :ref:`CPMDC_ERROR_UNSUPPORTED_RESPONSE<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1a674974e6627a0bd7dcc90c20f1571c69>`           = 6,
 	};
 
 .. _details-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1:
@@ -44,4 +45,16 @@ Enum Values
 	CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL
 
 Session charges and a deck ``EXTERNAL POTENTIAL`` were both requested.
+
+.. index:: pair: enumvalue; CPMDC_ERROR_UNSUPPORTED_RESPONSE
+.. _doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1a674974e6627a0bd7dcc90c20f1571c69:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	CPMDC_ERROR_UNSUPPORTED_RESPONSE
+
+A Hessian or a polarizability was requested for a deck whose linear response is not implemented.
+
+Energies and gradients of that deck are.
 

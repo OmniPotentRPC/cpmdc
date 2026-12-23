@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>First energy and forces through the C API - cpmdc 0.9.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="An energy and forces from ASE" href="ase-energy.html" /><link rel="prev" title="cpmdc" href="../index.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>First energy and forces through the C API - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="An energy and forces from ASE" href="ase-energy.html" /><link rel="prev" title="cpmdc" href="../index.html" />
       <link rel="canonical" href="https://cpmdc.rgoswami.me/tutorials/first-energy.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -33,29 +33,39 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="First energy and forces through the C API"/>
   <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
+  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
   }
-  </script>
-  <meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+}
+</script>
+  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="First energy and forces through the C API — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta property="og:url" content="https://cpmdc.rgoswami.me/tutorials/first-energy.html">
+<link rel="canonical" href="https://cpmdc.rgoswami.me/tutorials/first-energy.html">
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="First energy and forces through the C API">
+<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
@@ -436,8 +446,8 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 <p>Install Pixi, then clone the repository and build it with the checked-in
 environment.
 A login node does not have the <code class="docutils literal notranslate"><span class="pre">pixi</span></code> command.
-The installer writes <code class="docutils literal notranslate"><span class="pre">~/.pixi/bin/pixi</span></code> and adds that directory to your
-shell startup file.
+The installer writes <code class="docutils literal notranslate"><span class="pre">~/.pixi/bin/pixi</span></code> and adds that directory to your shell
+startup file.
 It does not need a root account.
 This shell does not reread that file:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">curl<span class="w"> </span>-fsSL<span class="w"> </span>https://pixi.sh/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
@@ -527,7 +537,7 @@ and prints a summary:</p>
 </span></pre></div>
 </div>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">energy_h=0.958703877646
-</span><span data-line="2">potential_result_size_bytes=848
+</span><span data-line="2">potential_result_size_bytes=776
 </span><span data-line="3">message=ok
 </span><span data-line="4">wavefunction_optimiser=
 </span><span data-line="5">ener_com_etot=0.958703877646
@@ -609,15 +619,14 @@ Meson finds one.
 The Pixi environment provides OpenMPI, so <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code> needs <code class="docutils literal notranslate"><span class="pre">libmpi</span></code>.
 Compile with the MPI C wrapper and link with <code class="docutils literal notranslate"><span class="pre">mpif90</span></code>, the MPI Fortran wrapper.
 The Fortran wrapper adds the MPI library and the Fortran runtime for <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.
-A plain <code class="docutils literal notranslate"><span class="pre">$FC</span></code> link stops with
-<code class="docutils literal notranslate"><span class="pre">libmpi.so.40,</span> <span class="pre">needed</span> <span class="pre">by</span> <span class="pre">libcpmdc.so,</span> <span class="pre">not</span> <span class="pre">found</span></code>.</p>
+A plain <code class="docutils literal notranslate"><span class="pre">$FC</span></code> link stops with <code class="docutils literal notranslate"><span class="pre">libmpi.so.40,</span> <span class="pre">needed</span> <span class="pre">by</span> <span class="pre">libcpmdc.so,</span> <span class="pre">not</span> <span class="pre">found</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">mpicc<span class="w"> </span>-c<span class="w"> </span>first_forces.c<span class="w"> </span>-I<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/include"</span>
 </span><span data-line="2">mpif90<span class="w"> </span>first_forces.o<span class="w"> </span>-L<span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/build"</span><span class="w"> </span>-lcpmdc<span class="w"> </span><span class="se">\</span>
 </span><span data-line="3"><span class="w">  </span>-Wl,-rpath,<span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/build"</span><span class="w"> </span>-o<span class="w"> </span>first_forces
 </span><span data-line="4">./first_forces<span class="w"> </span>water.params.bin<span class="w"> </span>water.step.bin
 </span></pre></div>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.9.0 available=0
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.10.0 available=0
 </span><span data-line="2">energy_h=0.95870388
 </span><span data-line="3">force[0] =  -0.053992  -0.053992  -0.055259
 </span><span data-line="4">force[1] =  -0.006749  -0.007771  -0.006116
@@ -678,7 +687,7 @@ link, for example with <code class="docutils literal notranslate"><span class="p
 CPMD then prints its usual output, which ends with the self-consistent field
 (SCF) iterations and the energy breakdown.
 The program prints the energy and forces last:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.9.0 available=1
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc/0.10.0 available=1
 </span><span data-line="2"> ...
 </span><span data-line="3"> NFI      GEMAX       CNORM           ETOT        DETOT      TCPU
 </span><span data-line="4">   1  4.082E-02   5.185E-03     -16.731578    0.000E+00      0.58
@@ -795,7 +804,7 @@ over several ranks.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39bb1c6d"></script>
+      <script src="../_static/documentation_options.js?v=82662543"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>

@@ -20,21 +20,25 @@ Pick the entry point
 
 .. table::
 
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
-    | Need                                        | Entry point                        | Input                                                           | Output                                       |
-    +=============================================+====================================+=================================================================+==============================================+
-    | Repeated RPC or optimizer steps             | ``cpmdc_session_calculate_result`` | one ``CPMDParams`` session, one ``ForceInput`` per step         | serialized ``PotentialResult``               |
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
-    | Repeated native C forces                    | ``cpmdc_session_energy_forces``    | one ``CPMDParams`` session, C coordinate arrays                 | Hartree plus Hartree/Bohr forces             |
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
-    | Repeated periodic steps without Cap'n Proto | ``cpmdc_session_calculate_au``     | one ``CPMDParams`` session, Bohr positions and an optional cell | Hartree, Hartree/Bohr forces, Hartree virial |
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
-    | Single serialized calculation               | ``cpmdc_calculate_result``         | ``CPMDParams`` and ``ForceInput`` bytes                         | serialized ``PotentialResult``               |
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
-    | Scalar compatibility call                   | ``cpmdc_energy_forces``            | C coordinate arrays plus ``CPMDParams`` bytes                   | Hartree plus Hartree/Bohr forces             |
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
-    | Capability discovery                        | ``cpmdc_feature_find``             | stable feature ID                                               | ``CPMDCFeatureEntry`` or ``NULL``            |
-    +---------------------------------------------+------------------------------------+-----------------------------------------------------------------+----------------------------------------------+
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Need                                        | Entry point                                                                            | Input                                                                  | Output                                                            |
+    +=============================================+========================================================================================+========================================================================+===================================================================+
+    | Repeated RPC or optimizer steps             | ``cpmdc_session_calculate_result``                                                     | one ``CPMDParams`` session, one ``ForceInput`` per step                | serialized ``PotentialResult``                                    |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Repeated native C forces                    | ``cpmdc_session_energy_forces``                                                        | one ``CPMDParams`` session, C coordinate arrays                        | Hartree plus Hartree/Bohr forces                                  |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Repeated periodic steps without Cap'n Proto | ``cpmdc_session_calculate_au``                                                         | one ``CPMDParams`` session, Bohr positions and an optional cell        | Hartree, Hartree/Bohr forces, Hartree virial                      |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Hessian of one geometry                     | ``cpmdc_session_hessian``, or ``cpmdc_session_calculate_hessian_result``               | one ``CPMDParams`` session, C coordinate arrays, or one ``ForceInput`` | Hartree/Bohr\ :sup:`2`  matrix, or serialized ``PotentialResult`` |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Dipole polarizability of one geometry       | ``cpmdc_session_polarizability``, or ``cpmdc_session_calculate_polarizability_result`` | one ``CPMDParams`` session, C coordinate arrays, or one ``ForceInput`` | nine values in Bohr\ :sup:`3`\, or serialized ``PotentialResult`` |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Single serialized calculation               | ``cpmdc_calculate_result``                                                             | ``CPMDParams`` and ``ForceInput`` bytes                                | serialized ``PotentialResult``                                    |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Scalar compatibility call                   | ``cpmdc_energy_forces``                                                                | C coordinate arrays plus ``CPMDParams`` bytes                          | Hartree plus Hartree/Bohr forces                                  |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    | Capability discovery                        | ``cpmdc_feature_find``                                                                 | stable feature ID                                                      | ``CPMDCFeatureEntry`` or ``NULL``                                 |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
 
 Use the session result path for new drivers.
 It keeps method setup and topology state in one object while preserving the same
@@ -42,6 +46,12 @@ It keeps method setup and topology state in one object while preserving the same
 drivers that already use the shared OmniPotentRPC schema.
 The compatibility array calls suit a host that already owns native C arrays and
 only needs Hartree and Hartree/Bohr values.
+
+The Hessian and polarizability calls run the linear response of OpenCPMD on the
+converged orbitals of the step.
+The decks they refuse and the operator each cell uses are listed in the
+reference
+(:doc:`Hessian and polarizability <../reference/c-abi>`).
 
 Molecular dynamics engines with their own integrator and units usually want
 ``cpmdc_session_calculate_au()``: one copy of the positions in, the forces and the
@@ -89,19 +99,23 @@ allocating Cap'n Proto buffers:
 
 .. table::
 
-    +--------------------------------------------------+----------------------------------------+-----------------------------------------------------------+
-    | Host action                                      | ABI feature ID                         | Carrier                                                   |
-    +==================================================+========================================+===========================================================+
-    | Accept a process-wide method buffer              | ``abi.cpmdc_set_params``               | ``CPMDParams`` bytes                                      |
-    +--------------------------------------------------+----------------------------------------+-----------------------------------------------------------+
-    | Create a reusable method session                 | ``abi.cpmdc_session_create``           | ``CPMDParams`` bytes                                      |
-    +--------------------------------------------------+----------------------------------------+-----------------------------------------------------------+
-    | Replace method setup before topology is accepted | ``abi.cpmdc_session_set_params``       | ``CPMDParams`` bytes                                      |
-    +--------------------------------------------------+----------------------------------------+-----------------------------------------------------------+
-    | Evaluate one session step into a result message  | ``abi.cpmdc_session_calculate_result`` | ``ForceInput`` to ``PotentialResult``                     |
-    +--------------------------------------------------+----------------------------------------+-----------------------------------------------------------+
-    | Evaluate one one-shot serialized calculation     | ``abi.cpmdc_calculate_result``         | ``CPMDParams`` plus ``ForceInput`` to ``PotentialResult`` |
-    +--------------------------------------------------+----------------------------------------+-----------------------------------------------------------+
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Host action                                                             | ABI feature ID                                        | Carrier                                                   |
+    +=========================================================================+=======================================================+===========================================================+
+    | Accept a process-wide method buffer                                     | ``abi.cpmdc_set_params``                              | ``CPMDParams`` bytes                                      |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Create a reusable method session                                        | ``abi.cpmdc_session_create``                          | ``CPMDParams`` bytes                                      |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Replace method setup before topology is accepted                        | ``abi.cpmdc_session_set_params``                      | ``CPMDParams`` bytes                                      |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Evaluate one session step into a result message                         | ``abi.cpmdc_session_calculate_result``                | ``ForceInput`` to ``PotentialResult``                     |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Evaluate one session step with its Hessian into a result message        | ``abi.cpmdc_session_calculate_hessian_result``        | ``ForceInput`` to ``PotentialResult``                     |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Evaluate one session step with its polarizability into a result message | ``abi.cpmdc_session_calculate_polarizability_result`` | ``ForceInput`` to ``PotentialResult``                     |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
+    | Evaluate one one-shot serialized calculation                            | ``abi.cpmdc_calculate_result``                        | ``CPMDParams`` plus ``ForceInput`` to ``PotentialResult`` |
+    +-------------------------------------------------------------------------+-------------------------------------------------------+-----------------------------------------------------------+
 
 Send the message
 ----------------
@@ -326,19 +340,20 @@ On a geometry render that is not the OpenCPMD merge, typed ``atoms`` sections mu
 cover every element present in the step, and a missing ``atoms`` section covers H
 and O only (:doc:`CPMD option mapping <../reference/cpmd-options>`).
 On the OpenCPMD path the ``&ATOMS`` block is rebuilt from each step: elements in
-``atoms.pseudopotentials`` supply the file, ``LMAX``, ``LOC``,
-``KLEINMAN-BYLANDER``, ``RAGGIO``, ``NLCC``, and ``UPF``, a path ending in ``.upf``
-gains ``UPF`` when that token is absent, elements the message omits use the
-built-in table for H, C, N, O, Si, and Ge, and an element in neither is an
-error (:doc:`writing a CPMDParams message <write-cpmdparams>`).
+``atoms.pseudopotentials`` supply the file, ``LMAX``, ``LOC``, ``KLEINMAN-BYLANDER``,
+``RAGGIO``, ``NLCC``, and ``UPF``, a path ending in ``.upf`` gains ``UPF`` when that token
+is absent, elements the message omits use the built-in table for H, C, N, O, Si,
+and Ge, and an element in neither is an error
+(:doc:`writing a CPMDParams message <write-cpmdparams>`).
 
 Atoms directives on the rebuild
 -------------------------------
 
 A deck that already has a coordinate triple under ``&ATOMS`` is kept as written.
-A method deck with no coordinate triple is rebuilt: ``embed_method_deck_plus_atoms``
-writes one species block per atomic number, in first-seen order, and fills
-coordinates from the step. That rebuild used to drop the rest of ``&ATOMS``.
+A method deck with no coordinate triple is rebuilt:
+``embed_method_deck_plus_atoms`` writes one species block per atomic number, in
+first-seen order, and fills coordinates from the step.
+That rebuild used to drop the rest of ``&ATOMS``.
 It now copies these directives, in the order they appear, and inserts them
 before the new ``&END``:
 
@@ -356,26 +371,30 @@ before the new ``&END``:
 
 - ``MOVIE TYPE``
 
-``VELOCITIES`` and ``METADYNAMICS`` stay on the host. The dropped-directive
-list is in ``include/cpmdc_atoms_extras.h``.
-Coordinate lines and ``GENERATE COORDINATES`` are omitted, because the step
-owns the geometry. The same inputs produce the same bytes. Deck composition
-does not reduce across ranks.
+``VELOCITIES`` and ``METADYNAMICS`` stay on the host.
+The dropped-directive list is in ``include/cpmdc_atoms_extras.h``.
+Coordinate lines and ``GENERATE COORDINATES`` are omitted, because the step owns
+the geometry.
+The same inputs produce the same bytes.
+Deck composition does not reduce across ranks.
 
-Bare integers on ``CONSTRAINTS``, ``DUMMY ATOMS``, and ``CHANGE BONDS`` lines are
-atom indices in the caller's order. They are rewritten into the
-species-grouped order. A line whose only token is one integer is a count and is not
-an index. A float, and a token that starts with ``+`` or ``-``, is left as
-written (``+1`` on ``CHANGE BONDS`` is a bond flag). An integer outside
-``1..n_atoms`` on those lines is an error, and the message names the directive.
+Bare integers on ``CONSTRAINTS``, ``DUMMY ATOMS``, and ``CHANGE BONDS`` lines are atom
+indices in the caller's order.
+They are rewritten into the species-grouped order.
+A line whose only token is one integer is a count and is not an index.
+A float, and a token that starts with ``+`` or ``-``, is left as written (``+1`` on
+``CHANGE BONDS`` is a bond flag).
+An integer outside ``1..n_atoms`` on those lines is an error, and the message
+names the directive.
 The rebuild does not fall through to a deck that silently drops the block.
 
-``ISOTOPE``, ``CONFINEMENT POTENTIAL``, ``ATOMIC CHARGES``, and ``MOVIE TYPE`` are
-one record per species in the order written. Their numbers are not atom
-indices, so the rebuild copies those lines unchanged. A ``TYPE2``, ``TYPE3``, or
-``TYPE4`` dummy line stores its atom count in the first integer of that line.
-That integer is remapped when it lies in ``1..n_atoms``. Put a count that must
-stay literal on its own line.
+``ISOTOPE``, ``CONFINEMENT POTENTIAL``, ``ATOMIC CHARGES``, and ``MOVIE TYPE`` are one
+record per species in the order written.
+Their numbers are not atom indices, so the rebuild copies those lines unchanged.
+A ``TYPE2``, ``TYPE3``, or ``TYPE4`` dummy line stores its atom count in the first
+integer of that line.
+That integer is remapped when it lies in ``1..n_atoms``.
+Put a count that must stay literal on its own line.
 
 Keep the wavefunction from a RESTART file
 -----------------------------------------
@@ -473,8 +492,8 @@ Check forces from a live link
 
 :doc:`Nuclear forces from repeated SCF calls <../explanation/opencpmd-patches>`
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs ``PCG MINIMIZE``, then
-restores the deck flags.
+A call that does not restore stored orbitals runs ``PCG MINIMIZE``, then restores
+the deck flags.
 A later unconverged ODIIS pass continues once with ``PCG MINIMIZE`` from the
 previous converged copy.
 :doc:`Check forces and stress by finite differences <check-forces>`
