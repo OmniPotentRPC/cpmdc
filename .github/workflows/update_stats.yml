@@ -46,7 +46,9 @@ jobs:
           cp "$tmp/adoption_summary.svg" docs/source/_static/adoption_summary.svg
           cp "$tmp/stats.org" docs/orgmode/stats.org
           rm -rf "$tmp"
-          git add docs/source/_static/stats.json docs/source/_static/adoption_summary.svg docs/orgmode/stats.org
+          # llms-full.txt carries the text of the statistics page.
+          python3 scripts/generate_llms_txt.py
+          git add docs/source/_static/stats.json docs/source/_static/adoption_summary.svg docs/orgmode/stats.org llms.txt llms-full.txt
           if git diff --cached --quiet; then
             echo "No stats changes to commit."
             exit 0
