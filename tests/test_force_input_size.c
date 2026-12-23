@@ -11,6 +11,9 @@
 
 #include <cmocka.h>
 
+#include "schema/Potentials.capnp.h"
+#include <capn.h>
+
 static const char *g_step_a = NULL;
 static const char *g_step_ev = NULL;
 
@@ -85,6 +88,36 @@ static void test_flat_size_fits_large_system(void **state) {
   free(forces);
 }
 
+/* The schema's defaults are forces that are valid and one force evaluation. */
+static void test_result_states_which_forces_it_holds(void **state) {
+  (void)state;
+  const double forces[6] = {0.1, 0.2, 0.3, -0.1, -0.2, -0.3};
+  const size_t counts[2] = {6, 0};
+  for (size_t r = 0; r < 2; ++r) {
+    size_t need = cpmdc_potential_result_flat_size(counts[r]);
+    unsigned char *out = (unsigned char *)malloc(need);
+    assert_non_null(out);
+    size_t wrote = 0;
+    assert_int_equal(cpmdc_potential_result_write(-1.25, forces, counts[r], 1.0,
+                                                  NULL, out, need, &wrote),
+                     0);
+    struct capn arena;
+    assert_int_equal(capn_init_mem(&arena, out, wrote, 0), 0);
+    PotentialResult_ptr result;
+    result.p = capn_getp(capn_root(&arena), 0, 1);
+    struct PotentialResult view;
+    read_PotentialResult(&view, result);
+    capn_resolve(&view.forces.p);
+    assert_int_equal(view.forces.p.type == CAPN_LIST ? view.forces.p.len : 0,
+                     counts[r]);
+    assert_int_equal(view.forcesValid, counts[r] > 0);
+    assert_int_equal(view.forceEvalCount, 1);
+    assert_int_equal(view.componentsValid, 0);
+    capn_free(&arena);
+    free(out);
+  }
+}
+
 int main(int argc, char **argv) {
   if (argc < 3) {
     fprintf(stderr, "usage: %s step_a.bin step_ev.bin\n", argv[0]);
@@ -95,6 +128,7 @@ int main(int argc, char **argv) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test(test_sizes_match_atom_count),
       cmocka_unit_test(test_flat_size_fits_large_system),
+      cmocka_unit_test(test_result_states_which_forces_it_holds),
   };
   return cmocka_run_group_tests(tests, NULL, NULL);
 }

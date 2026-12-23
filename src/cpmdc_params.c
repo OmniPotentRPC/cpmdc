@@ -6119,8 +6119,10 @@ int cpmdc_hessian_result_write(double energy, const double *forces,
     }
   }
 
+  /* The new struct reads as the schema's defaults, which are not all zero. */
   struct PotentialResult view;
-  memset(&view, 0, sizeof(view));
+  read_PotentialResult(&view, result);
+  view.forcesValid = force_count > 0;
   view.energy = energy;
   view.forces = force_list;
   view.energyComponents = comp_list;
