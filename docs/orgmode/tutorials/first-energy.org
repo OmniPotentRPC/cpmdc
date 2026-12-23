@@ -11,8 +11,8 @@ against a build that links OpenCPMD, where the same program returns a BLYP
 Install Pixi, then clone the repository and build it with the checked-in
 environment.
 A login node does not have the ~pixi~ command.
-The installer writes =~/.pixi/bin/pixi= and adds that directory to your
-shell startup file.
+The installer writes =~/.pixi/bin/pixi= and adds that directory to your shell
+startup file.
 It does not need a root account.
 This shell does not reread that file:
 
@@ -197,8 +197,7 @@ Meson finds one.
 The Pixi environment provides OpenMPI, so ~libcpmdc.so~ needs ~libmpi~.
 Compile with the MPI C wrapper and link with ~mpif90~, the MPI Fortran wrapper.
 The Fortran wrapper adds the MPI library and the Fortran runtime for ~libcpmdc~.
-A plain ~$FC~ link stops with
-~libmpi.so.40, needed by libcpmdc.so, not found~.
+A plain ~$FC~ link stops with ~libmpi.so.40, needed by libcpmdc.so, not found~.
 
 #+begin_src bash
 mpicc -c first_forces.c -I "$CPMDC/include"

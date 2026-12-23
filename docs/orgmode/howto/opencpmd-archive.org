@@ -135,12 +135,11 @@ done
 ~initrun_driver.mod.o~, ~rwfopt_utils.mod.o~,
 ~ddipo_utils.mod.o~, ~wfopts_utils.mod.o~,
 ~updwf_utils.mod.o~, ~rkpnt_utils.mod.o~, ~timer.mod.o~, ~c_mem_utils.o~,
-~gsortho_utils.mod.o~, ~atomwf_utils.mod.o~, ~pcgrad_driver.mod.o~, the nine
-linear-response modules that the two response patches change,
-~embed_response.mod.o~, the 34 modules of the teardown
-patch, and ~embed_teardown.mod.o~ after them, and ~scex_utils.mod.o~ for the
-module order, with one Make job, then replaces those members with ~ar r~ and
-runs ~ranlib~.
+~gsortho_utils.mod.o~, ~atomwf_utils.mod.o~,
+~pcgrad_driver.mod.o~, the nine linear-response modules that the two response patches change, ~embed_response.mod.o~,
+the 34 modules of the teardown patch, and
+~embed_teardown.mod.o~ after them, and ~scex_utils.mod.o~ for the module order,
+with one Make job, then replaces those members with ~ar r~ and runs ~ranlib~.
 ~tests/test_opencpmd_embed_objects.py~ fails when a source file in ~tools/opencpmd_*.patch~
 has no object in that list or in the dedicated rebuild scripts.
 It runs one job because gfortran stores a copy of

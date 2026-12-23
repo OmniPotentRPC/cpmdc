@@ -335,8 +335,7 @@ a call filled.
 ~cpmdc_configure()~, ~cpmdc_bind_calculator()~, ~cpmdc_adopt_calculator_comm()~,
 ~cpmdc_session_create()~,
 ~cpmdc_session_set_params()~, ~cpmdc_session_select_orbitals()~,
-~cpmdc_session_copy_orbitals()~, ~cpmdc_session_create_from_config()~, ~cpmdc_session_configure()~, ~cpmdc_potential_result_size_for_force_input()~,
-~cpmdc_hessian_result_size_for_force_input()~, and every evaluation entry point, ~cpmdc_session_calculate_au()~,
+~cpmdc_session_copy_orbitals()~, ~cpmdc_session_create_from_config()~, ~cpmdc_session_configure()~, ~cpmdc_potential_result_size_for_force_input()~, ~cpmdc_hessian_result_size_for_force_input()~, and every evaluation entry point, ~cpmdc_session_calculate_au()~,
 ~cpmdc_session_hessian()~, and ~cpmdc_session_polarizability()~ among them.
 ~cpmdc_session_set_constant_cutoff()~ writes it too.
 When the call returns ~CPMDCResult~, the text matches ~message~, including a
@@ -626,10 +625,10 @@ the deck has none.
 | ~CPMDCResult cpmdc_session_hessian(CPMDCSession *s, int n_atoms, const double *positions_ang, const int *atomic_numbers, const double *cell_ang, double *hessian_h_bohr2)~ | the ~(3 * n_atoms)^2~ second derivatives of the energy in the nuclear positions, row-major, Hartree/Bohr^2 |
 | ~CPMDCResult cpmdc_session_polarizability(CPMDCSession *s, int n_atoms, const double *positions_ang, const int *atomic_numbers, const double *cell_ang, double *polarizability_bohr3)~ | the static dipole polarizability of the electrons at fixed nuclei, nine doubles ~[xx, xy, xz, yx, yy, yz, zx, zy, zz]~, Bohr^3 |
 
-Element ~(3 a + i) * 3 n_atoms + 3 b + j~ of the Hessian is
-\(\partial^2 E / \partial R_{ai} \partial R_{bj}\) in the caller's atom order.
-The polarizability is \(\alpha_{ij} = -\partial^2 E / \partial F_i \partial F_j\)
-in the field \(F\).
+Element ~(3 a + i) * 3 n_atoms + 3 b + j~ of the Hessian is \(\partial^2 E /
+\partial R_{ai} \partial R_{bj}\) in the caller's atom order.
+The polarizability is
+\(\alpha_{ij} = -\partial^2 E / \partial F_i \partial F_j\) in the field \(F\).
 Both are symmetric.
 ~cell_ang~ is ~NULL~ for a step without a cell, or nine doubles in Angstrom, one
 lattice vector per row, with the rules of ~ForceInput.box~ above.
@@ -641,8 +640,8 @@ nuclear displacement, or to a field along each axis (Putrino, Sebastiani, and
 Parrinello, J. Chem. Phys. 113, 7102 (2000), [[https://doi.org/10.1063/1.1312830][doi:10.1063/1.1312830]]).
 ~do_perturbation~ of OpenCPMD runs, the code behind ~LINEAR RESPONSE~ with
 ~PHONON~ and ~RAMAN~ in ~&RESP~.
-The response stops at ~CONVERGENCE ORBITALS~ of the deck or at 1e-5, whichever is
-smaller.
+The response stops at ~CONVERGENCE ORBITALS~ of the deck or at 1e-5, whichever
+is smaller.
 A deck with ~LINEAR RESPONSE~ in ~&CPMD~ sets it in ~&RESP~ instead.
 A Hessian costs one response per nuclear coordinate, and a polarizability three.
 Central differences of the forces cost two SCF runs per coordinate and carry the
@@ -662,8 +661,8 @@ The call fails before the SCF with ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~ and
 | ~k points~, ~ultrasoft pseudopotentials~, ~point group symmetry~, ~an extended Ewald sum~, ~nonlinear core corrections~, ~a meta-GGA functional~, ~exact exchange~, ~a Hubbard term~, ~a self-interaction correction~, ~an external field~, ~low-spin excited states~, ~a broken-symmetry state~, ~TDDFT~, ~constrained DFT~, ~partly filled or empty orbitals~ | both |
 | ~a dispersion correction~, ~an external potential from a file~ | the Hessian |
 
-Central differences of ~cpmdc_session_energy_gradient()~ give the Hessian of such
-a deck.
+Central differences of ~cpmdc_session_energy_gradient()~ give the Hessian of
+such a deck.
 
 An isolated deck moves the atoms rigidly to the middle of the cell before the
 SCF (~CPMDC_RECENTER~).
@@ -677,16 +676,16 @@ with itself does.
 It falls with ~cutOffRy~.
 
 The reference build answers from its closed forms.
-~polarizability = true~ in a ~CPMDPropSection~, or ~LINEAR RESPONSE~ with ~RAMAN~
-in ~&RESP~, computes the polarizability with every evaluation.
+~polarizability = true~ in a ~CPMDPropSection~, or ~LINEAR RESPONSE~ with
+~RAMAN~ in ~&RESP~, computes the polarizability with every evaluation.
 An evaluation of a deck without a response then fails with
 ~CPMDC_ERROR_UNSUPPORTED_RESPONSE~.
 The step's energy, gradient, and snapshots are stored as after
 ~cpmdc_session_energy_gradient()~.
 A repeat of ~cpmdc_session_polarizability()~ at the same step returns the stored
 tensor.
-A repeat of ~cpmdc_session_hessian()~ evaluates again, because a stored step holds
-no Hessian.
+A repeat of ~cpmdc_session_hessian()~ evaluates again, because a stored step
+holds no Hessian.
 
 ** Session message steps
 
@@ -719,8 +718,8 @@ of the session result call of the NWChem library ~nwchemc~ as well.
 when the ~ForceInput~ does not parse or its geometry is invalid.
 A ~forces_len~ below ~3 * n_atoms~ fails ~cpmdc_session_calculate_forces()~ with
 ~ok == 0~.
-The written ~PotentialResult~ carries ~energy~, ~forces~, ~gradient~, and ~stress~
-in the requested units, ~dipole~, and the ~cpmdc~ extension fields
+The written ~PotentialResult~ carries ~energy~, ~forces~, ~gradient~, and
+~stress~ in the requested units, ~dipole~, and the ~cpmdc~ extension fields
 ~energyComponents~, ~chargeIntegrals~, ~multiStateEnergies~, and
 ~mdTrajectoryRow~ with their ~...Valid~ flags.
 ~gradient~ is the negative of ~forces~.
@@ -998,17 +997,19 @@ A session force call does not use them.
 Call ~cpmdc_capabilities_result(NULL, 0, &size)~ to query the size.
 The message names the backend, its version, the ABI generation, availability,
 the operations ~energy~, ~forces~, ~gradient~, ~hessian~, ~polarizability~, and
-~stress~, the ~CommonMethodSpec~ fields the overlay lowers, and the ~cpmd~ ~PotentialConfig~
-arm.
+~stress~, the ~CommonMethodSpec~ fields the overlay lowers, and the ~cpmd~
+~PotentialConfig~ arm.
 The [[file:feature-inventory.org][feature inventory]] describes the table.
 
 * Car-Parrinello step
-~include/cpmdc_cp.h~ declares an opt-in velocity Verlet for orthonormal orbitals.
+~include/cpmdc_cp.h~ declares an opt-in velocity Verlet for orthonormal
+orbitals.
 ~cpmdc_cp_step()~ runs only when a caller asks for it.
 ~CPMDC_CP_ORTHO_LOWDIN~ diagonalises the overlap.
 ~CPMDC_CP_ORTHO_RATTLE~ iterates the SHAKE and RATTLE constraints.
 The session force calls do not use either path.
-The [[file:../howto/cp-rattle.org][RATTLE how-to]] records the water-model check.
+The [[file:../howto/cp-rattle.org][RATTLE how-to]] records the water-model
+check.
 
 * RESTART file library
 ~include/cpmdc_restart.h~ declares a separate static library, ~libcpmdc_restart~,
