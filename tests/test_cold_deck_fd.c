@@ -1,6 +1,8 @@
 /**
- * A cold deck memfd is closed once the deck has been read. Thirty-two
- * session create and destroy cycles must not grow the process fd count.
+ * A cold deck memfd is closed once the deck has been read. The first
+ * evaluation starts MPI, and the descriptors that start opens stay open
+ * for the process. The count after that evaluation stays put for the
+ * rest of the thirty-two create and destroy cycles.
  */
 #include "cpmdc.h"
 
@@ -116,8 +118,7 @@ static void test_deck_is_closed_and_fds_stay_flat(void **state) {
 
   params = read_file(g_params, &n);
   assert_non_null(params);
-  before = count_fds();
-  assert_true(before > 0);
+  before = 0;
   for (cycle = 0; cycle < 32; ++cycle) {
     CPMDCSession *session = cpmdc_session_create(params, n);
     double forces[9];
@@ -126,8 +127,12 @@ static void test_deck_is_closed_and_fds_stay_flat(void **state) {
     result = cpmdc_session_energy_forces(session, 3, k_pos, k_z, forces);
     assert_int_equal(result.ok, 1);
     cpmdc_session_destroy(session);
+    /* Count once MPI is up. Later cycles are the leak check. */
+    if (cycle == 0)
+      before = count_fds();
   }
   after = count_fds();
+  assert_true(before > 0);
   assert_int_equal(after, before);
   free(params);
 }
