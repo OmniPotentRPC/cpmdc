@@ -15,7 +15,9 @@
 
 #include <cmocka.h>
 
-int cpmdc_orbital_ledger_selected(long long *key);
+/* The key selected in the store of this build, OpenCPMD's table or the
+ * reference ledger. Exported by the embed layer for tests. */
+int cpmdc_orbital_selected_key(long long *key);
 
 static const char *g_params_path = NULL;
 
@@ -116,7 +118,7 @@ static void warm_session(struct warm *w) {
   assert_int_equal(cpmdc_last_energy_components(&w->parts), 0);
   assert_int_equal(w->parts.valid, 1);
   assert_true(w->parts.etot == w->energy);
-  assert_int_equal(cpmdc_orbital_ledger_selected(&selected), 1);
+  assert_int_equal(cpmdc_orbital_selected_key(&selected), 1);
   assert_true(selected == k_key);
   again = cpmdc_session_energy_forces(w->session, 3, k_pos, k_z, w->forces);
   assert_int_equal(again.ok, 1);
@@ -140,7 +142,7 @@ static void expect_session_kept(const struct warm *w) {
   assert_memory_equal(gradient, w->gradient, sizeof(gradient));
   assert_int_equal(cpmdc_last_energy_components(&now), 0);
   assert_true(now.etot == w->parts.etot);
-  assert_int_equal(cpmdc_orbital_ledger_selected(&selected), 1);
+  assert_int_equal(cpmdc_orbital_selected_key(&selected), 1);
   assert_true(selected == k_key);
   again = cpmdc_session_energy_forces(w->session, 3, k_pos, k_z, forces);
   assert_int_equal(again.ok, 1);
