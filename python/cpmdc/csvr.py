@@ -93,9 +93,10 @@ def _library() -> ctypes.CDLL:
     named = os.environ.get("CPMDC_CSVR_LIBRARY")
     if named:
         path = Path(named)
-        if path.is_file():
-            _LIB = _open_file(path)
-            return _LIB
+        if not path.is_file():
+            raise CPMDCError(f"libcpmdc_csvr was not found: {named}")
+        _LIB = _open_file(path)
+        return _LIB
     for candidate in _packaged_copies():
         if candidate.is_file():
             _LIB = _open_file(candidate)

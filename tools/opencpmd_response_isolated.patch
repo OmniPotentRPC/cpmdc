@@ -1,0 +1,594 @@
+diff --git a/src/d_mat_p_utils.mod.F90 b/src/d_mat_p_utils.mod.F90
+index 9cd8b89..9a4b47a 100644
+--- a/src/d_mat_p_utils.mod.F90
++++ b/src/d_mat_p_utils.mod.F90
+@@ -3,7 +3,8 @@ MODULE d_mat_p_utils
+   USE cppt,                            ONLY: gk,&
+                                              inyh,&
+                                              rhops,&
+-                                             scg
++                                             scg,&
++                                             vps
+   USE error_handling,                  ONLY: stopgm
+   USE geq0mod,                         ONLY: geq0
+   USE ions,                            ONLY: ions0,&
+@@ -49,10 +50,107 @@ MODULE d_mat_p_utils
+   PUBLIC :: d_mat_diag_real
+   PUBLIC :: d_mat_real
+   PUBLIC :: d_mat_loc0
++  PUBLIC :: d_mat_hartree
++  PUBLIC :: d_mat_vps
++  PUBLIC :: d_mat_diag_hartree
+ !!!public :: d_mat_locps
+ 
+ CONTAINS
+ 
++  ! ==================================================================
++  SUBROUTINE d_mat_hartree(sder,vh,iat,k2,is)
++    ! ==--------------------------------------------------------------==
++    ! == DERIVATIVE WITH RESPECT TO COORDINATE K2 OF ATOM IAT OF THE  ==
++    ! == ENERGY OF ITS GAUSSIAN CORE CHARGE IN THE POTENTIAL VH(G).   ==
++    ! == D_MAT_LOC0 IS THE CASE VH=SCG*EIROP1. TAKING THE POTENTIAL   ==
++    ! == ITSELF LEAVES THE CHOICE OF THE POISSON SOLVER TO HARTREE_P. ==
++    ! ==--------------------------------------------------------------==
++    REAL(real_8), INTENT(INOUT)              :: sder
++    COMPLEX(real_8), INTENT(IN)              :: vh(ncpw%nhg)
++    INTEGER, INTENT(IN)                      :: iat, k2, is
++
++    COMPLEX(real_8)                          :: ei123, txx
++    INTEGER                                  :: ig, ig1
++    REAL(real_8)                             :: omtp, s
++
++    omtp=2._real_8*parm%omega*parm%tpiba
++    ig1=1
++    IF (geq0) ig1=2
++    s=0._real_8
++    !$omp parallel do private(ig,ei123,txx) reduction(+:s)
++    DO ig=ig1,ncpw%nhg
++       IF (cntl%bigmem) THEN
++          ei123=eigrb(ig,iat)
++       ELSE
++          ei123=ei1(iat,inyh(1,ig))*ei2(iat,inyh(2,ig))*&
++               ei3(iat,inyh(3,ig))
++       ENDIF
++       txx=rhops(is,ig)*CONJG(vh(ig))*CMPLX(0._real_8,-gk(k2,ig),kind=real_8)
++       s=s+REAL(ei123*txx)
++    ENDDO
++    sder=sder+s*omtp
++  END SUBROUTINE d_mat_hartree
++  ! ==================================================================
++  SUBROUTINE d_mat_vps(sder,drhoe,iat,k2,is)
++    ! ==--------------------------------------------------------------==
++    ! == THE SAME DERIVATIVE FOR THE LOCAL PSEUDOPOTENTIAL OF ATOM    ==
++    ! == IAT IN THE DENSITY DRHOE(G).                                 ==
++    ! ==--------------------------------------------------------------==
++    REAL(real_8), INTENT(INOUT)              :: sder
++    COMPLEX(real_8), INTENT(IN)              :: drhoe(ncpw%nhg)
++    INTEGER, INTENT(IN)                      :: iat, k2, is
++
++    COMPLEX(real_8)                          :: ei123, txx
++    INTEGER                                  :: ig, ig1
++    REAL(real_8)                             :: omtp, s
++
++    omtp=2._real_8*parm%omega*parm%tpiba
++    ig1=1
++    IF (geq0) ig1=2
++    s=0._real_8
++    !$omp parallel do private(ig,ei123,txx) reduction(+:s)
++    DO ig=ig1,ncpw%nhg
++       IF (cntl%bigmem) THEN
++          ei123=eigrb(ig,iat)
++       ELSE
++          ei123=ei1(iat,inyh(1,ig))*ei2(iat,inyh(2,ig))*&
++               ei3(iat,inyh(3,ig))
++       ENDIF
++       txx=vps(is,ig)*CONJG(drhoe(ig))*CMPLX(0._real_8,-gk(k2,ig),kind=real_8)
++       s=s+REAL(ei123*txx)
++    ENDDO
++    sder=sder+s*omtp
++  END SUBROUTINE d_mat_vps
++  ! ==================================================================
++  SUBROUTINE d_mat_diag_hartree(sder,rho0g,vh0,eirop1,v1_loc,k2)
++    ! ==--------------------------------------------------------------==
++    ! == SECOND DERIVATIVE OF THE LOCAL AND CORE-CHARGE TERMS WITH    ==
++    ! == RESPECT TO TWO COORDINATES OF ONE ATOM. VH0 IS THE HARTREE   ==
++    ! == POTENTIAL OF THE GROUND-STATE DENSITY AND ALL CORE CHARGES.  ==
++    ! ==--------------------------------------------------------------==
++    REAL(real_8), INTENT(INOUT)              :: sder
++    COMPLEX(real_8), INTENT(IN)              :: rho0g(ncpw%nhg), &
++                                                vh0(ncpw%nhg), &
++                                                eirop1(ncpw%nhg), &
++                                                v1_loc(ncpw%nhg)
++    INTEGER, INTENT(IN)                      :: k2
++
++    COMPLEX(real_8)                          :: txx
++    INTEGER                                  :: ig, ig1
++    REAL(real_8)                             :: omtp, s
++
++    omtp=2._real_8*parm%omega*parm%tpiba
++    ig1=1
++    IF (geq0) ig1=2
++    s=0._real_8
++    !$omp parallel do private(ig,txx) reduction(+:s)
++    DO ig=ig1,ncpw%nhg
++       txx=eirop1(ig)*CONJG(vh0(ig))+v1_loc(ig)*CONJG(rho0g(ig))
++       s=s+REAL(txx*CMPLX(0._real_8,-gk(k2,ig),kind=real_8))
++    ENDDO
++    sder=sder+s*omtp
++  END SUBROUTINE d_mat_diag_hartree
++
+   ! ==================================================================
+   SUBROUTINE d_mat_diag_nonloc(sder,ddfnl00,fnl00,dfnl00,&
+        f,wk,isp,k,k2,iat,nstate,nkpoint)
+diff --git a/src/do_perturbation_p_utils.mod.F90 b/src/do_perturbation_p_utils.mod.F90
+index 0f25639..ce3167e 100644
+--- a/src/do_perturbation_p_utils.mod.F90
++++ b/src/do_perturbation_p_utils.mod.F90
+@@ -148,7 +148,9 @@ CONTAINS
+     IF (ropt_mod%tesr .OR. iteropt%iesr .NE.0)&
+          CALL stopgm('do_perturb','TESR/IESR NOT IMPLEMENTED.',& 
+          __LINE__,__FILE__)
+-    IF (isos3%ps_type.EQ.1)&
++    ! hartree_p gives the raman and phonon runs a Hockney kernel. The other
++    ! response types still read scg, which Hockney does not allocate.
++    IF (isos3%ps_type.EQ.1.AND..NOT.(response1%traman.OR.response1%phonon))&
+          CALL stopgm('do_perturb','HOCKNEY NOT IMPLEMENTED.',& 
+          __LINE__,__FILE__)
+     IF (paral%io_parent.AND.isos1%tclust .AND. .NOT.lqmmm%qmmm) THEN
+diff --git a/src/phonons_p_utils.mod.F90 b/src/phonons_p_utils.mod.F90
+index 368c9cc..dd9f987 100644
+--- a/src/phonons_p_utils.mod.F90
++++ b/src/phonons_p_utils.mod.F90
+@@ -3,11 +3,13 @@ MODULE phonons_p_utils
+   USE coor,                            ONLY: tau0
+   USE cotr,                            ONLY: cotc0,&
+                                              hess
+-  USE d_mat_p_utils,                   ONLY: d_mat_diag_nonloc,&
++  USE d_mat_p_utils,                   ONLY: d_mat_diag_hartree,&
++                                             d_mat_diag_nonloc,&
+                                              d_mat_diag_real,&
+-                                             d_mat_loc0,&
++                                             d_mat_hartree,&
+                                              d_mat_nonloc,&
+-                                             d_mat_real
++                                             d_mat_real,&
++                                             d_mat_vps
+   USE eicalc_utils,                    ONLY: eicalc1
+   USE elct,                            ONLY: crge
+   USE error_handling,                  ONLY: stopgm
+@@ -54,8 +56,7 @@ MODULE phonons_p_utils
+                                              tiset
+   USE utils,                           ONLY: symma,&
+                                              unitmx
+-!!use d_mat_p_utils, only : d_mat_locps
+-!!use d_mat_p_utils, only : d_mat_diag_loc
++  USE v1ofrho_p_utils,                 ONLY: hartree_p
+ !!use nmr_util_p_utils, only : ffttog
+ !!use nmr_util_p_utils, only : fft2tog
+   USE zeroing_utils,                   ONLY: zeroing
+@@ -90,7 +91,8 @@ CONTAINS
+       PARAMETER                              :: cdir = (/'x','y','z'/)
+ 
+     COMPLEX(real_8), ALLOCATABLE             :: eirop1(:), rho0G(:), &
+-                                                v1_loc(:,:), v1_nonloc(:,:)
++                                                rho1G(:), v1_loc(:,:), &
++                                                v1_nonloc(:,:), vh0(:), vh1(:)
+     INTEGER :: dimtot, i, ia, ia2, iat, iat2, icol, ierr, il_eirop1, &
+       il_v1_loc, il_v1_nonloc, info, is, is2, isub, ix, j, k, k2, ldfnl, &
+       lfnl, lwork, nsym
+@@ -135,6 +137,13 @@ CONTAINS
+     ELSE
+        CALL ffttog(rho0,rho0G,psi,ncpw%nhg,.TRUE.)
+     ENDIF
++    ! the Hartree potential of the electrons and all core charges, and
++    ! space for its first-order change:
++    ALLOCATE(rho1G(ncpw%nhg),vh0(ncpw%nhg),vh1(ncpw%nhg),STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
++         __LINE__,__FILE__)
++    vh1(:)=rho0G(1:ncpw%nhg)+eirop(:)
++    CALL hartree_p(vh1,vh0)
+ 
+     ! ==--------------------------------------------------------------==
+     ! FNL,DFNL,DDFNL...
+@@ -239,7 +248,10 @@ CONTAINS
+ 
+              ! rwfopt_p returns c1 and the first-order perturbation density in
+              ! real space representation in the array DRHOE.
+-             CALL ffttog(drhoe,drhoe,psi,ncpw%nhg,.TRUE.)
++             CALL ffttog(drhoe,rho1G,psi,ncpw%nhg,.TRUE.)
++             ! its potential, with that of the displaced core charge:
++             CALL hartree_p(rho1G+eirop1(1:ncpw%nhg),vh1)
++             CALL rnlsm(c1,nstate,1,1,.TRUE.)
+ 
+              ! second derivatives matrix:
+              icol=3*(iat-1)+k
+@@ -251,8 +263,8 @@ CONTAINS
+                       ix=3*(iat2-1)+k2
+                       IF (iat.EQ.iat2) THEN
+                          ! local part, i=j (i,j=atoms)
+-                         CALL d_mat_diag_loc(sder(ix,icol),rho0G,&
+-                              eirop,eirop1,v1_loc,k2)
++                         CALL d_mat_diag_hartree(sder(ix,icol),rho0G,&
++                              vh0,eirop1,v1_loc(:,1),k2)
+                          ! non-local part, i=j (i,j=atoms)
+                          CALL d_mat_diag_nonloc(sder(ix,icol),&
+                               ddfnl00,fnl00,&
+@@ -266,12 +278,11 @@ CONTAINS
+                               is2,ia2,tau0)
+                       ENDIF
+                       ! local part      
+-                      CALL d_mat_loc0(sder(ix,icol),&
+-                           eirop1,iat2,k2,is2)
+-                      CALL d_mat_locps(sder(ix,icol),&
+-                           drhoe,iat2,k2,is2)
++                      CALL d_mat_hartree(sder(ix,icol),&
++                           vh1,iat2,k2,is2)
++                      CALL d_mat_vps(sder(ix,icol),&
++                           rho1G,iat2,k2,is2)
+                       ! non local part
+-                      CALL rnlsm(c1,nstate,1,1,.TRUE.)
+                       CALL d_mat_nonloc(sder(ix,icol),&
+                            fnl,dfnl,fnl00,dfnl00,&
+                            crge%f,wk,is2,k,k2,iat2,nstate,1)
+@@ -391,7 +402,7 @@ CONTAINS
+        CALL vibeig(vibe,eigen,3*ions1%nat,.FALSE.)
+     ENDIF
+     ! 
+-    DEALLOCATE(rho0G,STAT=ierr)
++    DEALLOCATE(rho0G,rho1G,vh0,vh1,STAT=ierr)
+     IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem',&
+          __LINE__,__FILE__)
+     DEALLOCATE(v1_loc,STAT=ierr)
+diff --git a/src/raman_p_utils.mod.F90 b/src/raman_p_utils.mod.F90
+index 449aed5..3ca1d2a 100644
+--- a/src/raman_p_utils.mod.F90
++++ b/src/raman_p_utils.mod.F90
+@@ -1,8 +1,13 @@
+ MODULE raman_p_utils
+   USE adat,                            ONLY: elem
+   USE cnst,                            ONLY: fbohr,&
++                                             pi,&
+                                              uimag
+-  USE d_mat_p_utils,                   ONLY: d_mat_nonloc
++  USE cppt,                            ONLY: indzs,&
++                                             nzhs
++  USE d_mat_p_utils,                   ONLY: d_mat_hartree,&
++                                             d_mat_nonloc,&
++                                             d_mat_vps
+   USE ddip,                            ONLY: lenbk,&
+                                              ngwmax,&
+                                              pdipole,&
+@@ -12,7 +17,10 @@ MODULE raman_p_utils
+   USE dotp_utils,                      ONLY: dotp
+   USE elct,                            ONLY: crge
+   USE error_handling,                  ONLY: stopgm
+-  USE fft_maxfft,                      ONLY: maxfft
++  USE fft_maxfft,                      ONLY: maxfft,&
++                                             maxfftn
++  USE fftmain_utils,                   ONLY: fwfftn,&
++                                             invfftn
+   USE fileopen_utils,                  ONLY: fileclose,&
+                                              fileopen
+   USE fileopenmod,                     ONLY: fo_app,&
+@@ -21,6 +29,7 @@ MODULE raman_p_utils
+   USE gvec,                            ONLY: gvec_com
+   USE ions,                            ONLY: ions0,&
+                                              ions1
++  USE isos,                            ONLY: isos1
+   USE kinds,                           ONLY: real_8
+   USE kpnt,                            ONLY: wk
+   USE mp_interface,                    ONLY: mp_sum
+@@ -49,6 +58,7 @@ MODULE raman_p_utils
+   USE utils,                           ONLY: determ,&
+                                              invmat,&
+                                              nxxfun
++  USE v1ofrho_p_utils,                 ONLY: hartree_p
+   USE zeroing_utils,                   ONLY: zeroing
+ 
+   IMPLICIT NONE
+@@ -89,8 +99,8 @@ CONTAINS
+     COMPLEX(real_8)                          :: dd, det, ephase, one, zero
+     COMPLEX(real_8), ALLOCATABLE             :: cw(:), ddmat_p(:,:), &
+                                                 eirop1(:), f_raman(:,:,:), &
+-                                                sc0(:), v1(:), v1_loc(:), &
+-                                                work(:)
++                                                rho1G(:), sc0(:), v1(:), &
++                                                v1_loc(:), vh1(:), work(:)
+     COMPLEX(real_8), ALLOCATABLE, SAVE       :: cwork(:,:,:)
+     INTEGER :: i, ia, iat, icol, ierr, ig, ig1, il_eirop1, il_framan, &
+       il_v1_loc, info, isa, isa0, isp, isub, iv, ix, j, k, k1, k2, nmcol, &
+@@ -370,6 +380,12 @@ CONTAINS
+ 
+     ! .PAGLIAI/CINECA END PERTURBATIONS
+ 
++    IF (isos1%tclust .AND. .NOT.(isos1%toned.OR.isos1%ttwod))&
++         CALL isolated_dipole_p(c0,f_raman,gmetr,x0,nstate)
++
++    ALLOCATE(rho1G(ncpw%nhg),vh1(ncpw%nhg),STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
++         __LINE__,__FILE__)
+     DO k=1,3                  ! the direction of the E-field
+        ! ==--------------------------------------------------------------==
+        CALL rwfopt_p(c0,c1,psi,rhoe,drhoe,&
+@@ -388,7 +404,8 @@ CONTAINS
+ 
+ 
+        ! born charges
+-       CALL ffttog(drhoe,drhoe,psi,ncpw%nhg,.TRUE.)
++       CALL ffttog(drhoe,rho1G,psi,ncpw%nhg,.TRUE.)
++       CALL hartree_p(rho1G,vh1)
+        CALL rnlsm(c1,nstate,1,1,.TRUE.)
+        iat=0
+        DO isp=1,ions1%nsp
+@@ -397,7 +414,8 @@ CONTAINS
+              DO k2=1,3
+                 ix=3*(iat-1)+k2
+                 icol=k
+-                CALL d_mat_locps(born(ix,icol),drhoe,iat,k2,isp)
++                CALL d_mat_hartree(born(ix,icol),vh1,iat,k2,isp)
++                CALL d_mat_vps(born(ix,icol),rho1G,iat,k2,isp)
+                 CALL d_mat_nonloc(born(ix,icol),fnl,dfnl,fnl00,dfnl00,&
+                      crge%f,wk,isp,k2,k2,iat,nstate,1)
+              ENDDO
+@@ -553,6 +571,9 @@ CONTAINS
+             CALL fileclose(93)
+     ENDIF                     ! parent
+ 
++    DEALLOCATE(rho1G,vh1,STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem',&
++         __LINE__,__FILE__)
+     DEALLOCATE(dfnl00,STAT=ierr)
+     IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem',&
+          __LINE__,__FILE__)
+@@ -608,6 +629,108 @@ CONTAINS
+     ! ==--------------------------------------------------------------==
+     RETURN
+   END SUBROUTINE raman_p
++  ! ==================================================================
++  SUBROUTINE isolated_dipole_p(c0,f_raman,gmetr,x0,nstate)
++    ! ==--------------------------------------------------------------==
++    ! == THE DIPOLE PERTURBATION OF AN ISOLATED SYSTEM IN REAL SPACE: ==
++    ! ==      F_RAMAN(:,I,K) = -F_I * G_K.(R-X0) |C0_I>               ==
++    ! == WITH G_K THE K-TH RECIPROCAL LATTICE VECTOR. THE SIGN IS THE ==
++    ! == ONE OF THE OPERATOR BUILT WITH OPEIGR_P, ON WHICH THE BORN   ==
++    ! == CHARGES DEPEND.                                              ==
++    ! ==                                                              ==
++    ! == OPEIGR_P GIVES SIN(G_K.(R-X0)) BECAUSE R IS NOT DEFINED IN A ==
++    ! == PERIODIC SYSTEM. FOR A MOLECULE THAT COSTS AN ERROR OF ORDER ==
++    ! == (G_K*SIZE)**2. ITS DENSITY VANISHES AT THE CELL BOUNDARY, SO ==
++    ! == R ITSELF SERVES, WITH THE JUMP HALF A CELL AWAY FROM X0.     ==
++    ! ==--------------------------------------------------------------==
++    COMPLEX(real_8), INTENT(IN)              :: c0(:,:)
++    COMPLEX(real_8), INTENT(OUT)             :: f_raman(:,:,:)
++    REAL(real_8), INTENT(IN)                 :: gmetr(3,3), x0(3)
++    INTEGER, INTENT(IN)                      :: nstate
+ 
++    CHARACTER(*), PARAMETER                  :: procedureN = 'isolated_dipole_p'
++
++    COMPLEX(real_8)                          :: fm, fp
++    COMPLEX(real_8), ALLOCATABLE             :: psi(:), work(:)
++    INTEGER                                  :: i, ierr, ig, ir, is, isub, ix, &
++                                                iy, iz, k, l, npoints(3)
++    REAL(real_8)                             :: a, twopi
++    REAL(real_8), ALLOCATABLE                :: angle(:,:)
++
++    CALL tiset(procedureN,isub)
++    twopi=2._real_8*pi
++    npoints(1)=spar%nr1s
++    npoints(2)=spar%nr2s
++    npoints(3)=spar%nr3s
++    ALLOCATE(psi(maxfftn),work(maxfftn),angle(MAXVAL(npoints),3),STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
++         __LINE__,__FILE__)
++    CALL zeroing(angle)
++    DO k=1,3
++       DO i=1,npoints(k)
++          a=twopi*REAL(i-1,kind=real_8)/REAL(npoints(k),kind=real_8)&
++               -parm%tpiba*(gmetr(1,k)*x0(1)+gmetr(2,k)*x0(2)+gmetr(3,k)*x0(3))
++          angle(i,k)=twopi*ANINT(a/twopi)-a
++       ENDDO
++    ENDDO
++    ! the orbitals are real at gamma: two of them share one transform
++    DO is=1,nstate,2
++       CALL zeroing(psi)
++       IF (is.LT.nstate) THEN
++          !CDIR NODEP
++          DO ig=1,ncpw%ngw
++             psi(nzhs(ig))=c0(ig,is)+uimag*c0(ig,is+1)
++             psi(indzs(ig))=CONJG(c0(ig,is))+uimag*CONJG(c0(ig,is+1))
++          ENDDO
++          IF (geq0) psi(nzhs(1))=c0(1,is)+uimag*c0(1,is+1)
++       ELSE
++          !CDIR NODEP
++          DO ig=1,ncpw%ngw
++             psi(nzhs(ig))=c0(ig,is)
++             psi(indzs(ig))=CONJG(c0(ig,is))
++          ENDDO
++          IF (geq0) psi(nzhs(1))=c0(1,is)
++       ENDIF
++       CALL invfftn(psi,.TRUE.,parai%allgrp)
++       DO k=1,3
++          CALL zeroing(work)
++          !$omp parallel do private(ix,iy,iz,ir,l)
++          DO iz=1,spar%nr3s
++             DO iy=1,spar%nr2s
++                DO ix=1,parm%nr1
++                   ir=ix+((iy-1)+(iz-1)*fpar%kr2s)*fpar%kr1
++                   IF (k.EQ.1) THEN
++                      l=parap%nrxpl(parai%mepos,1)+ix-1
++                   ELSEIF (k.EQ.2) THEN
++                      l=iy
++                   ELSE
++                      l=iz
++                   ENDIF
++                   work(ir)=angle(l,k)*psi(ir)
++                ENDDO
++             ENDDO
++          ENDDO
++          CALL fwfftn(work,.TRUE.,parai%allgrp)
++          IF (is.LT.nstate) THEN
++             DO ig=1,ncpw%ngw
++                fp=work(nzhs(ig))+work(indzs(ig))
++                fm=work(nzhs(ig))-work(indzs(ig))
++                f_raman(ig,is,k)=0.5_real_8*crge%f(is,1)*&
++                     CMPLX(REAL(fp),AIMAG(fm),kind=real_8)
++                f_raman(ig,is+1,k)=0.5_real_8*crge%f(is+1,1)*&
++                     CMPLX(AIMAG(fp),-REAL(fm),kind=real_8)
++             ENDDO
++          ELSE
++             DO ig=1,ncpw%ngw
++                f_raman(ig,is,k)=crge%f(is,1)*work(nzhs(ig))
++             ENDDO
++          ENDIF
++       ENDDO
++    ENDDO
++    DEALLOCATE(psi,work,angle,STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem',&
++         __LINE__,__FILE__)
++    CALL tihalt(procedureN,isub)
++  END SUBROUTINE isolated_dipole_p
+ 
+ END MODULE raman_p_utils
+diff --git a/src/v1ofrho_p_utils.mod.F90 b/src/v1ofrho_p_utils.mod.F90
+index 3ea383b..ced9b7e 100644
+--- a/src/v1ofrho_p_utils.mod.F90
++++ b/src/v1ofrho_p_utils.mod.F90
+@@ -1,13 +1,24 @@
+ MODULE v1ofrho_p_utils
+-  USE cppt,                            ONLY: nr1h,&
++  USE cppt,                            ONLY: hipz,&
++                                             indz,&
++                                             nr1h,&
+                                              nr2h,&
+                                              nr3pl,&
++                                             nzh,&
+                                              scg
+   USE error_handling,                  ONLY: stopgm
+   USE fft_maxfft,                      ONLY: maxfftn
++  USE fftmain_utils,                   ONLY: fwfftn,&
++                                             invfftn
++  USE fftnew_utils,                    ONLY: setfftn
++  USE forcep_utils,                    ONLY: rhoe_psi_size
+   USE geq0mod,                         ONLY: geq0
+-  USE isos,                            ONLY: isos1
++  USE hip_utils,                       ONLY: give_qphi,&
++                                             hip
++  USE isos,                            ONLY: isos1,&
++                                             isos3
+   USE kinds,                           ONLY: real_8
++  USE parac,                           ONLY: parai
+   USE reshaper,                        ONLY: reshape_inplace
+   USE response_pmod,                   ONLY: ener1,&
+                                              response1
+@@ -26,10 +37,61 @@ MODULE v1ofrho_p_utils
+   PRIVATE
+ 
+   PUBLIC :: v1ofrho_p
++  PUBLIC :: hartree_p
+   PUBLIC :: give_scr_v1ofrho
+ 
+ CONTAINS
+ 
++  ! ==================================================================
++  SUBROUTINE hartree_p(rhog,vg)
++    ! ==--------------------------------------------------------------==
++    ! == HARTREE POTENTIAL IN G SPACE OF A CHARGE DENSITY IN G SPACE. ==
++    ! == THE OPERATOR IS LINEAR, SO IT IS THE RESPONSE KERNEL TOO.    ==
++    ! ==                                                              ==
++    ! == HOCKNEY: AS IN VOFRHOH, THE SHORT-RANGE PART HIPZ ACTS IN    ==
++    ! == G SPACE AND THE LONG-RANGE PART ON THE DOUBLED GRID OF HIP.  ==
++    ! == SCG IS NOT ALLOCATED THEN. ALL OTHER SOLVERS: SCG*RHO(G).    ==
++    ! ==--------------------------------------------------------------==
++    COMPLEX(real_8), INTENT(IN)              :: rhog(ncpw%nhg)
++    COMPLEX(real_8), INTENT(OUT)             :: vg(ncpw%nhg)
++
++    CHARACTER(*), PARAMETER                  :: procedureN = 'hartree_p'
++
++    COMPLEX(real_8), ALLOCATABLE             :: qphi(:), work(:)
++    INTEGER                                  :: ierr, ig, il_qphi, il_work
++
++    IF (.NOT.(isos1%tclust.AND.isos3%ps_type.EQ.1)) THEN
++       !$omp parallel do private(ig)
++       DO ig=1,ncpw%nhg
++          vg(ig)=scg(ig)*rhog(ig)
++       ENDDO
++       RETURN
++    ENDIF
++    CALL setfftn(0)
++    CALL rhoe_psi_size(il_psi_1d=il_work)
++    CALL give_qphi(il_qphi)
++    ALLOCATE(work(il_work),qphi(il_qphi),STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'allocation problem', &
++         __LINE__,__FILE__)
++    CALL zeroing(work)
++    !CDIR NODEP
++    DO ig=1,ncpw%nhg
++       work(nzh(ig))=rhog(ig)
++       work(indz(ig))=CONJG(rhog(ig))
++    ENDDO
++    IF (geq0) work(nzh(1))=rhog(1)
++    CALL invfftn(work,.FALSE.,parai%allgrp)
++    CALL hip(work,qphi)
++    CALL fwfftn(work,.FALSE.,parai%allgrp)
++    !$omp parallel do private(ig)
++    DO ig=1,ncpw%nhg
++       vg(ig)=hipz(ig)*rhog(ig)+work(nzh(ig))
++    ENDDO
++    DEALLOCATE(work,qphi,STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem', &
++         __LINE__,__FILE__)
++  END SUBROUTINE hartree_p
++
+   ! ==================================================================
+   SUBROUTINE v1ofrho_p(v1_loc,eirop1,drhoe,v,psi,first)
+     ! ==--------------------------------------------------------------==
+@@ -51,8 +113,7 @@ CONTAINS
+ 
+     CHARACTER(*), PARAMETER                  :: procedureN = 'v1ofrho_p'
+ 
+-    COMPLEX(real_8)                          :: eirop1gg
+-    COMPLEX(real_8), ALLOCATABLE             :: aux(:)
++    COMPLEX(real_8), ALLOCATABLE             :: aux(:), vh(:)
+     COMPLEX(real_8), POINTER                 :: vg(:)
+     INTEGER                                  :: ierr, ig, ig1, isub
+ 
+@@ -75,6 +136,9 @@ CONTAINS
+     ENDIF
+     ! ==--------------------------------------------------------------==
+     ener1%eht1  = 0._real_8
++    ALLOCATE(vh(ncpw%nhg),STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'allocation problem', &
++         __LINE__,__FILE__)
+     IF (.NOT. first) THEN     ! rho1 - dependent stuff
+        ! Hartree potential.
+        ALLOCATE(aux(maxfftn),STAT=ierr)
+@@ -91,8 +155,9 @@ CONTAINS
+        ENDIF
+ 
+        ! Coulomb potential:
++       CALL hartree_p(psi,vh)
+        DO ig=ig1,ncpw%nhg
+-          vg(ig) = psi(ig) * scg(ig)
++          vg(ig) = vh(ig)
+           ener1%eht1   = ener1%eht1 + REAL(CONJG(vg(ig))*psi(ig))
+        ENDDO
+     ELSE                      ! first=.true.
+@@ -100,12 +165,15 @@ CONTAINS
+     ENDIF
+ 
+     IF (response1%phonon .OR. response1%tlanphon .OR. response1%tvoa) THEN
++       CALL hartree_p(eirop1,vh)
+        DO ig=ig1,ncpw%nhg
+-          eirop1gg = eirop1(ig) * scg(ig)
+-          vg(ig)   = vg(ig) + eirop1gg
+-          ener1%eht1     = ener1%eht1 + 2._real_8*REAL(CONJG(eirop1gg) * psi(ig))
++          vg(ig)   = vg(ig) + vh(ig)
++          ener1%eht1     = ener1%eht1 + 2._real_8*REAL(CONJG(vh(ig)) * psi(ig))
+        ENDDO
+     ENDIF
++    DEALLOCATE(vh,STAT=ierr)
++    IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem', &
++         __LINE__,__FILE__)
+ 
+ 
+     ! Local external potential.

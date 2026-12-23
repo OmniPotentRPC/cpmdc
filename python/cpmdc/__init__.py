@@ -54,6 +54,7 @@ __all__ = [
     "CPMDCUnsupportedPeriodicEmbedding",
     "CPMDCEvaluationFailed",
     "CPMDCDeckExternalPotential",
+    "CPMDCUnsupportedResponse",
     "ConstantCutoff",
     "Evaluation",
     "MethodInfo",
@@ -112,12 +113,19 @@ class CPMDCDeckExternalPotential(CPMDCError):
     code = 5
 
 
+class CPMDCUnsupportedResponse(CPMDCError):
+    """The linear response of this deck, and so its Hessian, is not implemented."""
+
+    code = 6
+
+
 _ERRORS_BY_CODE = {
     CPMDCInvalidArgument.code: CPMDCInvalidArgument,
     CPMDCUnavailable.code: CPMDCUnavailable,
     CPMDCUnsupportedPeriodicEmbedding.code: CPMDCUnsupportedPeriodicEmbedding,
     CPMDCEvaluationFailed.code: CPMDCEvaluationFailed,
     CPMDCDeckExternalPotential.code: CPMDCDeckExternalPotential,
+    CPMDCUnsupportedResponse.code: CPMDCUnsupportedResponse,
 }
 
 
@@ -294,6 +302,41 @@ def find_library(path: str | os.PathLike[str] | None = None) -> Path:
     found = ctypes.util.find_library("cpmdc")
     if found:
         located = Path(found)
+        if not located.is_file() and not located.is_absolute():
+            # find_library() on Linux returns a soname with the directory
+            # removed. ldconfig -p still has the real file.
+            filename = located.name
+            resolved = None
+            for key in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+                for entry in os.environ.get(key, "").split(os.pathsep):
+                    if not entry:
+                        continue
+                    candidate = Path(entry) / filename
+                    if candidate.is_file():
+                        resolved = candidate
+                        break
+                if resolved is not None:
+                    break
+            if resolved is None:
+                import subprocess
+                try:
+                    output = subprocess.check_output(
+                        ["ldconfig", "-p"], stderr=subprocess.DEVNULL
+                    )
+                except (OSError, subprocess.CalledProcessError):
+                    output = b""
+                marker = "=> "
+                for line in output.decode("utf-8", "replace").splitlines():
+                    if filename not in line or marker not in line:
+                        continue
+                    candidate = Path(line.split(marker, 1)[1].strip())
+                    if candidate.is_file() and (
+                        candidate.name == filename
+                        or candidate.name.startswith(filename + ".")
+                    ):
+                        resolved = candidate
+                        break
+            located = resolved if resolved is not None else located
         if located.is_file():
             return located
     for relative in (Path("build/libcpmdc.so"), Path("build/libcpmdc.dylib")):
@@ -696,6 +739,19 @@ def _load(path: Path) -> ctypes.CDLL:
         ctypes.POINTER(ctypes.c_double),
     ]
     lib.cpmdc_session_energy_forces.restype = _CResult
+    # Additive at ABI 0. An older library still loads.
+    for name in ("cpmdc_session_hessian", "cpmdc_session_polarizability"):
+        if hasattr(lib, name):
+            response = getattr(lib, name)
+            response.argtypes = [
+                ctypes.c_void_p,
+                ctypes.c_int,
+                ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_int),
+                ctypes.POINTER(ctypes.c_double),
+                ctypes.POINTER(ctypes.c_double),
+            ]
+            response.restype = _CResult
     lib.cpmdc_session_calculate_forces.argtypes = [
         ctypes.c_void_p,
         ctypes.c_void_p,
@@ -814,8 +870,9 @@ def _message(result: _CResult) -> str:
     return raw.decode("utf-8", "replace")
 
 
-def _rows(forces: array[float], n_atoms: int) -> list[list[float]]:
-    return cast("list[list[float]]", memoryview(forces).cast("B").cast("d", (n_atoms, 3)).tolist())
+def _rows(values: array[float], n_rows: int, n_columns: int = 3) -> list[list[float]]:
+    shaped = memoryview(values).cast("B").cast("d", (n_rows, n_columns))
+    return cast("list[list[float]]", shaped.tolist())
 
 
 class Session:
@@ -956,6 +1013,86 @@ class Session:
             dipole_value,
             charges_value,
         )
+
+    def hessian(
+        self,
+        positions: Sequence[Sequence[float]],
+        atomic_numbers: Sequence[int],
+        cell: Sequence[Sequence[float]] | Sequence[float] | None = None,
+    ) -> list[list[float]]:
+        """Second derivatives of the energy in the nuclear positions.
+
+        The arguments are those of :meth:`energy_forces`. Returns ``3 N``
+        rows of ``3 N`` values in Hartree/Bohr^2, in the order of the
+        positions: ``h[3 * a + i][3 * b + j]`` is ``d^2E / dR_ai dR_bj``.
+        With OpenCPMD linked it is analytic, from linear response. A deck
+        whose response OpenCPMD does not have raises
+        :class:`CPMDCUnsupportedResponse` before its SCF; differences of
+        :meth:`energy_forces` give its Hessian. A library without
+        ``cpmdc_session_hessian`` raises :class:`CPMDCError`.
+        """
+        n_atoms, values = self._response(
+            "cpmdc_session_hessian", "Hessian", positions, atomic_numbers, cell
+        )
+        return _rows(values, 3 * n_atoms, 3 * n_atoms)
+
+    def polarizability(
+        self,
+        positions: Sequence[Sequence[float]],
+        atomic_numbers: Sequence[int],
+        cell: Sequence[Sequence[float]] | Sequence[float] | None = None,
+    ) -> list[list[float]]:
+        """Static dipole polarizability of the electrons at fixed nuclei.
+
+        The arguments are those of :meth:`energy_forces`. Returns the
+        symmetric 3x3 tensor in Bohr^3. In a periodic cell it is the response
+        of the cell dipole to the macroscopic field. The failures are those
+        of :meth:`hessian`.
+        """
+        _, values = self._response(
+            "cpmdc_session_polarizability", "polarizability", positions, atomic_numbers, cell
+        )
+        return _rows(values, 3)
+
+    def _response(
+        self,
+        symbol: str,
+        quantity: str,
+        positions: Sequence[Sequence[float]],
+        atomic_numbers: Sequence[int],
+        cell: Sequence[Sequence[float]] | Sequence[float] | None,
+    ) -> tuple[int, array[float]]:
+        """The atom count and the values one linear-response call wrote."""
+        n_atoms, flat = _positions(positions)
+        numbers = _numbers(atomic_numbers, n_atoms)
+        box = _cell(cell)
+        if not getattr(self, "_handle", None):
+            raise CPMDCError("the session is closed; open a new Session")
+        function = getattr(self._lib, symbol, None)
+        if function is None:
+            raise CPMDCError(
+                f"this libcpmdc has no {symbol}; "
+                f"use a library built from cpmdc with {quantity} support"
+            )
+        count = 9 * n_atoms * n_atoms if quantity == "Hessian" else 9
+        values, buffer = _out_array(None, count, quantity)
+        self._clear_cached_charges()
+        result = function(
+            self._handle,
+            n_atoms,
+            (ctypes.c_double * (n_atoms * 3)).from_buffer(flat),
+            (ctypes.c_int * n_atoms).from_buffer(numbers),
+            None if box is None else (ctypes.c_double * 9)(*box),
+            buffer,
+        )
+        if not result.ok:
+            raise self._fail(
+                "evaluation failed", _message(result) or self._error() or "evaluation failed"
+            )
+        self._n_atoms = n_atoms
+        self._last_dipole()
+        self._last_charges()
+        return n_atoms, values
 
     def _dipole_reader(self) -> Any:
         return getattr(self._lib, "cpmdc_session_last_dipole", None)

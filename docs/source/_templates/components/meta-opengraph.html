@@ -17,23 +17,25 @@
   <meta name="twitter:title" content="{{ title|striptags|e }}"/>
   <meta name="twitter:description" content="{{ page_desc|e }}"/>
   <meta name="twitter:image" content="{{ og_img }}"/>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "cpmdc",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "url": "https://cpmdc.rgoswami.me/",
-    "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-    "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-    "author": {
-      "@type": "Person",
-      "name": "Rohit Goswami",
-      "url": "https://rgoswami.me/"
-    }
-  }
-  </script>
 {%- elif metatags -%}
   {{ metatags }}
 {%- endif -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://cpmdc.rgoswami.me/#software",
+  "name": "cpmdc",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "url": "https://cpmdc.rgoswami.me/",
+  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
+  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
+  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
+  "author": {
+    "@type": "Person",
+    "name": "Rohit Goswami",
+    "url": "https://rgoswami.me/"
+  }
+}
+</script>

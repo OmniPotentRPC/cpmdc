@@ -11,54 +11,79 @@ from pathlib import Path
 
 ECOSYSTEM = [
     (
+        "Research Portal",
+        "https://research.rgoswami.me/software/",
+        "Catalog of research software",
+    ),
+    (
+        "SciMap",
+        "https://scimap.rgoswami.me/",
+        "Cross-section of repositories, features, and dependencies",
+    ),
+    (
         "eOn",
-        "https://eondocs.org",
-        "Saddle point finding on potential energy surfaces",
+        "https://eondocs.org/",
+        "Adaptive kinetic Monte Carlo for long-timescale dynamics",
+    ),
+    (
+        "GPRidge",
+        "https://gpridge.rgoswami.me/",
+        "Gaussian-process surrogate engine using Q16.112 GPU Cholesky",
     ),
     (
         "rgpot",
-        "https://rgpot.rgoswami.me",
+        "https://rgpot.rgoswami.me/",
         "Potential-energy library and Cap'n Proto RPC server",
     ),
     (
+        "rgconf",
+        "https://rgconf.rgoswami.me/",
+        "Layered Cap'n Proto configuration and RFC 9162 provenance",
+    ),
+    (
+        "rgdesc",
+        "https://rgdesc.rgoswami.me/",
+        "Atomistic structural descriptors (SOAP, ACE, pair)",
+    ),
+    (
         "rgmin",
-        "https://omnipotentrpc.github.io/rgmin",
-        "Local minimization over eindir objectives",
+        "https://rgmin.rgoswami.me/",
+        "Local first-order minimization over eindir objectives",
     ),
     (
         "rgsaddle",
-        "https://omnipotentrpc.github.io/rgsaddle",
-        "Band and minimum-mode saddle mechanics over rgmin",
+        "https://rgsaddle.rgoswami.me/",
+        "Band, minimum-mode, and IRC saddle sessions over rgmin",
+    ),
+    (
+        "rgsafemath",
+        "https://rgsafemath.rgoswami.me/",
+        "Certified IEEE-754 kernels, ReproAcc, and Q16.112 Ozaki-II GEMM",
+    ),
+    (
+        "d-SEAMS",
+        "https://docs.dseams.info/",
+        "Ice, clathrate, and ring topology for molecular simulation",
     ),
     (
         "rgpycrumbs",
-        "https://rgpycrumbs.rgoswami.me",
-        "Pure-Python computational library and CLI for chemical physics",
+        "https://rgpycrumbs.rgoswami.me/",
+        "Analytical and computational suite for chemical physics",
     ),
     (
-        "minimage",
-        "https://lode-org.github.io/minimage",
-        "Minimum-image convention on a general parallelepiped",
+        "chemparseplot",
+        "https://chemparseplot.rgoswami.me/",
+        "Parsers and plots for computational chemistry output",
     ),
     (
-        "linkcell",
-        "https://docs.rs/linkcell",
-        "Periodic linked-cell k-nearest neighbour search",
+        "anneal",
+        "https://anneal.rgoswami.me/",
+        "Simulated annealing and quenching components",
     ),
     (
-        "readcon",
-        "https://lode-org.github.io/readcon-core",
-        "Reference implementation of versioned CON checkpoints",
-    ),
-    (
-        "readcon-db",
-        "https://lode-org.github.io/readcon-db",
-        "Mmap-backed CON campaign corpus store",
-    ),
-    (
-        "readcon-ops",
-        "https://github.com/lode-org/readcon-ops",
-        "Comparisons and rigid alignment of coordinate frames",
+        "rsx-rs",
+        "https://rsx.rgoswami.me/",
+        "Exact Gram and certified statistical genetics kernels",
     ),
 ]
 

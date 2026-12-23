@@ -171,10 +171,22 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          ls dist/ | grep -F "cpmdc-${version}" \
-            || { echo "no artifact for ${version}" >&2; exit 1; }
-          if ls dist/ | grep -v -F "cpmdc-${version}"; then
-            echo "artifacts above are not ${version}" >&2
+          found=0
+          for f in dist/*; do
+            [ -f "$f" ] || continue
+            base=$(basename "$f")
+            case "$base" in
+              "cpmdc-${version}.tar.gz"|"cpmdc-${version}-"*.whl)
+                found=1
+                ;;
+              *)
+                echo "artifact ${base} is not ${version}" >&2
+                exit 1
+                ;;
+            esac
+          done
+          if [ "$found" -ne 1 ]; then
+            echo "no artifact for ${version}" >&2
             exit 1
           fi
       # Trusted publishing needs a PyPI publisher for this repository,

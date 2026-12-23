@@ -58,7 +58,12 @@ typedef enum CPMDCErrorCode {
   CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING = 3,
   CPMDC_ERROR_EVALUATION_FAILED = 4,
   /** Session charges and a deck `EXTERNAL POTENTIAL` were both requested. */
-  CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL = 5
+  CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL = 5,
+  /**
+   * A Hessian or a polarizability was requested for a deck whose linear
+   * response is not implemented. Energies and gradients of that deck are.
+   */
+  CPMDC_ERROR_UNSUPPORTED_RESPONSE = 6
 } CPMDCErrorCode;
 
 /**
@@ -175,11 +180,13 @@ typedef struct CPMDCMDTrajectoryRow {
  *
  * - dipole[3]: OpenCPMD molecular dipole (electron Bohr) for the current
  *   geometry when `dipole_count == 3`
- * - polarizability[9]: always zeros, with count 9; no build computes it
+ * - polarizability[9]: static dipole polarizability of the electrons in
+ *   Bohr^3, row-major, when `polarizability_count == 9`. The count is 0
+ *   unless `cpmdc_session_polarizability()` or the parameters asked for it.
  * - hessian[]: deprecated name of the nuclear gradient dE/dR packed as
  *   [n_atoms*3]. Use cpmdc_last_gradient() or
- *   cpmdc_session_last_gradient() instead. A full Hessian needs a dedicated
- *   PROP/Hessian run.
+ *   cpmdc_session_last_gradient() instead. The second derivatives come from
+ *   cpmdc_session_hessian().
  *
  * The fixed legacy array limits evaluations to 1365 atoms. libcpmdc rejects a
  * larger system instead of truncating its gradient.
@@ -195,9 +202,12 @@ typedef struct CPMDCPropertySnapshot {
   size_t dipole_count;
   /** Molecular dipole in electron Bohr; meaningful only when count is 3. */
   double dipole[3];
-  /** Number of doubles copied into `polarizability`. */
+  /** 9 when this evaluation computed the polarizability, 0 otherwise. */
   size_t polarizability_count;
-  /** Always zeros: no build computes the polarizability. */
+  /**
+   * Row-major `[xx, xy, xz, yx, yy, yz, zx, zy, zz]`, Bohr^3; meaningful
+   * only when the count is 9, zeros otherwise.
+   */
   double polarizability[9];
 } CPMDCPropertySnapshot;
 
@@ -781,6 +791,75 @@ CPMDC_API CPMDCResult cpmdc_session_energy_forces(CPMDCSession *session, int n_a
                                                   double *forces_h_bohr);
 
 /**
+ * @brief Compute the Hessian of the energy in the nuclear positions.
+ *
+ * `hessian_h_bohr2` receives `(3 * n_atoms)^2` doubles in Hartree/Bohr^2,
+ * row-major and in the caller's atom order: element
+ * `(3 a + i) * 3 n_atoms + 3 b + j` is `d^2E / dR_ai dR_bj`. The matrix is
+ * symmetric. On failure its contents are unspecified. `cell_ang` is `NULL`
+ * for a step without a cell, or 9 doubles in Angstrom, row-major with one
+ * lattice vector per row, the layout of `ForceInput.box`.
+ *
+ * With OpenCPMD linked the Hessian is analytic: the call converges the
+ * orbitals and then their first-order response to every nuclear displacement
+ * (Putrino, Sebastiani, and Parrinello, J. Chem. Phys. 113, 7102 (2000)).
+ * That response stops at `CONVERGENCE ORBITALS` of the deck or at 1e-5,
+ * whichever is smaller. A deck with `LINEAR RESPONSE` in `&CPMD` sets it in
+ * `&RESP` instead. A deck whose response OpenCPMD does not have fails with
+ * `CPMDC_ERROR_UNSUPPORTED_RESPONSE` before its SCF, and `message` names what
+ * the deck asks for; central differences of
+ * `cpmdc_session_energy_gradient()` give its Hessian.
+ *
+ * Without external charges an isolated deck moves the atoms rigidly to the
+ * middle of the cell (`CPMDC_RECENTER`). The Hessian is that of the energy
+ * with this motion included, so a rigid translation costs nothing. External
+ * charges stay where they are while the atoms move: the Hessian includes
+ * their forces on the electrons and the ions, and it keeps the small
+ * translation error of the grid.
+ *
+ * The energy, gradient, and snapshots of the step are stored as after
+ * `cpmdc_session_energy_gradient()`. A repeat of the call evaluates again,
+ * because a stored step holds no Hessian. The topology rules of
+ * `cpmdc_session_energy_gradient()` apply, and with OpenCPMD linked the call
+ * is collective on the calculator communicator.
+ */
+CPMDC_API CPMDCResult cpmdc_session_hessian(CPMDCSession *session, int n_atoms,
+                                            const double *positions_ang,
+                                            const int *atomic_numbers,
+                                            const double *cell_ang,
+                                            double *hessian_h_bohr2);
+
+/**
+ * @brief Compute the static dipole polarizability of the electrons.
+ *
+ * `polarizability_bohr3` receives 9 doubles in Bohr^3, row-major
+ * `[xx, xy, xz, yx, yy, yz, zx, zy, zz]`, at fixed nuclei:
+ * `alpha_ij = -d^2E / dF_i dF_j` in the field `F`. On failure its contents
+ * are unspecified. `cell_ang` is as for `cpmdc_session_hessian()`.
+ *
+ * With OpenCPMD linked the call converges the orbitals and then their
+ * first-order response to a field along each axis (Putrino, Sebastiani, and
+ * Parrinello, J. Chem. Phys. 113, 7102 (2000)); `&RESP` and the refusals are
+ * those of `cpmdc_session_hessian()`. A cell that is isolated in all three
+ * directions uses the position operator. Any other cell uses the Berry-phase
+ * position operator, whose error falls with the square of the cell's size,
+ * and the result is the response of the cell dipole to the macroscopic field.
+ *
+ * The energy, gradient, and snapshots of the step are stored as after
+ * `cpmdc_session_energy_gradient()`, with `polarizability_count` 9 in
+ * `CPMDCPropertySnapshot`. A repeat of the step returns the stored tensor.
+ * `polarizability = true` in a `CPMDPropSection` of the parameters, or
+ * `LINEAR RESPONSE` with `RAMAN` in `&RESP`, computes it with every
+ * evaluation instead; an evaluation of a deck without a response then fails
+ * with `CPMDC_ERROR_UNSUPPORTED_RESPONSE`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_polarizability(CPMDCSession *session, int n_atoms,
+                                                   const double *positions_ang,
+                                                   const int *atomic_numbers,
+                                                   const double *cell_ang,
+                                                   double *polarizability_bohr3);
+
+/**
  * @brief Compute energy and forces for one Cap'n Proto `ForceInput` step.
  *
  * Session keeps persistent `CPMDParams`; each call supplies geometry. The
@@ -817,6 +896,38 @@ CPMDC_API CPMDCResult cpmdc_session_calculate_forces(
  * That failure is reported before the property gradient snapshot limit.
  */
 CPMDC_API CPMDCResult cpmdc_session_calculate_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` step with its Hessian and write
+ *        `PotentialResult`.
+ *
+ * The message carries what `cpmdc_session_calculate_result()` writes and
+ * `PotentialResult.hessian`, the row-major `(3 * n_atoms)^2` matrix of
+ * `cpmdc_session_hessian()` in `energyUnit / lengthUnit^2`. Size the buffer
+ * with `cpmdc_hessian_result_size_for_force_input()`; the rules for a buffer
+ * that is too small are those of `cpmdc_session_calculate_result()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_hessian_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` step with its polarizability and write
+ *        `PotentialResult`.
+ *
+ * The message carries what `cpmdc_session_calculate_result()` writes and
+ * `PotentialResult.polarizability`, the 9 values of
+ * `cpmdc_session_polarizability()` in Bohr^3 whatever units the
+ * `ForceInput` names. Size the buffer with
+ * `cpmdc_potential_result_size_for_force_input()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_polarizability_result(
     CPMDCSession *session, const void *force_input_capnp,
     size_t force_input_capnp_size_bytes, void *potential_result_capnp,
     size_t potential_result_capnp_capacity_bytes,
@@ -951,6 +1062,17 @@ CPMDC_API size_t cpmdc_potential_result_size_for_force_input(
     const void *force_input_capnp, size_t force_input_capnp_size_bytes);
 
 /**
+ * @brief Byte count needed for a `PotentialResult` with a Hessian.
+ *
+ * `cpmdc_potential_result_size_for_force_input()` plus the
+ * `(3 * n_atoms)^2` values that
+ * `cpmdc_session_calculate_hessian_result()` adds. Returns 0 under the same
+ * conditions.
+ */
+CPMDC_API size_t cpmdc_hessian_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
  * @brief Write a Cap'n Proto `Capabilities` message describing this backend.
  *
  * Loaders negotiate against the message before dispatch: backend name and
@@ -987,8 +1109,10 @@ CPMDC_API const char *cpmdc_version(void);
  * `cpmdc_session_select_orbitals()`, `cpmdc_session_copy_orbitals()`,
  * `cpmdc_session_create_from_config()`,
  * `cpmdc_session_configure()`, `cpmdc_potential_result_size_for_force_input()`,
+ * `cpmdc_hessian_result_size_for_force_input()`,
  * and every evaluation entry point (`cpmdc_energy()`,
  * `cpmdc_energy_gradient()`, `cpmdc_energy_forces()`, the session variants,
+ * `cpmdc_session_hessian()`, `cpmdc_session_polarizability()`,
  * `cpmdc_session_calculate_au()`, and the calculate-result calls). When the call returns `CPMDCResult`, the
  * text matches `message`, including a missing pseudopotential directory.
  * Empty after a successful call.

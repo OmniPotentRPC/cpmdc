@@ -11,72 +11,77 @@ The abi column is the ABI generation a declaration records with
 @since, or - when it records none.
 libcpmdc exports these symbols and no other.
 
-| symbol                                        | header           | abi | exported |
-|-----------------------------------------------+------------------+-----+----------|
-| =cpmdc_abi_version=                           | cpmdc.h          | -   | Y        |
-| =cpmdc_adopt_calculator_comm=                 | cpmdc.h          | -   | Y        |
-| =cpmdc_adopted_comm=                          | cpmdc.h          | -   | Y        |
-| =cpmdc_available=                             | cpmdc.h          | -   | Y        |
-| =cpmdc_bind_calculator=                       | cpmdc.h          | -   | Y        |
-| =cpmdc_calculate_result=                      | cpmdc.h          | -   | Y        |
-| =cpmdc_calculate_result_from_config=          | cpmdc.h          | -   | Y        |
-| =cpmdc_capabilities_result=                   | cpmdc.h          | -   | Y        |
-| =cpmdc_configure=                             | cpmdc.h          | -   | Y        |
-| =cpmdc_energy=                                | cpmdc.h          | -   | Y        |
-| =cpmdc_energy_forces=                         | cpmdc.h          | -   | Y        |
-| =cpmdc_energy_gradient=                       | cpmdc.h          | -   | Y        |
-| =cpmdc_feature_count=                         | cpmdc_features.h | -   | Y        |
-| =cpmdc_feature_find=                          | cpmdc_features.h | -   | Y        |
-| =cpmdc_feature_table=                         | cpmdc_features.h | -   | Y        |
-| =cpmdc_finalize=                              | cpmdc.h          | -   | Y        |
-| =cpmdc_last_charge_integrals=                 | cpmdc.h          | -   | Y        |
-| =cpmdc_last_charges=                          | cpmdc.h          | -   | Y        |
-| =cpmdc_last_dipole=                           | cpmdc.h          | -   | Y        |
-| =cpmdc_last_energy_components=                | cpmdc.h          | -   | Y        |
-| =cpmdc_last_error=                            | cpmdc.h          | -   | Y        |
-| =cpmdc_last_error_code=                       | cpmdc.h          | -   | Y        |
-| =cpmdc_last_gradient=                         | cpmdc.h          | -   | Y        |
-| =cpmdc_last_md_trajectory_row=                | cpmdc.h          | -   | Y        |
-| =cpmdc_last_multi_state_energies=             | cpmdc.h          | -   | Y        |
-| =cpmdc_last_property_snapshot=                | cpmdc.h          | -   | Y        |
-| =cpmdc_last_rank_spread=                      | cpmdc.h          | -   | Y        |
-| =cpmdc_last_stress=                           | cpmdc.h          | -   | Y        |
-| =cpmdc_last_wavefunction_optimiser=           | cpmdc.h          | -   | Y        |
-| =cpmdc_params_method=                         | cpmdc.h          | -   | Y        |
-| =cpmdc_potential_result_size_for_force_input= | cpmdc.h          | -   | Y        |
-| =cpmdc_session_calculate_au=                  | cpmdc.h          | -   | Y        |
-| =cpmdc_session_calculate_forces=              | cpmdc.h          | -   | Y        |
-| =cpmdc_session_calculate_result=              | cpmdc.h          | -   | Y        |
-| =cpmdc_session_clear_result_cache=            | cpmdc.h          | -   | Y        |
-| =cpmdc_session_configure=                     | cpmdc.h          | -   | Y        |
-| =cpmdc_session_copy_orbitals=                 | cpmdc.h          | -   | Y        |
-| =cpmdc_session_create=                        | cpmdc.h          | -   | Y        |
-| =cpmdc_session_create_from_config=            | cpmdc.h          | -   | Y        |
-| =cpmdc_session_destroy=                       | cpmdc.h          | -   | Y        |
-| =cpmdc_session_energy=                        | cpmdc.h          | -   | Y        |
-| =cpmdc_session_energy_forces=                 | cpmdc.h          | -   | Y        |
-| =cpmdc_session_energy_gradient=               | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_charge_integrals=         | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_charges=                  | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_dipole=                   | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_energy_components=        | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_external_charge_forces=   | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_gradient=                 | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_md_trajectory_row=        | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_multi_state_energies=     | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_property_snapshot=        | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_result_reused=            | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_stress=                   | cpmdc.h          | -   | Y        |
-| =cpmdc_session_last_wavefunction_optimiser=   | cpmdc.h          | -   | Y        |
-| =cpmdc_session_select_orbitals=               | cpmdc.h          | -   | Y        |
-| =cpmdc_session_set_constant_cutoff=           | cpmdc.h          | -   | Y        |
-| =cpmdc_session_set_external_charges=          | cpmdc.h          | -   | Y        |
-| =cpmdc_session_set_params=                    | cpmdc.h          | -   | Y        |
-| =cpmdc_set_params=                            | cpmdc.h          | -   | Y        |
-| =cpmdc_version=                               | cpmdc.h          | -   | Y        |
+| symbol                                          | header           | abi | exported |
+|-------------------------------------------------+------------------+-----+----------|
+| =cpmdc_abi_version=                             | cpmdc.h          | -   | Y        |
+| =cpmdc_adopt_calculator_comm=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_adopted_comm=                            | cpmdc.h          | -   | Y        |
+| =cpmdc_available=                               | cpmdc.h          | -   | Y        |
+| =cpmdc_bind_calculator=                         | cpmdc.h          | -   | Y        |
+| =cpmdc_calculate_result=                        | cpmdc.h          | -   | Y        |
+| =cpmdc_calculate_result_from_config=            | cpmdc.h          | -   | Y        |
+| =cpmdc_capabilities_result=                     | cpmdc.h          | -   | Y        |
+| =cpmdc_configure=                               | cpmdc.h          | -   | Y        |
+| =cpmdc_energy=                                  | cpmdc.h          | -   | Y        |
+| =cpmdc_energy_forces=                           | cpmdc.h          | -   | Y        |
+| =cpmdc_energy_gradient=                         | cpmdc.h          | -   | Y        |
+| =cpmdc_feature_count=                           | cpmdc_features.h | -   | Y        |
+| =cpmdc_feature_find=                            | cpmdc_features.h | -   | Y        |
+| =cpmdc_feature_table=                           | cpmdc_features.h | -   | Y        |
+| =cpmdc_finalize=                                | cpmdc.h          | -   | Y        |
+| =cpmdc_hessian_result_size_for_force_input=     | cpmdc.h          | -   | Y        |
+| =cpmdc_last_charge_integrals=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_last_charges=                            | cpmdc.h          | -   | Y        |
+| =cpmdc_last_dipole=                             | cpmdc.h          | -   | Y        |
+| =cpmdc_last_energy_components=                  | cpmdc.h          | -   | Y        |
+| =cpmdc_last_error=                              | cpmdc.h          | -   | Y        |
+| =cpmdc_last_error_code=                         | cpmdc.h          | -   | Y        |
+| =cpmdc_last_gradient=                           | cpmdc.h          | -   | Y        |
+| =cpmdc_last_md_trajectory_row=                  | cpmdc.h          | -   | Y        |
+| =cpmdc_last_multi_state_energies=               | cpmdc.h          | -   | Y        |
+| =cpmdc_last_property_snapshot=                  | cpmdc.h          | -   | Y        |
+| =cpmdc_last_rank_spread=                        | cpmdc.h          | -   | Y        |
+| =cpmdc_last_stress=                             | cpmdc.h          | -   | Y        |
+| =cpmdc_last_wavefunction_optimiser=             | cpmdc.h          | -   | Y        |
+| =cpmdc_params_method=                           | cpmdc.h          | -   | Y        |
+| =cpmdc_potential_result_size_for_force_input=   | cpmdc.h          | -   | Y        |
+| =cpmdc_session_calculate_au=                    | cpmdc.h          | -   | Y        |
+| =cpmdc_session_calculate_forces=                | cpmdc.h          | -   | Y        |
+| =cpmdc_session_calculate_hessian_result=        | cpmdc.h          | -   | Y        |
+| =cpmdc_session_calculate_polarizability_result= | cpmdc.h          | -   | Y        |
+| =cpmdc_session_calculate_result=                | cpmdc.h          | -   | Y        |
+| =cpmdc_session_clear_result_cache=              | cpmdc.h          | -   | Y        |
+| =cpmdc_session_configure=                       | cpmdc.h          | -   | Y        |
+| =cpmdc_session_copy_orbitals=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_session_create=                          | cpmdc.h          | -   | Y        |
+| =cpmdc_session_create_from_config=              | cpmdc.h          | -   | Y        |
+| =cpmdc_session_destroy=                         | cpmdc.h          | -   | Y        |
+| =cpmdc_session_energy=                          | cpmdc.h          | -   | Y        |
+| =cpmdc_session_energy_forces=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_session_energy_gradient=                 | cpmdc.h          | -   | Y        |
+| =cpmdc_session_hessian=                         | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_charge_integrals=           | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_charges=                    | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_dipole=                     | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_energy_components=          | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_external_charge_forces=     | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_gradient=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_md_trajectory_row=          | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_multi_state_energies=       | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_property_snapshot=          | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_result_reused=              | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_stress=                     | cpmdc.h          | -   | Y        |
+| =cpmdc_session_last_wavefunction_optimiser=     | cpmdc.h          | -   | Y        |
+| =cpmdc_session_polarizability=                  | cpmdc.h          | -   | Y        |
+| =cpmdc_session_select_orbitals=                 | cpmdc.h          | -   | Y        |
+| =cpmdc_session_set_constant_cutoff=             | cpmdc.h          | -   | Y        |
+| =cpmdc_session_set_external_charges=            | cpmdc.h          | -   | Y        |
+| =cpmdc_session_set_params=                      | cpmdc.h          | -   | Y        |
+| =cpmdc_set_params=                              | cpmdc.h          | -   | Y        |
+| =cpmdc_version=                                 | cpmdc.h          | -   | Y        |
 
 * Summary
-Public declarations: 61
-Exported cpmdc_ symbols: 61
+Public declarations: 66
+Exported cpmdc_ symbols: 66
 Other exported symbols: 0
 Parity: OK

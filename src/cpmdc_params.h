@@ -122,6 +122,9 @@ int cpmdc_force_input_stress_result_factors(ForceInput_ptr force_input,
 
 size_t cpmdc_potential_result_flat_size(size_t force_count);
 
+/** The same with a force_count by force_count Hessian; 0 on overflow. */
+size_t cpmdc_hessian_result_flat_size(size_t force_count);
+
 struct CPMDCEmbedImage;
 
 /**
@@ -135,6 +138,19 @@ int cpmdc_potential_result_write(double energy, const double *forces,
                                  void *potential_result_capnp,
                                  size_t potential_result_capacity_bytes,
                                  size_t *potential_result_size_bytes);
+
+/**
+ * The same message with the Hessian. `hessian` holds force_count^2 doubles,
+ * row-major, and each is multiplied by `hessian_factor`. NULL leaves the
+ * list out, as cpmdc_potential_result_write() does.
+ */
+int cpmdc_hessian_result_write(double energy, const double *forces,
+                               size_t force_count, double stress_factor,
+                               const double *hessian, double hessian_factor,
+                               const struct CPMDCEmbedImage *image,
+                               void *potential_result_capnp,
+                               size_t potential_result_capacity_bytes,
+                               size_t *potential_result_size_bytes);
 int cpmdc_params_reject_unsupported_inputs(const char *functional, const char *input_deck);
 
 /**
@@ -145,6 +161,10 @@ int cpmdc_params_reject_unsupported_inputs(const char *functional, const char *i
  * a setting. The text is static.
  */
 const char *cpmdc_params_deck_conflict(const char *input_deck);
+
+/** Non-zero when a CPMDPropSection of the message sets `polarizability`. */
+int cpmdc_params_wants_polarizability(const void *params_capnp,
+                                      size_t params_capnp_size_bytes);
 
 /* permanentDir when set, otherwise scratchDir. Empty string when neither is. */
 int cpmdc_params_copy_output_dir(const void *params_capnp,

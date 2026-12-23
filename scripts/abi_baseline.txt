@@ -15,6 +15,7 @@ cpmdc_feature_count
 cpmdc_feature_find
 cpmdc_feature_table
 cpmdc_finalize
+cpmdc_hessian_result_size_for_force_input
 cpmdc_last_charge_integrals
 cpmdc_last_charges
 cpmdc_last_dipole
@@ -32,6 +33,8 @@ cpmdc_params_method
 cpmdc_potential_result_size_for_force_input
 cpmdc_session_calculate_au
 cpmdc_session_calculate_forces
+cpmdc_session_calculate_hessian_result
+cpmdc_session_calculate_polarizability_result
 cpmdc_session_calculate_result
 cpmdc_session_clear_result_cache
 cpmdc_session_configure
@@ -42,6 +45,7 @@ cpmdc_session_destroy
 cpmdc_session_energy
 cpmdc_session_energy_forces
 cpmdc_session_energy_gradient
+cpmdc_session_hessian
 cpmdc_session_last_charge_integrals
 cpmdc_session_last_charges
 cpmdc_session_last_dipole
@@ -54,6 +58,7 @@ cpmdc_session_last_property_snapshot
 cpmdc_session_last_result_reused
 cpmdc_session_last_stress
 cpmdc_session_last_wavefunction_optimiser
+cpmdc_session_polarizability
 cpmdc_session_select_orbitals
 cpmdc_session_set_constant_cutoff
 cpmdc_session_set_external_charges

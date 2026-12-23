@@ -347,6 +347,8 @@ static CPMDCErrorCode code_for_gate_message(const char *msg) {
       {"topology change requires", CPMDC_ERROR_INVALID_ARGUMENT},
       {"property gradient snapshot supports", CPMDC_ERROR_INVALID_ARGUMENT},
       {"CPMD embed not available", CPMDC_ERROR_UNAVAILABLE},
+      {"linear response is not implemented with",
+       CPMDC_ERROR_UNSUPPORTED_RESPONSE},
       {k_periodic_embedding_msg,
        CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING},
       {k_deck_external_potential_msg, CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL},
@@ -560,6 +562,8 @@ static int embed_apply_from_wire(const void *params_capnp, size_t params_size,
   image->input_deck_len = (int)strlen(deck_buf);
   (void)cpmdc_params_copy_output_dir(params_capnp, params_size, image->output_dir,
                                      sizeof(image->output_dir));
+  image->cfg_polarizability =
+      cpmdc_params_wants_polarizability(params_capnp, params_size);
   image->cfg_set = 1;
   return 0;
 }
@@ -604,6 +608,11 @@ void cpmdc_note_deck_external_potential(void) {
 void cpmdc_note_periodic_embedding(void) {
   cpmdc_note_embed_failure(k_periodic_embedding_msg);
   g_embed_code = CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING;
+}
+
+void cpmdc_note_unsupported_response(const char *msg) {
+  cpmdc_note_embed_failure(msg);
+  g_embed_code = CPMDC_ERROR_UNSUPPORTED_RESPONSE;
 }
 
 void cpmdc_note_scf_unconverged(int minimizer, int iterations, int maxiter,
@@ -2070,8 +2079,9 @@ static const char *collective_call_gate(const char *local_err) {
 
 /* CPMD treats rank 0 of the calculator as holding the result. Every rank
  * fails when one failed and resets when one stopped. Otherwise every rank
- * takes rank 0's energy, gradient, and snapshots, and the spread records
- * how far the other ranks were from them. */
+ * takes rank 0's energy, gradient, snapshots, and requested Hessian, and the
+ * spread records how far the energies and gradients of the other ranks were
+ * from them. */
 static int rank_consensus(int *ok, int *stop, size_t n3, double *energy,
                           double *grad, CPMDCEmbedImage *image) {
   memset(&g_rank_spread, 0, sizeof(g_rank_spread));
@@ -2108,7 +2118,10 @@ static int rank_consensus(int *ok, int *stop, size_t n3, double *energy,
   memcpy(root + 1, grad, n3 * sizeof(*grad));
   if (MPI_Bcast(root, (int)(n3 + 1u), MPI_DOUBLE, 0, comm) != MPI_SUCCESS ||
       MPI_Bcast(image, (int)offsetof(CPMDCEmbedImage, warm_cell), MPI_BYTE, 0,
-                comm) != MPI_SUCCESS) {
+                comm) != MPI_SUCCESS ||
+      (image->hessian_h_bohr2 &&
+       MPI_Bcast(image->hessian_h_bohr2, (int)(n3 * n3), MPI_DOUBLE, 0, comm) !=
+           MPI_SUCCESS)) {
     free(root);
     return -1;
   }
@@ -3414,6 +3427,13 @@ void cpmdc_session_destroy(CPMDCSession *session) {
   free(session);
 }
 
+/* The stored step answers a request for its polarizability when the
+ * evaluation computed one. It never holds a Hessian. */
+static int stored_step_has_response(const CPMDCEmbedImage *image) {
+  return !image->hessian_h_bohr2 &&
+         (!image->want_polarizability || image->prop.polarizability_count == 9);
+}
+
 static CPMDCResult session_energy_gradient_cell(
     CPMDCSession *session, int n_atoms, const double *positions_ang,
     const int *atomic_numbers, const double *cell_ang, int has_cell,
@@ -3504,7 +3524,7 @@ static CPMDCResult session_energy_gradient_cell(
     return fail_msg(err);
   }
   if (rank_consensus_all(
-          grad_h_bohr &&
+          grad_h_bohr && stored_step_has_response(&session->image) &&
           session_copy_cached_gradient(session, (size_t)n_atoms, positions_ang,
                                        atomic_numbers, cell_ang, has_cell,
                                        grad_h_bohr))) {
@@ -3606,6 +3626,79 @@ static CPMDCResult session_energy_gradient_cell(
     }
     return evaluated;
   }
+}
+
+/* One evaluation with its linear-response requests. The next one starts
+ * without them, whatever this one returned. */
+static CPMDCResult session_response_cell(
+    CPMDCSession *session, int n_atoms, const double *positions_ang,
+    const int *atomic_numbers, const double *cell_ang, int has_cell,
+    double *grad_h_bohr, int want_polarizability, double *hessian_h_bohr2) {
+  CPMDCResult r;
+  session->image.want_polarizability = want_polarizability;
+  session->image.hessian_h_bohr2 = hessian_h_bohr2;
+  r = session_energy_gradient_cell(session, n_atoms, positions_ang,
+                                   atomic_numbers, cell_ang, has_cell,
+                                   grad_h_bohr);
+  session->image.want_polarizability = 0;
+  session->image.hessian_h_bohr2 = NULL;
+  return r;
+}
+
+/* The array calls. output is the caller's Hessian or polarizability. */
+static CPMDCResult session_response_arrays(
+    CPMDCSession *session, int n_atoms, const double *positions_ang,
+    const int *atomic_numbers, const double *cell_ang, int want_polarizability,
+    double *output) {
+  CPMDCResult r;
+  size_t n3 = 0;
+  double *grad = NULL;
+  const char *err = NULL;
+  if (!session)
+    err = "null session";
+  else if (!output || grad_len_from_atoms(n_atoms, &n3) != 0)
+    err = "invalid arguments";
+  else {
+    grad = test_fault("session-response-allocation")
+               ? NULL
+               : (double *)malloc(n3 * sizeof(*grad));
+    if (!grad)
+      err = "out of memory";
+  }
+  err = collective_call_gate(err);
+  if (err) {
+    free(grad);
+    session_drop_results(session);
+    return fail_msg(err);
+  }
+  r = session_response_cell(session, n_atoms, positions_ang, atomic_numbers,
+                            cell_ang, cell_ang != NULL, grad,
+                            want_polarizability,
+                            want_polarizability ? NULL : output);
+  if (r.ok && want_polarizability)
+    memcpy(output, session->image.prop.polarizability,
+           sizeof(session->image.prop.polarizability));
+  free(grad);
+  return r;
+}
+
+CPMDCResult cpmdc_session_hessian(CPMDCSession *session, int n_atoms,
+                                  const double *positions_ang,
+                                  const int *atomic_numbers,
+                                  const double *cell_ang,
+                                  double *hessian_h_bohr2) {
+  return session_response_arrays(session, n_atoms, positions_ang,
+                                 atomic_numbers, cell_ang, 0, hessian_h_bohr2);
+}
+
+CPMDCResult cpmdc_session_polarizability(CPMDCSession *session, int n_atoms,
+                                         const double *positions_ang,
+                                         const int *atomic_numbers,
+                                         const double *cell_ang,
+                                         double *polarizability_bohr3) {
+  return session_response_arrays(session, n_atoms, positions_ang,
+                                 atomic_numbers, cell_ang, 1,
+                                 polarizability_bohr3);
 }
 
 int cpmdc_session_clear_result_cache(CPMDCSession *session) {
@@ -3801,11 +3894,12 @@ CPMDCResult cpmdc_session_calculate_forces(
   return r;
 }
 
-CPMDCResult cpmdc_session_calculate_result(
+static CPMDCResult session_calculate_result(
     CPMDCSession *session, const void *force_input_capnp,
     size_t force_input_capnp_size_bytes, void *potential_result_capnp,
     size_t potential_result_capnp_capacity_bytes,
-    size_t *potential_result_capnp_size_bytes) {
+    size_t *potential_result_capnp_size_bytes, int want_polarizability,
+    int want_hessian) {
   CPMDCResult r;
   const char *err = NULL;
   int arena_open = 0;
@@ -3820,6 +3914,7 @@ CPMDCResult cpmdc_session_calculate_result(
   double stress_factor = 1.0;
   double cell_ang[9] = {0};
   double *forces = NULL;
+  double *hessian = NULL;
   const char *write_err;
   if (!session || !force_input_capnp || force_input_capnp_size_bytes == 0 ||
       !potential_result_capnp_size_bytes)
@@ -3838,7 +3933,8 @@ CPMDCResult cpmdc_session_calculate_result(
     err = "invalid ForceInput geometry";
   if (!err) {
     force_count = n_atoms * 3u;
-    required_size = cpmdc_potential_result_flat_size(force_count);
+    required_size = want_hessian ? cpmdc_hessian_result_flat_size(force_count)
+                                 : cpmdc_potential_result_flat_size(force_count);
     *potential_result_capnp_size_bytes = required_size;
     if (required_size == 0 || force_count > (size_t)INT_MAX)
       err = "invalid ForceInput geometry";
@@ -3870,28 +3966,33 @@ CPMDCResult cpmdc_session_calculate_result(
     forces = test_fault("calculate-result-allocation")
                  ? NULL
                  : (double *)malloc(force_count * sizeof(*forces));
-    if (!forces)
+    if (want_hessian)
+      hessian = (double *)malloc(force_count * force_count * sizeof(*hessian));
+    if (!forces || (want_hessian && !hessian))
       err = "out of memory";
   }
   err = collective_call_gate(err);
   if (err) {
     free(forces);
+    free(hessian);
     session_drop_results(session);
     return fail_msg(err);
   }
-  r = session_energy_gradient_cell(session, (int)n_atoms,
-                                   session->step_positions_ang,
-                                   session->step_atomic_numbers, cell_ang,
-                                   has_cell, forces);
+  r = session_response_cell(session, (int)n_atoms, session->step_positions_ang,
+                            session->step_atomic_numbers, cell_ang, has_cell,
+                            forces, want_polarizability, hessian);
   if (r.ok && test_fault("embed-energy-gradient"))
     r = fail_msg("embedded energy gradient failed");
   write_err = r.ok ? NULL : r.message;
   if (r.ok) {
     for (size_t i = 0; i < force_count; ++i)
       forces[i] = -forces[i] * force_factor;
+    /* force_factor is energyUnit / lengthUnit per Hartree/Bohr, so its square
+     * over energy_factor is energyUnit / lengthUnit^2. */
     if (test_fault("potential-result-write") ||
-        cpmdc_potential_result_write(
+        cpmdc_hessian_result_write(
             r.energy_h * energy_factor, forces, force_count, stress_factor,
+            hessian, force_factor * force_factor / energy_factor,
             &session->image, potential_result_capnp,
             potential_result_capnp_capacity_bytes,
             potential_result_capnp_size_bytes) != 0)
@@ -3906,7 +4007,41 @@ CPMDCResult cpmdc_session_calculate_result(
   if (!r.ok)
     session_drop_results(session);
   free(forces);
+  free(hessian);
   return r;
+}
+
+CPMDCResult cpmdc_session_calculate_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_hessian_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 1);
+}
+
+CPMDCResult cpmdc_session_calculate_polarizability_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 1, 0);
 }
 
 /* Positions and the cell go to Angstrom with the factor a ForceInput in
@@ -4327,8 +4462,9 @@ int cpmdc_session_last_energy_components(const CPMDCSession *session,
   return out->valid ? 0 : -1;
 }
 
-size_t cpmdc_potential_result_size_for_force_input(
-    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+static size_t result_size_for_force_input(const void *force_input_capnp,
+                                          size_t force_input_capnp_size_bytes,
+                                          size_t (*flat_size)(size_t)) {
   struct capn arena;
   ForceInput_ptr force_input;
   if (cpmdc_force_input_root(force_input_capnp, force_input_capnp_size_bytes,
@@ -4351,7 +4487,7 @@ size_t cpmdc_potential_result_size_for_force_input(
     cpmdc_store_error("invalid ForceInput geometry");
     return 0;
   }
-  size_t result_size = cpmdc_potential_result_flat_size(force_count);
+  size_t result_size = flat_size(force_count);
   cpmdc_params_release(&arena);
   if (result_size == 0) {
     cpmdc_store_error("invalid ForceInput geometry");
@@ -4359,6 +4495,20 @@ size_t cpmdc_potential_result_size_for_force_input(
   }
   cpmdc_store_error("");
   return result_size;
+}
+
+size_t cpmdc_potential_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
+}
+
+size_t cpmdc_hessian_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_hessian_result_flat_size);
 }
 
 const char *cpmdc_version(void) { return "cpmdc/" CPMDC_VERSION_STRING; }

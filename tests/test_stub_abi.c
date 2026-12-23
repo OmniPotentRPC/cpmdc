@@ -28,6 +28,8 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_session_energy_gradient",
     "abi.cpmdc_session_energy",
     "abi.cpmdc_session_energy_forces",
+    "abi.cpmdc_session_hessian",
+    "abi.cpmdc_session_polarizability",
     "abi.cpmdc_last_energy_components",
     "abi.cpmdc_last_property_snapshot",
     "abi.cpmdc_last_gradient",
@@ -53,10 +55,13 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_session_last_wavefunction_optimiser",
     "abi.cpmdc_session_calculate_forces",
     "abi.cpmdc_session_calculate_result",
+    "abi.cpmdc_session_calculate_hessian_result",
+    "abi.cpmdc_session_calculate_polarizability_result",
     "abi.cpmdc_session_calculate_au",
     "abi.cpmdc_calculate_result",
     "abi.cpmdc_calculate_result_from_config",
     "abi.cpmdc_potential_result_size_for_force_input",
+    "abi.cpmdc_hessian_result_size_for_force_input",
     "abi.cpmdc_capabilities_result",
     "abi.cpmdc_version",
     "abi.cpmdc_abi_version",
@@ -129,6 +134,19 @@ static void test_stub_reports_unavailable(void **state) {
       cpmdc_calculate_result_from_config(NULL, 0, NULL, 0, NULL, 0, NULL);
   assert_int_equal(one_shot_config.ok, 0);
   assert_int_equal(cpmdc_potential_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_hessian_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_session_hessian(NULL, 0, NULL, NULL, NULL, NULL).ok,
+                   0);
+  assert_int_equal(
+      cpmdc_session_polarizability(NULL, 0, NULL, NULL, NULL, NULL).ok, 0);
+  assert_int_equal(
+      cpmdc_session_calculate_hessian_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  assert_int_equal(
+      cpmdc_session_calculate_polarizability_result(NULL, NULL, 0, NULL, 0,
+                                                    NULL)
+          .ok,
+      0);
   CPMDCEnergyComponents components;
   memset(&components, 0xab, sizeof(components));
   assert_int_equal(cpmdc_last_energy_components(&components), -1);
@@ -196,6 +214,8 @@ static void test_stub_failing_calls_set_last_error(void **state) {
   expect_stub_entry("cpmdc_adopt_calculator_comm");
   assert_int_equal(cpmdc_potential_result_size_for_force_input(NULL, 0), 0);
   expect_stub_entry("cpmdc_potential_result_size_for_force_input");
+  assert_int_equal(cpmdc_hessian_result_size_for_force_input(NULL, 0), 0);
+  expect_stub_entry("cpmdc_hessian_result_size_for_force_input");
 
   CPMDCResult energy = cpmdc_energy(0, NULL, NULL, NULL, 0);
   assert_int_equal(energy.ok, 0);
@@ -226,6 +246,31 @@ static void test_stub_failing_calls_set_last_error(void **state) {
       cpmdc_session_calculate_result(NULL, NULL, 0, NULL, 0, NULL);
   assert_int_equal(session_result.ok, 0);
   expect_stub_entry("cpmdc_session_calculate_result");
+  /* A refused response leaves the caller's array alone. */
+  double hessian[9], polarizability[9], untouched[9];
+  memset(hessian, 0xab, sizeof(hessian));
+  memset(polarizability, 0xab, sizeof(polarizability));
+  memset(untouched, 0xab, sizeof(untouched));
+  CPMDCResult session_hessian =
+      cpmdc_session_hessian(NULL, 1, NULL, NULL, NULL, hessian);
+  assert_int_equal(session_hessian.ok, 0);
+  expect_stub_entry("cpmdc_session_hessian");
+  assert_string_equal(cpmdc_last_error(), session_hessian.message);
+  assert_memory_equal(hessian, untouched, sizeof(hessian));
+  CPMDCResult session_polarizability =
+      cpmdc_session_polarizability(NULL, 1, NULL, NULL, NULL, polarizability);
+  assert_int_equal(session_polarizability.ok, 0);
+  expect_stub_entry("cpmdc_session_polarizability");
+  assert_memory_equal(polarizability, untouched, sizeof(polarizability));
+  CPMDCResult hessian_result =
+      cpmdc_session_calculate_hessian_result(NULL, NULL, 0, NULL, 0, NULL);
+  assert_int_equal(hessian_result.ok, 0);
+  expect_stub_entry("cpmdc_session_calculate_hessian_result");
+  CPMDCResult polarizability_result =
+      cpmdc_session_calculate_polarizability_result(NULL, NULL, 0, NULL, 0,
+                                                    NULL);
+  assert_int_equal(polarizability_result.ok, 0);
+  expect_stub_entry("cpmdc_session_calculate_polarizability_result");
   double energy_au = 0.0;
   assert_int_equal(cpmdc_session_calculate_au(NULL, 0, NULL, NULL, NULL,
                                               &energy_au, NULL, NULL),

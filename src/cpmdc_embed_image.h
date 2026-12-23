@@ -41,4 +41,12 @@ typedef struct CPMDCEmbedImage {
   char output_dir[1024];
   /* Optimiser that produced the last SCF. 32-byte name includes the NUL. */
   CPMDCWavefunctionOptimiser wf_optimiser;
+  /* Linear-response requests. cfg_polarizability is the one in the
+   * parameters and holds for every evaluation. The entry points set the
+   * other two for one evaluation and clear them after it.
+   * hessian_h_bohr2, when it is not NULL, receives (3 n_atoms)^2 doubles,
+   * row-major, in the caller's atom order. */
+  int cfg_polarizability;
+  int want_polarizability;
+  double *hessian_h_bohr2;
 } CPMDCEmbedImage;

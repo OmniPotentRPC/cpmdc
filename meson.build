@@ -202,6 +202,10 @@ cpmdc_params_sources = []
 cpmdc_params_deps = []
 cpmdc_params_includes = []
 cpmdc_apply_f_dep = []
+cpmd_embed_f_args = []
+if fc.has_argument('-ffree-line-length-none')
+  cpmd_embed_f_args += ['-ffree-line-length-none']
+endif
 if need_capnp_c
   capnp = find_program('capnp')
   # b_sanitize=none: sanitizer lanes cover first-party code; the vendored
@@ -261,7 +265,7 @@ if need_capnp_c
     [potentials_capnp_f, 'src/cpmdc_embed_apply_params.f90'],
     dependencies: capnp_fortran_dep,
     # Generated Cap'n Proto Fortran exceeds the 132-column free-form default.
-    fortran_args: ['-ffree-line-length-none'],
+    fortran_args: cpmd_embed_f_args,
     install: false,
   )
   cpmdc_apply_f_dep = declare_dependency(
@@ -294,7 +298,6 @@ cpmdc_stub_dep = declare_dependency(
 )
 
 # ISO_C embed without libcpmd: deterministic reference PEF for tests and dlopen users.
-cpmd_embed_f_args = ['-ffree-line-length-none']
 cpmd_embed_link = []
 cpmd_embed_inc = [inc]
 cpmd_extra_objects = []
@@ -1587,7 +1590,10 @@ if get_option('with_tests')
   if linalg_dep.found()
     linalg_deps = [linalg_dep]
   else
-    linalg_deps = [cc.find_library('lapack', required: true), cc.find_library('blas', required: true)]
+    linalg_deps = [
+      cc.find_library('lapack', required: true),
+      cc.find_library('blas', required: true),
+    ]
   endif
   cp_rattle_test = executable(
     'test_cp_rattle',
@@ -2528,6 +2534,21 @@ if get_option('with_tests')
     suite: ['e2e', 'cmocka'],
     timeout: 600,
   )
+  if not has_cpmd
+    test(
+      'linear-response',
+      executable(
+        'test_linear_response',
+        'tests/test_linear_response.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc] + cpmdc_params_includes,
+        c_args: common_c_args + capnp_generated_c_args,
+      ),
+      args: [water_periodic_params_bin.full_path()],
+      depends: [water_periodic_params_bin],
+      suite: ['e2e', 'cmocka'],
+    )
+  endif
   test(
     'atomic-number-range',
     executable(
@@ -3806,7 +3827,9 @@ if get_option('with_tests')
       'tests/test_atoms_extras_rebuild.c',
       dependencies: [cpmdc_embed_shell_dep, cmocka_dep],
       include_directories: [inc] + cpmdc_params_includes,
-      c_args: common_c_args + capnp_generated_c_args + (has_cpmd ? ['-DCPMDC_HAS_CPMD=1'] : []),
+      c_args: common_c_args + capnp_generated_c_args + (
+        has_cpmd ? ['-DCPMDC_HAS_CPMD=1'] : []
+      ),
     ),
     args: [
       params_atoms_extras_rebuild_bin.full_path(),

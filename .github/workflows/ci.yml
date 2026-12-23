@@ -66,7 +66,11 @@ jobs:
         run: python3 scripts/abi_inventory.py --check build/libcpmdc.so
       - name: Default restart build does not link readcon
         run: |
-          if nm -A build/cpmdc-restart build/test_cpmd_restart | grep -E 'rkr_|readcon_core'; then
+          if ! nm -A build/cpmdc-restart build/test_cpmd_restart >"$RUNNER_TEMP/readcon-nm.txt"; then
+            echo "nm failed on default restart binaries" >&2
+            exit 1
+          fi
+          if grep -E 'rkr_|readcon_core' "$RUNNER_TEMP/readcon-nm.txt"; then
             echo "default restart build references readcon"
             exit 1
           fi
@@ -140,7 +144,11 @@ jobs:
         run: pixi run test-stub-sanitize
       - name: Sanitize restart build does not link readcon
         run: |
-          if nm -A build-sanitize/cpmdc-restart build-sanitize/test_cpmd_restart | grep -E 'rkr_|readcon_core'; then
+          if ! nm -A build-sanitize/cpmdc-restart build-sanitize/test_cpmd_restart >"$RUNNER_TEMP/readcon-nm.txt"; then
+            echo "nm failed on sanitize restart binaries" >&2
+            exit 1
+          fi
+          if grep -E 'rkr_|readcon_core' "$RUNNER_TEMP/readcon-nm.txt"; then
             echo "sanitize restart build references readcon"
             exit 1
           fi
@@ -168,7 +176,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential gcc-13 g++-13 gfortran-13 pkg-config python3 python3-venv \
             capnproto libcapnp-dev libcmocka-dev libopenmpi-dev cmake \
-            ninja-build file
+            ninja-build file libopenblas-dev
       - name: Meson, ASE and i-PI
         run: |
           python3 -m venv "${RUNNER_TEMP}/meson-venv"
@@ -191,7 +199,11 @@ jobs:
           meson setup build-sanitize -Dwith_tests=true -Db_sanitize=address,undefined -Db_lundef=false
           meson compile -C build-sanitize
           meson test -C build-sanitize --print-errorlogs
-          if nm -A build-sanitize/cpmdc-restart build-sanitize/test_cpmd_restart | grep -E 'rkr_|readcon_core'; then
+          if ! nm -A build-sanitize/cpmdc-restart build-sanitize/test_cpmd_restart >"$RUNNER_TEMP/readcon-nm.txt"; then
+            echo "nm failed on gcc-13 sanitize restart binaries" >&2
+            exit 1
+          fi
+          if grep -E 'rkr_|readcon_core' "$RUNNER_TEMP/readcon-nm.txt"; then
             echo "gcc-13 sanitize restart build references readcon"
             exit 1
           fi
@@ -218,7 +230,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential gfortran pkg-config python3 python3-venv \
             capnproto libcapnp-dev libcmocka-dev libopenmpi-dev cmake \
-            ninja-build file
+            ninja-build file libopenblas-dev
       # meson finds python3 on PATH, which is this venv, so the test packages go here too.
       - name: Meson, ASE and i-PI
         run: |
@@ -234,7 +246,11 @@ jobs:
           meson setup build -Dwith_tests=true
           meson compile -C build
           meson test -C build --print-errorlogs
-          if nm -A build/cpmdc-restart build/test_cpmd_restart | grep -E 'rkr_|readcon_core'; then
+          if ! nm -A build/cpmdc-restart build/test_cpmd_restart >"$RUNNER_TEMP/readcon-nm.txt"; then
+            echo "nm failed on arm64 restart binaries" >&2
+            exit 1
+          fi
+          if grep -E 'rkr_|readcon_core' "$RUNNER_TEMP/readcon-nm.txt"; then
             echo "arm64 restart build references readcon"
             exit 1
           fi
@@ -438,7 +454,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential gfortran pkg-config python3 python3-venv \
             capnproto libcapnp-dev libcmocka-dev libopenmpi-dev cmake \
-            ninja-build file
+            ninja-build file libopenblas-dev
       - name: Meson, pytest, i-PI, and ASE ${{ matrix.ase_name }}
         run: |
           python3 -m venv "${RUNNER_TEMP}/meson-venv"

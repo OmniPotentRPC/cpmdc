@@ -85,8 +85,9 @@ def test_calculator_once_flag_and_stop_reset() -> None:
     assert "image%cfg_warm_steps = 0" in drop.group(0)
     assert "latch_embed_basis" in scf_body
     assert "embed_basis_latched" in embed
-    # A failed warm SCF increments nothing and does not clear the counter.
-    assert "IF (ok /= 0_c_int) THEN" in scf_body
+    # A failed warm SCF increments nothing and does not clear the counter. A
+    # converged one counts even when the linear response after it failed.
+    assert "IF (converged) THEN" in scf_body
     assert "image%cfg_warm_steps = 0" in scf_body
 
 

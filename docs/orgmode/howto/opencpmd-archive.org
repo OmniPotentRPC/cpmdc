@@ -33,7 +33,9 @@ GCC 14 rejects the stock return of a pointer from that function.
 | ~opencpmd_pcg_step.patch~ (optional) | ~src/pcgrad_driver.mod.F90~ | the PCG line minimisation can suppress its interpolated step for strict orbital targets; see [[file:wavefunction-optimiser.org][the optimiser how-to]] |
 | ~opencpmd_constant_cutoff_precon.patch~ (optional) | ~src/hesele_utils.mod.F90~ | with ~CONSTANT CUTOFF~ the ODIIS preconditioner misses the penalty on plane waves above E0, ODIIS stops at its step limit, and ~cpmdc~ falls back to PCG: a water stress call at 60 Ry took 42.5 s instead of 7.1 s; see [[file:constant-cutoff.org][relaxing a cell at a constant cutoff]] |
 | ~opencpmd_atomwf_kpts_ortho.patch~ | ~src/atomwf_utils.mod.F90~, ~src/gsortho_utils.mod.F90~ | k-point atomic wavefunction initialization with randomized extra states overflows ~zmatat~ because ~gs_ortho_c~ passes ~2*np*n0~ to ~mp_sum~ on a ~COMPLEX(real_8)~ array and ~atomwf~ passes ~zmatat(atwp%nattot, atwp%nattot)~ instead of sizing the orthogonalization scratch to ~(nleft, MAX(atwp%nattot, nleft))~ |
-| ~opencpmd_external_charges.patch~ | ~src/efld.mod.F90~, ~src/eextern_utils.mod.F90~ | external-charge embedding has no density-force hook on the real-space grid, and ~libcpmdc~ does not link against ~set_cpmdc_external_force_hook~ |
+| ~opencpmd_external_charges.patch~ | ~src/efld.mod.F90~, ~src/eextern_utils.mod.F90~, ~src/pcgrad_driver.mod.F90~ | external-charge embedding has no density-force hook on the real-space grid, and ~libcpmdc~ does not link against ~set_cpmdc_external_force_hook~; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target |
+| ~opencpmd_response_isolated.patch~ | ~src/v1ofrho_p_utils.mod.F90~, ~src/d_mat_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/do_perturbation_p_utils.mod.F90~ | linear response stops with ~HOCKNEY NOT IMPLEMENTED~ for ~POISSON SOLVER HOCKNEY~, the default of an isolated ~cpmdc~ cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator |
+| ~opencpmd_embed_response.patch~ | ~src/embed_response.mod.F90~, ~src/embed_ctrl.mod.F90~, ~src/embed_teardown.mod.F90~, ~src/wfopts_utils.mod.F90~, ~src/respin_p_utils.mod.F90~, ~src/rwfopt_p_utils.mod.F90~, ~src/pcgrad_p_utils.mod.F90~, ~src/perturbation_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/SOURCES~ | an in-process evaluation has no Hessian and no polarizability, and ~libcpmdc~ does not link, because it calls ~embed_read_response~ and ~embed_response_refusal~ |
 
 The loops below apply every patch but the optional
 ~pcg_step~ and ~constant_cutoff_precon~; ~scripts/ci/build_opencpmd.sh~ applies
@@ -62,6 +64,9 @@ Apply ~opencpmd_embed_extrapolate.patch~ after the teardown patch, whose lines
 in ~embed_ctrl~ it follows.
 Apply ~opencpmd_embed_dipole.patch~ after it.
 Apply ~opencpmd_embed_charges.patch~ after the dipole patch.
+Apply ~opencpmd_response_isolated.patch~ and then
+~opencpmd_embed_response.patch~ last: the second one changes routines that the
+first one, the teardown patch, and the charge patch have changed.
 
 * Build a patched tree
 Start from an OpenCPMD source checkout and apply the patches before the first
@@ -74,7 +79,7 @@ git checkout 062582b7cfd832d36f88f504cd08e4ead42eb404
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges; do
+         atomwf_kpts_ortho external_charges response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 #+end_src
@@ -117,7 +122,7 @@ cd /path/to/opencpmd-source
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges; do
+         atomwf_kpts_ortho external_charges response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 /path/to/cpmdc/tools/rebuild_opencpmd_embed.sh /path/to/opencpmd-build
@@ -130,10 +135,11 @@ done
 ~initrun_driver.mod.o~, ~rwfopt_utils.mod.o~,
 ~ddipo_utils.mod.o~, ~wfopts_utils.mod.o~,
 ~updwf_utils.mod.o~, ~rkpnt_utils.mod.o~, ~timer.mod.o~, ~c_mem_utils.o~,
-~gsortho_utils.mod.o~, ~atomwf_utils.mod.o~, the 34 modules of the teardown
-patch, and ~embed_teardown.mod.o~ after them, and ~scex_utils.mod.o~ for the
-module order, with one Make job, then replaces those members with ~ar r~ and
-runs ~ranlib~.
+~gsortho_utils.mod.o~, ~atomwf_utils.mod.o~,
+~pcgrad_driver.mod.o~, the nine linear-response modules that the two response patches change, ~embed_response.mod.o~,
+the 34 modules of the teardown patch, and
+~embed_teardown.mod.o~ after them, and ~scex_utils.mod.o~ for the module order,
+with one Make job, then replaces those members with ~ar r~ and runs ~ranlib~.
 ~tests/test_opencpmd_embed_objects.py~ fails when a source file in ~tools/opencpmd_*.patch~
 has no object in that list or in the dedicated rebuild scripts.
 It runs one job because gfortran stores a copy of

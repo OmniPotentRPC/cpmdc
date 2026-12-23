@@ -31,6 +31,11 @@ void cpmdc_note_deck_external_potential(void);
  * is not an isolated system, so the Gaussian charges have no image sum. */
 void cpmdc_note_periodic_embedding(void);
 
+/* Same channel, with CPMDC_ERROR_UNSUPPORTED_RESPONSE. msg starts with
+ * "linear response is not implemented with" and names what the deck asks
+ * for. */
+void cpmdc_note_unsupported_response(const char *msg);
+
 int cpmdc_prepare_pp_cwd(const char *pseudo_dir);
 
 /* After pseudopotentials are read: chdir to output_dir when it is non-empty,

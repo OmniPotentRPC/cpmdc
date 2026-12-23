@@ -1,8 +1,22 @@
-<meta name="description" content="cpmdc: Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+{%- set default_desc = "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations." -%}
+{%- set page_desc = (meta.description|replace('\n', ' ') if (meta and meta.description) else default_desc) -%}
+{%- set og_img = "https://cpmdc.rgoswami.me/_static/og-card.png" -%}
+<meta name="description" content="{{ page_desc|e }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cpmdc">
 <meta property="og:title" content="{{ title|striptags|e }} — cpmdc">
-<meta property="og:description" content="Stable C ABI and Cap'n Proto interface for embedding OpenCPMD plane-wave DFT forces, stresses, and molecular dynamics.">
+<meta property="og:description" content="{{ page_desc|e }}">
+{%- if pageurl %}
+<meta property="og:url" content="{{ pageurl|e }}">
+<link rel="canonical" href="{{ pageurl|e }}">
+{% endif -%}
+<meta property="og:image" content="{{ og_img }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title|striptags|e }}">
+<meta name="twitter:description" content="{{ page_desc|e }}">
+<meta name="twitter:image" content="{{ og_img }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ pathto('_static/favicons/favicon-16x16.png', 1) }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ pathto('_static/favicons/favicon-32x32.png', 1) }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ pathto('_static/favicons/android-chrome-192x192.png', 1) }}">

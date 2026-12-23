@@ -159,6 +159,65 @@ static void zero_mode_and_bound(void) {
   free(z);
 }
 
+/* A build without CUDA and a host without a device both answer
+ * CPMDC_PWSCALE_ERR_NOCUDA. The caller gets zeroed stats and keeps its
+ * forces, so it can fall back to cpmdc_pwscale_eval(). With a device the
+ * result is that of the serial loop. */
+static void cuda_backend(void) {
+  enum { natoms = 24, n3 = 3 * natoms };
+  cpmdc_pwscale_problem prob;
+  double pos[n3], f_serial[n3], f_cuda[n3];
+  int z[natoms];
+  cpmdc_pwscale_stats serial, cuda, zero;
+  char name[64] = "unset";
+  char tail = 'x';
+  double peak = 0.0;
+  int i, rc, device, kept = 1;
+
+  prob.natoms = natoms;
+  prob.npw = 96;
+  prob.cell_bohr = 12.0;
+  prob.alpha = 0.4;
+  prob.sigma = 0.9;
+  cpmdc_pwscale_fill_geometry(&prob, pos, z);
+  for (i = 0; i < n3; ++i)
+    f_cuda[i] = 1.5 + i;
+  memset(&zero, 0, sizeof(zero));
+  memset(&cuda, 0x5a, sizeof(cuda));
+
+  device = cpmdc_pwscale_cuda_device(name, (int)sizeof(name));
+  expect(device == 0 || cpmdc_pwscale_cuda_compiled(),
+         "a device needs CUDA in the build");
+  expect((name[0] != '\0') == device, "the name is empty without a device");
+  expect(cpmdc_pwscale_cuda_device(NULL, 0) == device, "the name is optional");
+  expect(cpmdc_pwscale_cuda_device(&tail, 0) == device && tail == 'x',
+         "a buffer without room is not written");
+
+  rc = cpmdc_pwscale_eval_cuda(&prob, pos, z, f_cuda, &cuda);
+  if (!device) {
+    for (i = 0; i < n3; ++i)
+      kept = kept && f_cuda[i] == 1.5 + i;
+    expect(rc == CPMDC_PWSCALE_ERR_NOCUDA, "no CUDA status");
+    expect(kept, "no CUDA keeps the forces");
+    expect(memcmp(&cuda, &zero, sizeof(zero)) == 0, "no CUDA zeroes the stats");
+    expect(cpmdc_pwscale_eval_cuda(&prob, pos, z, f_cuda, NULL) ==
+               CPMDC_PWSCALE_ERR_NOCUDA,
+           "the stats are optional");
+    printf("cuda compiled %d, no device\n", cpmdc_pwscale_cuda_compiled());
+    return;
+  }
+  expect(rc == CPMDC_PWSCALE_OK, "cuda eval");
+  if (rc != CPMDC_PWSCALE_OK)
+    return;
+  rc = cpmdc_pwscale_eval(&prob, pos, z, f_serial, 1, CPMDC_PWSCALE_DIST_PW,
+                          &serial);
+  expect(rc == CPMDC_PWSCALE_OK, "serial eval");
+  expect(cpmdc_pwscale_within(cuda.energy_h, serial.energy_h), "cuda energy");
+  expect(forces_close(f_cuda, f_serial, n3, &peak), "cuda forces");
+  expect(cuda.g_visited == serial.g_visited, "cuda g count");
+  printf("cuda device %s, peak |dF| %.3e\n", name, peak);
+}
+
 #if defined(CPMDC_PWSCALE_HAVE_MPI)
 static void mpi_case(int natoms, int npw, int dist, int bound) {
   cpmdc_pwscale_problem prob;
@@ -255,6 +314,7 @@ int main(void) {
     oracle();
     tolerance_and_sample();
     zero_mode_and_bound();
+    cuda_backend();
     for (threads = 2; threads <= 8; threads *= 2) {
       compare_threads(24, 96, threads, CPMDC_PWSCALE_DIST_PW);
       compare_threads(24, 96, threads, CPMDC_PWSCALE_DIST_ATOMS);

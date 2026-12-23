@@ -94,9 +94,9 @@ pixi run test-stub
 ```
 
 The second library links an OpenCPMD archive, `lib/libcpmd.a`, built from a
-`pixi shell` in this checkout so `mpicc` is that environment's Open MPI. The
-[install page](docs/orgmode/howto/install.org) is that build. An existing
-`cpmd.x` is not `cpmd_root`.
+`pixi shell` in this checkout so `mpicc` is that environment's Open MPI.
+The [install page](docs/orgmode/howto/install.org) is that build.
+An existing `cpmd.x` is not `cpmd_root`.
 
 A healthy default run passes the parser, ABI, feature inventory, session,
 result-buffer, unit-conversion, and reference evaluator tests.
@@ -152,6 +152,7 @@ Those files are not committed.
 | Optional i-PI protocol | `rgpot-ipi-driver` over `CPMDPot` when the rgpot build has the RPC stack (`--pot "CPMD params FILE"` or `-m CPMD -o params=FILE`, with `--preserve-open-cell`); `cpmdc-ipi` and `cpmdc-ipi-c` remain compatibility fallbacks ([i-PI drivers](docs/orgmode/howto/socket-drivers.org)) |
 | LAMMPS integrating on cpmdc forces | `pair_style cpmdc`, `cpmdc.lammps.FixExternal`, or `cpmdc-mdi` for `fix mdi/qm`, all on `cpmdc_session_calculate_au` |
 | GROMACS integrating on cpmdc forces, QM group or whole system | `libcpmdc_gromacs` linked as libcp2k (`-DGMX_CP2K=ON`), on `cpmdc_session_calculate_au` |
+| Hessian or dipole polarizability of one geometry, analytic with OpenCPMD linked | `cpmdc_session_hessian`, `cpmdc_session_polarizability` |
 | Single serialized calculation | `cpmdc_calculate_result` |
 | Native C compatibility call | `cpmdc_energy_forces` |
 | Runtime capability checks | `cpmdc_feature_find` or `cpmdc_feature_table` |
@@ -170,17 +171,17 @@ The [C ABI reference](docs/orgmode/reference/c-abi.org) lists every exported
 function by group, with its units and session rules.
 [Embedding cpmdc](docs/orgmode/howto/embedding.org) shows a session loop that
 sizes the `PotentialResult` buffer and calls `cpmdc_session_calculate_result()`.
-`cpmdc_last_wavefunction_optimiser()` and
-`cpmdc_session_last_wavefunction_optimiser()` report the optimiser that
-produced the last SCF.
+`cpmdc_last_wavefunction_optimiser()` and `cpmdc_session_last_wavefunction_optimiser()`
+report the optimiser that produced the last SCF.
 
-`cpmdc_session_clear_result_cache()` discards stored energy, gradient and
-stress results while retaining the electronic wavefunction warm starts.
+`cpmdc_session_clear_result_cache()` discards stored energy, gradient and stress
+results while retaining the electronic wavefunction warm starts.
 Call it before each displaced geometry when a finite difference requires an
-independent force calculation. `cpmdc_session_last_result_reused()` returns
-one for a reused result, zero for an evaluated result or a cleared cache,
-and minus one for a null session. The stub backend returns minus one for
-both functions because it cannot create a calculation session.
+independent force calculation.
+`cpmdc_session_last_result_reused()` returns one for a reused result, zero for
+an evaluated result or a cleared cache, and minus one for a null session.
+The stub backend returns minus one for both functions because it cannot create a
+calculation session.
 
 ## Host Example
 
@@ -291,9 +292,9 @@ Read the docs in this order:
 - Tutorials: [first energy and forces](docs/orgmode/tutorials/first-energy.org),
   a C host from the default build to a real OpenCPMD energy;
   [an energy and forces from ASE](docs/orgmode/tutorials/ase-energy.org);
-  [scan a bond through one session](docs/orgmode/tutorials/bond-scan.org),
-  13 geometries, an energy curve, and the self-consistent field iterations
-  that stored orbitals save;
+  [scan a bond through one session](docs/orgmode/tutorials/bond-scan.org), 13
+  geometries, an energy curve, and the self-consistent field iterations that
+  stored orbitals save;
   [eOn through rgpot](docs/orgmode/tutorials/eon-rgpot.org), a minimisation
   driven by eOn with a `CPMDParams` file
 - How-tos: [install and build](docs/orgmode/howto/install.org),
@@ -370,6 +371,7 @@ Read the docs in this order:
 - [Contributing](docs/orgmode/contributing/index.org): the checks behind each
   contract, and the
   [release checklist](docs/orgmode/contributing/developer/release.org)
+- [Usage and adoption statistics](docs/orgmode/stats.org), refreshed every week
 
 Build the documentation site with:
 

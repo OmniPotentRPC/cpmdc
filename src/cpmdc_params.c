@@ -483,6 +483,30 @@ int cpmdc_params_copy_output_dir(const void *params_capnp,
   return 0;
 }
 
+int cpmdc_params_wants_polarizability(const void *params_capnp,
+                                      size_t params_capnp_size_bytes) {
+  struct capn arena;
+  CPMDParams_ptr root;
+  struct CPMDParams view;
+  int wanted = 0;
+  if (cpmdc_params_root(params_capnp, params_capnp_size_bytes, &arena, &root) !=
+      0)
+    return 0;
+  read_CPMDParams(&view, root);
+  int nsec = struct_list_len(&view.inputSections.p);
+  for (int i = 0; i < nsec && !wanted; ++i) {
+    struct CPMDInputSection sec;
+    get_CPMDInputSection(&sec, view.inputSections, i);
+    if (sec.which == CPMDInputSection_propParams) {
+      struct CPMDPropSection prop;
+      read_CPMDPropSection(&prop, sec.propParams);
+      wanted = prop.polarizability != 0;
+    }
+  }
+  cpmdc_params_release(&arena);
+  return wanted;
+}
+
 static int append_file_path_directive(char *dst, size_t dst_size, size_t *used,
                                       capn_text path) {
   if (!path.str || path.len <= 0)
@@ -4359,9 +4383,10 @@ static int render_prop_section(char *dst, size_t dst_size, size_t *used,
     return -1;
   if (prop->localize && append_text(dst, dst_size, used, " LOCALIZE\n") != 0)
     return -1;
-  if (prop->polarizability &&
-      append_text(dst, dst_size, used, " POLARIZABILITY\n") != 0)
-    return -1;
+  /* `polarizability` is a request to the session, which runs the linear
+   * response (cpmdc_params_wants_polarizability()). POLARIZABILITY of &PROP
+   * takes a state count from the next line and works in a PROPERTIES run
+   * only, so it is not written. */
   int ncenter = list64_len(&prop->cubecenter);
   if (ncenter < 0)
     return -1;
@@ -5869,6 +5894,18 @@ size_t cpmdc_potential_result_flat_size(size_t force_count) {
   return overhead + force_count * 16u;
 }
 
+/* A Cap'n Proto list pointer has 29 bits for its element count. */
+#define CPMDC_CAPN_LIST_MAX ((1u << 29) - 1u)
+
+size_t cpmdc_hessian_result_flat_size(size_t force_count) {
+  size_t plain = cpmdc_potential_result_flat_size(force_count);
+  if (plain == 0 ||
+      (force_count > 0 && force_count > CPMDC_CAPN_LIST_MAX / force_count) ||
+      force_count * force_count > (SIZE_MAX - plain) / 8u)
+    return 0;
+  return plain + force_count * force_count * 8u;
+}
+
 static int snapshot_count(size_t n, size_t cap) {
   if (n > cap)
     n = cap;
@@ -5881,10 +5918,24 @@ int cpmdc_potential_result_write(double energy, const double *forces,
                                  void *potential_result_capnp,
                                  size_t potential_result_capacity_bytes,
                                  size_t *potential_result_size_bytes) {
+  return cpmdc_hessian_result_write(
+      energy, forces, force_count, stress_factor, NULL, 1.0, image,
+      potential_result_capnp, potential_result_capacity_bytes,
+      potential_result_size_bytes);
+}
+
+int cpmdc_hessian_result_write(double energy, const double *forces,
+                               size_t force_count, double stress_factor,
+                               const double *hessian, double hessian_factor,
+                               const struct CPMDCEmbedImage *image,
+                               void *potential_result_capnp,
+                               size_t potential_result_capacity_bytes,
+                               size_t *potential_result_size_bytes) {
   if (!forces || !potential_result_capnp || !potential_result_size_bytes ||
       force_count > (size_t)INT_MAX)
     return -1;
-  size_t required = cpmdc_potential_result_flat_size(force_count);
+  size_t required = hessian ? cpmdc_hessian_result_flat_size(force_count)
+                            : cpmdc_potential_result_flat_size(force_count);
   *potential_result_size_bytes = required;
   if (required == 0 || potential_result_capacity_bytes < required)
     return -1;
@@ -5905,6 +5956,18 @@ int cpmdc_potential_result_write(double energy, const double *forces,
   }
   for (size_t i = 0; i < force_count; ++i)
     capn_set64(force_list, (int)i, capn_from_f64(forces[i]));
+  capn_list64 hessian_list = {CAPN_NULL};
+  if (hessian) {
+    size_t n = force_count * force_count;
+    hessian_list = capn_new_list64(root.seg, (int)n);
+    if (hessian_list.p.type == CAPN_NULL) {
+      capn_free(&arena);
+      return -1;
+    }
+    for (size_t i = 0; i < n; ++i)
+      capn_set64(hessian_list, (int)i,
+                 capn_from_f64(hessian[i] * hessian_factor));
+  }
 
   int cvalid = 0;
   double comps[24];
@@ -5961,36 +6024,19 @@ int cpmdc_potential_result_write(double energy, const double *forces,
     md_vals[11] = 0.0;
   }
 
-  int prop_valid = 0, hess_count = 0, dip_count = 0, pol_count = 0;
-  double hess[4096];
+  int prop_valid = 0, dip_count = 0, pol_count = 0;
   double dip[3] = {0, 0, 0};
   double pol[9];
-  memset(hess, 0, sizeof(hess));
   memset(pol, 0, sizeof(pol));
   if (image && image->prop.valid) {
     prop_valid = 1;
-    hess_count = snapshot_count(image->prop.hessian_count, 4096);
     dip_count = snapshot_count(image->prop.dipole_count, 3);
     pol_count = snapshot_count(image->prop.polarizability_count, 9);
-    if (hess_count > 0)
-      memcpy(hess, image->prop.hessian, (size_t)hess_count * sizeof(double));
     if (dip_count > 0)
       memcpy(dip, image->prop.dipole, (size_t)dip_count * sizeof(double));
     if (pol_count > 0)
       memcpy(pol, image->prop.polarizability, (size_t)pol_count * sizeof(double));
   }
-  if (cvalid && !prop_valid) {
-    prop_valid = 1;
-    pol_count = 9;
-  }
-  /* Nuclear gradient: prefer PROP snapshot; else negate forces (API forces = -grad). */
-  if (prop_valid && hess_count <= 0 && force_count > 0 && force_count <= 4096) {
-    for (size_t i = 0; i < force_count; ++i)
-      hess[i] = -forces[i];
-    hess_count = (int)force_count;
-  }
-  if (prop_valid && pol_count <= 0)
-    pol_count = 9;
 
   capn_list64 comp_list = {CAPN_NULL};
   if (cvalid) {
@@ -6042,12 +6088,14 @@ int cpmdc_potential_result_write(double energy, const double *forces,
       for (int i = 0; i < pol_count; ++i)
         capn_set64(pol_list, i, capn_from_f64(pol[i]));
   }
+  /* The negated forces, so both lists have the units of the ForceInput. The
+   * snapshot holds the same gradient in Hartree/Bohr. */
   capn_list64 grad_list = {CAPN_NULL};
-  if (prop_valid && hess_count > 0) {
-    grad_list = capn_new_list64(root.seg, hess_count);
+  if ((cvalid || prop_valid) && force_count > 0) {
+    grad_list = capn_new_list64(root.seg, (int)force_count);
     if (grad_list.p.type != CAPN_NULL)
-      for (int i = 0; i < hess_count; ++i)
-        capn_set64(grad_list, i, capn_from_f64(hess[i]));
+      for (size_t i = 0; i < force_count; ++i)
+        capn_set64(grad_list, (int)i, capn_from_f64(-forces[i]));
   }
 
   int stress_valid = 0;
@@ -6071,8 +6119,10 @@ int cpmdc_potential_result_write(double energy, const double *forces,
     }
   }
 
+  /* The new struct reads as the schema's defaults, which are not all zero. */
   struct PotentialResult view;
-  memset(&view, 0, sizeof(view));
+  read_PotentialResult(&view, result);
+  view.forcesValid = force_count > 0;
   view.energy = energy;
   view.forces = force_list;
   view.energyComponents = comp_list;
@@ -6084,6 +6134,7 @@ int cpmdc_potential_result_write(double energy, const double *forces,
   view.mdTrajectoryRow = md_list;
   view.mdTrajectoryValid = md_valid ? 1 : 0;
   view.dipole = dip_list;
+  view.hessian = hessian_list;
   view.polarizability = pol_list;
   view.gradient = grad_list;
   if (stress_valid)

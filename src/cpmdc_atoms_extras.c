@@ -133,24 +133,6 @@ static int classify_line(const char *s, int n) {
   return LINE_NONE;
 }
 
-static int find_ci(const char *s, int n, int from, const char *lit) {
-  int m = (int)strlen(lit);
-  int i, k;
-  if (from < 0)
-    from = 0;
-  if (m <= 0 || from > n)
-    return -1;
-  for (i = from; i + m <= n; ++i) {
-    for (k = 0; k < m; ++k) {
-      if (fold(s[i + k]) != fold(lit[k]))
-        break;
-    }
-    if (k == m)
-      return i;
-  }
-  return -1;
-}
-
 static int take_line(const char *deck, int end, int pos, int *lb, int *le) {
   int i = pos;
   *lb = pos;
@@ -162,6 +144,37 @@ static int take_line(const char *deck, int end, int pos, int *lb, int *le) {
   if (i < end && deck[i] == '\n')
     i++;
   return i;
+}
+
+/* Section words only at the start of a line. A mid-line or comment
+ * "&ATOMS" / "&END" must not bound the keeper. */
+static int find_section_line(const char *s, int n, int from, const char *lit) {
+  int m = (int)strlen(lit);
+  int i = from < 0 ? 0 : from;
+  if (m <= 0)
+    return -1;
+  while (i < n) {
+    int lb = 0;
+    int le = 0;
+    int next = take_line(s, n, i, &lb, &le);
+    int col;
+    int k;
+    if (next <= i)
+      break;
+    col = lb;
+    while (col < le && (s[col] == ' ' || s[col] == '\t'))
+      col++;
+    if (le - col >= m) {
+      for (k = 0; k < m; ++k) {
+        if (fold(s[col + k]) != fold(lit[k]))
+          break;
+      }
+      if (k == m && (col + m >= le || s[col + m] == ' ' || s[col + m] == '\t'))
+        return col;
+    }
+    i = next;
+  }
+  return -1;
 }
 
 static int grow_add(struct grow *g, const char *s, int n) {
@@ -295,8 +308,6 @@ static int emit_remapped(struct grow *g, const char *s, int n, const int *map,
                          int n_atoms, const char *directive, char *err,
                          int err_cap) {
   int i = 0;
-  if (lone_integer_line(s, n))
-    return emit_raw(g, s, n);
   while (i < n) {
     int start;
     int value;
@@ -373,11 +384,38 @@ static int build_old_to_new(const int *z, int n_atoms, int *map, char *err,
   return 0;
 }
 
+static int line_has_digit(const char *s, int n) {
+  int i;
+  for (i = 0; i < n; ++i) {
+    if (s[i] >= '0' && s[i] <= '9')
+      return 1;
+  }
+  return 0;
+}
+
+/* The lone integer after a directive is a count. Later lone integers are
+ * atom indices. Comments and blank lines do not change that state. */
+static int emit_indexed(struct grow *g, const char *s, int n, const int *map,
+                        int n_atoms, const char *directive,
+                        int *next_lone_is_count, char *err, int err_cap) {
+  if (is_comment_line(s, n) || line_empty(s, n))
+    return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+  if (lone_integer_line(s, n) && *next_lone_is_count) {
+    *next_lone_is_count = 0;
+    return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+  }
+  if (emit_remapped(g, s, n, map, n_atoms, directive, err, err_cap) != 0)
+    return -1;
+  *next_lone_is_count = !line_has_digit(s, n);
+  return 0;
+}
+
 static int keep_block(struct grow *g, const char *deck, int from, int end,
                       const int *map, int n_atoms, char *err, int err_cap) {
   int pos = from;
   int block = BLOCK_NONE;
   int remap = 0;
+  int next_lone_is_count = 0;
   int skip_left = 0;
   int expect_count = 0;
   const char *name = "";
@@ -402,6 +440,11 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         break;
       }
       if (skip_left > 0 && block == BLOCK_NONE) {
+        if (kind != LINE_NONE || starts_star(line, n)) {
+          skip_left = 0;
+          consumed = 0;
+          break;
+        }
         skip_left--;
         break;
       }
@@ -425,7 +468,8 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
           break;
         }
         if (remap) {
-          if (emit_remapped(g, line, n, map, n_atoms, name, err, err_cap) != 0)
+          if (emit_indexed(g, line, n, map, n_atoms, name, &next_lone_is_count,
+                           err, err_cap) != 0)
             return -1;
         } else if (emit_raw(g, line, n) != 0) {
           return set_err(err, err_cap, "out of memory");
@@ -439,7 +483,8 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
           break;
         }
         if (remap) {
-          if (emit_remapped(g, line, n, map, n_atoms, name, err, err_cap) != 0)
+          if (emit_indexed(g, line, n, map, n_atoms, name, &next_lone_is_count,
+                           err, err_cap) != 0)
             return -1;
         } else if (emit_raw(g, line, n) != 0) {
           return set_err(err, err_cap, "out of memory");
@@ -452,6 +497,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         block = BLOCK_KEEP_END;
         remap = 1;
         name = "CONSTRAINTS";
+        next_lone_is_count = 1;
         expect_count = 0;
         break;
       }
@@ -474,6 +520,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         block = BLOCK_KEEP;
         remap = 1;
         name = kind == LINE_DUMMY ? "DUMMY ATOMS" : "CHANGE BONDS";
+        next_lone_is_count = 1;
         expect_count = 0;
         break;
       }
@@ -549,11 +596,11 @@ int cpmdc_atoms_extras_keep(const char *deck, int deck_len, const int *z,
   }
   from = 0;
   while (from < deck_len) {
-    int at = find_ci(deck, deck_len, from, "&ATOMS");
+    int at = find_section_line(deck, deck_len, from, "&ATOMS");
     int end;
     if (at < 0)
       break;
-    end = find_ci(deck, deck_len, at + 6, "&END");
+    end = find_section_line(deck, deck_len, at + 6, "&END");
     if (end < 0)
       break;
     rc = keep_block(&g, deck, at + 6, end, map, n_atoms, err, err_cap);

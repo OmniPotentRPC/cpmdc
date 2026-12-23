@@ -82,6 +82,27 @@ PATCHES = {
     "opencpmd_external_charges.patch": (
         "src/efld.mod.F90",
         "src/eextern_utils.mod.F90",
+        "src/pcgrad_driver.mod.F90",
+    ),
+    "opencpmd_response_isolated.patch": (
+        "src/d_mat_p_utils.mod.F90",
+        "src/do_perturbation_p_utils.mod.F90",
+        "src/phonons_p_utils.mod.F90",
+        "src/raman_p_utils.mod.F90",
+        "src/v1ofrho_p_utils.mod.F90",
+    ),
+    "opencpmd_embed_response.patch": (
+        "src/SOURCES",
+        "src/embed_ctrl.mod.F90",
+        "src/embed_response.mod.F90",
+        "src/embed_teardown.mod.F90",
+        "src/pcgrad_p_utils.mod.F90",
+        "src/perturbation_p_utils.mod.F90",
+        "src/phonons_p_utils.mod.F90",
+        "src/raman_p_utils.mod.F90",
+        "src/respin_p_utils.mod.F90",
+        "src/rwfopt_p_utils.mod.F90",
+        "src/wfopts_utils.mod.F90",
     ),
 }
 
@@ -414,6 +435,119 @@ def assert_atomwf_kpts_ortho(patch: Path) -> None:
             raise AssertionError(f"{patch.name}: missing {needle}")
 
 
+def patched_file(patch: Path, source: str) -> str:
+    """Return the part of a patch that changes one source file."""
+    parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
+    if len(parts) != 2:
+        raise AssertionError(f"{patch.name}: {source} is not patched")
+    return parts[1].split("\ndiff --git ", 1)[0]
+
+
+def assert_external_charges(patch: Path) -> None:
+    text = patch.read_text(encoding="utf-8")
+    if "set_cpmdc_external_force_hook" not in text:
+        raise AssertionError(f"{patch.name}: missing the external force hook")
+    # ETOT lacks the energy of the external potential, so the line search has
+    # to use the orbital forces while one acts.
+    search = patched_file(patch, "src/pcgrad_driver.mod.F90")
+    for needle in (
+        "+  USE efld,                            ONLY: textfld",
+        "+         .OR.textfld) THEN",
+    ):
+        if needle not in search:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+
+
+def assert_response_isolated(patch: Path) -> None:
+    kernel = patched_file(patch, "src/v1ofrho_p_utils.mod.F90")
+    for needle in (
+        "+  PUBLIC :: hartree_p",
+        "+    CALL hip(work,qphi)",
+        "+       vg(ig)=hipz(ig)*rhog(ig)+work(nzh(ig))",
+        "-          vg(ig) = psi(ig) * scg(ig)",
+        "-          eirop1gg = eirop1(ig) * scg(ig)",
+    ):
+        if needle not in kernel:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+    # The other response types still read the kernel Hockney does not have.
+    driver = patched_file(patch, "src/do_perturbation_p_utils.mod.F90")
+    if (
+        "+    IF (isos3%ps_type.EQ.1.AND..NOT."
+        "(response1%traman.OR.response1%phonon))&"
+    ) not in driver:
+        raise AssertionError(
+            f"{patch.name}: Hockney must still stop the other response types"
+        )
+    # Only a cell without any periodic direction has a position operator.
+    dipole = patched_file(patch, "src/raman_p_utils.mod.F90")
+    if (
+        "+    IF (isos1%tclust .AND. .NOT.(isos1%toned.OR.isos1%ttwod))&\n"
+        "+         CALL isolated_dipole_p(c0,f_raman,gmetr,x0,nstate)"
+    ) not in dipole:
+        raise AssertionError(
+            f"{patch.name}: the real-space dipole must not reach a periodic cell"
+        )
+
+
+def assert_embed_response(patch: Path) -> None:
+    ctrl = patched_file(patch, "src/embed_ctrl.mod.F90")
+    for needle in (
+        "embed_want_polarizability = .FALSE.",
+        "embed_want_hessian = .FALSE.",
+        "embed_responses = 0",
+    ):
+        if needle not in ctrl:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+    module = patched_file(patch, "src/embed_response.mod.F90")
+    for needle in (
+        "+  PUBLIC :: embed_read_response",
+        "+  PUBLIC :: embed_response_refusal",
+        "+  PUBLIC :: embed_run_response",
+        "+       CALL respin_p(defaults_only=.TRUE.)",
+        "+    IF (.NOT.(embed_want_polarizability.OR.embed_want_hessian)) RETURN",
+        "+         embed_response_error='the orbitals did not converge'",
+        "+    CALL MOVE_ALLOC(saved_fion,fion)",
+    ):
+        if needle not in module:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+    # do_perturbation overwrites these; a request must not change the
+    # ground state that the caller reads.
+    for state in (
+        "chrg",
+        "cnorm",
+        "cotc0",
+        "ener_c",
+        "ener_com",
+        "ener_d",
+        "gemax",
+        "iteropt",
+        "lenbk",
+        "ropt_mod",
+        "soft_com",
+    ):
+        saved = module.find(f"+    saved_{state}={state}\n")
+        restored = module.find(f"+    {state}=saved_{state}\n")
+        run = module.find("+       CALL do_perturbation(c0,c1,nstate)")
+        if not 0 <= saved < run < restored:
+            raise AssertionError(f"{patch.name}: {state} is not put back")
+    # First-call state of the response routines follows embed_responses.
+    guards = sum(
+        line.startswith("+") and "embed_seen" in line and "embed_responses) THEN" in line
+        for line in patch.read_text(encoding="utf-8").splitlines()
+    )
+    if guards != 4:
+        raise AssertionError(f"{patch.name}: {guards} first-call guards, expected 4")
+    if "+    IF (ALLOCATED(embed_hessian)) DEALLOCATE(embed_hessian)" not in patched_file(
+        patch, "src/embed_teardown.mod.F90"
+    ):
+        raise AssertionError(f"{patch.name}: the teardown must free embed_hessian")
+    # cpmd.x calls respin_p without an argument.
+    if "+    LOGICAL, INTENT(IN), OPTIONAL            :: defaults_only" not in patched_file(
+        patch, "src/respin_p_utils.mod.F90"
+    ):
+        raise AssertionError(f"{patch.name}: defaults_only must be optional")
+
+
 def assert_patch_application_order(repo: Path) -> None:
     script = (repo / "scripts" / "ci" / "build_opencpmd.sh").read_text(encoding="utf-8")
     match = re.search(r"for p in(.*?); do", script, flags=re.S)
@@ -430,6 +564,10 @@ def assert_patch_application_order(repo: Path) -> None:
     if rwfopt_at >= extrap_at:
         raise AssertionError(
             "build_opencpmd.sh: embed_rwfopt must apply before embed_extrapolate"
+        )
+    if tokens[-2:] != ["response_isolated", "embed_response"]:
+        raise AssertionError(
+            "build_opencpmd.sh: response_isolated and then embed_response apply last"
         )
     extrap = (repo / "tools" / "opencpmd_embed_extrapolate.patch").read_text(
         encoding="utf-8"
@@ -486,6 +624,12 @@ def main() -> int:
             assert_embed_dipole(patch)
         elif name == "opencpmd_embed_charges.patch":
             assert_embed_charges(patch)
+        elif name == "opencpmd_external_charges.patch":
+            assert_external_charges(patch)
+        elif name == "opencpmd_response_isolated.patch":
+            assert_response_isolated(patch)
+        elif name == "opencpmd_embed_response.patch":
+            assert_embed_response(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

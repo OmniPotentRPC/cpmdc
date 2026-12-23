@@ -234,6 +234,34 @@ CPMDCResult cpmdc_session_energy_forces(CPMDCSession *session, int n_atoms,
   return stub_fail("cpmdc_session_energy_forces");
 }
 
+CPMDCResult cpmdc_session_hessian(CPMDCSession *session, int n_atoms,
+                                  const double *positions_ang,
+                                  const int *atomic_numbers,
+                                  const double *cell_ang,
+                                  double *hessian_h_bohr2) {
+  (void)session;
+  (void)n_atoms;
+  (void)positions_ang;
+  (void)atomic_numbers;
+  (void)cell_ang;
+  (void)hessian_h_bohr2;
+  return stub_fail("cpmdc_session_hessian");
+}
+
+CPMDCResult cpmdc_session_polarizability(CPMDCSession *session, int n_atoms,
+                                         const double *positions_ang,
+                                         const int *atomic_numbers,
+                                         const double *cell_ang,
+                                         double *polarizability_bohr3) {
+  (void)session;
+  (void)n_atoms;
+  (void)positions_ang;
+  (void)atomic_numbers;
+  (void)cell_ang;
+  (void)polarizability_bohr3;
+  return stub_fail("cpmdc_session_polarizability");
+}
+
 CPMDCResult cpmdc_session_calculate_forces(
     CPMDCSession *session, const void *force_input_capnp,
     size_t force_input_capnp_size_bytes, double *forces_h_bohr,
@@ -258,6 +286,34 @@ CPMDCResult cpmdc_session_calculate_result(
   (void)potential_result_capnp_capacity_bytes;
   (void)potential_result_capnp_size_bytes;
   return stub_fail("cpmdc_session_calculate_result");
+}
+
+CPMDCResult cpmdc_session_calculate_hessian_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  (void)session;
+  (void)force_input_capnp;
+  (void)force_input_capnp_size_bytes;
+  (void)potential_result_capnp;
+  (void)potential_result_capnp_capacity_bytes;
+  (void)potential_result_capnp_size_bytes;
+  return stub_fail("cpmdc_session_calculate_hessian_result");
+}
+
+CPMDCResult cpmdc_session_calculate_polarizability_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  (void)session;
+  (void)force_input_capnp;
+  (void)force_input_capnp_size_bytes;
+  (void)potential_result_capnp;
+  (void)potential_result_capnp_capacity_bytes;
+  (void)potential_result_capnp_size_bytes;
+  return stub_fail("cpmdc_session_calculate_polarizability_result");
 }
 
 int cpmdc_session_calculate_au(CPMDCSession *session, int n_atoms,
@@ -315,6 +371,14 @@ size_t cpmdc_potential_result_size_for_force_input(
   (void)force_input_capnp;
   (void)force_input_capnp_size_bytes;
   stub_store_error("cpmdc_potential_result_size_for_force_input");
+  return 0;
+}
+
+size_t cpmdc_hessian_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  (void)force_input_capnp;
+  (void)force_input_capnp_size_bytes;
+  stub_store_error("cpmdc_hessian_result_size_for_force_input");
   return 0;
 }
 
