@@ -433,8 +433,7 @@ deleted.
 A warm start changes how far the SCF has to go, not the optimiser: the deck
 chooses that for every call.
 Only a deck that names both ~ODIIS~ and ~PCG MINIMIZE~ tells the two starts
-apart, with ~PCG MINIMIZE~ from the guess and ODIIS from stored orbitals (see
-[[file:../howto/wavefunction-optimiser.org][choosing the optimiser]]).
+apart, with ~PCG MINIMIZE~ from the guess and ODIIS from stored orbitals (see [[file:../howto/wavefunction-optimiser.org][choosing the optimiser]]).
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while ~PCG MINIMIZE~ runs a line minimisation per step.
 On the Si3N4 cluster of the [[file:routes.org][route comparison]], the same

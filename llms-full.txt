@@ -7898,18 +7898,17 @@ Name both optimisers to give the two kinds of start one each:
 A pass that starts from the deck's guess then runs `PCG MINIMIZE`, and a pass
 that starts from stored orbitals runs ODIIS.
 The guess is the start of the first call of a setup, and of a call whose
-geometry is farther than `CPMDC_WARM_RMSD` from every stored one (see
-environment variables (file:../reference/environment.org)).
+geometry is farther than `CPMDC_WARM_RMSD` from every stored one (see environment variables (file:../reference/environment.org)).
 `cpmd.x` reads the same deck as an ODIIS deck.
 
-The CPMD manual, in its section on wavefunction convergence, calls the
-conjugate gradient minimizer with line search much more robust and recommends it
-from the start for spin-polarised and larger systems: where the energy has
-negative curvature, as it can near a guess, DIIS moves in the wrong direction.
+The CPMD manual, in its section on wavefunction convergence, calls the conjugate
+gradient minimizer with line search much more robust and recommends it from the
+start for spin-polarised and larger systems: where the energy has negative
+curvature, as it can near a guess, DIIS moves in the wrong direction.
 ODIIS alone is the cheaper choice where it converges.
 For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
-13 steps with DIIS and 14 with `PCG MINIMIZE`, and each of the latter costs about
-two energy evaluations.
+13 steps with DIIS and 14 with `PCG MINIMIZE`, and each of the latter costs
+about two energy evaluations.
 
 # ODIIS continuation, and when to keep PCG
 The first pass of a call is one `wfopts` with the optimiser chosen above.
