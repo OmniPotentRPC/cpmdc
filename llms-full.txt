@@ -1497,6 +1497,10 @@ true, so the guess does not run.
 A restart read inside `initrun` can replace `c0`, so the same copy is applied
 again after `initrun` when the shape still matches, and a different shape calls
 `stopgm`.
+With k points the first iteration reads the density that `initrun` left instead
+of building it from `c0`.
+A continuation from unconverged orbitals runs the guess in `initrun`, so
+`rwfopt` builds that density again from the restored orbitals.
 `rwfopt` sets `tfor` when `embed_need_forces` is true.
 The stop patch publishes `cpmd_stopgm_hook`, a C function pointer.
 `stopgm` calls it with the stop code passed by value, after writing
@@ -2824,7 +2828,8 @@ The charge and the multiplicity belong to the same match.
 A failed warm call leaves the counter where it was, so the next call is warm
 again; a failed cold call clears the stored results.
 An SCF that does not converge does not replace the stored orbitals.
-When ODIIS exhausts `MAXITER`, the same call continues once with `PCG MINIMIZE`.
+When ODIIS exhausts `MAXITER`, the same call continues once with `PCG MINIMIZE`,
+or with `PCG` when the setup has k points.
 That pass restores the previous converged `c0` when a converged copy is already
 stored, and it still counts as warm.
 When the continuation runs out too, the call fails, and the message in
@@ -3201,8 +3206,7 @@ deleted.
 A warm start changes how far the SCF has to go, not the optimiser: the deck
 chooses that for every call.
 Only a deck that names both `ODIIS` and `PCG MINIMIZE` tells the two starts
-apart, with `PCG MINIMIZE` from the guess and ODIIS from stored orbitals (see
-choosing the optimiser (file:../howto/wavefunction-optimiser.org)).
+apart, with `PCG MINIMIZE` from the guess and ODIIS from stored orbitals (see choosing the optimiser (file:../howto/wavefunction-optimiser.org)).
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while `PCG MINIMIZE` runs a line minimisation per step.
 On the Si3N4 cluster of the route comparison (file:routes.org), the same
@@ -7935,6 +7939,8 @@ OpenCPMD then uses preconditioned DIIS with 10 vectors.
 A `PCG` line, or electronic steepest descent (`TSDE` or
 `STEEPEST DESCENT ELECTRONS`), with no `ODIIS` line, leaves DIIS unselected, so
 that pass does not continue.
+OpenCPMD has no line search for k points, so there the continuation is
+preconditioned `PCG` without `MINIMIZE`.
 The continuation restores the previous converged orbitals when a converged copy
 is already stored.
 With no converged copy yet, it starts from the orbitals of the pass that just
@@ -9821,6 +9827,7 @@ and DIIS ran, otherwise `PCG MINIMIZE`, `PCG`, `DIIS`, `STEEPEST DESCENT`, or
 A deck with both `ODIIS` and `PCG MINIMIZE` reports `PCG MINIMIZE` for a pass
 from the guess and `ODIIS` for a pass from stored orbitals.
 An ODIIS pass that continues with `PCG MINIMIZE` reports `PCG MINIMIZE`.
+With k points it continues with `PCG` and reports `PCG`.
 `valid` stays unset until an SCF pass runs.
 
 # `CPMDCWavefunctionOptimiser`

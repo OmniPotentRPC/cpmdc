@@ -42,6 +42,10 @@ true, so the guess does not run.
 A restart read inside ~initrun~ can replace ~c0~, so the same copy is applied
 again after ~initrun~ when the shape still matches, and a different shape calls
 ~stopgm~.
+With k points the first iteration reads the density that ~initrun~ left instead
+of building it from ~c0~.
+A continuation from unconverged orbitals runs the guess in ~initrun~, so
+~rwfopt~ builds that density again from the restored orbitals.
 ~rwfopt~ sets ~tfor~ when ~embed_need_forces~ is true.
 The stop patch publishes ~cpmd_stopgm_hook~, a C function pointer.
 ~stopgm~ calls it with the stop code passed by value, after writing

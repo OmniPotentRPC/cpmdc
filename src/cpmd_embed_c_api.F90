@@ -3488,6 +3488,7 @@ CONTAINS
     USE benc, ONLY: ibench
     USE strs, ONLY: paiu
     USE isos, ONLY: isos1
+    USE kpts, ONLY: tkpts
     USE ropt, ONLY: ropt_mod, iteropt
     USE parac, ONLY: paral
     TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
@@ -3675,6 +3676,7 @@ CONTAINS
     ! ODIIS can exhaust MAXITER short of the orbital threshold. That pass
     ! does not replace the stored c0. Continue once with PCG MINIMIZE from
     ! the previous converged copy, which still counts as a warm start.
+    ! OpenCPMD has no line search for k points, so those continue with PCG.
     ! A stopgm in the first pass leaves the CPMD state undefined, so it
     ! does not start this continuation.
     IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. &
@@ -3685,11 +3687,18 @@ CONTAINS
       was_prec = cntl%prec
       cntl%diis = .FALSE.
       cntl%pcg = .TRUE.
-      cntl%pcgmin = .TRUE.
+      cntl%pcgmin = .NOT. tkpts%tkpnt
       cntl%prec = .TRUE.
       ropt_mod%spcg = .TRUE.
-      IF (paral%io_parent) WRITE(6, '(A)') &
-          ' cpmdc: ODIIS did not converge; continuing with PCG MINIMIZE'
+      IF (tkpts%tkpnt) THEN
+        used_opt = 'PCG'
+        IF (paral%io_parent) WRITE(6, '(A)') &
+            ' cpmdc: ODIIS did not converge; continuing with PCG'
+      ELSE
+        used_opt = 'PCG MINIMIZE'
+        IF (paral%io_parent) WRITE(6, '(A)') &
+            ' cpmdc: ODIIS did not converge; continuing with PCG MINIMIZE'
+      END IF
       CALL embed_set_warm_orbitals(.TRUE.)
       IF (ALLOCATED(fion)) DEALLOCATE(fion)
       IF (ALLOCATED(taup)) DEALLOCATE(taup)
@@ -3700,7 +3709,6 @@ CONTAINS
       scf_minimizer = scf_minimizer_code()
       scf_steps = INT(iteropt%nfi, KIND=c_int)
       scf_gemax_final = REAL(scf_gemax, KIND=c_double)
-      used_opt = 'PCG MINIMIZE'
       cntl%diis = was_diis
       cntl%pcg = was_pcg
       cntl%pcgmin = was_pcgmin

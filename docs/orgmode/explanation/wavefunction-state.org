@@ -54,7 +54,8 @@ The charge and the multiplicity belong to the same match.
 A failed warm call leaves the counter where it was, so the next call is warm
 again; a failed cold call clears the stored results.
 An SCF that does not converge does not replace the stored orbitals.
-When ODIIS exhausts ~MAXITER~, the same call continues once with ~PCG MINIMIZE~.
+When ODIIS exhausts ~MAXITER~, the same call continues once with ~PCG MINIMIZE~,
+or with ~PCG~ when the setup has k points.
 That pass restores the previous converged ~c0~ when a converged copy is already
 stored, and it still counts as warm.
 When the continuation runs out too, the call fails, and the message in

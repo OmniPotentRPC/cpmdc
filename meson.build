@@ -3552,6 +3552,7 @@ if get_option('with_tests')
     foreach variant : [
       ['small', '4.0', '60'],
       ['wide', '4.4', '60'],
+      ['short', '4.0', '8'],
     ]
       h2_kpoints_bins += custom_target(
         'h2_kpoints_' + variant[0] + '_params_bin',

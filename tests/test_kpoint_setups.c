@@ -1,9 +1,11 @@
 /**
- * K points: a second setup in one process.
+ * K points: a second setup in one process, and an ODIIS pass that runs out.
  *
  * A hydrogen molecule on a 2x2x2 mesh of k points, in cells of 4.0 and 4.4
  * Angstrom. The second setup of a process returns the energy and the forces
- * of a fresh process.
+ * of a fresh process. An ODIIS pass that stops at MAXITER continues with PCG,
+ * because OpenCPMD has no line search for k points, and reaches the energy of
+ * the pass that converges.
  */
 #define _POSIX_C_SOURCE 200809L
 #include "cpmdc.h"
@@ -51,7 +53,7 @@ struct run_ctx {
   const struct deck *deck[kDecks];
 };
 
-static struct deck g_small, g_wide;
+static struct deck g_small, g_wide, g_short;
 
 /* One session for each deck, one after the other. */
 static void run_decks(void *vctx, void *vout) {
@@ -107,6 +109,16 @@ static void test_second_setup_matches_a_fresh_process(void **state) {
                 kSetupBound);
 }
 
+static void test_unconverged_odiis_continues_with_pcg(void **state) {
+  (void)state;
+  struct run_out converged = run(1, &g_small, NULL);
+  struct run_out continued = run(1, &g_short, NULL);
+  assert_string_equal(converged.call[0].optimiser, "DIIS");
+  assert_string_equal(continued.call[0].optimiser, "PCG");
+  assert_true(fabs(continued.call[0].energy_h - converged.call[0].energy_h) <=
+              kSetupBound);
+}
+
 static struct deck read_deck(const char *path) {
   struct deck d = {NULL, 0};
   FILE *fp = fopen(path, "rb");
@@ -127,21 +139,26 @@ static struct deck read_deck(const char *path) {
 }
 
 int main(int argc, char **argv) {
-  if (argc != 3) {
-    fprintf(stderr, "usage: %s SMALL_PARAMS_BIN WIDE_PARAMS_BIN\n", argv[0]);
+  if (argc != 4) {
+    fprintf(stderr,
+            "usage: %s SMALL_PARAMS_BIN WIDE_PARAMS_BIN SHORT_PARAMS_BIN\n",
+            argv[0]);
     return 2;
   }
   g_small = read_deck(argv[1]);
   g_wide = read_deck(argv[2]);
-  if (!g_small.data || !g_wide.data) {
-    fprintf(stderr, "cannot read %s or %s\n", argv[1], argv[2]);
+  g_short = read_deck(argv[3]);
+  if (!g_small.data || !g_wide.data || !g_short.data) {
+    fprintf(stderr, "cannot read %s, %s or %s\n", argv[1], argv[2], argv[3]);
     return 2;
   }
   const struct CMUnitTest tests[] = {
       cmocka_unit_test(test_second_setup_matches_a_fresh_process),
+      cmocka_unit_test(test_unconverged_odiis_continues_with_pcg),
   };
   int rc = cmocka_run_group_tests(tests, NULL, NULL);
   free(g_small.data);
   free(g_wide.data);
+  free(g_short.data);
   return rc;
 }

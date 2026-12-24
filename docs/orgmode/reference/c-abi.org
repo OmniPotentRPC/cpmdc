@@ -916,6 +916,7 @@ and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~, or
 A deck with both ~ODIIS~ and ~PCG MINIMIZE~ reports ~PCG MINIMIZE~ for a pass
 from the guess and ~ODIIS~ for a pass from stored orbitals.
 An ODIIS pass that continues with ~PCG MINIMIZE~ reports ~PCG MINIMIZE~.
+With k points it continues with ~PCG~ and reports ~PCG~.
 ~valid~ stays unset until an SCF pass runs.
 
 * ~CPMDCWavefunctionOptimiser~

@@ -249,8 +249,9 @@ typedef struct CPMDCStressTensor {
  * every call. A deck with both ODIIS and PCG MINIMIZE reports
  * "PCG MINIMIZE" for a pass that starts from the guess and "ODIIS" for a
  * pass that starts from stored orbitals. An ODIIS or DIIS pass that
- * continues with PCG MINIMIZE reports "PCG MINIMIZE". `valid` is set only
- * after that pass runs.
+ * continues with PCG MINIMIZE reports "PCG MINIMIZE", and with k points,
+ * for which OpenCPMD has no line search, it continues with and reports
+ * "PCG". `valid` is set only after that pass runs.
  */
 typedef struct CPMDCWavefunctionOptimiser {
   int valid;
