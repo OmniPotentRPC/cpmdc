@@ -3547,6 +3547,36 @@ if get_option('with_tests')
       suite: ['e2e', 'cmocka'],
       timeout: 900,
     )
+
+    h2_kpoints_bins = []
+    foreach variant : [
+      ['small', '4.0', '60'],
+      ['wide', '4.4', '60'],
+    ]
+      h2_kpoints_bins += custom_target(
+        'h2_kpoints_' + variant[0] + '_params_bin',
+        input: configure_file(
+          input: 'tests/h2_kpoints_params.capnp.txt.in',
+          output: 'h2_kpoints_' + variant[0] + '_params.capnp.txt',
+          configuration: {'CELL': variant[1], 'MAXITER': variant[2]},
+        ),
+        output: 'h2_kpoints_' + variant[0] + '_params.bin',
+        command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+      )
+    endforeach
+    test(
+      'kpoint-setups',
+      executable(
+        'test_kpoint_setups',
+        'tests/test_kpoint_setups.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc],
+        c_args: common_c_args,
+      ),
+      args: h2_kpoints_bins,
+      suite: ['e2e', 'cmocka'],
+      timeout: 600,
+    )
   endif
 
   # The reference build skips it at run time (cpmdc_available() is 0).

@@ -1,0 +1,25 @@
+diff --git a/src/k290_2_utils.mod.F90 b/src/k290_2_utils.mod.F90
+index 496e640..53d892c 100644
+--- a/src/k290_2_utils.mod.F90
++++ b/src/k290_2_utils.mod.F90
+@@ -2304,7 +2304,7 @@ CONTAINS
+     INTEGER                                  :: nplane
+     REAL(real_8)                             :: delta
+ 
+-    INTEGER                                  :: i, i1, i2, i3, initlz = 0, n, &
++    INTEGER                                  :: i, i1, i2, i3, n, &
+                                                 n1, n2, n3, nb1, nb2, nb3, &
+                                                 nnb1, nnb2, nnb3
+     REAL(real_8)                             :: b1len, b2len, b3len, bmax, &
+@@ -2312,9 +2312,8 @@ CONTAINS
+ 
+ ! ==--------------------------------------------------------------==
+ 
+-    IF (initlz .NE. 0) RETURN
+-    ! Once initialized, we do not repeat the calculation
+-    initlz = 1
++    ! rsdir and nplane are local to sppt2, the only caller. They hold no
++    ! planes on its next call, so every call builds those of its own cell.
+     b1len = b1(1)**2 + b1(2)**2 + b1(3)**2
+     b2len = b2(1)**2 + b2(2)**2 + b2(3)**2
+     b3len = b3(1)**2 + b3(2)**2 + b3(3)**2

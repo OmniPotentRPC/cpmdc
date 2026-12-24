@@ -22,6 +22,7 @@ source tree before recompiling the affected objects into `libcpmd.a` and linking
 | `opencpmd_constant_cutoff_precon.patch` | Add the `CONSTANT CUTOFF` penalty `A [1 + erf((G^2 - E0) / sigma)]` to the kinetic diagonal of the ODIIS preconditioner in `hesele`, which `kin_energy` and `vpsi` already apply. Without it ODIIS stops at its step limit on a constant-cutoff deck and the PCG fallback is about six times slower. A deck without `CONSTANT CUTOFF` is unchanged. Optional; rebuild with `rebuild_opencpmd_constant_cutoff.sh` |
 | `opencpmd_atomwf_kpts_ortho.patch` | Fix k-point atomic wavefunction initialization (`atomwf` and `gs_ortho_c`) when `nstate > atwp%nattot`. `gs_ortho_c` passed `2*np*n0` to `mp_sum` on a `COMPLEX(real_8)` array (`MPI_DOUBLE_COMPLEX`), reading and overwriting twice the overlap matrix size. `atomwf` also passed `zmatat(atwp%nattot, atwp%nattot)` instead of sizing the scratch array to `(nleft, MAX(atwp%nattot, nleft))` and passed a rank-1 slice `c0(:, atwp%nattot+1, ikind)` in the `tlsd2` spin-up call |
 | `opencpmd_ovlap_lsd.patch` | `ovlap_c` overlaps both spins whenever the deck is spin-polarised. A caller that already passed one spin has only that many columns, and the beta index `nsup+1` writes past that block. The two-spin overlap runs only when `nstate` is `nsup+nsdown` |
+| `opencpmd_bzdefi_planes.patch` | `bzdefi` returned after its first call in a process, although the planes it finds are local arrays of its caller. The second k-point setup of a process then reduced its mesh with undefined planes and stopped in `BZRDUC`. The planes are computed in every call |
 | `opencpmd_external_charges.patch` | Add an optional density-force hook to `efld`/`eextern`. cpmdc installs it only while Gaussian external charges are active, so the converged density supplies equal-and-opposite MM forces; `cpmd.x` leaves the hook null. While an external potential acts, the PCG line search of `pcgrad_driver` uses the orbital forces from the first step: the total energy it otherwise compares does not contain the energy of the external potential |
 | `opencpmd_response_isolated.patch` | Linear response for cells that are not periodic. The first-order Hartree potential and the Hartree terms of the Hessian use the Hockney kernel with `POISSON SOLVER HOCKNEY`, which stopped `do_perturbation`. `RAMAN` in a cell that is isolated in all three directions uses the position operator in real space instead of the Berry-phase operator |
 | `opencpmd_embed_response.patch` | Add the module `embed_response`. `wfopts` calls it after a converged SCF, and it runs `do_perturbation` with `RAMAN` or `PHONON` when `embed_want_polarizability` or `embed_want_hessian` of `embed_ctrl` asks for it, leaves the tensor in `embed_ctrl`, and restores the energies, forces, and convergence state of the SCF. A deck whose response OpenCPMD does not have is named by `embed_response_refusal` before the SCF. The response routines with first-call state start again when `embed_responses` moves. `cpmd.x` never sets a request. Apply this last |
@@ -67,6 +68,7 @@ patch -p1 < /path/to/cpmdc/tools/opencpmd_constant_cutoff_precon.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_atomwf_kpts_ortho.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_external_charges.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_ovlap_lsd.patch
+patch -p1 < /path/to/cpmdc/tools/opencpmd_bzdefi_planes.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_response_isolated.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_embed_response.patch
 /path/to/cpmdc/tools/rebuild_opencpmd_embed.sh /path/to/cpmd-root
@@ -78,8 +80,9 @@ patch -p1 < /path/to/cpmdc/tools/opencpmd_embed_response.patch
 
 `rebuild_opencpmd_embed.sh` recompiles each patched member it owns, including
 `gsortho_utils.mod.o` and `atomwf_utils.mod.o` from
-`opencpmd_atomwf_kpts_ortho.patch` and `ovlap_utils.mod.o` from
-`opencpmd_ovlap_lsd.patch`, then replaces those members in `lib/libcpmd.a`.
+`opencpmd_atomwf_kpts_ortho.patch`, `ovlap_utils.mod.o` from
+`opencpmd_ovlap_lsd.patch`, and `k290_2_utils.mod.o` from
+`opencpmd_bzdefi_planes.patch`, then replaces those members in `lib/libcpmd.a`.
 `rebuild_opencpmd_omp_info.sh`, `rebuild_opencpmd_pcg_step.sh`, and
 `rebuild_opencpmd_constant_cutoff.sh` replace `rggen_utils.mod.o`,
 `pcgrad_driver.mod.o`, and `hesele_utils.mod.o`.

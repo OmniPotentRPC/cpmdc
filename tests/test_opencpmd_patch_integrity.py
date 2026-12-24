@@ -80,6 +80,7 @@ PATCHES = {
         "src/gsortho_utils.mod.F90",
     ),
     "opencpmd_ovlap_lsd.patch": ("src/ovlap_utils.mod.F90",),
+    "opencpmd_bzdefi_planes.patch": ("src/k290_2_utils.mod.F90",),
     "opencpmd_external_charges.patch": (
         "src/efld.mod.F90",
         "src/eextern_utils.mod.F90",

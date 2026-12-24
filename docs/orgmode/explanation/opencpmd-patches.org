@@ -301,6 +301,16 @@ past the end of it.
 The two-spin overlap runs only for the combined count.
 A single block uses one ~zgemm~ of ~nstate~, which is the non-polarised path.
 
+* Brillouin zone of a second k-point setup
+~bzdefi~ finds the planes that bound the first Brillouin zone, and ~sppt2~
+reduces every point of a Monkhorst-Pack mesh with them.
+The planes are local arrays of ~sppt2~, but ~bzdefi~ returns at once after its
+first call in a process.
+~cpmd.x~ makes that call once.
+A process that sets OpenCPMD up again, for another cell or other elements,
+reduced the second mesh with whatever the stack held and stopped in ~BZRDUC~.
+The patch computes the planes in every call.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the
