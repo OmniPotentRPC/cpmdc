@@ -28,8 +28,8 @@ extern "C" {
  * of dg with itself over b. A zero or non-finite a or b writes nothing
  * and returns -1.
  *
- * The step is -V((V^T g)/|omega|). V holds the eigenvectors, omega the
- * eigenvalues, and g the gradient. When the largest per-atom Euclidean
+ * The step is -V((V^T g)/abs(omega)). V holds the eigenvectors, omega
+ * the eigenvalues, and g the gradient. When the largest per-atom Euclidean
  * norm of that step is greater than or equal to max_step, the whole
  * step is scaled so that norm equals max_step. x gains the step.
  * x_prev and force_prev then store the position and the force from the
