@@ -242,11 +242,16 @@ static void test_composition_change_reopens_the_session(void **state) {
   cpmdc_mdi_destroy(eng);
 }
 
-/* Dyadic triclinic cell, one vector per row, so a lattice shift is exact. */
+/* Dyadic triclinic cell, one vector per row, and the water of k_pos rounded
+ * to 1/1024 Bohr, so adding and subtracting a lattice vector is exact. The
+ * geometry is a molecule because the default deck has to converge it. */
 static const double k_wrap_cell[9] = {16.0, 0.0, 0.0, 2.0, 16.0, 0.0,
                                      -2.0, 2.0, 16.0};
-static const double k_wrap_pos[3 * N] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0,
-                                        7.0, 8.0, 9.0};
+static const double k_wrap_pos[3 * N] = {
+    0.0, 0.0,            227.0 / 1024,  /* O */
+    0.0, 1465.0 / 1024,  -908.0 / 1024, /* H */
+    0.0, -1465.0 / 1024, -908.0 / 1024, /* H */
+};
 
 static void open_wrap(cpmdc_mdi *eng, const double *pos) {
   int n = N;
@@ -293,7 +298,13 @@ static void lattice_image(double out[3], const int coeff[3]) {
  * an integer lattice image away from the continuous path. Each row is one
  * periodic direction, taken in both signs, and one corner uses all three
  * rows at once. The engine must recover that path, so the energy and
- * forces match an unwrapped run, and the next in-box step stays on it. */
+ * forces match an unwrapped run, and the next in-box step stays on it.
+ *
+ * Over OpenCPMD the engine that evaluates a geometry first runs its SCF from
+ * the guess. Every later call at that geometry starts from the orbitals it
+ * converged and stops at the first iteration, so the results agree to the
+ * bit. The direct calls come last for that reason: two runs from the guess
+ * differ by the rounding their iterations amplify. */
 static void test_wrapped_crossing_matches_unwrapped_run(void **state) {
   (void)state;
   setenv("CPMDC_STRESS", "0", 1);
@@ -303,6 +314,7 @@ static void test_wrapped_crossing_matches_unwrapped_run(void **state) {
       {0, 0, 1}, {0, 0, -1}, {1, 1, 1},
   };
   const int nimages = (int)(sizeof images / sizeof images[0]);
+  int moved = 0;
 
   for (int image = 0; image < nimages; image++) {
     double shift[3], step1[3 * N], step2[3 * N], wrapped[3 * N];
@@ -315,17 +327,6 @@ static void test_wrapped_crossing_matches_unwrapped_run(void **state) {
     copy_shift_atom0(step1, k_wrap_pos, step);
     copy_shift_atom0(step2, step1, step);
     copy_shift_atom0(wrapped, step1, shift);
-
-    assert_int_equal(direct(g_periodic, step1, k_z, N, k_wrap_cell, &bare_e,
-                            bare_f, &stress),
-                     0);
-    assert_int_equal(direct(g_periodic, wrapped, k_z, N, k_wrap_cell, &jump_e,
-                            jump_f, &stress),
-                     0);
-    if (memcmp(&bare_e, &jump_e, sizeof bare_e) == 0)
-      fprintf(stderr, "image %d %d %d did not move the energy\n",
-              images[image][0], images[image][1], images[image][2]);
-    assert_true(memcmp(&bare_e, &jump_e, sizeof bare_e) != 0);
 
     cpmdc_mdi *plain = open_engine(g_periodic);
     cpmdc_mdi *crossed = open_engine(g_periodic);
@@ -342,6 +343,12 @@ static void test_wrapped_crossing_matches_unwrapped_run(void **state) {
     send_coords(crossed, wrapped);
     read_energy_forces(plain, &plain_e, plain_f);
     read_energy_forces(crossed, &wrap_e, wrap_f);
+    assert_int_equal(direct(g_periodic, step1, k_z, N, k_wrap_cell, &bare_e,
+                            bare_f, &stress),
+                     0);
+    assert_int_equal(direct(g_periodic, wrapped, k_z, N, k_wrap_cell, &jump_e,
+                            jump_f, &stress),
+                     0);
     if (memcmp(&wrap_e, &bare_e, sizeof bare_e) != 0)
       fprintf(stderr, "image %d %d %d was not unwrapped\n", images[image][0],
               images[image][1], images[image][2]);
@@ -351,14 +358,23 @@ static void test_wrapped_crossing_matches_unwrapped_run(void **state) {
     assert_memory_equal(wrap_f, bare_f, sizeof bare_f);
     assert_int_equal(cpmdc_mdi_evaluations(plain), 2);
     assert_int_equal(cpmdc_mdi_evaluations(crossed), 2);
+    /* An image that changes the bits of a direct call is one the comparisons
+     * above can tell from an unwrapped path. */
+    if (memcmp(&bare_e, &jump_e, sizeof bare_e) != 0 ||
+        memcmp(bare_f, jump_f, sizeof bare_f) != 0) {
+      moved++;
+      fprintf(stderr, "image %d %d %d changes a direct call, the energy by %.3e\n",
+              images[image][0], images[image][1], images[image][2],
+              jump_e - bare_e);
+    }
 
-    assert_int_equal(direct(g_periodic, step2, k_z, N, k_wrap_cell, &bare_e,
-                            bare_f, &stress),
-                     0);
     send_coords(plain, step2);
     send_coords(crossed, step2);
     read_energy_forces(plain, &plain2, plain2_f);
     read_energy_forces(crossed, &wrap2, wrap2_f);
+    assert_int_equal(direct(g_periodic, step2, k_z, N, k_wrap_cell, &bare_e,
+                            bare_f, &stress),
+                     0);
     assert_memory_equal(&plain2, &bare_e, sizeof bare_e);
     assert_memory_equal(plain2_f, bare_f, sizeof bare_f);
     assert_memory_equal(&wrap2, &bare_e, sizeof bare_e);
@@ -366,6 +382,12 @@ static void test_wrapped_crossing_matches_unwrapped_run(void **state) {
     cpmdc_mdi_destroy(plain);
     cpmdc_mdi_destroy(crossed);
   }
+  /* The reference evaluator has no lattice, so there every image counts. In
+   * OpenCPMD an image is the same crystal, and only its rounding differs. */
+  if (moved < (cpmdc_available() ? 1 : nimages))
+    fail_msg("%d of %d lattice images change a direct call, so this test "
+             "cannot tell a wrapped path from an unwrapped one",
+             moved, nimages);
 }
 
 static void test_missing_inputs_and_unknown_commands_fail(void **state) {
