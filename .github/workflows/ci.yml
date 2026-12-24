@@ -34,8 +34,8 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       - name: Version copies match version.txt
         run: python3 scripts/release_assert.py
-      - name: Machine-readable doc index matches sources
-        run: python3 scripts/generate_llms_txt.py --check
+      - name: Generated files match their sources
+        run: for generator in scripts/generate_*.py; do python3 "$generator" --check; done
       - name: Check changelog and newsfragments
         run: |
           python3 scripts/towncrier_check.py
