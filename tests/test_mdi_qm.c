@@ -227,10 +227,13 @@ static void test_composition_change_reopens_the_session(void **state) {
   require_ok(eng, ">COORDS", k_pos, NULL);
   require_ok(eng, "<ENERGY", NULL, &first);
 
-  int hehh[N] = {2, 1, 1};
+  /* The second composition has to be an element the deck can run.
+   * Carbon is in the built-in table H C N O Si Ge and is not the
+   * oxygen of the first evaluation, so the energies differ. */
+  int chh[N] = {6, 1, 1};
   require_ok(eng, ">NATOMS", &n, NULL);
   require_ok(eng, ">CELL", k_cell, NULL);
-  require_ok(eng, ">ELEMENTS", hehh, NULL);
+  require_ok(eng, ">ELEMENTS", chh, NULL);
   require_ok(eng, ">COORDS", k_pos, NULL);
   require_ok(eng, "<ENERGY", NULL, &second);
   assert_int_equal(cpmdc_mdi_evaluations(eng), 2);
