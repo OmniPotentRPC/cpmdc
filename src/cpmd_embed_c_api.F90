@@ -4434,6 +4434,27 @@ CONTAINS
         warm = in_place
       END IF
     END IF
+    ! A rank that still holds a basis must not enter the SCF while
+    ! another rank builds a cold setup. Those paths call different
+    ! collectives. If any rank is cold, every rank drops its basis.
+    BLOCK
+      INTERFACE
+        FUNCTION cpmdc_agree_any_cold(local_cold) &
+            BIND(C, NAME='cpmdc_agree_any_cold') RESULT(flag)
+          IMPORT :: c_int
+          INTEGER(c_int), VALUE :: local_cold
+          INTEGER(c_int) :: flag
+        END FUNCTION cpmdc_agree_any_cold
+      END INTERFACE
+      INTEGER(c_int) :: any_cold
+      any_cold = 1_c_int
+      IF (warm) any_cold = 0_c_int
+      any_cold = cpmdc_agree_any_cold(any_cold)
+      IF (any_cold /= 0_c_int) THEN
+        warm = .FALSE.
+        in_place = .FALSE.
+      END IF
+    END BLOCK
     IF (warm) THEN
       ! embed_use_output_dir notes the directory failure on this rank.
       ! Agree before embed_eval_energy_grad, then return to the host
