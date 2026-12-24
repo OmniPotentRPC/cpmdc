@@ -368,7 +368,7 @@ data-aria-dark="Switch to auto color mode">
     </span>
   </span>
 </a><div class="edit-this-page">
-  <a href="https://github.com/OmniPotentRPC/cpmdc/blob/main/docs/source/reference/bfgs.rst">Edit this page</a>
+  <a href="https://github.com/OmniPotentRPC/cpmdc/blob/main/docs/orgmode/reference/bfgs.org">Edit this page</a>
 </div></div>
   </aside>
   <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
@@ -465,7 +465,9 @@ outer product of <code class="docutils literal notranslate"><span class="pre">dg
 ASE skips that rank-two term when the largest absolute component of <code class="docutils literal notranslate"><span class="pre">s</span></code> is
 strictly below 1e-7.
 This call uses the same test.
-The step is <code class="docutils literal notranslate"><span class="pre">-V((V^T</span> <span class="pre">g)/|omega|)</span></code>.
+The step is <code class="docutils literal notranslate"><span class="pre">-V((V^T</span> <span class="pre">g)/abs(omega))</span></code>.
+Divide each component of the projected gradient by the absolute value of its
+eigenvalue.
 <code class="docutils literal notranslate"><span class="pre">V</span></code> holds the eigenvectors, <code class="docutils literal notranslate"><span class="pre">omega</span></code> the eigenvalues, and <code class="docutils literal notranslate"><span class="pre">g</span></code> the gradient.
 ASE takes the absolute value in <code class="docutils literal notranslate"><span class="pre">BFGSMethod.compute_step</span></code>.
 The whole step is then scaled when the largest per-atom Euclidean length is
@@ -496,6 +498,39 @@ forces are eV per Angstrom.
 </section>
 <section id="calls">
 <h2>Calls<a class="headerlink" href="#calls" title="Link to this heading">#</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Call</p></th>
+<th class="head"><p>Effect</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_bfgs_step(int</span> <span class="pre">n,</span> <span class="pre">double</span> <span class="pre">*x,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*force,</span> <span class="pre">double</span> <span class="pre">*hessian,</span> <span class="pre">double</span> <span class="pre">*x_prev,</span> <span class="pre">double</span> <span class="pre">*force_prev,</span> <span class="pre">int</span> <span class="pre">*ready,</span> <span class="pre">double</span> <span class="pre">alpha,</span> <span class="pre">double</span> <span class="pre">max_step)</span></code></p></td>
+<td><p>Take one BFGS step and update the position and force history.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Allocate a separate buffer for each pointer, including <code class="docutils literal notranslate"><span class="pre">ready</span></code>.
+All pointers must be non-null.
+For <code class="docutils literal notranslate"><span class="pre">n</span></code> atoms the four vectors <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">force</span></code>, <code class="docutils literal notranslate"><span class="pre">x_prev</span></code> and <code class="docutils literal notranslate"><span class="pre">force_prev</span></code> each have
+<code class="docutils literal notranslate"><span class="pre">3n</span></code> entries in xyz order.
+Store the <code class="docutils literal notranslate"><span class="pre">3n</span></code> by <code class="docutils literal notranslate"><span class="pre">3n</span></code> Hessian in row-major order.</p>
+<ol class="arabic simple">
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">ready</span></code> to 0 for the first step.
+The call initializes the Hessian without reading its old contents or either
+history vector.</p></li>
+<li><p>On success the call returns 0 and adds the step to <code class="docutils literal notranslate"><span class="pre">x</span></code>.
+The history vectors hold the positions and forces from the start of the call,
+and <code class="docutils literal notranslate"><span class="pre">ready</span></code> is 1.</p></li>
+<li><p>Evaluate the forces at the new positions before calling again.
+Keep the Hessian, the history vectors and <code class="docutils literal notranslate"><span class="pre">ready</span></code> for the update.</p></li>
+</ol>
+<p>A return of -1 leaves all buffers unchanged.
+Check the arguments and buffer layout first.
+The same code reports a zero or non-finite update denominator, a zero
+eigenvalue, an eigensolver that fails to converge, or a non-finite result.</p>
 </section>
 <section id="ranges">
 <h2>Ranges<a class="headerlink" href="#ranges" title="Link to this heading">#</a></h2>
