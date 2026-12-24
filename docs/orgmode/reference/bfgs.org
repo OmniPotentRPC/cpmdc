@@ -62,11 +62,9 @@ forces are eV per Angstrom.
 ~n~ counts atoms.
 
 * Calls
-#+begin_src c
-int cpmdc_bfgs_step(int n, double *x, const double *force, double *hessian,
-                    double *x_prev, double *force_prev, int *ready, double alpha,
-                    double max_step);
-#+end_src
+| Call | Effect |
+|------+--------|
+| ~int cpmdc_bfgs_step(int n, double *x, const double *force, double *hessian, double *x_prev, double *force_prev, int *ready, double alpha, double max_step)~ | Take one BFGS step and update the position and force history. |
 
 Allocate a separate buffer for each pointer, including ~ready~.
 All pointers must be non-null.
