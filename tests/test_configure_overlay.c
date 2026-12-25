@@ -3274,6 +3274,64 @@ static void test_merge_rejects_explicit_singlet_next_to_carriers(void **state) {
   }
 }
 
+/* The Cap'n Proto tools write `args = []` as a list of length 0, not as an
+ * absent field. The session copies a config that holds such lists, of text
+ * and of numbers, and renders the deck an absent list gives. */
+static void test_config_accepts_empty_lists(void **state) {
+  (void)state;
+  for (int with_common = 0; with_common <= 1; ++with_common) {
+    struct capn arena;
+    capn_init_malloc(&arena);
+    capn_ptr root = capn_root(&arena);
+    struct CPMDParams arm;
+    init_default_arm(&arm);
+    CPMDDftSection_ptr dft_ptr = new_CPMDDftSection(root.seg);
+    struct CPMDDftSection dft;
+    read_CPMDDftSection(&dft, dft_ptr);
+    CPMDDirective_list dirs = new_CPMDDirective_list(root.seg, 1);
+    struct CPMDDirective d;
+    memset(&d, 0, sizeof(d));
+    d.keyword = capn_str("OLDCODE");
+    d.args = capn_new_ptr_list(root.seg, 0);
+    set_CPMDDirective(&d, dirs, 0);
+    dft.directives = dirs;
+    write_CPMDDftSection(&dft, dft_ptr);
+    CPMDSystemSection_ptr sys_ptr = make_wire_default_system(&arena);
+    struct CPMDSystemSection sys;
+    read_CPMDSystemSection(&sys, sys_ptr);
+    sys.cell = capn_new_list64(root.seg, 0);
+    write_CPMDSystemSection(&sys, sys_ptr);
+    CPMDInputSection_list secs = new_sections(&arena, 2);
+    struct CPMDInputSection sec;
+    memset(&sec, 0, sizeof(sec));
+    sec.which = CPMDInputSection_dft;
+    sec.dft = dft_ptr;
+    set_CPMDInputSection(&sec, secs, 0);
+    memset(&sec, 0, sizeof(sec));
+    sec.which = CPMDInputSection_system;
+    sec.system = sys_ptr;
+    set_CPMDInputSection(&sec, secs, 1);
+    arm.inputSections = secs;
+    struct CommonMethodSpec com;
+    memset(&com, 0, sizeof(com));
+    com.spinMultiplicity = 3;
+    size_t sz = 0;
+    unsigned char *buf = serialize_config(
+        &arena,
+        with_common ? make_cpmd_plus_common(&arena, &arm, &com, 1)
+                    : make_cpmd_only(&arena, &arm),
+        &sz);
+    capn_free(&arena);
+
+    int mult = 0;
+    char *deck = deck_keeping_session_all(buf, sz, NULL, NULL, NULL, &mult);
+    assert_int_equal(mult, with_common ? 3 : 1);
+    assert_non_null(strstr(deck, " OLDCODE\n"));
+    free(deck);
+    free(buf);
+  }
+}
+
 static void test_merge_accepts_explicit_singlet(void **state) {
   (void)state;
   size_t sz = 0;
@@ -3858,6 +3916,7 @@ int main(int argc, char **argv) {
       cmocka_unit_test(test_precedence_overlay_fills_typed_defaults),
       cmocka_unit_test(test_precedence_typed_value_beats_overlay),
       cmocka_unit_test(test_precedence_root_value_with_default_sections),
+      cmocka_unit_test(test_config_accepts_empty_lists),
       cmocka_unit_test(test_precedence_overlay_cutoff_unit_conversion),
       cmocka_unit_test(test_merge_rejects_explicit_singlet_next_to_carriers),
       cmocka_unit_test(test_merge_accepts_explicit_singlet),

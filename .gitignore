@@ -10,6 +10,7 @@
 /tutorial-work/
 /docs/source/crates/
 /docs/source/**/*.rst
+/docs/source/changelog.md
 *.o
 *.a
 *.so

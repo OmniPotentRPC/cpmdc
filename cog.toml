@@ -1,5 +1,6 @@
 from_latest_tag = true
 ignore_merge_commits = true
+ignore_fixup_commits = true
 disable_changelog = true
 disable_bump_commit = false
 generate_mono_repository_global_tag = true
@@ -9,9 +10,7 @@ skip_untracked = false
 branch_whitelist = ["main", "master", "release/**"]
 
 pre_bump_hooks = [
-    "python3 scripts/release_assert.py --sync {{version}}",
-    "uvx towncrier build --yes --version {{version}}",
-    "python3 scripts/release_assert.py --require-changelog {{version}}",
+    "uv run -q https://raw.githubusercontent.com/stackhands/.github/77b2459c70fae932514bb7d581046b78b79a94bc/tools/release/prepare.py {{version}}",
 ]
 
 post_bump_hooks = [
