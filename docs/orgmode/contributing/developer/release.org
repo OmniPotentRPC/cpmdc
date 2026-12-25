@@ -12,25 +12,21 @@ The public C ABI is the
 changes neither the version nor the soversion.
 The version is the single line of the root ~version.txt~, and no other file
 carries a hand-written copy.
-Meson reads it with ~files()~, and ~docs/source/conf.py~ reads it for the Sphinx
-~version~ and ~release~.
-~pixi run version-sync~ regenerates the cog copies in ~pixi.toml~,
-~CITATION.cff~, ~README.md~, ~include/cpmdc.h~, the Doxygen configuration, and
-the first-energy tutorial.
-It also writes the top-level ~version~ and ~softwareVersion~ in ~codemeta.json~,
-and ~version~ in ~.zenodo.json~, from ~version.txt~.
+Meson reads it with ~files()~, and ~meerkat.sphinx_site~ reads ~CITATION.cff~
+for the Sphinx ~version~ and ~release~.
+The cocogitto pre-bump hook runs the shared ~prepare.py~ script to update
+~version.txt~, ~pixi.toml~, ~CITATION.cff~, ~codemeta.json~, ~.zenodo.json~,
+~README.md~, ~include/cpmdc.h~, the Doxygen configuration, and the first-energy
+tutorial, then builds ~CHANGELOG.md~ with towncrier.
 ~.zenodo.json~ carries a ~version~ field.
 Zenodo lists ~version~ as optional deposit metadata.
-~pixi run release-assert~ checks those cog copies and version fields, and fails
-when one differs from ~version.txt~.
-The first cocogitto pre-bump hook writes the new version to ~version.txt~ and
-then regenerates the copies.
+~pixi run release-assert~ checks every version copy and fails when one differs
+from ~version.txt~.
 
 * Checklist
 1. Run ~meson test -C build --print-errorlogs~ on the default parser/session
    configuration.
-2. Run ~pixi run -e docs sphinxbld~ after documentation or public header
-   changes.
+2. Run ~pixi run -e docs docbld~ after documentation or public header changes.
 3. Run the OpenCPMD archive suite when the release changes the embed path:
    ~CPMDC_PSEUDO_DIR=/path/to/PP_LIBRARY meson test -C build-cpmd --print-errorlogs~.
 4. Confirm ~cpmdc_feature_table()~ exposes any new ABI, schema, section, or
