@@ -33,9 +33,9 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       - name: Version copies match version.txt
-        run: python3 scripts/release_assert.py
-      - name: Generated files match their sources
-        run: for generator in scripts/generate_*.py; do python3 "$generator" --check; done
+        run: uv run -q https://raw.githubusercontent.com/stackhands/.github/d926215bb3f54cb2bbeff4be1f9719d326a2812d/tools/release/prepare.py --check
+      - name: Check API reference
+        run: python3 tests/test_reference_contract.py .
       - name: Check changelog and newsfragments
         run: |
           python3 scripts/towncrier_check.py

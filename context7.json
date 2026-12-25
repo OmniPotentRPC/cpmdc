@@ -15,8 +15,6 @@
   "excludeFiles": [
     "CHANGELOG.md",
     "LICENSE",
-    "llms.txt",
-    "llms-full.txt",
     "meson_options.txt",
     "version.txt",
     "constant_cutoff_npt.org",

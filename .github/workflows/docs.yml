@@ -1,0 +1,19 @@
+name: docs
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    permissions:
+      contents: write
+    uses: stackhands/.github/.github/workflows/docs-branch.yml@d926215bb3f54cb2bbeff4be1f9719d326a2812d # main
+    with:
+      cname: cpmdc.rgoswami.me

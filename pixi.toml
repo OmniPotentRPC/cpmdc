@@ -4,9 +4,7 @@ channels = ["conda-forge"]
 description = "C ABI for embedding OpenCPMD with Cap'n Proto parameters."
 name = "cpmdc"
 platforms = ["linux-64", "osx-64", "osx-arm64"]
-# [[[cog cog.outl(f'version = "{open("version.txt").read().strip()}"') ]]]
 version = "0.10.0"
-# [[[end]]]
 
 [environments]
 default = ["prose"]
@@ -61,19 +59,16 @@ platforms = ["linux-64"]
 [feature.docs.dependencies]
 doxygen = ">=1.13.2,<2"
 doxyrest = ">=2.1.2,<3"
-emacs = ">=30.2,<31"
+emacs = ">=30"
 lychee = "==0.24.2"
-pandoc = ">=3.1,<4"
-sphinx = ">=8.0,<9"
+python = ">=3.12"
 
 [feature.docs.pypi-dependencies]
-shibuya = ">=2026.1.9,<2027"
-sphinx-sitemap = ">=2.9.0,<3"
+meerkat-stats = { git = "https://github.com/TurtleTech-ehf/meerkat.git", tag = "v0.10.1", extras = ["site"] }
 
 [tasks]
 test-stub-sanitize = { cmd = "bash -c '. scripts/with_baseline_flags.sh && meson setup build-sanitize -Dwith_tests=true -Dwith_pwscale=true -Db_sanitize=address,undefined -Db_lundef=false && meson compile -C build-sanitize && meson introspect --tests build-sanitize | python3 -c \"import json,sys; names={t.get(\\\"name\\\", \\\"\\\") for t in json.load(sys.stdin)}; missing=\\\"pwscale-fft-fail\\\" not in names; sys.exit(1 if missing else 0)\" || { echo \"error: pwscale-fft-fail was not built for test-stub-sanitize\"; exit 1; } && meson test -C build-sanitize --print-errorlogs'", description = "Stub suite and pwscale scaffold under ASan/UBSan. The task fails when `pwscale-fft-fail` is not built. Serial C and Fortran tests keep leak detection; ASan preload tests (python-api, python-pytest, docs-examples, tutorials-run) and MPI/pwscale tests via run_mpi_test.py disable it." }
-release-assert = { cmd = "python3 scripts/release_assert.py", description = "Fail when a generated version copy differs from version.txt" }
-version-sync = { cmd = "python3 scripts/release_assert.py --sync", description = "Regenerate every version copy from version.txt" }
+release-assert = { cmd = "uv run -q https://raw.githubusercontent.com/stackhands/.github/d926215bb3f54cb2bbeff4be1f9719d326a2812d/tools/release/prepare.py --check", description = "Fail when a version copy differs from version.txt" }
 towncrier-draft = { cmd = "bash -c 'uvx towncrier build --draft --version \"$(cat version.txt)\"'", description = "Preview changelog fragments" }
 towncrier-check = { cmd = "python3 scripts/towncrier_check.py", description = "Check newsfragments and changelog state against the base branch" }
 release-cog-dry = { cmd = "cog bump --auto --dry-run", description = "Preview the release bump" }
@@ -96,23 +91,14 @@ fortran-lint = { cmd = "bash -c 'for f in src/*.f90; do [ -f \"$f\" ] || continu
 cmd = "bash -c 'lychee --config .lychee.toml README.md $(find docs/orgmode docs/newsfragments -type f \\( -name \"*.org\" -o -name \"*.md\" \\) 2>/dev/null)'"
 description = "Link-check owned docs/README"
 
-[feature.docs.tasks.mkrst]
-cmd = "emacs --batch --load export.el"
-cwd = "docs"
-description = "Export docs/orgmode to docs/source RST"
-
 [feature.docs.tasks.doxybuild]
 cmd = "doxygen Doxyfile_cpmdc.cfg && doxyrest -c doxyrest-config.lua"
 cwd = "docs/source"
 description = "Generate public C API XML and Doxyrest RST"
 
-[feature.docs.tasks.sphinxbld]
-cmd = "sphinx-build -d docs/doctrees docs/source docs/build"
-depends-on = ["mkrst", "doxybuild"]
-description = "Build the Sphinx HTML documentation (Antics in extra-head)"
-
 [feature.docs.tasks.docbld]
-depends-on = ["sphinxbld"]
+cmd = "sphinx-build -W --keep-going -d docs/doctrees docs/source docs/build"
+depends-on = ["doxybuild"]
 description = "Build the full documentation site"
 
 [feature.lammps]

@@ -33,8 +33,7 @@ cpmdc connects to rgpot.
 | `src/cpmd_embed_c_api.F90` | Fortran bridge into OpenCPMD or the reference evaluator |
 | `src/cpmdc_embed_host.c`, `src/cpmdc_memfd.c` | Host cwd, pseudopotentials, anonymous memfd deck |
 | `python/cpmdc/` | Python `Session`, `Potential`, ASE calculator, drivers |
-| `docs/orgmode/` | Authoritative documentation source (export to Sphinx) |
-| `scripts/generate_llms_txt.py` | Generates `llms.txt` and `llms-full.txt` at the repo root |
+| `docs/orgmode/` | Authoritative documentation source (exported by `meerkat.sphinx_site`) |
 | `examples/` | Runnable hosts, including `host_step.c` |
 
 ## Build
@@ -84,7 +83,7 @@ Meson build file check: `pixi run fmt-meson-check`; `pixi run fmt-meson` formats
 in place with `meson.format`.
 
 Documentation and API coverage checks include `reference-contract`,
-`public-api-docs`, `cpmd-embedding-docs-coverage`, `llms-txt`, and
+`public-api-docs`, `cpmd-embedding-docs-coverage`, and
 `docs-coverage-inventory`.
 
 ## Documentation build
@@ -96,17 +95,9 @@ Generated `docs/source/**/*.rst` is not committed.
 pixi run -e docs docbld
 ```
 
-Steps: `mkrst` (Org to RST), `doxybuild` (C API pages), `sphinxbld` (HTML to
-`docs/build/`).
-
-After changing Org sources or the public inventory, regenerate LLM index files:
-
-```bash
-python3 scripts/generate_llms_txt.py
-```
-
-`llms.txt` follows [llmstxt.org](https://llmstxt.org/); `llms-full.txt` holds
-plain text from every Org page.
+`docbld` runs `doxybuild` (C API pages) and Sphinx with `meerkat.sphinx_site`,
+which exports Org pages, renders `CHANGELOG.md`, and writes `llms.txt` and
+`llms-full.txt` into `docs/build/`.
 
 Coverage report (JSON on stdout):
 
