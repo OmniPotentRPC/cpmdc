@@ -291,6 +291,27 @@ The patch allocates a local
 ~smat_c(nleft, MAX(atwp%nattot, nleft))~ around each ~gs_ortho_c~ call and fixes
 the spin-up slice.
 
+* Free energies and fixed-density optimization
+~FREE ENERGY FUNCTIONAL~ applies the exponential of the Hamiltonian to the
+orbitals, and ~calc_alm~ prepares the overlaps of the nonlocal projectors for
+it.
+~calc_alm~ divided by the number of projectors to size two arrays.
+Hydrogen's pseudopotential is local, so a hydrogen system divided by zero and
+the process ended with ~SIGFPE~.
+The free-energy patch sizes the arrays by the number of states.
+
+~adjmu~ finds the chemical potential of each spin channel by bisection.
+It allowed an error of ~LOG(N + 1)~ times a small factor for ~N~ electrons,
+which is 0 for a channel without electrons, so a hydrogen atom never converged.
+The patch counts at least one electron there.
+
+~FIXRHO UPWFN~ optimizes the orbitals at a fixed density and then diagonalizes
+the Hamiltonian in them with ~DSYEV~.
+~ev_ksener~ passed ~2N - 1~ words of workspace, enough for the complex ~ZHEEV~,
+where ~DSYEV~ needs ~3N - 1~.
+~DSYEV~ refused, and the eigenvalues kept whatever the array held.
+The patch passes ~3N - 1~ words.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the

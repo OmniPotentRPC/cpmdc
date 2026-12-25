@@ -58,6 +58,10 @@ Check the rendered ~&CPMD~ section with ~CPMDC_DECK_OUT~ (see [[file:debug-deck.
 A call that does not restore stored orbitals (~cfg_warm_steps <= 0~) runs
 ~PCG MINIMIZE~, whichever optimiser the deck names, then restores the deck
 flags.
+A deck that diagonalizes the Hamiltonian is the exception.
+~FREE ENERGY FUNCTIONAL~, which Fermi ~smearing~ also sets,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, and ~FIXRHO UPWFN~ keep
+their own solver on every call and have no ~PCG MINIMIZE~ continuation.
 ODIIS from an atomic guess can converge to a higher electronic state than
 ~PCG MINIMIZE~ on the same geometry.
 The next call on the same basis uses the optimiser in the deck.
@@ -79,8 +83,8 @@ returned, instead of rebuilding the atomic guess.
 It runs once per call.
 If the continuation also fails to converge, the call fails.
 ~cpmdc_session_last_wavefunction_optimiser~ reports the spelling that produced
-the call (~PCG MINIMIZE~, ~ODIIS~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~, or
-~DEFAULT~).
+the call (~PCG MINIMIZE~, ~ODIIS~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~DEFAULT~).
 
 Keep ~PCG MINIMIZE~ in the deck when that single continuation still fails, or
 when the first pass hits ~stopgm~ and the continuation is not attempted (see [[file:troubleshooting.org][troubleshooting]]).
