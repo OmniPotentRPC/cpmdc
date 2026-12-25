@@ -44,7 +44,12 @@ static int list64_len(capn_list64 *list) {
   capn_resolve(&list->p);
   if (list->p.type == CAPN_NULL)
     return 0;
-  if (list->p.type != CAPN_LIST || list->p.datasz != 8)
+  if (list->p.type != CAPN_LIST || list->p.len < 0)
+    return -1;
+  /* c-capnproto writes an empty list as a void list, whatever its type. */
+  if (list->p.len == 0)
+    return 0;
+  if (list->p.datasz != 8)
     return -1;
   return list->p.len;
 }
@@ -53,7 +58,12 @@ static int list32_len(capn_list32 *list) {
   capn_resolve(&list->p);
   if (list->p.type == CAPN_NULL)
     return 0;
-  if (list->p.type != CAPN_LIST || list->p.datasz != 4)
+  if (list->p.type != CAPN_LIST || list->p.len < 0)
+    return -1;
+  /* c-capnproto writes an empty list as a void list, whatever its type. */
+  if (list->p.len == 0)
+    return 0;
+  if (list->p.datasz != 4)
     return -1;
   return list->p.len;
 }

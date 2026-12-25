@@ -794,6 +794,21 @@ static void write_double_far(char *d, struct capn_segment *s, char *tgt) {
 	*(uint64_t*) d = capn_flip64(val);
 }
 
+/* A list without a word of its own. new_object() gives it no data address, so
+ * its pointer has no offset to compute. An empty composite list still has its
+ * tag word. */
+static int is_zero_sized_list(capn_ptr p) {
+	switch (p.type) {
+	case CAPN_PTR_LIST:
+	case CAPN_BIT_LIST:
+		return p.len == 0;
+	case CAPN_LIST:
+		return !p.is_composite_list && (p.len == 0 || (p.datasz == 0 && p.ptrs == 0));
+	default:
+		return 0;
+	}
+}
+
 #define NEED_TO_COPY 1
 
 static int write_ptr(struct capn_segment *s, char *d, capn_ptr p) {
@@ -811,7 +826,8 @@ static int write_ptr(struct capn_segment *s, char *d, capn_ptr p) {
 			pdata = p.data - 8;
 	}
 
-	if (p.type == CAPN_NULL || (p.type == CAPN_STRUCT && p.datasz == 0 && p.ptrs == 0)) {
+	if (p.type == CAPN_NULL || (p.type == CAPN_STRUCT && p.datasz == 0 && p.ptrs == 0)
+	    || is_zero_sized_list(p)) {
 		write_ptr_tag(d, p, 0);
 		return 0;
 
