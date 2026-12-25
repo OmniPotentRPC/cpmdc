@@ -4883,11 +4883,12 @@ int cpmdc_params_typed_scalars(CPMDParams_ptr params,
  * One Friesner cycle in a Krylov space of 6 leaves the free-energy OH
  * cell at DRHOMAX 6.234E-06 after 400 steps, with B2MAX 2.865E-11 and
  * 6 of 8 states inside the bound, so CONVERGENCE ORBITALS 1.0e-6 is
- * never met. A Krylov space of 24 makes state 8 NaN on the first
- * diagonalization of that cell. Six cycles in a Krylov space of 12,
- * on the same table and with every root requested, reach DRHOMAX
- * 9.694E-07 at step 129, with B2MAX 9.746E-18, 8 of 8 states, and an
- * electronic gradient of 9.69383E-07. The lines below are that deck. */
+ * never met. Without tools/opencpmd_lanczos_gzero.patch, a Krylov space
+ * of 24 makes state 8 NaN on the first diagonalization of that cell. Six
+ * cycles in a Krylov space of 12, on the same table and with every root
+ * requested, reach DRHOMAX 9.694E-07 at step 129, with B2MAX 9.746E-18,
+ * 8 of 8 states, and an electronic gradient of 9.69383E-07. The lines
+ * below are that deck. */
 static void arm_default_free_energy_lanczos(struct CPMDCpmdSection *sec) {
   static const char options[] = "ALL";
   static const char table[] =
