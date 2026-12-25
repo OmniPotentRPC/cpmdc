@@ -33,9 +33,9 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       - name: Version copies match version.txt
-        run: python3 scripts/release_assert.py
-      - name: Machine-readable doc index matches sources
-        run: python3 scripts/generate_llms_txt.py --check
+        run: uv run -q https://raw.githubusercontent.com/stackhands/.github/77b2459c70fae932514bb7d581046b78b79a94bc/tools/release/prepare.py --check
+      - name: Check API reference
+        run: python3 tests/test_reference_contract.py .
       - name: Check changelog and newsfragments
         run: |
           python3 scripts/towncrier_check.py
@@ -316,6 +316,17 @@ jobs:
             echo "session tests skipped for a reason other than the reference stress formula"
             exit 1
           fi
+      - name: Free energies and fixed density against OpenCPMD, not skipped
+        run: |
+          set -o pipefail
+          export CPMDC_LIBRARY="$PWD/build-cpmd/libcpmdc.so"
+          export CPMDC_TEST_PARAMS="$PWD/build-cpmd/water_blyp_params.bin"
+          pixi run python -m pytest -q -rs tests/python/test_free_energy_opencpmd.py | tee free-energy-pytest.log
+          grep -E '[1-9][0-9]* passed' free-energy-pytest.log
+          if grep -E '^SKIPPED' free-energy-pytest.log; then
+            echo "free energy tests skipped"
+            exit 1
+          fi
       - name: Electrostatic embedding against OpenCPMD
         run: |
           set -o pipefail
@@ -481,7 +492,7 @@ jobs:
     permissions:
       contents: read
     uses:
-      OmniPotentRPC/rgpot/.github/workflows/isa-audit.yml@06638f2ece83b12731b387ba819b67dc2151556b
+      OmniPotentRPC/rgpot/.github/workflows/isa-audit.yml@657f4e09f29d5e5005b2ff00fbabfceb328e50b7
     with:
       artifact-name: unstripped-libs-x86_64
       allow-file: isa-allow.toml
@@ -493,7 +504,7 @@ jobs:
     permissions:
       contents: read
     uses:
-      OmniPotentRPC/rgpot/.github/workflows/isa-audit.yml@06638f2ece83b12731b387ba819b67dc2151556b
+      OmniPotentRPC/rgpot/.github/workflows/isa-audit.yml@657f4e09f29d5e5005b2ff00fbabfceb328e50b7
     with:
       artifact-name: unstripped-libs-arm64
       allow-file: isa-allow.toml

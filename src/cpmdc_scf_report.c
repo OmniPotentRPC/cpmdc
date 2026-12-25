@@ -12,6 +12,10 @@ const char *cpmdc_scf_minimizer_name(int minimizer) {
     return "PCG MINIMIZE";
   case CPMDC_SCF_MINIMIZER_STEEPEST_DESCENT:
     return "STEEPEST DESCENT";
+  case CPMDC_SCF_MINIMIZER_LANCZOS:
+    return "LANCZOS DIAGONALIZATION";
+  case CPMDC_SCF_MINIMIZER_DAVIDSON:
+    return "DAVIDSON DIAGONALIZATION";
   default:
     return "an unknown minimizer";
   }

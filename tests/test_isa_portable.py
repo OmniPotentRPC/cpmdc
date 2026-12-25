@@ -24,7 +24,7 @@ CONFIGS = {
     "tools/LINUX-AARCH64-GFORTRAN-MPI-PIC": "-march=armv8-a",
 }
 
-AUDIT_SHA = "06638f2ece83b12731b387ba819b67dc2151556b"
+AUDIT_SHA = "657f4e09f29d5e5005b2ff00fbabfceb328e50b7"
 OLD_AUDIT_SHA = "8957850fd15005ea460ba336781ed152f7ee3d92"
 
 # The auditor applies each [[allow]] symbol with re.search, so an entry

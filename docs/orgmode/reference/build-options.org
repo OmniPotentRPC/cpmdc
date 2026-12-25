@@ -117,7 +117,7 @@ These suites group the tests of the default build by layer.
 | ~rdf~ | ~rdf-histogram~, the opt-in pair histogram |
 | ~neb~ | ~neb-force~, the opt-in climbing-image band force |
 | ~packaging~ | installed ~RUNPATH~, relocatable ~pkg-config~ layouts, and CMake/pkg-config consumer build |
-| ~docs~, ~examples~ | ~example-host-step~, runnable documentation blocks, ~llms.txt~ freshness, and API reference contracts |
+| ~docs~, ~examples~ | ~example-host-step~, runnable documentation blocks, and API reference contracts |
 
 Run ~geometry-rmsd~, ~warm-selector~, and ~warm-selector-abi~ by name with
 ~meson test -C build geometry-rmsd warm-selector warm-selector-abi~.
@@ -171,10 +171,9 @@ linked.
 | ~fortran-lint~ | default | ~fprettify --diff~ over ~src/*.f90~ |
 | ~prek~, ~prek-install~, ~prek-validate~ | default | pre-commit hooks from ~prek.toml~ |
 | ~lychee~ | ~docs~ | link check over README, ~docs/orgmode~, and news fragments |
-| ~release-assert~, ~version-sync~, ~towncrier-draft~, ~towncrier-check~, ~release-cog-dry~ | default | release metadata checks, fragment/changelog checks, and ~version.txt~ copies |
-| ~mkrst~ | ~docs~ | export ~docs/orgmode~ to ~docs/source~ RST |
+| ~release-assert~, ~towncrier-draft~, ~towncrier-check~, ~release-cog-dry~ | default | release metadata checks, fragment/changelog checks, and version copies |
 | ~doxybuild~ | ~docs~ | Doxygen XML and Doxyrest pages for the public headers |
-| ~sphinxbld~, ~docbld~ | ~docs~ | ~mkrst~, ~doxybuild~, then the Sphinx HTML site in ~docs/build~ |
+| ~docbld~ | ~docs~ | ~doxybuild~, then Org export and the Sphinx HTML site in ~docs/build~ |
 
 Run a docs task with ~pixi run -e docs docbld~.
 
