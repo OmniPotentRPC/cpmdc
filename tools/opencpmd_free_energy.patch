@@ -1,0 +1,47 @@
+diff --git a/src/calc_alm_utils.mod.F90 b/src/calc_alm_utils.mod.F90
+--- a/src/calc_alm_utils.mod.F90
++++ b/src/calc_alm_utils.mod.F90
+@@ -55,7 +55,7 @@ CONTAINS
+ 
+     COMPLEX(real_8)                          :: cp1
+     INTEGER :: i1, i2, ia, ia1, ierr, ig, ik, ikpt, is, is1, isa, isa1, isub, &
+-      iv, kbeg, kend, kinc, ncnl, nkpoint, nli, nlm1, nlmx2, nni, nnl
++      iv, kbeg, kend, kinc, ncnl, nkpoint, nli, nlm1, nlmx2, nnl
+     INTEGER, SAVE                            :: ifirst = 0
+     INTEGER, SAVE                            :: embed_seen = 0
+     LOGICAL                                  :: tlsdtrue
+@@ -76,7 +76,6 @@ CONTAINS
+        nlmx2=MAX(1,imagp*nlm*nlm*kpts_com%nkptall)
+        ncnl=MAX(1,2*nkpt%ngwk*nlm)
+        nnl=MAX(1,3*nlm)
+-       nni=MAX(1,crge%n*nlm*imagp)
+        ALLOCATE(alm(imagp,nlm,nlm,kpts_com%nkptall),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+@@ -86,10 +85,11 @@ CONTAINS
+        ALLOCATE(nlptr(3,nlm),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(afnl(imagp,nlm,nni/(imagp*nlm)),STAT=ierr)
++       ! NLM is 0 when every pseudopotential is local: size by the states.
++       ALLOCATE(afnl(imagp,nlm,MAX(1,crge%n)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(biln(imagp,nlm,nni/(imagp*nlm)),STAT=ierr)
++       ALLOCATE(biln(imagp,nlm,MAX(1,crge%n)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+        IF (paral%parent.AND.nlm.GT.0) CALL prmem('  CALC_ALM')
+diff --git a/src/k_forces_driver.mod.F90 b/src/k_forces_driver.mod.F90
+--- a/src/k_forces_driver.mod.F90
++++ b/src/k_forces_driver.mod.F90
+@@ -655,7 +655,8 @@ CONTAINS
+     REAL(real_8), ALLOCATABLE                :: aux(:), hamilt(:,:)
+     REAL(real_8), POINTER                    :: fnlb(:,:,:)
+ 
+-    lwork   = MAX(1,2*nstate-1)
++    ! DSYEV refuses fewer than 3*N-1 words and leaves the eigenvalues unset.
++    lwork   = MAX(1,3*nstate-1)
+ 
+     ! TODO align for BG
+     ! TODO deallocate these arrays 

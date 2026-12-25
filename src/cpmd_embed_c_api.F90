@@ -3443,6 +3443,10 @@ CONTAINS
       label = 'ODIIS'
     ELSE IF (cntl%diis) THEN
       label = 'DIIS'
+    ELSE IF (cntl%tdiag .AND. cntl%tlanc) THEN
+      label = 'LANCZOS DIAGONALIZATION'
+    ELSE IF (cntl%tdiag .AND. cntl%tdavi) THEN
+      label = 'DAVIDSON DIAGONALIZATION'
     ELSE
       label = 'DEFAULT'
     END IF
@@ -3636,7 +3640,11 @@ CONTAINS
     ! cfg_warm_steps <= 0 means this pass does not restore stored orbitals.
     ! ODIIS from that guess can finish in a higher state, so the pass uses
     ! PCG MINIMIZE. The deck flags are put back for the next warm call.
-    cold_start = image%cfg_warm_steps <= 0_c_int
+    ! A deck that diagonalises (LANCZOS, DAVIDSON, FREE ENERGY FUNCTIONAL)
+    ! keeps its own solver: with cntl%pcg set, updrho runs PCG at a fixed
+    ! density in place of the diagonalisation, on the exponentiated
+    ! potential when the Trotter factorisation is on.
+    cold_start = image%cfg_warm_steps <= 0_c_int .AND. .NOT. cntl%tdiag
     IF (cold_start) THEN
       was_diis = cntl%diis
       was_pcg = cntl%pcg
@@ -3673,7 +3681,7 @@ CONTAINS
     ! the previous converged copy, which still counts as a warm start.
     ! A stopgm in the first pass leaves the CPMD state undefined, so it
     ! does not start this continuation.
-    IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. &
+    IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. .NOT. cntl%tdiag .AND. &
         cpmdc_stop_code() == 0_c_int) THEN
       was_diis = cntl%diis
       was_pcg = cntl%pcg
@@ -3831,6 +3839,10 @@ CONTAINS
       code = 2_c_int
     ELSE IF (cntl%tsde) THEN
       code = 4_c_int
+    ELSE IF (cntl%tdiag .AND. cntl%tlanc) THEN
+      code = 5_c_int
+    ELSE IF (cntl%tdiag .AND. cntl%tdavi) THEN
+      code = 6_c_int
     ELSE
       code = 0_c_int
     END IF

@@ -1744,6 +1744,22 @@ The patch allocates a local
 `smat_c(nleft, MAX(atwp%nattot, nleft))` around each `gs_ortho_c` call and fixes
 the spin-up slice.
 
+# Free energies and fixed-density optimization
+`FREE ENERGY FUNCTIONAL` applies the exponential of the Hamiltonian to the
+orbitals, and `calc_alm` prepares the overlaps of the nonlocal projectors for
+it.
+`calc_alm` divided by the number of projectors to size two arrays.
+Hydrogen's pseudopotential is local, so a hydrogen system divided by zero and
+the process ended with `SIGFPE`.
+The free-energy patch sizes the arrays by the number of states.
+
+`FIXRHO UPWFN` optimizes the orbitals at a fixed density and then diagonalizes
+the Hamiltonian in them with `DSYEV`.
+`ev_ksener` passed `2N - 1` words of workspace, enough for the complex `ZHEEV`,
+where `DSYEV` needs `3N - 1`.
+`DSYEV` refused, and the eigenvalues kept whatever the array held.
+The patch passes `3N - 1` words.
+
 # Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (`OPTIMIZE WAVEFUNCTION`) and then exports nuclear forces from `coor%fion`, the
@@ -3179,6 +3195,10 @@ deleted.
 # The optimiser on a warm start
 A call that does not restore stored orbitals runs `PCG MINIMIZE`, whichever
 optimiser the deck names, and then restores the deck's flags.
+A deck that diagonalizes the Hamiltonian keeps its own solver:
+`FREE ENERGY FUNCTIONAL`, `LANCZOS DIAGONALIZATION`, `DAVIDSON DIAGONALIZATION`,
+and `FIXRHO UPWFN` mix densities, and the energy that `PCG MINIMIZE` lowers is
+not theirs.
 A warm start uses the optimiser in the deck.
 That changes how far the SCF has to go, not the positions it starts from.
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
@@ -4808,7 +4828,7 @@ The page also names the C ABI call that `cpmdc-ipi` makes for each step.
 Nuclear forces from repeated SCF calls (file:../explanation/opencpmd-patches.org::*Nuclear forces from repeated SCF calls)
 explains how a live OpenCPMD link exports forces and what makes a call warm.
 A call that does not restore stored orbitals runs `PCG MINIMIZE`, then restores
-the deck flags.
+the deck flags, unless the deck diagonalizes, as with `FREE ENERGY FUNCTIONAL`.
 A later unconverged ODIIS pass continues once with `PCG MINIMIZE` from the
 previous converged copy.
 Check forces and stress by finite differences (file:check-forces.org)
@@ -6372,6 +6392,7 @@ GCC 14 rejects the stock return of a pointer from that function.
 | `opencpmd_constant_cutoff_precon.patch` (optional) | `src/hesele_utils.mod.F90` | with `CONSTANT CUTOFF` the ODIIS preconditioner misses the penalty on plane waves above E0, ODIIS stops at its step limit, and `cpmdc` falls back to PCG: a water stress call at 60 Ry took 42.5 s instead of 7.1 s; see relaxing a cell at a constant cutoff (file:constant-cutoff.org) |
 | `opencpmd_atomwf_kpts_ortho.patch` | `src/atomwf_utils.mod.F90`, `src/gsortho_utils.mod.F90` | k-point atomic wavefunction initialization with randomized extra states overflows `zmatat` because `gs_ortho_c` passes `2*np*n0` to `mp_sum` on a `COMPLEX(real_8)` array and `atomwf` passes `zmatat(atwp%nattot, atwp%nattot)` instead of sizing the orthogonalization scratch to `(nleft, MAX(atwp%nattot, nleft))` |
 | `opencpmd_external_charges.patch` | `src/efld.mod.F90`, `src/eextern_utils.mod.F90`, `src/pcgrad_driver.mod.F90` | external-charge embedding has no density-force hook on the real-space grid, and `libcpmdc` does not link against `set_cpmdc_external_force_hook`; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target |
+| `opencpmd_free_energy.patch` | `src/calc_alm_utils.mod.F90`, `src/k_forces_driver.mod.F90` | `FREE ENERGY FUNCTIONAL` on a system with local pseudopotentials only, such as hydrogen, divides by zero and ends the process with `SIGFPE`; `FIXRHO UPWFN` diagonalizes with too little workspace, and every eigenvalue is infinite or NaN |
 | `opencpmd_response_isolated.patch` | `src/v1ofrho_p_utils.mod.F90`, `src/d_mat_p_utils.mod.F90`, `src/phonons_p_utils.mod.F90`, `src/raman_p_utils.mod.F90`, `src/do_perturbation_p_utils.mod.F90` | linear response stops with `HOCKNEY NOT IMPLEMENTED` for `POISSON SOLVER HOCKNEY`, the default of an isolated `cpmdc` cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator |
 | `opencpmd_embed_response.patch` | `src/embed_response.mod.F90`, `src/embed_ctrl.mod.F90`, `src/embed_teardown.mod.F90`, `src/wfopts_utils.mod.F90`, `src/respin_p_utils.mod.F90`, `src/rwfopt_p_utils.mod.F90`, `src/pcgrad_p_utils.mod.F90`, `src/perturbation_p_utils.mod.F90`, `src/raman_p_utils.mod.F90`, `src/phonons_p_utils.mod.F90`, `src/SOURCES` | an in-process evaluation has no Hessian and no polarizability, and `libcpmdc` does not link, because it calls `embed_read_response` and `embed_response_refusal` |
 
@@ -6405,6 +6426,8 @@ Apply `opencpmd_embed_charges.patch` after the dipole patch.
 Apply `opencpmd_response_isolated.patch` and then
 `opencpmd_embed_response.patch` last: the second one changes routines that the
 first one, the teardown patch, and the charge patch have changed.
+Apply `opencpmd_free_energy.patch` after the teardown patch, which changes
+`calc_alm` too.
 
 # Build a patched tree
 Start from an OpenCPMD source checkout and apply the patches before the first
@@ -6416,7 +6439,8 @@ git checkout 062582b7cfd832d36f88f504cd08e4ead42eb404
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges response_isolated embed_response; do
+         atomwf_kpts_ortho external_charges free_energy \
+         response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 
@@ -6455,7 +6479,8 @@ cd /path/to/opencpmd-source
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges response_isolated embed_response; do
+         atomwf_kpts_ortho external_charges free_energy \
+         response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 /path/to/cpmdc/tools/rebuild_opencpmd_embed.sh /path/to/opencpmd-build
@@ -6468,7 +6493,7 @@ done
 `ddipo_utils.mod.o`, `wfopts_utils.mod.o`,
 `updwf_utils.mod.o`, `rkpnt_utils.mod.o`, `timer.mod.o`, `c_mem_utils.o`,
 `gsortho_utils.mod.o`, `atomwf_utils.mod.o`,
-`pcgrad_driver.mod.o`, the nine linear-response modules that the two response patches change, `embed_response.mod.o`,
+`pcgrad_driver.mod.o`, `k_forces_driver.mod.o`, the nine linear-response modules that the two response patches change, `embed_response.mod.o`,
 the 34 modules of the teardown patch, and
 `embed_teardown.mod.o` after them, and `scex_utils.mod.o` for the module order,
 with one Make job, then replaces those members with `ar r` and runs `ranlib`.
@@ -7878,6 +7903,10 @@ Check the rendered `&CPMD` section with `CPMDC_DECK_OUT` (see debugging a deck (
 A call that does not restore stored orbitals (`cfg_warm_steps <= 0`) runs
 `PCG MINIMIZE`, whichever optimiser the deck names, then restores the deck
 flags.
+A deck that diagonalizes the Hamiltonian is the exception.
+`FREE ENERGY FUNCTIONAL`, which Fermi `smearing` also sets,
+`LANCZOS DIAGONALIZATION`, `DAVIDSON DIAGONALIZATION`, and `FIXRHO UPWFN` keep
+their own solver on every call and have no `PCG MINIMIZE` continuation.
 ODIIS from an atomic guess can converge to a higher electronic state than
 `PCG MINIMIZE` on the same geometry.
 The next call on the same basis uses the optimiser in the deck.
@@ -7899,8 +7928,8 @@ returned, instead of rebuilding the atomic guess.
 It runs once per call.
 If the continuation also fails to converge, the call fails.
 `cpmdc_session_last_wavefunction_optimiser` reports the spelling that produced
-the call (`PCG MINIMIZE`, `ODIIS`, `PCG`, `DIIS`, `STEEPEST DESCENT`, or
-`DEFAULT`).
+the call (`PCG MINIMIZE`, `ODIIS`, `PCG`, `DIIS`, `STEEPEST DESCENT`,
+`LANCZOS DIAGONALIZATION`, `DAVIDSON DIAGONALIZATION`, or `DEFAULT`).
 
 Keep `PCG MINIMIZE` in the deck when that single continuation still fails, or
 when the first pass hits `stopgm` and the continuation is not attempted (see troubleshooting (file:troubleshooting.org)).
@@ -9797,6 +9826,8 @@ A call with no stored orbitals reports `PCG MINIMIZE`.
 A warm call reports the deck optimiser (`ODIIS` when the deck contains that
 keyword and DIIS ran, otherwise `PCG MINIMIZE`, `PCG`, `DIIS`,
 `STEEPEST DESCENT`, or `DEFAULT`).
+A deck that diagonalizes keeps its solver on both and reports
+`LANCZOS DIAGONALIZATION` or `DAVIDSON DIAGONALIZATION`.
 An ODIIS pass that continues with `PCG MINIMIZE` reports `PCG MINIMIZE`.
 `valid` stays unset until an SCF pass runs.
 

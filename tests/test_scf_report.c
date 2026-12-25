@@ -60,6 +60,10 @@ static void test_minimizer_names(void **state) {
                       "PCG MINIMIZE");
   assert_string_equal(cpmdc_scf_minimizer_name(CPMDC_SCF_MINIMIZER_STEEPEST_DESCENT),
                       "STEEPEST DESCENT");
+  assert_string_equal(cpmdc_scf_minimizer_name(CPMDC_SCF_MINIMIZER_LANCZOS),
+                      "LANCZOS DIAGONALIZATION");
+  assert_string_equal(cpmdc_scf_minimizer_name(CPMDC_SCF_MINIMIZER_DAVIDSON),
+                      "DAVIDSON DIAGONALIZATION");
   assert_string_equal(cpmdc_scf_minimizer_name(CPMDC_SCF_MINIMIZER_UNKNOWN),
                       "an unknown minimizer");
   assert_string_equal(cpmdc_scf_minimizer_name(99), "an unknown minimizer");
