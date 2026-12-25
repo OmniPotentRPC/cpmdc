@@ -14,10 +14,8 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.23652379"
     description: "Concept DOI for all versions."
-# [[[cog cog.outl(f'version: "{open("version.txt").read().strip()}"') ]]]
-version: "0.10.0"
-# [[[end]]]
-date-released: 2026-12-23
+version: "0.10.1"
+date-released: 2026-12-25
 license: MIT
 keywords:
   - CPMD

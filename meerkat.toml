@@ -13,10 +13,19 @@ pypi = ["cpmdc"]
 [antics]
 domain = "cpmdc.rgoswami.me"
 mode = "share"
+site_token = "4004449732764607bb17d49ba00b8b2a"
 share_token = "600ad67a-7787-487a-aa8d-24b0606ef04a"
 dashboard_url = "https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a"
 period = "30d"
 embed = false
+
+[version]
+files = [
+  "README.md",
+  { path = "include/cpmdc.h", text = "#define CPMDC_ABI_VERSION {major}" },
+  { path = "docs/orgmode/tutorials/first-energy.org", text = "cpmdc/{version} available=" },
+  "docs/source/Doxyfile_cpmdc.cfg",
+]
 
 [output]
 format = "org"

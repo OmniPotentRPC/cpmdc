@@ -53,7 +53,7 @@ default suite when the focused command passes.
 | One named contract, such as an inventory, ABI, or docs test | ~meson test -C build <test-name> --print-errorlogs~ |
 | Deck rendering or Cap'n Proto fixtures | ~meson test -C build --suite cmocka --print-errorlogs~ or ~pixi run test-cmocka~ |
 | Session lifecycle, topology, or units | ~meson test -C build --suite e2e --print-errorlogs~ or ~pixi run test-e2e~ |
-| Public prose, Org sources, or API headers | ~for generator in scripts/generate_*.py; do python3 "$generator"; done~, ~meson test -C build --suite docs --print-errorlogs~, ~pixi run -e docs docbld~, and ~pixi run -e docs lychee~ |
+| Public prose, Org sources, or API headers | ~meson test -C build --suite docs --print-errorlogs~, ~pixi run -e docs docbld~, and ~pixi run -e docs lychee~ |
 | The link to an OpenCPMD archive | ~CPMDC_PSEUDO_DIR=/path/to/PP_LIBRARY meson test -C build-cpmd --print-errorlogs~ |
 | Anything, before publishing | ~meson test -C build --print-errorlogs~ |
 
