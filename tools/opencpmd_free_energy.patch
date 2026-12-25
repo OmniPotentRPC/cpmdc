@@ -1,3 +1,15 @@
+diff --git a/src/adjmu_utils.mod.F90 b/src/adjmu_utils.mod.F90
+--- a/src/adjmu_utils.mod.F90
++++ b/src/adjmu_utils.mod.F90
+@@ -65,7 +65,7 @@ CONTAINS
+     ! == LAST OCCUPIED STATE AND THE FIRST EMPTY STATE                ==
+     ! ==--------------------------------------------------------------==
+     ! AMU1(lowest)...AMU...AMU2(biggest)...
+-    myprecision=precpar*LOG(nel+1._real_8)
++    myprecision=precpar*LOG(MAX(nel,1._real_8)+1._real_8)
+     amu1=we(1,1)
+     amu2=we(1,1)
+     DO ik=1,nkpoint
 diff --git a/src/calc_alm_utils.mod.F90 b/src/calc_alm_utils.mod.F90
 --- a/src/calc_alm_utils.mod.F90
 +++ b/src/calc_alm_utils.mod.F90

@@ -34,7 +34,7 @@ GCC 14 rejects the stock return of a pointer from that function.
 | ~opencpmd_constant_cutoff_precon.patch~ (optional) | ~src/hesele_utils.mod.F90~ | with ~CONSTANT CUTOFF~ the ODIIS preconditioner misses the penalty on plane waves above E0, ODIIS stops at its step limit, and ~cpmdc~ falls back to PCG: a water stress call at 60 Ry took 42.5 s instead of 7.1 s; see [[file:constant-cutoff.org][relaxing a cell at a constant cutoff]] |
 | ~opencpmd_atomwf_kpts_ortho.patch~ | ~src/atomwf_utils.mod.F90~, ~src/gsortho_utils.mod.F90~ | k-point atomic wavefunction initialization with randomized extra states overflows ~zmatat~ because ~gs_ortho_c~ passes ~2*np*n0~ to ~mp_sum~ on a ~COMPLEX(real_8)~ array and ~atomwf~ passes ~zmatat(atwp%nattot, atwp%nattot)~ instead of sizing the orthogonalization scratch to ~(nleft, MAX(atwp%nattot, nleft))~ |
 | ~opencpmd_external_charges.patch~ | ~src/efld.mod.F90~, ~src/eextern_utils.mod.F90~, ~src/pcgrad_driver.mod.F90~ | external-charge embedding has no density-force hook on the real-space grid, and ~libcpmdc~ does not link against ~set_cpmdc_external_force_hook~; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target |
-| ~opencpmd_free_energy.patch~ | ~src/calc_alm_utils.mod.F90~, ~src/k_forces_driver.mod.F90~ | ~FREE ENERGY FUNCTIONAL~ on a system with local pseudopotentials only, such as hydrogen, divides by zero and ends the process with ~SIGFPE~; ~FIXRHO UPWFN~ diagonalizes with too little workspace, and every eigenvalue is infinite or NaN |
+| ~opencpmd_free_energy.patch~ | ~src/adjmu_utils.mod.F90~, ~src/calc_alm_utils.mod.F90~, ~src/k_forces_driver.mod.F90~ | ~FREE ENERGY FUNCTIONAL~ on a system with local pseudopotentials only, such as hydrogen, divides by zero and ends the process with ~SIGFPE~; with a spin channel that has no electrons, such as in a hydrogen atom, it stops with ~BISECTION DID NOT CONVERGE~; ~FIXRHO UPWFN~ diagonalizes with too little workspace, and every eigenvalue is infinite or NaN |
 | ~opencpmd_response_isolated.patch~ | ~src/v1ofrho_p_utils.mod.F90~, ~src/d_mat_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/do_perturbation_p_utils.mod.F90~ | linear response stops with ~HOCKNEY NOT IMPLEMENTED~ for ~POISSON SOLVER HOCKNEY~, the default of an isolated ~cpmdc~ cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator |
 | ~opencpmd_embed_response.patch~ | ~src/embed_response.mod.F90~, ~src/embed_ctrl.mod.F90~, ~src/embed_teardown.mod.F90~, ~src/wfopts_utils.mod.F90~, ~src/respin_p_utils.mod.F90~, ~src/rwfopt_p_utils.mod.F90~, ~src/pcgrad_p_utils.mod.F90~, ~src/perturbation_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/SOURCES~ | an in-process evaluation has no Hessian and no polarizability, and ~libcpmdc~ does not link, because it calls ~embed_read_response~ and ~embed_response_refusal~ |
 
@@ -141,10 +141,11 @@ done
 ~ddipo_utils.mod.o~, ~wfopts_utils.mod.o~,
 ~updwf_utils.mod.o~, ~rkpnt_utils.mod.o~, ~timer.mod.o~, ~c_mem_utils.o~,
 ~gsortho_utils.mod.o~, ~atomwf_utils.mod.o~,
-~pcgrad_driver.mod.o~, ~k_forces_driver.mod.o~, the nine linear-response modules that the two response patches change, ~embed_response.mod.o~,
-the 34 modules of the teardown patch, and
-~embed_teardown.mod.o~ after them, and ~scex_utils.mod.o~ for the module order,
-with one Make job, then replaces those members with ~ar r~ and runs ~ranlib~.
+~pcgrad_driver.mod.o~, ~adjmu_utils.mod.o~, ~k_forces_driver.mod.o~, the nine
+linear-response modules that the two response patches change,
+~embed_response.mod.o~, the 34 modules of the teardown patch, and ~embed_teardown.mod.o~
+after them, and ~scex_utils.mod.o~ for the module order, with one Make job, then
+replaces those members with ~ar r~ and runs ~ranlib~.
 ~tests/test_opencpmd_embed_objects.py~ fails when a source file in ~tools/opencpmd_*.patch~
 has no object in that list or in the dedicated rebuild scripts.
 It runs one job because gfortran stores a copy of

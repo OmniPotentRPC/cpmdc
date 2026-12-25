@@ -300,6 +300,11 @@ Hydrogen's pseudopotential is local, so a hydrogen system divided by zero and
 the process ended with ~SIGFPE~.
 The free-energy patch sizes the arrays by the number of states.
 
+~adjmu~ finds the chemical potential of each spin channel by bisection.
+It allowed an error of ~LOG(N + 1)~ times a small factor for ~N~ electrons,
+which is 0 for a channel without electrons, so a hydrogen atom never converged.
+The patch counts at least one electron there.
+
 ~FIXRHO UPWFN~ optimizes the orbitals at a fixed density and then diagonalizes
 the Hamiltonian in them with ~DSYEV~.
 ~ev_ksener~ passed ~2N - 1~ words of workspace, enough for the complex ~ZHEEV~,

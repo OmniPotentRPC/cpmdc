@@ -105,6 +105,7 @@ PATCHES = {
         "src/wfopts_utils.mod.F90",
     ),
     "opencpmd_free_energy.patch": (
+        "src/adjmu_utils.mod.F90",
         "src/calc_alm_utils.mod.F90",
         "src/k_forces_driver.mod.F90",
     ),
@@ -445,6 +446,7 @@ def assert_free_energy(patch: Path) -> None:
         "-       ALLOCATE(afnl(imagp,nlm,nni/(imagp*nlm)),STAT=ierr)",
         "+       ALLOCATE(afnl(imagp,nlm,MAX(1,crge%n)),STAT=ierr)",
         "+       ALLOCATE(biln(imagp,nlm,MAX(1,crge%n)),STAT=ierr)",
+        "+    myprecision=precpar*LOG(MAX(nel,1._real_8)+1._real_8)",
         "-    lwork   = MAX(1,2*nstate-1)",
         "+    lwork   = MAX(1,3*nstate-1)",
     ):
