@@ -371,7 +371,8 @@ CPMDC_API int cpmdc_set_params(const void *params_capnp, size_t params_capnp_siz
  * set directive. `CUTOFF` is written on every deck, including the default
  * 70 Ry. `CHARGE` is written only when it is not 0 and `MULTIPLICITY` only
  * when it is greater than 1; an omitted line is the schema default the
- * recorded configuration carries. Those directives are rejected for a
+ * recorded configuration carries. An overlay `spinMultiplicity` of 1 with a
+ * typed `lsd` writes `MULTIPLICITY` 1 too. Those directives are rejected for a
  * default value and for any other value alike. A default leaves the
  * directive as a value the recorded configuration does not carry, and any
  * other value leaves two lines. The render does not keep one and drop the
@@ -431,6 +432,9 @@ CPMDC_API int cpmdc_configure(const void *config_capnp, size_t config_capnp_size
  * `message` is `positions contain a non-finite component`, and
  * `cpmdc_last_error_code()` is `CPMDC_ERROR_INVALID_ARGUMENT`.
  * `cpmdc_energy()` and `cpmdc_energy_forces()` apply the same check.
+ * With OpenCPMD, a multiplicity that the electron count does not allow fails
+ * before the SCF with the same code. The count is what the pseudopotentials
+ * and the charge leave, and `message` names both.
  * A call rejected before `cpmdc_set_params()` does not install
  * `params_capnp`. The active session, the selected orbitals, and the
  * previous result stay as they were. Once parameters are installed, a

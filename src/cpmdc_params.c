@@ -855,6 +855,42 @@ static int resolve_scalars(struct CPMDParams *view,
   return 0;
 }
 
+static int typed_lsd(struct CPMDParams *view) {
+  int nsec = struct_list_len(&view->inputSections.p);
+  for (int i = 0; i < nsec; ++i) {
+    struct CPMDInputSection sec;
+    get_CPMDInputSection(&sec, view->inputSections, i);
+    if (sec.which == CPMDInputSection_dft) {
+      struct CPMDDftSection body;
+      read_CPMDDftSection(&body, sec.dft);
+      if (body.lsd)
+        return 1;
+    } else if (sec.which == CPMDInputSection_cpmd) {
+      struct CPMDCpmdSection body;
+      read_CPMDCpmdSection(&body, sec.cpmd);
+      if (body.lsd)
+        return 1;
+    }
+  }
+  return 0;
+}
+
+/* The value of the MULTIPLICITY line, or 0 for no line. Multiplicity 1 is the
+ * schema default of a typed field, so it reads as unset and has no line. An
+ * overlay can ask for a singlet. CPMD would run an LSD deck with an odd
+ * electron count and no line as a doublet, so that deck states the singlet
+ * and the count is checked against it. CPMD refuses the line without LSD. */
+static int multiplicity_line(struct CPMDParams *view,
+                             const CPMDCScalarOverrides *overrides,
+                             const struct ResolvedScalars *scalars) {
+  if (scalars->multiplicity > 1)
+    return scalars->multiplicity;
+  return !scalars->typed.multiplicity && overrides &&
+                 overrides->has_multiplicity && typed_lsd(view)
+             ? 1
+             : 0;
+}
+
 static int deck_needs_cluster_hfx(const char *functional) {
   return functional &&
          functional_needs_cluster_hfx(functional, strlen(functional));
@@ -890,7 +926,7 @@ static int render_system_section_with_cell(
   /* CUTOFF, CHARGE, and MULTIPLICITY below are the resolved scalars the
    * configuration records. CUTOFF is written on every deck, including the
    * default 70 Ry. CHARGE is written only when it is not 0, and MULTIPLICITY
-   * only when it is greater than 1. An omitted line is the schema default
+   * as multiplicity_line() says. An omitted line is the schema default
    * (charge 0, multiplicity 1). A directive for one of those keywords is
    * rejected in either case. When the line is written, the directive would
    * be a second value. When the line is omitted, the directive would put a
@@ -1122,7 +1158,7 @@ static int render_system_section_with_cell(
     if (append_fmt(dst, dst_size, used, " CHARGE\n  %d\n", charge) != 0)
       return -1;
   }
-  if (sys->multiplicity > 1) {
+  if (sys->multiplicity > 0) {
     if (append_fmt(dst, dst_size, used, " MULTIPLICITY\n  %d\n",
                    sys->multiplicity) != 0)
       return -1;
@@ -5040,6 +5076,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
   double cutoff = scalars.cutoff_ry;
   int charge = scalars.charge;
   int mult = scalars.multiplicity;
+  int mult_line = multiplicity_line(&view, overrides, &scalars);
 
   int has_system = 0, has_cpmd = 0, has_dft = 0, has_atoms = 0;
   for (int i = 0; i < nblocks; ++i) {
@@ -5082,7 +5119,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       has_system = 1;
       body.cutOffRy = cutoff;
       body.charge = charge;
-      body.multiplicity = mult;
+      body.multiplicity = mult_line;
       if (render_system_section(dst, dst_size, &used, &body, cutoff, charge,
                                 cluster_hfx, &sets, &cc) != 0)
         return -1;
@@ -5247,7 +5284,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
     def.angstrom = 1;
     def.cutOffRy = cutoff;
     def.charge = charge;
-    def.multiplicity = mult;
+    def.multiplicity = mult_line;
     if (render_system_section_with_cell(dst, dst_size, &used, &def, cutoff,
                                         charge, NULL, 0, cluster_hfx, &sets, emit_symmetry,
                                         0, &cc) != 0)
@@ -5471,6 +5508,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
   double cutoff = scalars.cutoff_ry;
   int charge = scalars.charge;
   int mult = scalars.multiplicity;
+  int mult_line = multiplicity_line(&view, overrides, &scalars);
 
   int has_system = 0, has_cpmd = 0, has_dft = 0, has_atoms = 0;
   for (int i = 0; i < nblocks; ++i) {
@@ -5516,7 +5554,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
       has_system = 1;
       body.cutOffRy = cutoff;
       body.charge = charge;
-      body.multiplicity = mult;
+      body.multiplicity = mult_line;
       if (render_system_section_with_cell(
               dst, dst_size, &used, &body, cutoff, charge,
               has_cell ? cell_ang : NULL, has_cell ? 9 : 0, cluster_hfx, &sets, 1,
@@ -5696,7 +5734,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
     def.angstrom = 1;
     def.cutOffRy = cutoff;
     def.charge = charge;
-    def.multiplicity = mult;
+    def.multiplicity = mult_line;
     if (render_system_section_with_cell(dst, dst_size, &used, &def, cutoff,
                                         charge, box, nbox, cluster_hfx, &sets, emit_symmetry,
                                         force_vectors, &cc) != 0)

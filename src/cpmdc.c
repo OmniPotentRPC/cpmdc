@@ -7,6 +7,7 @@
 #include "cpmdc_embed_image.h"
 #include "cpmdc_params.h"
 #include "cpmdc_scf_report.h"
+#include "cpmdc_spin_state.h"
 
 #ifndef CPMDC_VERSION_STRING
 #define CPMDC_VERSION_STRING "unknown"
@@ -613,6 +614,17 @@ void cpmdc_note_periodic_embedding(void) {
 void cpmdc_note_unsupported_response(const char *msg) {
   cpmdc_note_embed_failure(msg);
   g_embed_code = CPMDC_ERROR_UNSUPPORTED_RESPONSE;
+}
+
+int cpmdc_note_impossible_spin(double electrons, double charge,
+                               int multiplicity) {
+  char text[sizeof(g_embed_detail)];
+  if (!cpmdc_format_impossible_spin(text, sizeof(text), electrons, charge,
+                                    multiplicity))
+    return 0;
+  cpmdc_note_embed_failure(text);
+  g_embed_code = CPMDC_ERROR_INVALID_ARGUMENT;
+  return 1;
 }
 
 void cpmdc_note_scf_unconverged(int minimizer, int iterations, int maxiter,

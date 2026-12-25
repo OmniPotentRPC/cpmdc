@@ -3518,6 +3518,9 @@ An explicit charge of 0 (`hasCharge` true) is a set value.
 A nonzero `Atoms` total raises `ValueError`, and the charge stays 0.
 A multiplicity of 1 has no such flag on `CPMDParams`, so a nonzero moment
 replaces a multiplicity of 1.
+With OpenCPMD, a multiplicity that the electron count does not allow raises
+`CPMDCInvalidArgument`, so an atom or ion with an odd count needs its moment or
+its multiplicity set.
 A message whose typed `system` section fixes the charge, including
 `system.hasCharge` `true` with charge 0, keeps that value.
 The calculator raises `ValueError` before the step runs.
@@ -9207,7 +9210,7 @@ a call filled.
 | `CPMDCErrorCode` constant | Value | Meaning |
 |---------------------------+-------+---------|
 | `CPMDC_ERROR_NONE` | 0 | no failure recorded on the calling thread |
-| `CPMDC_ERROR_INVALID_ARGUMENT` | 1 | a null handle, a bad buffer, or a value the call refuses, such as a Gaussian width below 1e-12 Angstrom |
+| `CPMDC_ERROR_INVALID_ARGUMENT` | 1 | a null handle, a bad buffer, or a value the call refuses, such as a Gaussian width below 1e-12 Angstrom or a multiplicity the electron count does not allow |
 | `CPMDC_ERROR_UNAVAILABLE` | 2 | the backend is not linked, not ready, or this build is the link stub |
 | `CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING` | 3 | session charges with a periodic cell or a periodic deck, unless `CPMDC_PERIODIC_EMBEDDING` is `1` on a reference build and the call passes a cell; a periodic deck with no cell still returns this; an OpenCPMD build always returns this |
 | `CPMDC_ERROR_EVALUATION_FAILED` | 4 | the evaluation ran and produced no result |
@@ -9311,6 +9314,8 @@ typed `system` section, and a `SYSTEM.CUTOFF`, `SYSTEM.CHARGE`, or
 `CHARGE` is written only when it is not 0 and `MULTIPLICITY` only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A `common` overlay that sets `spinMultiplicity` to 1 for a deck with typed `lsd`
+writes `MULTIPLICITY` 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.
@@ -9335,6 +9340,42 @@ An arm `inputBlocks`, `inputSections`, or `directives` list the merge cannot
 read is reported with the overlay field that needed it, as in
 `charge cannot merge: the cpmd arm has an invalid inputBlocks list`.
 A message with neither the arm nor an overlay applies nothing and returns 0.
+
+# Multiplicity and the electron count
+
+A multiplicity `2S + 1` needs `2S` unpaired electrons.
+It cannot be larger than the electron count plus one, and an odd count needs an
+even multiplicity.
+An OpenCPMD build checks this in every evaluation that runs the CPMD setup,
+after CPMD has read the pseudopotentials and before it fills the orbitals.
+The count is the sum of the pseudopotential valence charges minus the charge of
+the deck.
+An impossible state fails with `CPMDC_ERROR_INVALID_ARGUMENT`, and the message
+gives the multiplicity, the charge, and the count:
+
+the electron count does not allow multiplicity 1: the pseudopotentials and charge 0 leave 1 electron, and an odd count needs an even multiplicity
+
+A charge that removes more electrons than the pseudopotentials have fails the
+same way.
+Later calls are not affected, and the next possible state evaluates.
+
+`CPMDParams` and its `system` section store multiplicity 1 as an absent field.
+A message that leaves the field out therefore reads the same as one that asks
+for 1, and the check treats both as a singlet.
+Three decks name no spin state, and their multiplicity 1 is not checked:
+
+- `lsd` with multiplicity 1 or unset, where CPMD takes the lowest multiplicity
+  the count allows, a doublet for an odd count
+- `FREE ENERGY FUNCTIONAL` without `lsd`, whose occupations follow the
+  electronic temperature
+- `OCCUPATION` without `lsd`, whose occupations are in the deck
+
+The `common` overlay stores an unset `spinMultiplicity` as 0.
+Its value 1 is a request for a singlet, so an `lsd` deck with that overlay and
+an odd count is refused.
+
+The reference build has no pseudopotentials and no electrons, so it accepts
+every multiplicity.
 
 # Global array calls
 Each call applies the message it is given like `cpmdc_set_params()` and then
@@ -10475,6 +10516,8 @@ A position that is not finite fails that preflight first, with
 `CPMDC_ERROR_INVALID_ARGUMENT`, and `energy_h` stays 0.
 A session that already holds another system reports the topology change instead
 of the atom limit.
+An OpenCPMD build refuses a multiplicity that the electron count does not allow
+in every call below, with `CPMDC_ERROR_INVALID_ARGUMENT` and `energy_h` 0; see Multiplicity and the electron count (file:c-abi.org::*Multiplicity and the electron count).
 
 ### `cpmdc_session_energy_gradient`
 
@@ -11586,7 +11629,7 @@ Every macro and enum constant of the installed headers.
 | CPMDC_ABI_VERSION | 0 for every 0.x release | The ABI generation: the major number of `version.txt`, written into the header by cog. Compare it with `cpmdc_abi_version()`. | `cpmdc.Session.abi_version` returns the compiled value. |
 | CPMDC_API | the platform export attribute | Marks an exported function: default visibility on GCC and Clang, `__declspec(dllexport)` or `dllimport` on Windows, empty for a static build. | none |
 | CPMDC_ERROR_NONE | 0 | `CPMDCErrorCode`: no failure recorded on the calling thread. | `cpmdc.CPMDCError.code` |
-| CPMDC_ERROR_INVALID_ARGUMENT | 1 | `CPMDCErrorCode`: NULL handle, invalid geometry or charge input, or non-finite values. | `cpmdc.CPMDCInvalidArgument` |
+| CPMDC_ERROR_INVALID_ARGUMENT | 1 | `CPMDCErrorCode`: NULL handle, invalid geometry or charge input, non-finite values, or a multiplicity the electron count does not allow. | `cpmdc.CPMDCInvalidArgument` |
 | CPMDC_ERROR_UNAVAILABLE | 2 | `CPMDCErrorCode`: OpenCPMD embed not linked, finalized, or stub library. | `cpmdc.CPMDCUnavailable` |
 | CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING | 3 | `CPMDCErrorCode`: external charges paired with a periodic cell or a periodic deck, unless `CPMDC_PERIODIC_EMBEDDING` is `1` on a reference build and the call passes a cell. A periodic deck with no cell still returns it. An OpenCPMD build always returns it. | `cpmdc.CPMDCUnsupportedPeriodicEmbedding` |
 | CPMDC_ERROR_EVALUATION_FAILED | 4 | `CPMDCErrorCode`: SCF or backend evaluation did not produce a valid result. | `cpmdc.CPMDCEvaluationFailed` |
@@ -12977,7 +13020,7 @@ Geometry is never part of `CPMDParams`; it is always a `ForceInput` step message
 | `params.cutOffRy` | `cutOffRy` | Plane-wave cutoff in Rydberg |
 | `params.charge` | `charge` | System charge |
 | `params.hasCharge` | `hasCharge` | Mark `CPMDParams.charge` as explicit, including zero |
-| `params.multiplicity` | `multiplicity` | 2S+1; values `> 1` imply LSD defaults |
+| `params.multiplicity` | `multiplicity` | 2S+1; values `> 1` imply LSD defaults; must fit the electron count |
 | `params.task` | `task` | Frontend hint: `energy`, `gradient`, `md`, `optimize` |
 | `params.title` | `title` | Optional comment header in rendered decks |
 | `params.memoryMb` | `memoryMb` | Frontend memory hint |
@@ -13175,6 +13218,8 @@ typed `system` section, and a `SYSTEM.CUTOFF`, `SYSTEM.CHARGE`, or
 `CHARGE` is written only when it is not 0 and `MULTIPLICITY` only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A `common` overlay that sets `spinMultiplicity` to 1 for a deck with typed `lsd`
+writes `MULTIPLICITY` 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.
@@ -14154,7 +14199,7 @@ feature ID and deck spelling.
 | `cutOffRy` | `Float64`, 70.0 | plane-wave cutoff in Rydberg when no `system` section sets one |
 | `charge` | `Int32`, 0 | system charge when the `system` section does not set one |
 | `hasCharge` | `Bool`, `false` | mark `charge` as explicit, including zero |
-| `multiplicity` | `Int32`, 1 | 2S+1; above 1 selects spin-polarized defaults |
+| `multiplicity` | `Int32`, 1 | 2S+1; above 1 selects spin-polarized defaults; OpenCPMD builds refuse a value the electron count does not allow |
 | `task` | `Text`, `"gradient"` | host hint: `energy`, `gradient`, `md`, `optimize` |
 | `title` | `Text` | comment header of the rendered deck |
 | `memoryMb` | `UInt32`, 0 | host memory hint |
@@ -14312,6 +14357,8 @@ Without an overlay, the deck render rejects a `CUTOFF`, `CHARGE`, or
 `CHARGE` is written only when it is not 0 and `MULTIPLICITY` only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A `common` overlay that sets `spinMultiplicity` to 1 for a deck with typed `lsd`
+writes `MULTIPLICITY` 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.
