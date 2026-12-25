@@ -43,7 +43,6 @@ public change:
 | Public host example docs | ~meson test -C build examples-documented --print-errorlogs~ |
 | README and build-and-test navigation | ~meson test -C build readme-navigation --print-errorlogs~ |
 | Reference contract of every public name, no hidden names in the docs | ~meson test -C build reference-contract public-api-docs --print-errorlogs~ |
-| ~llms.txt~ index files match Org sources | ~python3 scripts/generate_llms_txt.py --check~ or ~meson test -C build llms-txt --print-errorlogs~ |
 | Snapper prose wrapping stays canonical | ~pixi run snapper-check~ |
 | ~meson.build~ files match ~meson format~ with ~meson.format~ | ~pixi run fmt-meson-check~ |
 | Snapper ~--write~ refuses symlinks and paths outside the repository | ~meson test -C build check-snapper --print-errorlogs~ |
@@ -312,7 +311,7 @@ Re-run the focused command, then run:
 
 #+begin_src bash
 meson test -C build --print-errorlogs
-pixi run -e docs sphinxbld
+pixi run -e docs docbld
 #+end_src
 
 For parser coverage audits, compare OpenCPMD
@@ -353,18 +352,17 @@ the schema field renders the accepted deck form, such as
 Documentation source lives under
 ~docs/orgmode~ (authoritative prose), with light/dark logos in
 ~docs/source/_static/~ and ~branding/logo/~.
-Build docs (exports Org to RST, Doxygen XML, Sphinx HTML with Antics analytics):
+Build docs (exports Org to RST via ~meerkat.sphinx_site~, Doxygen XML, and
+Sphinx HTML with Antics analytics, ~llms.txt~, and ~llms-full.txt~):
 
 #+begin_src bash
 pixi run -e docs docbld
 #+end_src
 
 Link between pages with Org file links, ~[[file:../howto/mpi.org][text]]~.
-The default export is ~ox-rst~.
+~meerkat.sphinx_site~ exports Org pages with ~ox-rst~.
 A file link whose target ends in ~.org~ becomes a Sphinx ~:doc:~ role, so the
 same link works on the forge and in the built site.
-Set ~CPMDC_ORG_EXPORT=pandoc~ to export with pandoc instead.
-That path applies ~docs/org-links.lua~ and makes the same ~:doc:~ rewrite.
 Generated ~docs/source/**/*.rst~ is not committed.
 
 When a page moves, leave a short page at the old path that starts with an
@@ -372,25 +370,6 @@ When a page moves, leave a short page at the old path that starts with an
 ~docs/orgmode/tutorials/quickstart.org~ does.
 The old address then keeps working, and ~readme-navigation~ does not ask the
 README to link that page.
-
-Regenerate RST after editing Org sources:
-
-#+begin_src bash
-pixi run -e docs mkrst
-#+end_src
-
-Regenerate the ~llms.txt~ and ~llms-full.txt~ index files after editing
-~docs/orgmode/~ or ~schema/inventory/cpmd_features.json~:
-
-#+begin_src bash
-for generator in scripts/generate_*.py; do python3 "$generator"; done
-#+end_src
-
-The generator writes deterministic output without timestamps or host paths.
-Add ~--check~ to compare the committed index files with their sources.
-The ~docs~ suite of ~meson test~ runs the same comparison.
-When a file is stale or missing, the check names the file, prints the command
-that renders it again, and shows a short unified diff head.
 
 Check the links in the README, the Org sources, and the newsfragments:
 
@@ -403,9 +382,8 @@ environment with ~.lychee.toml~, which also checks the anchor of a link such as
 ~README.md#citation~.
 A link to a file on the ~main~ branch fails until that file lands there.
 
-The Sphinx theme injects
-~antics-api.turtletech.us/antics.js~ via ~docs/source/_templates/partials/extra-head.html~, and the footer credit lives in ~docs/source/_templates/partials/site-foot.html~
-(same pattern as ~rgpot~).
+~meerkat.sphinx_site~ injects ~antics-api.turtletech.us/antics.js~ from the
+~[antics]~ table in ~meerkat.toml~ and renders the shared footer badges.
 
 * Release Process
 #+begin_export rst

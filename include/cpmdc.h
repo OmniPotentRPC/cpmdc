@@ -11,12 +11,7 @@
  * Matches the shared-library soversion and cpmdc_abi_version(); bumps only on
  * an incompatible ABI change.
  */
-/* [[[cog
-major = open("version.txt").read().strip().split(".")[0]
-cog.outl(f"#define CPMDC_ABI_VERSION {major}")
-]]] */
 #define CPMDC_ABI_VERSION 0
-/* [[[end]]] */
 
 #ifdef __cplusplus
 extern "C" {
@@ -245,10 +240,12 @@ typedef struct CPMDCStressTensor {
  *
  * `name` is NUL-terminated. Spellings are the deck keywords the pass
  * actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS",
- * "STEEPEST DESCENT", or "DEFAULT". A call that does not restore stored
- * orbitals reports "PCG MINIMIZE". A warm call reports the deck
- * optimiser. An ODIIS pass that continues with PCG MINIMIZE reports
- * "PCG MINIMIZE". `valid` is set only after that pass runs.
+ * "STEEPEST DESCENT", "LANCZOS DIAGONALIZATION", "DAVIDSON
+ * DIAGONALIZATION", or "DEFAULT". A call that does not restore stored
+ * orbitals reports "PCG MINIMIZE", unless the deck diagonalizes. A warm
+ * call reports the deck optimiser. An ODIIS pass that continues with
+ * PCG MINIMIZE reports "PCG MINIMIZE". `valid` is set only after that
+ * pass runs.
  */
 typedef struct CPMDCWavefunctionOptimiser {
   int valid;

@@ -432,6 +432,10 @@ deleted.
 * The optimiser on a warm start
 A call that does not restore stored orbitals runs ~PCG MINIMIZE~, whichever
 optimiser the deck names, and then restores the deck's flags.
+A deck that diagonalizes the Hamiltonian keeps its own solver:
+~FREE ENERGY FUNCTIONAL~, ~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~,
+and ~FIXRHO UPWFN~ mix densities, and the energy that ~PCG MINIMIZE~ lowers is
+not theirs.
 A warm start uses the optimiser in the deck.
 That changes how far the SCF has to go, not the positions it starts from.
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of

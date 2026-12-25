@@ -3286,15 +3286,6 @@ if get_option('with_tests')
     suite: ['docs'],
   )
   test(
-    'llms-txt',
-    python,
-    args: [
-      meson.current_source_dir() / 'tests/test_llms_txt.py',
-      meson.current_source_dir(),
-    ],
-    suite: ['docs'],
-  )
-  test(
     'check-snapper',
     python,
     args: [

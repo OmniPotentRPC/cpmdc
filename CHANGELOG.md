@@ -2,6 +2,36 @@
 
 <!-- towncrier release notes start -->
 
+## [0.10.1](https://github.com/OmniPotentRPC/cpmdc/tree/v0.10.1) - 2026-12-25
+
+### Fixed
+
+- A deck with `FREE ENERGY FUNCTIONAL`, Fermi `smearing`,
+  `LANCZOS DIAGONALIZATION`, or `DAVIDSON DIAGONALIZATION` returns an energy.
+  Before, the first call of a process replaced its diagonalization with
+  `PCG MINIMIZE`, which gave eigenvalues of NaN and a failed call.
+  On a system of hydrogen alone the process ended with `SIGFPE`; the new OpenCPMD
+  patch `tools/opencpmd_free_energy.patch` corrects that, so rebuild the OpenCPMD
+  archive.
+  A hydrogen atom, which has a spin channel without electrons, stopped with
+  `BISECTION DID NOT CONVERGE`; the same patch corrects that too.
+  It also corrects `FIXRHO UPWFN`, which could return a wrong energy without an
+  error: 0.640 hartree for H2 in place of -1.153.
+- The edit link on each manual page opens its Org source.
+  Generated reference pages without an Org chapter omit the link.
+- The manual opens the project citation and public usage dashboard from the
+  footer.
+- `cpmdc_session_configure` and `cpmdc_session_create_from_config` accept a config
+  with an empty list, such as `args = []` on a directive or `cell = []`.
+  Before, they returned an error: `CPMDParams serialization failed` or
+  `CPMDParams deck render failed`.
+
+### Developer
+
+- Move docs export, policy checks, and release plumbing onto shared stackhands and
+  meerkat owners.
+
+
 ## [0.10.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.10.0) - 2026-12-23
 
 ### Added

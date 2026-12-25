@@ -33,9 +33,9 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       - name: Version copies match version.txt
-        run: python3 scripts/release_assert.py
-      - name: Generated files match their sources
-        run: for generator in scripts/generate_*.py; do python3 "$generator" --check; done
+        run: uv run -q https://raw.githubusercontent.com/stackhands/.github/77b2459c70fae932514bb7d581046b78b79a94bc/tools/release/prepare.py --check
+      - name: Check API reference
+        run: python3 tests/test_reference_contract.py .
       - name: Check changelog and newsfragments
         run: |
           python3 scripts/towncrier_check.py
@@ -314,6 +314,17 @@ jobs:
           grep -E '[0-9]+ passed' session-pytest.log
           if grep -E '^SKIPPED' session-pytest.log | grep -v "uses the reference evaluator's stress formula"; then
             echo "session tests skipped for a reason other than the reference stress formula"
+            exit 1
+          fi
+      - name: Free energies and fixed density against OpenCPMD, not skipped
+        run: |
+          set -o pipefail
+          export CPMDC_LIBRARY="$PWD/build-cpmd/libcpmdc.so"
+          export CPMDC_TEST_PARAMS="$PWD/build-cpmd/water_blyp_params.bin"
+          pixi run python -m pytest -q -rs tests/python/test_free_energy_opencpmd.py | tee free-energy-pytest.log
+          grep -E '[1-9][0-9]* passed' free-energy-pytest.log
+          if grep -E '^SKIPPED' free-energy-pytest.log; then
+            echo "free energy tests skipped"
             exit 1
           fi
       - name: Electrostatic embedding against OpenCPMD
