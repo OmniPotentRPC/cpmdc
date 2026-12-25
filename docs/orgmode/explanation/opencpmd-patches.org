@@ -329,6 +329,18 @@ It allowed an error of ~LOG(N + 1)~ times a small factor for ~N~ electrons,
 which is 0 for a channel without electrons, so a hydrogen atom never converged.
 The patch counts at least one electron there.
 
+Both ~FREE ENERGY FUNCTIONAL~ and ~LANCZOS DIAGONALIZATION~ find the orbitals
+with the Lanczos recursion in ~krylov_ref~.
+At the Gamma point the orbitals are real, so the imaginary part of the G=0
+coefficient has to be zero.
+~dotp~ leaves it out of every norm and overlap, and round-off starts it at about
+1e-17.
+The recursion then multiplied it by about ~-1/beta~ at each step, 115 for an OH
+cell, and after about ten steps it was as large as the vector itself.
+Trial vectors collapsed, the energy became NaN, and ~krylov_ref~ read outside an
+array.
+~opencpmd_lanczos_gzero.patch~ clears that part at each step.
+
 ~FIXRHO UPWFN~ optimizes the orbitals at a fixed density and then diagonalizes
 the Hamiltonian in them with ~DSYEV~.
 ~ev_ksener~ passed ~2N - 1~ words of workspace, enough for the complex ~ZHEEV~,

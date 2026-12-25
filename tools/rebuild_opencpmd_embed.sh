@@ -64,6 +64,7 @@ fi
 #   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
 #                          opencpmd_pcg_step.patch; reads efld
 #   adjmu_utils.mod.o      opencpmd_free_energy.patch
+#   friesner_utils.mod.o   opencpmd_lanczos_gzero.patch
 #   k_forces_driver.mod.o  opencpmd_free_energy.patch, which also changes
 #                          calc_alm_utils below
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
@@ -108,6 +109,7 @@ objects=(
   atomwf_utils.mod.o
   pcgrad_driver.mod.o
   adjmu_utils.mod.o
+  friesner_utils.mod.o
   k_forces_driver.mod.o
   broyden_utils.mod.o
   calc_alm_utils.mod.o

@@ -63,6 +63,7 @@ def main() -> int:
             "atomwf_utils.mod.o",
             "pcgrad_driver.mod.o",
             "adjmu_utils.mod.o",
+            "friesner_utils.mod.o",
             "k_forces_driver.mod.o",
             "broyden_utils.mod.o",
             "calc_alm_utils.mod.o",
