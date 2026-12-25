@@ -79,6 +79,8 @@ PATCHES = {
         "src/atomwf_utils.mod.F90",
         "src/gsortho_utils.mod.F90",
     ),
+    "opencpmd_ovlap_lsd.patch": ("src/ovlap_utils.mod.F90",),
+    "opencpmd_bzdefi_planes.patch": ("src/k290_2_utils.mod.F90",),
     "opencpmd_external_charges.patch": (
         "src/efld.mod.F90",
         "src/eextern_utils.mod.F90",
@@ -163,7 +165,8 @@ def assert_embed_rwfopt(patch: Path) -> None:
         "CALL embed_reset_warm_orbitals",
         "IF (embed_warm_orbitals .AND. ropt_mod%convwf) THEN",
         "embed_have_partial = .TRUE.",
-        "cntl%pcgmin .AND. .NOT. cntl%diis",
+        "(cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis",
+        "CALL rhoofr_c(c0,rhoe,psi(:,1),crge%n)",
         "IF (.NOT.embed_need_forces) THEN",
         "IF (ALLOCATED(fion)) DEALLOCATE(fion)",
         "CALL stopgm('embed_save_orbitals', 'allocation problem'",

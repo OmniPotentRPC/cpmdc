@@ -99,6 +99,8 @@ def main() -> int:
             "vdw_utils.mod.o",
             "vpsi_utils.mod.o",
             "embed_teardown.mod.o",
+            "ovlap_utils.mod.o",
+            "k290_2_utils.mod.o",
         ]
         for name in members:
             (root / "obj" / name).write_bytes(b"\0")

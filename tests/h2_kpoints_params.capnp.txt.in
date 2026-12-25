@@ -1,0 +1,22 @@
+(
+  functional = "BLYP",
+  cutOffRy = 40.0,
+  charge = 0,
+  multiplicity = 1,
+  task = "gradient",
+  title = "hydrogen molecule on a 2x2x2 mesh of k points",
+  inputSections = [
+    ( cpmd = ( optimizeWavefunction = true, convergenceOrbitals = 1.0e-6,
+        maxIter = @MAXITER@, directives = [
+          ( keyword = "CENTER MOLECULE OFF", args = [] )
+        ] ) ),
+    ( dft = ( functional = "BLYP", lsd = false,
+        directives = [ ( keyword = "OLDCODE", args = [] ) ] ) ),
+    ( system = ( symmetry = 1, angstrom = true, cutOffRy = 40.0,
+        cell = [@CELL@, 1.0, 1.0, 0.0, 0.0, 0.0],
+        kpointsMonkhorstPack = [2, 2, 2] ) ),
+    ( atoms = ( pseudopotentials = [
+        ( element = "H", path = "H_CVB_BLYP.psp", lmax = 0 )
+      ] ) )
+  ]
+)

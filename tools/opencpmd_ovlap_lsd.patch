@@ -1,0 +1,16 @@
+diff --git a/src/ovlap_utils.mod.F90 b/src/ovlap_utils.mod.F90
+index 2a531ef..20f1537 100644
+--- a/src/ovlap_utils.mod.F90
++++ b/src/ovlap_utils.mod.F90
+@@ -573,7 +573,10 @@ SUBROUTINE ovlap_c(nstate,a,c1,c2)
+   ! <<<<<<<
+ 
+   IF (NGWK_local.GT.0) THEN
+-     IF (cntl%tlsd) THEN
++     ! Both spins share one array only when nstate counts nsup+nsdown.
++     ! A caller that already passed one spin has that many columns, and
++     ! the beta index nsup+1 lies past the end of that block.
++     IF (cntl%tlsd .AND. nstate.EQ.spin_mod%nsup+spin_mod%nsdown) THEN
+         CALL zeroing(a)!,nstate*nstate)
+         ! ..Alpha spin
+         CALL zgemm('C','N',spin_mod%nsup,spin_mod%nsup,NGWK_local,zone,C1_local(1,1),&

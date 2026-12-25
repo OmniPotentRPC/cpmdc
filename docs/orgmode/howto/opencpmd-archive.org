@@ -33,6 +33,8 @@ GCC 14 rejects the stock return of a pointer from that function.
 | ~opencpmd_pcg_step.patch~ (optional) | ~src/pcgrad_driver.mod.F90~ | the PCG line minimisation can suppress its interpolated step for strict orbital targets; see [[file:wavefunction-optimiser.org][the optimiser how-to]] |
 | ~opencpmd_constant_cutoff_precon.patch~ (optional) | ~src/hesele_utils.mod.F90~ | with ~CONSTANT CUTOFF~ the ODIIS preconditioner misses the penalty on plane waves above E0, ODIIS stops at its step limit, and ~cpmdc~ falls back to PCG: a water stress call at 60 Ry took 42.5 s instead of 7.1 s; see [[file:constant-cutoff.org][relaxing a cell at a constant cutoff]] |
 | ~opencpmd_atomwf_kpts_ortho.patch~ | ~src/atomwf_utils.mod.F90~, ~src/gsortho_utils.mod.F90~ | k-point atomic wavefunction initialization with randomized extra states overflows ~zmatat~ because ~gs_ortho_c~ passes ~2*np*n0~ to ~mp_sum~ on a ~COMPLEX(real_8)~ array and ~atomwf~ passes ~zmatat(atwp%nattot, atwp%nattot)~ instead of sizing the orthogonalization scratch to ~(nleft, MAX(atwp%nattot, nleft))~ |
+| ~opencpmd_ovlap_lsd.patch~ | ~src/ovlap_utils.mod.F90~ | ~ovlap_c~ treats every spin-polarised call as a wavefunction that still holds both spins; a caller that already passed one spin writes the beta block past that array |
+| ~opencpmd_bzdefi_planes.patch~ | ~src/k290_2_utils.mod.F90~ | the second k-point setup of a process reduces its mesh with undefined Brillouin zone planes and stops in ~BZRDUC~ |
 | ~opencpmd_external_charges.patch~ | ~src/efld.mod.F90~, ~src/eextern_utils.mod.F90~, ~src/pcgrad_driver.mod.F90~ | external-charge embedding has no density-force hook on the real-space grid, and ~libcpmdc~ does not link against ~set_cpmdc_external_force_hook~; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target |
 | ~opencpmd_free_energy.patch~ | ~src/adjmu_utils.mod.F90~, ~src/calc_alm_utils.mod.F90~, ~src/k_forces_driver.mod.F90~ | ~FREE ENERGY FUNCTIONAL~ on a system with local pseudopotentials only, such as hydrogen, divides by zero and ends the process with ~SIGFPE~; with a spin channel that has no electrons, such as in a hydrogen atom, it stops with ~BISECTION DID NOT CONVERGE~; ~FIXRHO UPWFN~ diagonalizes with too little workspace, and every eigenvalue is infinite or NaN |
 | ~opencpmd_response_isolated.patch~ | ~src/v1ofrho_p_utils.mod.F90~, ~src/d_mat_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/do_perturbation_p_utils.mod.F90~ | linear response stops with ~HOCKNEY NOT IMPLEMENTED~ for ~POISSON SOLVER HOCKNEY~, the default of an isolated ~cpmdc~ cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator |
@@ -82,7 +84,7 @@ git checkout 062582b7cfd832d36f88f504cd08e4ead42eb404
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges free_energy \
+         atomwf_kpts_ortho external_charges ovlap_lsd bzdefi_planes free_energy \
          response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
@@ -126,7 +128,7 @@ cd /path/to/opencpmd-source
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges free_energy \
+         atomwf_kpts_ortho external_charges ovlap_lsd bzdefi_planes free_energy \
          response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done

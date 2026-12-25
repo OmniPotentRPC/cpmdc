@@ -4887,6 +4887,37 @@ int cpmdc_params_typed_scalars(CPMDParams_ptr params,
   return 0;
 }
 
+/* A default free-energy deck asks for every Lanczos root.
+ * OpenCPMD tightens the beta^2 bound as the density residual falls.
+ * The last line of that table is 1.0e-17 below a residual of 1.2e-3.
+ * One Friesner cycle in a Krylov space of 6 leaves the free-energy OH
+ * cell at DRHOMAX 6.234E-06 after 400 steps, with B2MAX 2.865E-11 and
+ * 6 of 8 states inside the bound, so CONVERGENCE ORBITALS 1.0e-6 is
+ * never met. A Krylov space of 24 makes state 8 NaN on the first
+ * diagonalization of that cell. Six cycles in a Krylov space of 12,
+ * on the same table and with every root requested, reach DRHOMAX
+ * 9.694E-07 at step 129, with B2MAX 9.746E-18, 8 of 8 states, and an
+ * electronic gradient of 9.69383E-07. The lines below are that deck. */
+static void arm_default_free_energy_lanczos(struct CPMDCpmdSection *sec) {
+  static const char options[] = "ALL";
+  static const char table[] =
+      "6 12 -1 1.0e-7\n"
+      "  0.1 1.0e-8\n"
+      "  0.07 1.0e-10\n"
+      "  0.05 1.0e-11\n"
+      "  0.02 1.0e-12\n"
+      "  0.01 1.0e-13\n"
+      "  0.007 1.0e-14\n"
+      "  0.004 1.0e-15\n"
+      "  0.002 1.0e-16\n"
+      "  0.0012 1.0e-17";
+  sec->lanczosDiagonalizationOptions.str = options;
+  sec->lanczosDiagonalizationOptions.len = (int)(sizeof(options) - 1);
+  sec->lanczosParametersCount = 10;
+  sec->lanczosParametersPayload.str = table;
+  sec->lanczosParametersPayload.len = (int)(sizeof(table) - 1);
+}
+
 int cpmdc_params_effective_config_ov(CPMDParams_ptr params,
                                      const CPMDCScalarOverrides *overrides,
                                      char *functional, size_t functional_size,
@@ -5244,6 +5275,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       def.freeEnergy = 1;
       if (overrides->temperature_electron > 0.0)
         def.temperatureElectron = overrides->temperature_electron;
+      arm_default_free_energy_lanczos(&def);
     }
     if (render_cpmd_section(dst, dst_size, &used, &def, task, file_path,
                             spin_polarized, &sets) != 0)
@@ -5680,6 +5712,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
       def.freeEnergy = 1;
       if (overrides->temperature_electron > 0.0)
         def.temperatureElectron = overrides->temperature_electron;
+      arm_default_free_energy_lanczos(&def);
     }
     if (render_cpmd_section(dst, dst_size, &used, &def, task, file_path,
                             spin_polarized, &sets) != 0)

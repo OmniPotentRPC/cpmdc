@@ -294,6 +294,7 @@ jobs:
           grep -q '^PASS=1$' build-cpmd/meson-logs/testlog.txt
           pixi run meson test -C build-cpmd session-orbital-keys --print-errorlogs
           grep -q '^PASS=1$' build-cpmd/meson-logs/testlog.txt
+          pixi run meson test -C build-cpmd kpoint-setups --print-errorlogs
       - name: ASE and LAMMPS conventions against cpmd.x, not skipped
         run: |
           pixi run meson test -C build-cpmd python-pytest --print-errorlogs \

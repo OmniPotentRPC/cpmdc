@@ -42,6 +42,10 @@ true, so the guess does not run.
 A restart read inside ~initrun~ can replace ~c0~, so the same copy is applied
 again after ~initrun~ when the shape still matches, and a different shape calls
 ~stopgm~.
+With k points the first iteration reads the density that ~initrun~ left instead
+of building it from ~c0~.
+A continuation from unconverged orbitals runs the guess in ~initrun~, so
+~rwfopt~ builds that density again from the restored orbitals.
 ~rwfopt~ sets ~tfor~ when ~embed_need_forces~ is true.
 The stop patch publishes ~cpmd_stopgm_hook~, a C function pointer.
 ~stopgm~ calls it with the stop code passed by value, after writing
@@ -290,6 +294,26 @@ the rank-1 slice
 The patch allocates a local
 ~smat_c(nleft, MAX(atwp%nattot, nleft))~ around each ~gs_ortho_c~ call and fixes
 the spin-up slice.
+
+* One spin block in the complex overlap
+~ovlap_c~ overlaps both spins on every spin-polarised call.
+The beta block starts at column ~nsup+1~.
+That address is inside the array when the caller still passes both spins, which
+is ~nstate~ equal to ~nsup+nsdown~.
+A caller that already split the spins passes one block, and the beta index lies
+past the end of it.
+The two-spin overlap runs only for the combined count.
+A single block uses one ~zgemm~ of ~nstate~, which is the non-polarised path.
+
+* Brillouin zone of a second k-point setup
+~bzdefi~ finds the planes that bound the first Brillouin zone, and ~sppt2~
+reduces every point of a Monkhorst-Pack mesh with them.
+The planes are local arrays of ~sppt2~, but ~bzdefi~ returns at once after its
+first call in a process.
+~cpmd.x~ makes that call once.
+A process that sets OpenCPMD up again, for another cell or other elements,
+reduced the second mesh with whatever the stack held and stopped in ~BZRDUC~.
+The patch computes the planes in every call.
 
 * Free energies and fixed-density optimization
 ~FREE ENERGY FUNCTIONAL~ applies the exponential of the Hamiltonian to the
