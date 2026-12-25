@@ -4653,8 +4653,15 @@ CONTAINS
     INTEGER FUNCTION close_cold_deck()
       USE, INTRINSIC :: iso_c_binding, ONLY: c_int
       INTEGER(c_int) :: rc
+      INTEGER :: deck_unit
+      LOGICAL :: deck_open
       close_cold_deck = 0
       IF (mfd < 0) RETURN
+      ! control opens the deck by its path and leaves that unit open for
+      ! the parsers after it. That is a descriptor of its own. Ask for the
+      ! unit while mfd still holds the file, so the path leads to it.
+      INQUIRE(FILE=TRIM(cnts%inputfile), OPENED=deck_open, NUMBER=deck_unit)
+      IF (deck_open) CLOSE(deck_unit)
       rc = cpmdc_memfd_close(INT(mfd, KIND=c_int))
       ! 0 closed. -2 released after an error: drop the number so a
       ! later close does not hit a reused descriptor. -1 still open:
