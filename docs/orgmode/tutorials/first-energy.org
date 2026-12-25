@@ -207,7 +207,7 @@ mpif90 first_forces.o -L "$CPMDC/build" -lcpmdc \
 #+end_src
 
 #+begin_src text
-cpmdc/0.10.0 available=0
+cpmdc/0.10.1 available=0
 energy_h=0.95870388
 force[0] =  -0.053992  -0.053992  -0.055259
 force[1] =  -0.006749  -0.007771  -0.006116
@@ -271,7 +271,7 @@ CPMD then prints its usual output, which ends with the self-consistent field
 The program prints the energy and forces last:
 
 #+begin_src text
-cpmdc/0.10.0 available=1
+cpmdc/0.10.1 available=1
  ...
  NFI      GEMAX       CNORM           ETOT        DETOT      TCPU
    1  4.082E-02   5.185E-03     -16.731578    0.000E+00      0.58

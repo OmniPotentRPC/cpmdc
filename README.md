@@ -397,7 +397,7 @@ to run first and the files that each kind of change touches.
 
 ## Version
 
-This README describes cpmdc 0.10.0.
+This README describes cpmdc 0.10.1.
 `version.txt` holds the only hand-written copy of the version.
 The release hook updates the other copies, and CI fails when one differs.
 [`CHANGELOG.md`](CHANGELOG.md) lists the changes in each release, and
