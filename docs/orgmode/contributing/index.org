@@ -383,15 +383,14 @@ Regenerate the ~llms.txt~ and ~llms-full.txt~ index files after editing
 ~docs/orgmode/~ or ~schema/inventory/cpmd_features.json~:
 
 #+begin_src bash
-python3 scripts/generate_llms_txt.py
+for generator in scripts/generate_*.py; do python3 "$generator"; done
 #+end_src
 
 The generator writes deterministic output without timestamps or host paths.
-Verify that committed index files match the sources with
-~python3 scripts/generate_llms_txt.py --check~ or
-~meson test -C build llms-txt --print-errorlogs~; when a file is stale or
-missing, the check names the file, prints the regeneration command above, and
-shows a short unified diff head.
+Add ~--check~ to compare the committed index files with their sources.
+The ~docs~ suite of ~meson test~ runs the same comparison.
+When a file is stale or missing, the check names the file, prints the command
+that renders it again, and shows a short unified diff head.
 
 Check the links in the README, the Org sources, and the newsfragments:
 

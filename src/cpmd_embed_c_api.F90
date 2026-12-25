@@ -3443,6 +3443,10 @@ CONTAINS
       label = 'ODIIS'
     ELSE IF (cntl%diis) THEN
       label = 'DIIS'
+    ELSE IF (cntl%tdiag .AND. cntl%tlanc) THEN
+      label = 'LANCZOS DIAGONALIZATION'
+    ELSE IF (cntl%tdiag .AND. cntl%tdavi) THEN
+      label = 'DAVIDSON DIAGONALIZATION'
     ELSE
       label = 'DEFAULT'
     END IF
@@ -3639,8 +3643,10 @@ CONTAINS
     ! that deck asks for PCG MINIMIZE from the guess and ODIIS from stored
     ! orbitals. The guess is the start of the first pass of a setup, and of
     ! a geometry too far from every stored one. The flags are put back for
-    ! the next call.
-    cold_start = cntl%pcgmin .AND. (warm_source == -1 .OR. &
+    ! the next call. A deck that diagonalises (LANCZOS, DAVIDSON,
+    ! FREE ENERGY FUNCTIONAL) keeps its own solver: with cntl%pcg set,
+    ! updrho runs PCG at a fixed density in place of the diagonalisation.
+    cold_start = cntl%pcgmin .AND. .NOT. cntl%tdiag .AND. (warm_source == -1 .OR. &
         (image%cfg_warm_steps <= 0_c_int .AND. .NOT. embed_basis_latched))
     IF (cold_start) THEN
       was_diis = cntl%diis
@@ -3679,7 +3685,7 @@ CONTAINS
     ! OpenCPMD has no line search for k points, so those continue with PCG.
     ! A stopgm in the first pass leaves the CPMD state undefined, so it
     ! does not start this continuation.
-    IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. &
+    IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. .NOT. cntl%tdiag .AND. &
         cpmdc_stop_code() == 0_c_int) THEN
       was_diis = cntl%diis
       was_pcg = cntl%pcg
@@ -3843,6 +3849,10 @@ CONTAINS
       code = 2_c_int
     ELSE IF (cntl%tsde) THEN
       code = 4_c_int
+    ELSE IF (cntl%tdiag .AND. cntl%tlanc) THEN
+      code = 5_c_int
+    ELSE IF (cntl%tdiag .AND. cntl%tdavi) THEN
+      code = 6_c_int
     ELSE
       code = 0_c_int
     END IF

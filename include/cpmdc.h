@@ -245,7 +245,8 @@ typedef struct CPMDCStressTensor {
  *
  * `name` is NUL-terminated. Spellings are the deck keywords the pass
  * actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS",
- * "STEEPEST DESCENT", or "DEFAULT". The deck chooses the optimiser of
+ * "STEEPEST DESCENT", "LANCZOS DIAGONALIZATION", "DAVIDSON
+ * DIAGONALIZATION", or "DEFAULT". The deck chooses the optimiser of
  * every call. A deck with both ODIIS and PCG MINIMIZE reports
  * "PCG MINIMIZE" for a pass that starts from the guess and "ODIIS" for a
  * pass that starts from stored orbitals. An ODIIS or DIIS pass that

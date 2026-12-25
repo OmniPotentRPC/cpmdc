@@ -435,6 +435,9 @@ A warm start changes how far the SCF has to go, not the optimiser: the deck
 chooses that for every call.
 Only a deck that names both ~ODIIS~ and ~PCG MINIMIZE~ tells the two starts
 apart, with ~PCG MINIMIZE~ from the guess and ODIIS from stored orbitals (see [[file:../howto/wavefunction-optimiser.org][choosing the optimiser]]).
+A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
+These decks set ~FREE ENERGY FUNCTIONAL~, which Fermi ~smearing~ also sets,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~FIXRHO UPWFN~.
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while ~PCG MINIMIZE~ runs a line minimisation per step.
 On the Si3N4 cluster of the [[file:routes.org][route comparison]], the same

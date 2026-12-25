@@ -31,7 +31,9 @@ outer product of ~dg~ with itself over ~b~.
 ASE skips that rank-two term when the largest absolute component of ~s~ is
 strictly below 1e-7.
 This call uses the same test.
-The step is ~-V((V^T g)/|omega|)~.
+The step is ~-V((V^T g)/abs(omega))~.
+Divide each component of the projected gradient by the absolute value of its
+eigenvalue.
 ~V~ holds the eigenvectors, ~omega~ the eigenvalues, and ~g~ the gradient.
 ASE takes the absolute value in ~BFGSMethod.compute_step~.
 The whole step is then scaled when the largest per-atom Euclidean length is
@@ -62,7 +64,27 @@ forces are eV per Angstrom.
 * Calls
 | Call | Effect |
 |------+--------|
-| ~int cpmdc_bfgs_step(int n, double *x, const double *force, double *hessian, double *x_prev, double *force_prev, int *ready, double alpha, double max_step)~ | Take one BFGS step. ~n~ is the atom count. ~x~, ~force~, ~x_prev~, and ~force_prev~ have ~3n~ entries in xyz order. ~hessian~ has ~3n~ by ~3n~ entries in row-major order. ~ready~ 0 writes ~alpha~ on the diagonal and 0 elsewhere, and does not read ~hessian~, ~x_prev~, or ~force_prev~. ~ready~ 1 replaces an unequal off-diagonal pair by its average and leaves an equal pair unchanged, then adds the rank-two correction unless the largest absolute component of ~x~ minus ~x_prev~ is strictly below 1e-7. The gradient is the negative of ~force~. With ~s~ the position change and ~y~ the previous force minus the current force, ~a~ is ~s~ dot ~y~, ~dg~ is the Hessian times ~s~, and ~b~ is ~s~ dot ~dg~. The correction adds the outer product of ~y~ over ~a~ and subtracts the outer product of ~dg~ over ~b~. The step is ~-V((V^T g)/|omega|)~. ~V~ holds the eigenvectors, ~omega~ the eigenvalues, and ~g~ the gradient. When the largest per-atom Euclidean norm of that step is greater than or equal to ~max_step~, the whole step is scaled so that norm equals ~max_step~. ~x~ gains the step. ~x_prev~ and ~force_prev~ then store the position and the force from the start of the call, and ~ready~ becomes 1. ~x~ must not overlap ~force~, ~hessian~, ~x_prev~, or ~force_prev~. ~force~ must not overlap ~hessian~, ~x_prev~, or ~force_prev~. ~hessian~ must not overlap ~x_prev~ or ~force_prev~. ~x_prev~ must not overlap ~force_prev~. ~ready~ must not overlap those buffers. Returns 0, or -1 when ~n~ is below 1, ~n~ is greater than ~INT_MAX / 3~, a pointer is NULL, the buffers overlap, a value is not finite, ~alpha~ or ~max_step~ is not positive, ~ready~ is not 0 or 1, ~a~ or ~b~ is zero or not finite, an absolute eigenvalue is zero, the eigensolve does not converge, or a result is not finite. A failure writes nothing. |
+| ~int cpmdc_bfgs_step(int n, double *x, const double *force, double *hessian, double *x_prev, double *force_prev, int *ready, double alpha, double max_step)~ | Take one BFGS step and update the position and force history. |
+
+Allocate a separate buffer for each pointer, including ~ready~.
+All pointers must be non-null.
+For ~n~ atoms the four vectors ~x~, ~force~, ~x_prev~ and ~force_prev~ each have
+~3n~ entries in xyz order.
+Store the ~3n~ by ~3n~ Hessian in row-major order.
+
+1. Set ~ready~ to 0 for the first step.
+   The call initializes the Hessian without reading its old contents or either
+   history vector.
+2. On success the call returns 0 and adds the step to ~x~.
+   The history vectors hold the positions and forces from the start of the call,
+   and ~ready~ is 1.
+3. Evaluate the forces at the new positions before calling again.
+   Keep the Hessian, the history vectors and ~ready~ for the update.
+
+A return of -1 leaves all buffers unchanged.
+Check the arguments and buffer layout first.
+The same code reports a zero or non-finite update denominator, a zero
+eigenvalue, an eigensolver that fails to converge, or a non-finite result.
 
 * Ranges
 ~alpha~ and ~max_step~ must be positive and finite.

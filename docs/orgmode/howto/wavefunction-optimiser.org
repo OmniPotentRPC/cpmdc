@@ -55,6 +55,9 @@ Check the rendered ~&CPMD~ section with ~CPMDC_DECK_OUT~ (see [[file:debug-deck.
 
 * Use PCG MINIMIZE from the guess and ODIIS from stored orbitals
 The deck chooses the optimiser of every call, the first one included.
+A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
+These decks set ~FREE ENERGY FUNCTIONAL~, which Fermi ~smearing~ also sets,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~FIXRHO UPWFN~.
 Name both optimisers to give the two kinds of start one each:
 
 #+begin_src capnp
@@ -100,8 +103,8 @@ returned, instead of rebuilding the atomic guess.
 It runs once per call.
 If the continuation also fails to converge, the call fails.
 ~cpmdc_session_last_wavefunction_optimiser~ reports the spelling that produced
-the call (~PCG MINIMIZE~, ~ODIIS~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~, or
-~DEFAULT~).
+the call (~PCG MINIMIZE~, ~ODIIS~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~DEFAULT~).
 
 Keep ~PCG MINIMIZE~ in the deck when that single continuation still fails, or
 when the first pass hits ~stopgm~ and the continuation is not attempted (see [[file:troubleshooting.org][troubleshooting]]).
