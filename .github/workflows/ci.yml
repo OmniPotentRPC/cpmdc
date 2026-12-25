@@ -316,6 +316,17 @@ jobs:
             echo "session tests skipped for a reason other than the reference stress formula"
             exit 1
           fi
+      - name: Free energies and fixed density against OpenCPMD, not skipped
+        run: |
+          set -o pipefail
+          export CPMDC_LIBRARY="$PWD/build-cpmd/libcpmdc.so"
+          export CPMDC_TEST_PARAMS="$PWD/build-cpmd/water_blyp_params.bin"
+          pixi run python -m pytest -q -rs tests/python/test_free_energy_opencpmd.py | tee free-energy-pytest.log
+          grep -E '[1-9][0-9]* passed' free-energy-pytest.log
+          if grep -E '^SKIPPED' free-energy-pytest.log; then
+            echo "free energy tests skipped"
+            exit 1
+          fi
       - name: Electrostatic embedding against OpenCPMD
         run: |
           set -o pipefail

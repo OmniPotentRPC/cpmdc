@@ -914,6 +914,8 @@ A call with no stored orbitals reports ~PCG MINIMIZE~.
 A warm call reports the deck optimiser (~ODIIS~ when the deck contains that
 keyword and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~,
 ~STEEPEST DESCENT~, or ~DEFAULT~).
+A deck that diagonalizes keeps its solver on both and reports
+~LANCZOS DIAGONALIZATION~ or ~DAVIDSON DIAGONALIZATION~.
 An ODIIS pass that continues with ~PCG MINIMIZE~ reports ~PCG MINIMIZE~.
 ~valid~ stays unset until an SCF pass runs.
 

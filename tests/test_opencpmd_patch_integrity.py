@@ -104,6 +104,11 @@ PATCHES = {
         "src/rwfopt_p_utils.mod.F90",
         "src/wfopts_utils.mod.F90",
     ),
+    "opencpmd_free_energy.patch": (
+        "src/adjmu_utils.mod.F90",
+        "src/calc_alm_utils.mod.F90",
+        "src/k_forces_driver.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -435,6 +440,20 @@ def assert_atomwf_kpts_ortho(patch: Path) -> None:
             raise AssertionError(f"{patch.name}: missing {needle}")
 
 
+def assert_free_energy(patch: Path) -> None:
+    text = patch.read_text(encoding="utf-8")
+    for needle in (
+        "-       ALLOCATE(afnl(imagp,nlm,nni/(imagp*nlm)),STAT=ierr)",
+        "+       ALLOCATE(afnl(imagp,nlm,MAX(1,crge%n)),STAT=ierr)",
+        "+       ALLOCATE(biln(imagp,nlm,MAX(1,crge%n)),STAT=ierr)",
+        "+    myprecision=precpar*LOG(MAX(nel,1._real_8)+1._real_8)",
+        "-    lwork   = MAX(1,2*nstate-1)",
+        "+    lwork   = MAX(1,3*nstate-1)",
+    ):
+        if needle not in text:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -630,6 +649,8 @@ def main() -> int:
             assert_response_isolated(patch)
         elif name == "opencpmd_embed_response.patch":
             assert_embed_response(patch)
+        elif name == "opencpmd_free_energy.patch":
+            assert_free_energy(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

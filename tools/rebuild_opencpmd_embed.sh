@@ -61,6 +61,9 @@ fi
 #                          atomwf uses gsortho, so gsortho is first
 #   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
 #                          opencpmd_pcg_step.patch; reads efld
+#   adjmu_utils.mod.o      opencpmd_free_energy.patch
+#   k_forces_driver.mod.o  opencpmd_free_energy.patch, which also changes
+#                          calc_alm_utils below
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
 #   vpsi_utils.mod.o       whose first-call state the teardown resets
 #   embed_teardown.mod.o   opencpmd_embed_teardown.patch (new module)
@@ -102,6 +105,8 @@ objects=(
   gsortho_utils.mod.o
   atomwf_utils.mod.o
   pcgrad_driver.mod.o
+  adjmu_utils.mod.o
+  k_forces_driver.mod.o
   broyden_utils.mod.o
   calc_alm_utils.mod.o
   chksym_utils.mod.o
