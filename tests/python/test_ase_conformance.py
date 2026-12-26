@@ -53,6 +53,8 @@ from cpmdc.ase import CalculationFailed as CPMDCCalculationFailed
 
 CUBE = [[10.0, 0.0, 0.0], [0.0, 10.0, 0.0], [0.0, 0.0, 10.0]]
 TRICLINIC = [[9.0, 0.0, 0.0], [1.2, 8.5, 0.0], [-0.7, 0.9, 9.4]]
+# An even electron count: cpmdc refuses an odd one at multiplicity 1.
+H2 = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]]
 STEP = {"energy", "free_energy", "forces"}
 
 
@@ -478,8 +480,7 @@ def test_a_composition_change_opens_one_session_and_stays_on_it(opened, calc):
     atoms = water()
     atoms.calc = calc
     atoms.get_forces()
-    # An even electron count: cpmdc refuses an odd one at multiplicity 1.
-    other = Atoms("HH", positions=[[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]])
+    other = Atoms("HH", positions=H2)
     other.calc = calc
     for shift in range(3):
         other.positions[1, 2] = 0.74 + 0.05 * shift
@@ -492,7 +493,7 @@ def test_a_composition_change_opens_one_session_and_stays_on_it(opened, calc):
 
 def test_a_real_error_of_the_library_is_a_calculation_failure(calc, tmp_path, monkeypatch):
     """The session already holds two atoms, so the library refuses three."""
-    calc.potential.evaluate(WATER[:2], [8, 1])
+    calc.potential.evaluate(H2, [1, 1])
     monkeypatch.chdir(tmp_path)
     here = Path.cwd()
     atoms = water()
@@ -509,7 +510,7 @@ def test_a_real_error_of_the_library_is_a_calculation_failure(calc, tmp_path, mo
 
 
 def test_a_failed_step_is_not_cached(calc, steps):
-    calc.potential.evaluate(WATER[:2], [8, 1])
+    calc.potential.evaluate(H2, [1, 1])
     steps.clear()
     atoms = water()
     atoms.calc = calc
@@ -521,7 +522,7 @@ def test_a_failed_step_is_not_cached(calc, steps):
 
 
 def test_the_calculator_recovers_after_a_failure(calc, params, tolerance):
-    calc.potential.evaluate(WATER[:2], [8, 1])
+    calc.potential.evaluate(H2, [1, 1])
     atoms = water()
     atoms.calc = calc
     with pytest.raises(CalculationFailed):
