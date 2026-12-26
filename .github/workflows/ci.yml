@@ -342,6 +342,17 @@ jobs:
             echo "electrostatic embedding tests skipped"
             exit 1
           fi
+      - name: Multiplicity against the electron count, not skipped
+        run: |
+          set -o pipefail
+          export CPMDC_LIBRARY="$PWD/build-cpmd/libcpmdc.so"
+          export CPMDC_TEST_PARAMS="$PWD/build-cpmd/water_blyp_params.bin"
+          pixi run python -m pytest -q -rs tests/python/test_multiplicity_opencpmd.py | tee multiplicity-pytest.log
+          grep -E '[1-9][0-9]* passed' multiplicity-pytest.log
+          if grep -E '^SKIPPED' multiplicity-pytest.log; then
+            echo "multiplicity tests skipped"
+            exit 1
+          fi
 
   gromacs-qmmm:
     name: gromacs-qmmm (${{ matrix.route }})

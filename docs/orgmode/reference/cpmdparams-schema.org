@@ -16,7 +16,7 @@ feature ID and deck spelling.
 | ~cutOffRy~ | ~Float64~, 70.0 | plane-wave cutoff in Rydberg when no ~system~ section sets one |
 | ~charge~ | ~Int32~, 0 | system charge when the ~system~ section does not set one |
 | ~hasCharge~ | ~Bool~, ~false~ | mark ~charge~ as explicit, including zero |
-| ~multiplicity~ | ~Int32~, 1 | 2S+1; above 1 selects spin-polarized defaults |
+| ~multiplicity~ | ~Int32~, 1 | 2S+1; above 1 selects spin-polarized defaults; OpenCPMD builds refuse a value the electron count does not allow |
 | ~task~ | ~Text~, ~"gradient"~ | host hint: ~energy~, ~gradient~, ~md~, ~optimize~ |
 | ~title~ | ~Text~ | comment header of the rendered deck |
 | ~memoryMb~ | ~UInt32~, 0 | host memory hint |
@@ -174,6 +174,8 @@ Without an overlay, the deck render rejects a ~CUTOFF~, ~CHARGE~, or
 ~CHARGE~ is written only when it is not 0 and ~MULTIPLICITY~ only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A ~common~ overlay that sets ~spinMultiplicity~ to 1 for a deck with typed ~lsd~
+writes ~MULTIPLICITY~ 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.

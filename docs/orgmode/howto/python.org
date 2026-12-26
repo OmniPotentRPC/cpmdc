@@ -114,9 +114,10 @@ provider can sit behind it.
 #+begin_src python
 from cpmdc import Potential
 
+water = [[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692]]
 with Potential("water.params.bin") as pot:
     print(pot.caps())
-    print(pot.evaluate([[0.0, 0.0, 0.0], [0.0, 0.0, 0.98]], [8, 1]))
+    print(pot.evaluate(water, [8, 1, 1]))
 #+end_src
 
 * Use it from ASE

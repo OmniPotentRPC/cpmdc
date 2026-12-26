@@ -15,7 +15,7 @@ Geometry is never part of ~CPMDParams~; it is always a ~ForceInput~ step message
 | ~params.cutOffRy~ | ~cutOffRy~ | Plane-wave cutoff in Rydberg |
 | ~params.charge~ | ~charge~ | System charge |
 | ~params.hasCharge~ | ~hasCharge~ | Mark ~CPMDParams.charge~ as explicit, including zero |
-| ~params.multiplicity~ | ~multiplicity~ | 2S+1; values ~> 1~ imply LSD defaults |
+| ~params.multiplicity~ | ~multiplicity~ | 2S+1; values ~> 1~ imply LSD defaults; must fit the electron count |
 | ~params.task~ | ~task~ | Frontend hint: ~energy~, ~gradient~, ~md~, ~optimize~ |
 | ~params.title~ | ~title~ | Optional comment header in rendered decks |
 | ~params.memoryMb~ | ~memoryMb~ | Frontend memory hint |
@@ -215,6 +215,8 @@ typed ~system~ section, and a ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or
 ~CHARGE~ is written only when it is not 0 and ~MULTIPLICITY~ only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A ~common~ overlay that sets ~spinMultiplicity~ to 1 for a deck with typed ~lsd~
+writes ~MULTIPLICITY~ 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.

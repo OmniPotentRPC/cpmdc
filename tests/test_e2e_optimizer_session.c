@@ -144,7 +144,7 @@ static void test_optimizer_style_session_loop(void **state) {
   assert_true(isfinite(r0.energy_h));
   double e0 = r0.energy_h;
 
-  /* Second optimizer step: stretched O-H / different cell (step_ev fixture). */
+  /* Second optimizer step: stretched H-H / different cell (step_ev fixture). */
   struct opt_ctx c1 = {session, step_b, b_size, need_a, NULL, 0};
   RUN_SETUP_CHILD(eval_child, &c1, &o1);
   CPMDCResult r1 = o1.r;
@@ -167,7 +167,7 @@ static void test_optimizer_style_session_loop(void **state) {
   CPMDCResult rf = of.rf;
   assert_int_equal(rf.ok, 1);
   assert_float_equal(rf.energy_h, r1.energy_h, 1e-6);
-  /* Force on oxygen z should be non-zero (atom at z=0.96 angstrom). */
+  /* Force on the second atom along z should be non-zero (atom at z=0.96 angstrom). */
   assert_true(isfinite(of.forces[5]));
 
   /* Topology change must fail without creating a new session. */

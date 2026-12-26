@@ -53,6 +53,13 @@ MODULE cpmdc_embed_host_iface
       IMPORT :: c_char
       CHARACTER(KIND=c_char), INTENT(IN) :: msg(*)
     END SUBROUTINE
+    FUNCTION cpmdc_note_impossible_spin(electrons, charge, multiplicity) &
+        BIND(C, NAME='cpmdc_note_impossible_spin') RESULT(impossible)
+      IMPORT :: c_double, c_int
+      REAL(c_double), INTENT(IN), VALUE :: electrons, charge
+      INTEGER(c_int), INTENT(IN), VALUE :: multiplicity
+      INTEGER(c_int) :: impossible
+    END FUNCTION
     FUNCTION cpmdc_deck_defines_external_potential(deck, deck_len) &
         BIND(C, NAME='cpmdc_deck_defines_external_potential')
       IMPORT :: c_char, c_int, c_size_t
@@ -4599,6 +4606,8 @@ CONTAINS
     IF (response_error /= ' ') &
         CALL cpmdc_note_embed_failure(TRIM(response_error)//c_null_char)
     IF (cold_setup_stopped()) RETURN
+    CALL refuse_impossible_spin
+    IF (cold_setup_stopped()) RETURN
     CALL setsys
     IF (cold_setup_stopped()) RETURN
     CALL New(bicanonicalCpmdConfig, bicanonicalCpmdInputConfig)
@@ -4662,6 +4671,32 @@ CONTAINS
       ! Keep ok from SCF; lost host CWD is non-fatal for the energy itself.
     END IF
   CONTAINS
+    ! setsys fills the orbitals from the electron count and the multiplicity.
+    ! It gives the odd electron of a restricted deck half an orbital, and
+    ! more unpaired electrons than electrons a negative occupation that
+    ! writes outside its arrays. Only the I/O rank holds the parsed deck;
+    ! cold_setup_stopped passes a refusal on to the others. Three decks name
+    ! no spin state: LSD with no MULTIPLICITY, where setsys takes the lowest
+    ! one the count allows, and a restricted deck with FREE ENERGY
+    ! FUNCTIONAL or OCCUPATION, whose orbitals are partly filled on request.
+    SUBROUTINE refuse_impossible_spin
+      USE cpmdc_embed_host_iface, ONLY: cpmdc_note_impossible_spin
+      USE elct, ONLY: crge
+      USE spin, ONLY: spin_mod
+      INTEGER(c_int) :: multiplicity, impossible
+      LOGICAL :: occupations_set
+      IF (.NOT. paral%io_parent) RETURN
+      occupations_set = .FALSE.
+      IF (crge%n > 0 .AND. ALLOCATED(crge%f)) &
+          occupations_set = crge%f(1, 1) /= -1.0_real64
+      multiplicity = INT(spin_mod%nspin, KIND=c_int)
+      IF (multiplicity == 0_c_int .AND. .NOT. cntl%tlsd .AND. &
+          .NOT. cntl%tfint .AND. .NOT. occupations_set) multiplicity = 1_c_int
+      impossible = cpmdc_note_impossible_spin( &
+           REAL(crge%nel - crge%charge, KIND=c_double), &
+           REAL(crge%charge, KIND=c_double), multiplicity)
+    END SUBROUTINE refuse_impossible_spin
+
     INTEGER FUNCTION close_cold_deck()
       USE, INTRINSIC :: iso_c_binding, ONLY: c_int
       INTEGER(c_int) :: rc

@@ -3341,6 +3341,65 @@ static void test_merge_accepts_explicit_singlet(void **state) {
   free(buf);
 }
 
+/* An LSD deck with an odd electron count and no MULTIPLICITY line runs as a
+ * doublet. The overlay can tell a singlet the caller asks for from an unset
+ * one, so only the asked one gets the line. CPMD refuses the line without
+ * LSD, and that deck is a singlet anyway. */
+static void test_merge_states_explicit_singlet_in_lsd_deck(void **state) {
+  (void)state;
+  enum { LSD_NONE, LSD_DFT, LSD_CPMD };
+  const struct {
+    int lsd, overlay_mult, want_line;
+  } cases[] = {
+      {LSD_DFT, 1, 1}, {LSD_CPMD, 1, 1}, {LSD_NONE, 1, 0},
+      {LSD_DFT, 0, 0}, {LSD_CPMD, 0, 0}, {LSD_NONE, 0, 0},
+  };
+  for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    struct capn arena;
+    capn_init_malloc(&arena);
+    capn_ptr root = capn_root(&arena);
+    struct CPMDParams arm;
+    init_default_arm(&arm);
+    struct CPMDInputSection sec;
+    memset(&sec, 0, sizeof(sec));
+    if (cases[i].lsd == LSD_DFT) {
+      struct CPMDDftSection dft;
+      CPMDDftSection_ptr ptr = new_CPMDDftSection(root.seg);
+      read_CPMDDftSection(&dft, ptr);
+      dft.lsd = 1;
+      write_CPMDDftSection(&dft, ptr);
+      sec.which = CPMDInputSection_dft;
+      sec.dft = ptr;
+      attach_section(&arena, &arm, &sec);
+    } else if (cases[i].lsd == LSD_CPMD) {
+      struct CPMDCpmdSection cpmd;
+      CPMDCpmdSection_ptr ptr = new_CPMDCpmdSection(root.seg);
+      read_CPMDCpmdSection(&cpmd, ptr);
+      cpmd.lsd = 1;
+      write_CPMDCpmdSection(&cpmd, ptr);
+      sec.which = CPMDInputSection_cpmd;
+      sec.cpmd = ptr;
+      attach_section(&arena, &arm, &sec);
+    }
+    struct CommonMethodSpec com;
+    memset(&com, 0, sizeof(com));
+    com.spinMultiplicity = cases[i].overlay_mult;
+    size_t sz = 0;
+    unsigned char *buf = serialize_config(
+        &arena, make_cpmd_plus_common(&arena, &arm, &com, 1), &sz);
+    capn_free(&arena);
+    int mult = 0;
+    char *deck = deck_keeping_session_all(buf, sz, NULL, NULL, NULL, &mult);
+    assert_int_equal(mult, 1);
+    assert_int_equal(strstr(deck, " MULTIPLICITY\n  1\n") != NULL,
+                     cases[i].want_line);
+    assert_int_equal(strstr(deck, "MULTIPLICITY") != NULL, cases[i].want_line);
+    assert_int_equal(strstr(deck, " LSD\n") != NULL, cases[i].lsd != LSD_NONE);
+    free(deck);
+    free(buf);
+  }
+}
+
 enum OverlayScalar {
   SCALAR_FUNCTIONAL,
   SCALAR_CUTOFF,
@@ -3913,6 +3972,7 @@ int main(int argc, char **argv) {
       cmocka_unit_test(test_precedence_overlay_cutoff_unit_conversion),
       cmocka_unit_test(test_merge_rejects_explicit_singlet_next_to_carriers),
       cmocka_unit_test(test_merge_accepts_explicit_singlet),
+      cmocka_unit_test(test_merge_states_explicit_singlet_in_lsd_deck),
       cmocka_unit_test(test_merge_rejects_typed_functional_with_carrier),
       cmocka_unit_test(test_merge_rejects_typed_cutoff_with_carrier),
       cmocka_unit_test(test_merge_rejects_typed_charge_with_carrier),
