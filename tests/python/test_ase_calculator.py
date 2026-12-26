@@ -980,9 +980,11 @@ def test_opencpmd_in_process_bfgs_converges_after_parking(
     """Cell BFGS after parking reaches the force threshold.
 
     Parking replaces the orbitals OpenCPMD keeps for the process. The
-    rattled water at a constant 30 Ry cutoff then converges. Live runs
-    took 51 optimizer steps to ``fmax`` 0.01, and every energy and force
-    on that trajectory was finite, so the step cap is 51.
+    rattled water at a constant 30 Ry cutoff then relaxes to its minimum.
+    The number of steps is no property of the library: near the minimum the
+    cell swings back and forth, and rounding in the SCF changes how often.
+    Runs took 26, 51, and 62 steps. The cap only ends a run that does not
+    converge; the energy says where the run ended.
     """
     if not opencpmd:
         pytest.skip("the reference well has no retained OpenCPMD orbitals")
@@ -996,8 +998,7 @@ def test_opencpmd_in_process_bfgs_converges_after_parking(
         energies.append(float(atoms.get_potential_energy()))
         forces.append(np.array(atoms.get_forces(), dtype=float, copy=True))
 
-    # Two identical live OpenCPMD runs, one BLAS thread, seed 17.
-    step_cap = 51
+    step_cap = 150
     with CPMDCCalculator(periodic_params, constant_cutoff=30.0) as calc:
         atoms.calc = calc
         with BFGS(FrechetCellFilter(atoms), logfile=None) as opt:
@@ -1007,7 +1008,7 @@ def test_opencpmd_in_process_bfgs_converges_after_parking(
     assert energies and forces
     flat_forces = np.concatenate([sample.ravel() for sample in forces])
     assert converged, f"nsteps={nsteps}"
-    assert nsteps <= step_cap
+    assert energies[-1] == pytest.approx(-444.5049, rel=0, abs=1e-3)
     assert np.all(np.isfinite(energies))
     assert np.all(np.isfinite(flat_forces))
 

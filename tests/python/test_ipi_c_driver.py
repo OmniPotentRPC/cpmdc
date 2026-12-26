@@ -39,7 +39,7 @@ from test_ipi_driver import (  # noqa: F401  (fixtures are used by name)
     water,
 )
 
-from cpmdc import BOHR_TO_ANGSTROM
+from cpmdc import BOHR_TO_ANGSTROM, CPMDCError
 from cpmdc.ipi import Driver, _dipole_extra
 
 
@@ -271,10 +271,33 @@ def test_cell_change_matches_python_driver(mini, socket_dir, periodic_params, dr
     assert client.finish()[0] == 0
 
 
-def test_small_full_rank_cell_matches_python_driver(
-    mini, socket_dir, periodic_params, drivers
+SMALL_CELL = np.array([[1.0, 0.0, 0.0], [0.3, 2.58e-12, 0.0], [0.2, 0.1, 0.8]])
+
+
+@pytest.mark.cpmd_backend("opencpmd", reason="only OpenCPMD needs plane waves in the cell")
+def test_a_cell_without_volume_stops_both_drivers(
+    mini, socket_dir, periodic_params, drivers, cpmd_backend
 ):
-    cell = np.array([[1.0, 0.0, 0.0], [0.3, 2.58e-12, 0.0], [0.2, 0.1, 0.8]])
+    """The rank check passes this cell; OpenCPMD refuses it, and the client says so."""
+    client = drivers(
+        "c", "--unix", str(socket_dir / "s"), "--params", str(periodic_params), "--species", "OHH"
+    )
+    mini.accept()
+    mini.status()
+    mini.init()
+    mini.send(mini.posdata(SMALL_CELL, WATER))
+    code, err = client.finish()
+    assert code == 1, err
+    assert "CPMD stopgm during embed SCF" in err
+    assert "without three independent vectors" not in err
+    with pytest.raises(CPMDCError, match="CPMD stopgm during embed SCF"):
+        python_step(periodic_params, SMALL_CELL, WATER)
+
+
+@pytest.mark.cpmd_backend("reference", reason="OpenCPMD has no plane waves in a cell of no volume")
+def test_small_full_rank_cell_matches_python_driver(
+    mini, socket_dir, periodic_params, drivers, cpmd_backend
+):
     client = drivers(
         "c",
         "--unix",
@@ -287,8 +310,8 @@ def test_small_full_rank_cell_matches_python_driver(
     mini.accept()
     mini.status()
     mini.init()
-    energy, forces, virial, _ = mini.step(cell, WATER)
-    expected = python_step(periodic_params, cell, WATER)
+    energy, forces, virial, _ = mini.step(SMALL_CELL, WATER)
+    expected = python_step(periodic_params, SMALL_CELL, WATER)
     assert energy == expected[0]
     np.testing.assert_array_equal(forces, expected[1])
     np.testing.assert_allclose(virial, expected[2], rtol=1e-10, atol=1e-16)

@@ -30,7 +30,7 @@ from ase import Atoms
 from ase.calculators.socketio import SocketIOCalculator, actualunixsocketname
 from ase.optimize import BFGS
 from ase_codata import derived_matches_recommended
-from conftest import INSTALLED, ROOT, WATER
+from conftest import INSTALLED, ROOT, WATER, linked_backend
 
 import cpmdc.ipi
 from cpmdc import BOHR_TO_ANGSTROM, CPMDCError, HARTREE_TO_EV, Evaluation, Session, _elements
@@ -46,7 +46,8 @@ from cpmdc.ipi import (
 
 TRICLINIC = [[9.0, 0.0, 0.0], [1.2, 8.5, 0.0], [-0.7, 0.9, 9.4]]
 CUBE = [[10.0, 0.0, 0.0], [0.0, 10.0, 0.0], [0.0, 0.0, 10.0]]
-TIMEOUT = 60.0
+# A step is a whole SCF with OpenCPMD, and takes minutes on a busy machine.
+TIMEOUT = 900.0 if linked_backend() == "opencpmd" else 60.0
 
 
 def water(**kwargs) -> Atoms:
@@ -376,7 +377,16 @@ def test_pipelined_posdata_and_getforce(mini, socket_dir, params, clients):
         np.testing.assert_allclose(forces, expected.forces_h_bohr, rtol=1e-11, atol=1e-14)
 
 
-def test_cell_change_between_steps(mini, socket_dir, periodic_params, clients):
+def test_cell_change_between_steps(mini, socket_dir, periodic_params, clients, opencpmd):
+    """Each cell of the server reaches the engine, and its virial comes back.
+
+    The client and the direct calculator reach a cell from different
+    orbitals, so with OpenCPMD they agree as far as the SCF converges (see
+    assert_same). A step in the wrong cell is off by far more: there these
+    cells differ by at least 1e-3 eV.
+    """
+    energy_tol, force_tol, virial_tol = (1e-6, 2e-3, 1e-4) if opencpmd else (0.0, 1e-13, 1e-16)
+    energies = []
     client = clients(
         "--unix", str(socket_dir / "s"), "--params", str(periodic_params), "--species", "OHH"
     )
@@ -389,16 +399,20 @@ def test_cell_change_between_steps(mini, socket_dir, periodic_params, clients):
             atoms = water(cell=cell, pbc=True)
             atoms.calc = direct
             assert energy * HARTREE_TO_EV == pytest.approx(
-                atoms.get_potential_energy(), rel=1e-12
+                atoms.get_potential_energy(), rel=1e-12, abs=energy_tol
             )
             np.testing.assert_allclose(
                 forces * HARTREE_TO_EV / BOHR_TO_ANGSTROM, atoms.get_forces(), rtol=1e-11,
-                atol=1e-13,
+                atol=force_tol,
             )
             # The virial is -volume * stress, as ASE's SocketClient sends it.
             expected = -atoms.get_volume() * atoms.get_stress(voigt=False) / HARTREE_TO_EV
-            np.testing.assert_allclose(virial, expected, rtol=1e-10, atol=1e-16)
+            np.testing.assert_allclose(virial, expected, rtol=1e-10, atol=virial_tol)
+            assert np.abs(virial).max() > 100.0 * virial_tol
             np.testing.assert_allclose(virial, virial.T)
+            energies.append(energy * HARTREE_TO_EV)
+    if opencpmd:
+        assert np.abs(np.diff(energies)).min() > 1e-3
     mini.send(mini.header("EXIT"))
     assert client.finish()[0] == 0
 
