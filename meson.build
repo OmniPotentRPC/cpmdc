@@ -1983,7 +1983,7 @@ if get_option('with_tests')
       ],
       depends: [orbital_limit_agree, runtime_params_bin, force_input_step_a_bin],
       suite: has_cpmd ? ['mpi', 'embed', 'opencpmd'] : ['mpi', 'embed'],
-      timeout: 120,
+      timeout: has_cpmd ? 660 : 120,
       is_parallel: false,
     )
     tipri_every_agree = executable(
@@ -2022,7 +2022,7 @@ if get_option('with_tests')
       ],
       depends: [periodic_cell_mpi, water_periodic_params_bin],
       suite: has_cpmd ? ['mpi', 'embed', 'opencpmd'] : ['mpi', 'embed'],
-      timeout: 60,
+      timeout: has_cpmd ? 240 : 60,
       is_parallel: false,
     )
     orbital_divergence = executable(
@@ -2202,7 +2202,7 @@ if get_option('with_tests')
       method_set_charge_params_bin,
     ],
     suite: ['e2e', 'cmocka', 'params'],
-    timeout: has_cpmd ? 300 : 30,
+    timeout: has_cpmd ? 900 : 30,
   )
 
   test(
@@ -2428,7 +2428,7 @@ if get_option('with_tests')
     ],
     depends: [runtime_params_bin, water_maxiter2_session_params_bin],
     suite: ['e2e', 'cmocka'],
-    timeout: 900,
+    timeout: has_cpmd ? 1800 : 900,
   )
 
   test(
@@ -2627,7 +2627,7 @@ if get_option('with_tests')
     depends: [water_params_bin, water_blyp_aspc_params_bin],
     suite: ['e2e', 'cmocka'],
     # Every case converges real SCF steps on an OpenCPMD build.
-    timeout: has_cpmd ? 900 : 300,
+    timeout: has_cpmd ? 1800 : 300,
   )
   test(
     'orbital-note-stored',
@@ -2692,7 +2692,7 @@ if get_option('with_tests')
     args: [water_params_bin.full_path(), meson.current_source_dir()],
     depends: [water_params_bin],
     suite: ['e2e', 'cmocka'],
-    timeout: has_cpmd ? 300 : 30,
+    timeout: has_cpmd ? 600 : 30,
   )
   test(
     'stress-isolated',
@@ -2724,7 +2724,7 @@ if get_option('with_tests')
     args: [water_params_bin.full_path(), water_periodic_params_bin.full_path()],
     depends: [water_params_bin, water_periodic_params_bin],
     suite: ['abi', 'e2e', 'cmocka'],
-    timeout: has_sanitize or has_cpmd ? 900 : 300,
+    timeout: has_sanitize or has_cpmd ? 1800 : 300,
   )
   test(
     'mdi-qm',
@@ -2738,7 +2738,7 @@ if get_option('with_tests')
     args: [water_params_bin.full_path(), water_periodic_params_bin.full_path()],
     depends: [water_params_bin, water_periodic_params_bin],
     suite: ['e2e', 'cmocka'],
-    timeout: has_sanitize or has_cpmd ? 300 : 60,
+    timeout: has_sanitize or has_cpmd ? 600 : 60,
   )
 
   fd_check_exe = executable(
@@ -3074,7 +3074,7 @@ if get_option('with_tests')
       water_periodic_params_bin,
     ],
     suite: ['python', 'e2e'],
-    timeout: has_cpmd ? 900 : 120,
+    timeout: has_cpmd ? 1800 : 120,
   )
   pytest_env = asan_preload_env + {
     'OPENBLAS_NUM_THREADS': '1',
@@ -3162,9 +3162,9 @@ if get_option('with_tests')
     suite: ['python', 'e2e'],
     timeout: has_cpmd ? 3600 : 300,
   )
-  docs_examples_timeout = has_cpmd ? 900 : 180
+  docs_examples_timeout = has_cpmd ? 5400 : 180
   if has_sanitize
-    docs_examples_timeout = has_cpmd ? 2400 : 360
+    docs_examples_timeout = has_cpmd ? 7200 : 360
   endif
   test(
     'docs-examples',
@@ -3594,7 +3594,7 @@ if get_option('with_tests')
     depends: [water_aspc_params_bin],
     env: cpmd_x_parity_env,
     suite: ['e2e'],
-    timeout: 900,
+    timeout: 1800,
   )
 
 

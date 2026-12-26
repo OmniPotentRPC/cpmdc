@@ -344,6 +344,66 @@ jobs:
             exit 1
           fi
 
+  # Every Meson test that opencpmd-embed above does not run, against the same
+  # OpenCPMD build. A job of its own, because opencpmd-embed already takes more
+  # than an hour. A new test runs here without a change to this file.
+  opencpmd-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with:
+          pixi-version: latest
+          cache: true
+      - name: Patched OpenCPMD archive
+        run: pixi run scripts/ci/build_opencpmd.sh "${RUNNER_TEMP}/opencpmd"
+          "${RUNNER_TEMP}/opencpmd-build"
+      - name: Pseudopotentials
+        run: |
+          scripts/ci/fetch_pseudopotentials.sh "${RUNNER_TEMP}/pp" "${RUNNER_TEMP}/regtests"
+          echo "CPMDC_PSEUDO_DIR=${RUNNER_TEMP}/pp" >> "$GITHUB_ENV"
+      - name: cpmdc with OpenCPMD
+        run: pixi run bash -c '. scripts/with_baseline_flags.sh && meson setup build-cpmd -Dwith_tests=true -Dwith_cpmd=true -Dcpmd_root="${RUNNER_TEMP}/opencpmd-build" && meson compile -C build-cpmd'
+      - name: Meson tests against cpmd.x, not skipped
+        env:
+          # Three tests run side by side, so OpenMP and OpenBLAS keep to one
+          # thread each. Set for this step only: nproc reads the first one.
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -o pipefail
+          pixi run meson test -C build-cpmd --list | sed -n 's/^.*cpmdc:/cpmdc:/p' |
+            grep -Evx 'cpmdc:(extrapolate-wfn|session-orbital-keys|external-charge-errors|kpoint-setups|python-pytest)' > "${RUNNER_TEMP}/suite-tests.txt"
+          xargs pixi run meson test -C build-cpmd --print-errorlogs --num-processes 3 < "${RUNNER_TEMP}/suite-tests.txt" |
+            tee "${RUNNER_TEMP}/suite.log"
+          if grep -E ' SKIP ' "${RUNNER_TEMP}/suite.log" | grep -v 'cpmdc:python-mypy-strict '; then
+            echo "tests skipped"
+            exit 1
+          fi
+
+  # The pytest files that opencpmd-embed does not run, against the same build.
+  opencpmd-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@a0af7a228712d6121d37aba47adf55c1332c9c2e # v0.9.4
+        with:
+          pixi-version: latest
+          cache: true
+      - name: Patched OpenCPMD archive
+        run: pixi run scripts/ci/build_opencpmd.sh "${RUNNER_TEMP}/opencpmd"
+          "${RUNNER_TEMP}/opencpmd-build"
+      - name: Pseudopotentials
+        run: |
+          scripts/ci/fetch_pseudopotentials.sh "${RUNNER_TEMP}/pp" "${RUNNER_TEMP}/regtests"
+          echo "CPMDC_PSEUDO_DIR=${RUNNER_TEMP}/pp" >> "$GITHUB_ENV"
+      - name: cpmdc with OpenCPMD
+        run: pixi run bash -c '. scripts/with_baseline_flags.sh && meson setup build-cpmd -Dwith_tests=true -Dwith_cpmd=true -Dcpmd_root="${RUNNER_TEMP}/opencpmd-build" && meson compile -C build-cpmd'
+      - name: Python tests against cpmd.x, only the listed skips
+        run: |
+          pixi run meson compile -C build-cpmd water_params_bin water_periodic_params_bin
+          pixi run bash scripts/ci/run_opencpmd_pytest.sh build-cpmd "${RUNNER_TEMP}/pytest-logs" 3
+
   gromacs-qmmm:
     name: gromacs-qmmm (${{ matrix.route }})
     runs-on: ubuntu-latest
