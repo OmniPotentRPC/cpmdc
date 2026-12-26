@@ -3492,6 +3492,7 @@ CONTAINS
     USE benc, ONLY: ibench
     USE strs, ONLY: paiu
     USE isos, ONLY: isos1
+    USE kpts, ONLY: tkpts
     USE ropt, ONLY: ropt_mod, iteropt
     USE parac, ONLY: paral
     TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
@@ -3637,14 +3638,16 @@ CONTAINS
     END IF
     CALL embed_set_charges_snapshot(embed_charges_wanted())
     CALL embed_set_dipole_snapshot(.TRUE.)
-    ! cfg_warm_steps <= 0 means this pass does not restore stored orbitals.
-    ! ODIIS from that guess can finish in a higher state, so the pass uses
-    ! PCG MINIMIZE. The deck flags are put back for the next warm call.
-    ! A deck that diagonalises (LANCZOS, DAVIDSON, FREE ENERGY FUNCTIONAL)
-    ! keeps its own solver: with cntl%pcg set, updrho runs PCG at a fixed
-    ! density in place of the diagonalisation, on the exponentiated
-    ! potential when the Trotter factorisation is on.
-    cold_start = image%cfg_warm_steps <= 0_c_int .AND. .NOT. cntl%tdiag
+    ! The deck chooses the optimiser. Under ODIIS OpenCPMD drops the PCG of
+    ! a deck that names PCG MINIMIZE as well, but keeps cntl%pcgmin, and
+    ! that deck asks for PCG MINIMIZE from the guess and ODIIS from stored
+    ! orbitals. The guess is the start of the first pass of a setup, and of
+    ! a geometry too far from every stored one. The flags are put back for
+    ! the next call. A deck that diagonalises (LANCZOS, DAVIDSON,
+    ! FREE ENERGY FUNCTIONAL) keeps its own solver: with cntl%pcg set,
+    ! updrho runs PCG at a fixed density in place of the diagonalisation.
+    cold_start = cntl%pcgmin .AND. .NOT. cntl%tdiag .AND. (warm_source == -1 .OR. &
+        (image%cfg_warm_steps <= 0_c_int .AND. .NOT. embed_basis_latched))
     IF (cold_start) THEN
       was_diis = cntl%diis
       was_pcg = cntl%pcg
@@ -3679,6 +3682,7 @@ CONTAINS
     ! ODIIS can exhaust MAXITER short of the orbital threshold. That pass
     ! does not replace the stored c0. Continue once with PCG MINIMIZE from
     ! the previous converged copy, which still counts as a warm start.
+    ! OpenCPMD has no line search for k points, so those continue with PCG.
     ! A stopgm in the first pass leaves the CPMD state undefined, so it
     ! does not start this continuation.
     IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. .NOT. cntl%tdiag .AND. &
@@ -3689,11 +3693,18 @@ CONTAINS
       was_prec = cntl%prec
       cntl%diis = .FALSE.
       cntl%pcg = .TRUE.
-      cntl%pcgmin = .TRUE.
+      cntl%pcgmin = .NOT. tkpts%tkpnt
       cntl%prec = .TRUE.
       ropt_mod%spcg = .TRUE.
-      IF (paral%io_parent) WRITE(6, '(A)') &
-          ' cpmdc: ODIIS did not converge; continuing with PCG MINIMIZE'
+      IF (tkpts%tkpnt) THEN
+        used_opt = 'PCG'
+        IF (paral%io_parent) WRITE(6, '(A)') &
+            ' cpmdc: ODIIS did not converge; continuing with PCG'
+      ELSE
+        used_opt = 'PCG MINIMIZE'
+        IF (paral%io_parent) WRITE(6, '(A)') &
+            ' cpmdc: ODIIS did not converge; continuing with PCG MINIMIZE'
+      END IF
       CALL embed_set_warm_orbitals(.TRUE.)
       IF (ALLOCATED(fion)) DEALLOCATE(fion)
       IF (ALLOCATED(taup)) DEALLOCATE(taup)
@@ -3704,7 +3715,6 @@ CONTAINS
       scf_minimizer = scf_minimizer_code()
       scf_steps = INT(iteropt%nfi, KIND=c_int)
       scf_gemax_final = REAL(scf_gemax, KIND=c_double)
-      used_opt = 'PCG MINIMIZE'
       cntl%diis = was_diis
       cntl%pcg = was_pcg
       cntl%pcgmin = was_pcgmin
@@ -4442,6 +4452,27 @@ CONTAINS
         warm = in_place
       END IF
     END IF
+    ! A rank that still holds a basis must not enter the SCF while
+    ! another rank builds a cold setup. Those paths call different
+    ! collectives. If any rank is cold, every rank drops its basis.
+    BLOCK
+      INTERFACE
+        FUNCTION cpmdc_agree_any_cold(local_cold) &
+            BIND(C, NAME='cpmdc_agree_any_cold') RESULT(flag)
+          IMPORT :: c_int
+          INTEGER(c_int), VALUE :: local_cold
+          INTEGER(c_int) :: flag
+        END FUNCTION cpmdc_agree_any_cold
+      END INTERFACE
+      INTEGER(c_int) :: any_cold
+      any_cold = 1_c_int
+      IF (warm) any_cold = 0_c_int
+      any_cold = cpmdc_agree_any_cold(any_cold)
+      IF (any_cold /= 0_c_int) THEN
+        warm = .FALSE.
+        in_place = .FALSE.
+      END IF
+    END BLOCK
     IF (warm) THEN
       ! embed_use_output_dir notes the directory failure on this rank.
       ! Agree before embed_eval_energy_grad, then return to the host

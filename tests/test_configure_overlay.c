@@ -612,6 +612,13 @@ static void test_merge_smearing(void **state) {
     char *deck = render_deck_from_config(buf, sz);
     assert_non_null(strstr(deck, " FREE-ENERGY\n"));
     assert_non_null(strstr(deck, " TEMPERATURE ELECTRON\n  300\n"));
+    /* The default arm names no diagonalizer. Free-energy smearing needs
+     * every Lanczos root in a Krylov space of 12, or the OH cell stays
+     * above CONVERGENCE ORBITALS 1e-6. */
+    assert_non_null(strstr(deck, " LANCZOS DIAGONALIZATION ALL\n"));
+    assert_non_null(strstr(deck, " LANCZOS PARAMETERS N=10\n"));
+    assert_non_null(strstr(deck, "  6 12 -1 1.0e-7\n"));
+    assert_non_null(strstr(deck, "  0.0012 1.0e-17\n"));
     free(deck);
     free(buf);
   }

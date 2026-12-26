@@ -33,7 +33,7 @@ index 80ca9e6..1ab8a43 100644
 +
  END MODULE embed_ctrl
 diff --git a/src/rwfopt_utils.mod.F90 b/src/rwfopt_utils.mod.F90
-index d9b302a..87cbcfb 100644
+index f818516..9ba491e 100644
 --- a/src/rwfopt_utils.mod.F90
 +++ b/src/rwfopt_utils.mod.F90
 @@ -21,7 +21,8 @@ MODULE rwfopt_utils
@@ -461,21 +461,21 @@ index d9b302a..87cbcfb 100644
  #if defined(_HAS_CUDA)
 @@ -1126,10 +1319,15 @@ CONTAINS
      IF (embed_warm_orbitals .AND. (embed_have_orbitals .OR. &
-         (embed_have_partial .AND. cntl%pcgmin .AND. .NOT. cntl%diis))) &
+         (embed_have_partial .AND. (cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis))) &
          CALL embed_restore_orbitals(c0)
 +    CALL embed_extrapolate_orbitals(c0, cx)
      CALL initrun(irec,c0,c2,sc0,rhoe,psi,eigv)
      IF (embed_warm_orbitals .AND. (embed_have_orbitals .OR. &
-         (embed_have_partial .AND. cntl%pcgmin .AND. .NOT. cntl%diis))) &
+         (embed_have_partial .AND. (cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis))) &
          CALL embed_restore_orbitals(c0)
 +    IF (ALLOCATED(cx)) THEN
 +      c0(:, 1:SIZE(cx,2), 1:SIZE(cx,3)) = cx
 +      DEALLOCATE(cx)
 +    ENDIF
-     IF (cntl%tksham)THEN
-        CALL write_ksham(c0,c2,sc0,rhoe,psi,eigv)
-        GOTO 150
-@@ -1748,13 +1946,16 @@ CONTAINS
+     ! With k points the first iteration reads the density initrun left in
+     ! rin0. A start from the partial copy ran the guess in initrun, so that
+     ! density is built again, from the restored orbitals.
+@@ -1756,13 +1954,16 @@ CONTAINS
        CALL embed_save_orbitals(c0)
        embed_have_partial = .FALSE.
        embed_store_converged = .TRUE.

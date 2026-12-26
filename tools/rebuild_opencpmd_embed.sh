@@ -59,9 +59,12 @@ fi
 #   gsortho_utils.mod.o    opencpmd_atomwf_kpts_ortho.patch
 #   atomwf_utils.mod.o     opencpmd_atomwf_kpts_ortho.patch
 #                          atomwf uses gsortho, so gsortho is first
+#   ovlap_utils.mod.o      opencpmd_ovlap_lsd.patch
+#   k290_2_utils.mod.o     opencpmd_bzdefi_planes.patch
 #   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
 #                          opencpmd_pcg_step.patch; reads efld
 #   adjmu_utils.mod.o      opencpmd_free_energy.patch
+#   friesner_utils.mod.o   opencpmd_lanczos_gzero.patch
 #   k_forces_driver.mod.o  opencpmd_free_energy.patch, which also changes
 #                          calc_alm_utils below
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
@@ -106,6 +109,7 @@ objects=(
   atomwf_utils.mod.o
   pcgrad_driver.mod.o
   adjmu_utils.mod.o
+  friesner_utils.mod.o
   k_forces_driver.mod.o
   broyden_utils.mod.o
   calc_alm_utils.mod.o
@@ -142,6 +146,8 @@ objects=(
   vdw_utils.mod.o
   vpsi_utils.mod.o
   embed_teardown.mod.o
+  ovlap_utils.mod.o
+  k290_2_utils.mod.o
 )
 "$make_program" \
   -C "$cpmd_root/obj" \

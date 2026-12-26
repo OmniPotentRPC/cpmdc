@@ -79,6 +79,8 @@ PATCHES = {
         "src/atomwf_utils.mod.F90",
         "src/gsortho_utils.mod.F90",
     ),
+    "opencpmd_ovlap_lsd.patch": ("src/ovlap_utils.mod.F90",),
+    "opencpmd_bzdefi_planes.patch": ("src/k290_2_utils.mod.F90",),
     "opencpmd_external_charges.patch": (
         "src/efld.mod.F90",
         "src/eextern_utils.mod.F90",
@@ -109,6 +111,7 @@ PATCHES = {
         "src/calc_alm_utils.mod.F90",
         "src/k_forces_driver.mod.F90",
     ),
+    "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -163,7 +166,8 @@ def assert_embed_rwfopt(patch: Path) -> None:
         "CALL embed_reset_warm_orbitals",
         "IF (embed_warm_orbitals .AND. ropt_mod%convwf) THEN",
         "embed_have_partial = .TRUE.",
-        "cntl%pcgmin .AND. .NOT. cntl%diis",
+        "(cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis",
+        "CALL rhoofr_c(c0,rhoe,psi(:,1),crge%n)",
         "IF (.NOT.embed_need_forces) THEN",
         "IF (ALLOCATED(fion)) DEALLOCATE(fion)",
         "CALL stopgm('embed_save_orbitals', 'allocation problem'",
@@ -454,6 +458,14 @@ def assert_free_energy(patch: Path) -> None:
             raise AssertionError(f"{patch.name}: missing {needle}")
 
 
+def assert_lanczos_gzero(patch: Path) -> None:
+    text = patch.read_text(encoding="utf-8")
+    clear = text.find("+             IF (geq0) CALL zclean(cscr(1,ibn0),1,ncpw%ngw)")
+    norm = text.find("beta(nkry,ib)=dotp(")
+    if clear < 0 or norm < clear:
+        raise AssertionError(f"{patch.name}: clear G=0 before the norm is taken")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -651,6 +663,8 @@ def main() -> int:
             assert_embed_response(patch)
         elif name == "opencpmd_free_energy.patch":
             assert_free_energy(patch)
+        elif name == "opencpmd_lanczos_gzero.patch":
+            assert_lanczos_gzero(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

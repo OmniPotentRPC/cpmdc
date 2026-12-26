@@ -2374,6 +2374,17 @@ static CPMDCResult fail_image(CPMDCEmbedImage *image, const char *msg) {
   return fail_msg(msg);
 }
 
+/* 1 when any rank of the calculator is cold. A warm rank must not enter
+ * the SCF while another rank is still in the cold setup: those are
+ * different collectives, and the job waits. A failed agreement is cold,
+ * so this rank does not enter the SCF alone. */
+int cpmdc_agree_any_cold(int local_cold) {
+  int flag = local_cold ? 1 : 0;
+  if (cpmdc_orbital_allreduce(&flag, 1) != 0)
+    return 1;
+  return flag ? 1 : 0;
+}
+
 /* Every rank of the calculator calls this after each cold-setup step
  * and after a failure noticed before that list. stopgm can return on
  * one rank only, and a compose, memfd, directory, chdir, or warm output
