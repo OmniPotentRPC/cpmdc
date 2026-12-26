@@ -478,10 +478,11 @@ def test_a_composition_change_opens_one_session_and_stays_on_it(opened, calc):
     atoms = water()
     atoms.calc = calc
     atoms.get_forces()
-    other = Atoms("OHHH", positions=WATER + [[0.0, 0.0, 2.0]])
+    # An even electron count: cpmdc refuses an odd one at multiplicity 1.
+    other = Atoms("HH", positions=[[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]])
     other.calc = calc
     for shift in range(3):
-        other.positions[3, 2] = 2.0 + 0.1 * shift
+        other.positions[1, 2] = 0.74 + 0.05 * shift
         other.get_forces()
     assert len(opened) == 2
 

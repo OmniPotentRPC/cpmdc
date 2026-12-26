@@ -54,6 +54,8 @@ from cpmdc.ase import CPMDCCalculator
 CUBE = [[10.0, 0.0, 0.0], [0.0, 10.0, 0.0], [0.0, 0.0, 10.0]]
 ORTHORHOMBIC = [[10.0, 0.0, 0.0], [0.0, 11.0, 0.0], [0.0, 0.0, 12.0]]
 TRICLINIC = [[9.0, 0.0, 0.0], [1.2, 8.5, 0.0], [-0.7, 0.9, 9.4]]
+# An even electron count, which cpmdc needs at multiplicity 1.
+H2 = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]]
 
 
 def water(**kwargs) -> Atoms:
@@ -796,7 +798,7 @@ def test_a_new_composition_opens_a_new_session(calc, opencpmd):
     reordered.calc = calc
     assert reordered.get_potential_energy() == pytest.approx(first, rel=1e-14)
     assert calc.potential is session
-    smaller = Atoms("OH", positions=WATER[:2])
+    smaller = Atoms("HH", positions=H2)
     smaller.calc = calc
     smaller.get_potential_energy()
     assert calc.potential is not session
@@ -822,7 +824,7 @@ def test_a_refused_step_records_its_composition(calc, opencpmd, monkeypatch, nam
     atoms.calc = calc
     first = atoms.get_potential_energy()
     session = calc.potential
-    smaller = Atoms("OH", positions=WATER[:2])
+    smaller = Atoms("HH", positions=H2)
     smaller.calc = calc
     with pytest.raises(CalculationFailed, match=f"non-finite {name}"):
         smaller.get_potential_energy()
@@ -840,27 +842,28 @@ def test_a_refused_step_records_its_composition(calc, opencpmd, monkeypatch, nam
 def test_a_failed_step_after_latching_records_its_composition(params, opencpmd, monkeypatch):
     """A CPMDCError after C latches topology_fixed still records the session's composition."""
     real_energy_forces = Session.energy_forces
-    fail_on_two = [True]
+    fail_on_larger = [True]
 
     def fail_after_latch(self, positions, numbers, cell=None):
         result = real_energy_forces(self, positions, numbers, cell)
-        if fail_on_two[0] and len(numbers) == 2:
+        if fail_on_larger[0] and len(numbers) == 5:
             raise CPMDCError("SCF did not converge")
         return result
 
     monkeypatch.setattr(Session, "energy_forces", fail_after_latch)
     atoms = water()
-    smaller = Atoms("OH", positions=WATER[:2])
-    reordered = Atoms("HO", positions=[WATER[1], WATER[0]])
+    far = [[x, y, z + 3.0] for x, y, z in H2]
+    larger = Atoms("OHHHH", positions=WATER + far)
+    reordered = Atoms("HOHHH", positions=[WATER[1], WATER[0], WATER[2], *far])
 
     # First step fails after latching: the next composition must open a new session.
     with CPMDCCalculator(params) as fresh:
-        smaller_fresh = smaller.copy()
-        smaller_fresh.calc = fresh
+        larger_fresh = larger.copy()
+        larger_fresh.calc = fresh
         with pytest.raises(CalculationFailed, match="SCF did not converge"):
-            smaller_fresh.get_potential_energy()
+            larger_fresh.get_potential_energy()
         latched = fresh.potential
-        assert fresh._composition == np.sort(smaller.numbers).tobytes()
+        assert fresh._composition == np.sort(larger.numbers).tobytes()
         atoms_fresh = atoms.copy()
         atoms_fresh.calc = fresh
         first = atoms_fresh.get_potential_energy()
@@ -869,10 +872,10 @@ def test_a_failed_step_after_latching_records_its_composition(params, opencpmd, 
 
         # Failure after a composition change leaves the new composition recorded.
         with pytest.raises(CalculationFailed, match="SCF did not converge"):
-            smaller_fresh.get_potential_energy()
+            larger_fresh.get_potential_energy()
         latched_two = fresh.potential
         assert latched_two is not latched
-        assert fresh._composition == np.sort(smaller.numbers).tobytes()
+        assert fresh._composition == np.sort(larger.numbers).tobytes()
         atoms_fresh.positions[0, 0] += 0.01
         atoms_fresh.get_potential_energy()
         atoms_fresh.positions[0, 0] -= 0.01
@@ -884,9 +887,9 @@ def test_a_failed_step_after_latching_records_its_composition(params, opencpmd, 
 
         # Same composition after recovery reuses the latched session.
         with pytest.raises(CalculationFailed, match="SCF did not converge"):
-            smaller_fresh.get_potential_energy()
+            larger_fresh.get_potential_energy()
         reusable = fresh.potential
-        fail_on_two[0] = False
+        fail_on_larger[0] = False
         reordered.calc = fresh
         assert np.isfinite(reordered.get_potential_energy())
         assert fresh.potential is reusable
