@@ -54,7 +54,7 @@ GMX, GMX_PROBLEM = gc.gmx_problem() if LIB else (None, "libcpmdc_gromacs is not 
 needs_lib = pytest.mark.skipif(LIB is None, reason="libcpmdc_gromacs is not built")
 needs_gmx = pytest.mark.skipif(GMX is None, reason=GMX_PROBLEM or "GROMACS")
 OPENCPMD = LIB is not None and bool(ctypes.CDLL(str(LIB)).cpmdc_available())
-# Strain derivatives to 1e-8 of the stress need the reference evaluator;
+# Derivatives of the energy to 1e-8 need the reference evaluator;
 # test_gromacs_opencpmd.py runs these cases on OpenCPMD with a tight SCF.
 reference_precision = pytest.mark.skipif(
     OPENCPMD, reason="OpenCPMD is linked; test_gromacs_opencpmd.py covers it"
@@ -422,6 +422,28 @@ def charged_params(tmp_path_factory) -> Path:
     return path
 
 
+@pytest.fixture(scope="session")
+def capped_params(tmp_path_factory) -> Path:
+    """The water message with charge +1, for a QM water with one link hydrogen.
+
+    H3O+ has eight valence electrons. The neutral OH3 has nine, which the
+    message's multiplicity 1 cannot hold. The reference evaluator reads
+    neither number.
+    """
+    capnp = shutil.which("capnp")
+    if capnp is None:
+        pytest.skip("capnp is needed to encode the capped water fixture")
+    source = (ROOT / "tests" / "water_blyp_params.capnp.txt").read_text()
+    capped = source.replace("charge = 0,", "charge = 1,")
+    assert capped != source
+    path = tmp_path_factory.mktemp("gromacs-capped") / "water_capped_params.bin"
+    path.write_bytes(subprocess.run(
+        [capnp, "encode", str(ROOT / "schema" / "Potentials.capnp"), "CPMDParams"],
+        input=capped.encode(), stdout=subprocess.PIPE, check=True,
+    ).stdout)
+    return path
+
+
 class Shim:
     """libcpmdc_gromacs loaded with ctypes; one force environment."""
 
@@ -637,6 +659,8 @@ def test_mechanical_embedding_ewald_is_converged_and_conservative(params, tmp_pa
     (e2, f2), _ = mechanical(tmp_path / "b", params, QMMM_NM, QMMM_BOX_NM, ewald_rcut=0.45, ewald_precision=1e-11)
     assert e1 == pytest.approx(e2, abs=1e-8)
     np.testing.assert_allclose(f1, f2, atol=1e-7)
+    if OPENCPMD:
+        return  # test_gromacs_opencpmd.py differentiates a tighter SCF.
     h = 1e-4
     for atom, axis in [(0, 0), (2, 1), (4, 2), (9, 0)]:
         plus, minus = QMMM_NM.copy(), QMMM_NM.copy()
@@ -695,6 +719,7 @@ def test_mechanical_embedding_epsilon_r_scales_coulomb_only(box, epsilon_r, para
 
 
 @needs_lib
+@reference_precision
 def test_mechanical_embedding_epsilon_r_is_conservative(params, tmp_path):
     """Under EPSILON_R, forces remain -dE/dx for both QM and MM atoms."""
     epsilon_r = 3.25
@@ -856,10 +881,13 @@ def test_electrostatic_embedding_epsilon_r_and_mm_width(mm_width, epsilon_r, par
     """Under ELECTROSTATIC, EPSILON_R passes q / epsilon_r with MM_WIDTH to cpmdc.
 
     The QM density sees each MM charge as q / epsilon_r while the QM
-    self-energy stays unscaled. In the reference evaluator, the embedding
-    term is pure quadratic polarization (-0.5 * alpha * |E|^2), so the
-    embedding energy shift, QM embedding force shift, and MM-site forces scale
-    by 1 / epsilon_r^2, matching Session(params) with mm_q / epsilon_r.
+    self-energy stays unscaled, as in Session(params) with mm_q / epsilon_r.
+    In the reference evaluator, the embedding term is pure quadratic
+    polarization (-0.5 * alpha * |E|^2), so the embedding energy shift, QM
+    embedding force shift, and MM-site forces scale by 1 / epsilon_r^2.
+    A real density also has a permanent field, whose term scales by
+    1 / epsilon_r. What holds for it is the variational principle: the
+    ground-state energy is concave in the scale of the external charges.
     """
     e_bare, f_bare = ase_au(params, "OHH", QMMM_NM[:3] / BOHR_TO_NM)
     e1, f1, _, _, mm_q = _electrostatic_step(
@@ -889,16 +917,22 @@ def test_electrostatic_embedding_epsilon_r_and_mm_width(mm_width, epsilon_r, par
 
     assert abs(e1 - e_bare) > 1e-8
     assert np.max(np.abs(f1[3:])) > 1e-8
-    assert (e_eps - e_bare) == pytest.approx((e1 - e_bare) / (epsilon_r**2), rel=1e-11, abs=1e-14)
-    np.testing.assert_allclose(
-        f_eps[:3] - f_bare, (f1[:3] - f_bare) / (epsilon_r**2), rtol=1e-11, atol=1e-14
-    )
-    np.testing.assert_allclose(f_eps[3:], f1[3:] / (epsilon_r**2), rtol=1e-11, atol=1e-14)
+    if OPENCPMD:
+        polarization = (e_eps - e_bare) - (e1 - e_bare) / epsilon_r
+        assert polarization > 1e-6
+        assert abs(e_eps - e_bare) > 1e-6
+    else:
+        assert (e_eps - e_bare) == pytest.approx((e1 - e_bare) / (epsilon_r**2), rel=1e-11, abs=1e-14)
+        np.testing.assert_allclose(
+            f_eps[:3] - f_bare, (f1[:3] - f_bare) / (epsilon_r**2), rtol=1e-11, atol=1e-14
+        )
+        np.testing.assert_allclose(f_eps[3:], f1[3:] / (epsilon_r**2), rtol=1e-11, atol=1e-14)
     words = (tmp_path / "eps" / "sys.out").read_text().split()
     assert float(words[words.index("epsilon_r") + 1]) == pytest.approx(epsilon_r, rel=1e-15)
 
 
 @needs_lib
+@reference_precision
 def test_electrostatic_embedding_epsilon_r_is_conservative(params, tmp_path):
     """Under ELECTROSTATIC with EPSILON_R and MM_WIDTH, forces equal -dE/dx."""
     epsilon_r = 3.25
@@ -930,7 +964,7 @@ def test_electrostatic_embedding_epsilon_r_is_conservative(params, tmp_path):
 
 @needs_lib
 def test_electrostatic_embedding_with_link_applies_z1_and_distributes_link_force(
-    params, tmp_path
+    capped_params, tmp_path
 ):
     """Under ELECTROSTATIC + &LINK, the link MM host charge is zeroed (Z1) and link forces map to QM/MM hosts."""
     qm = [True] * 3 + [False] * 9
@@ -938,7 +972,8 @@ def test_electrostatic_embedding_with_link_applies_z1_and_distributes_link_force
     charges = np.concatenate([np.zeros(3), mm_q])
     link_alpha = 1.4
     qmi = qmi_input(
-        params,
+        capped_params,
+        charge=1,
         embedding="ELECTROSTATIC",
         cell="NONE",
         mm_width=0.03,
@@ -965,7 +1000,7 @@ def test_electrostatic_embedding_with_link_applies_z1_and_distributes_link_force
     expected_q = mm_q.copy()
     expected_q[0] = 0.0
 
-    with Session(params) as session:
+    with Session(capped_params) as session:
         session.set_external_charges(
             mm_x.reshape(-1) * BOHR_TO_ANGSTROM, expected_q, np.full(9, 0.30)
         )

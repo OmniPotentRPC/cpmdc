@@ -1,10 +1,11 @@
-"""The stress of libcpmdc_gromacs with OpenCPMD as the QM engine.
+"""The stress and forces of libcpmdc_gromacs with OpenCPMD as the QM engine.
 
 These cases need ``libcpmdc_gromacs`` linked to an OpenCPMD build of cpmdc
 (``CPMDC_GROMACS_LIB``), ``capnp`` to encode the decks with a tight SCF, and
-``CPMDC_PSEUDO_DIR``; they skip otherwise. The reference is ASE's central
-difference of the library's own energy under strains of the cell, as in the
-reference-evaluator cases of ``test_gromacs.py``.
+``CPMDC_PSEUDO_DIR``; they skip otherwise. The reference is a central
+difference of the library's own energy, under strains of the cell (ASE's) or
+displacements of one atom, as in the reference-evaluator cases of
+``test_gromacs.py`` and ``test_gromacs_links.py``.
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from test_gromacs import (
     numerical_stress,
     setup_env,
 )
+from test_gromacs_links import LINK_BOX_NM, LINK_NM, LINK_SYMBOLS
 
 
 # The libcpmdc that libcpmdc_gromacs links, which Meson builds and installs
@@ -74,10 +76,12 @@ CUBE_NM = np.eye(3)
 TRICLINIC_NM = np.array([[1.0, 0.0, 0.0], [0.13, 0.94, 0.0], [-0.075, 0.1, 1.04]])
 
 
-def tight(source: str, tmp: Path, constant_cutoff: tuple[float, float, float] | None = None) -> Path:
+def tight(source: str, tmp: Path, constant_cutoff: tuple[float, float, float] | None = None,
+          charge: int = 0, convergence: float = CONVERGENCE) -> Path:
     """The message with a tight SCF, and system.constantCutoff = [A, sigma, E0] when given."""
     text = (ROOT / "tests" / source).read_text()
-    text = re.sub(r"convergenceOrbitals = [0-9.eE+-]+", f"convergenceOrbitals = {CONVERGENCE:g}", text)
+    text = text.replace("charge = 0,", f"charge = {charge},")
+    text = re.sub(r"convergenceOrbitals = [0-9.eE+-]+", f"convergenceOrbitals = {convergence:g}", text)
     text = re.sub(r"maxStep = \d+", "maxStep = 300", text)
     text = re.sub(r"maxIter = \d+", "maxIter = 300", text)
     if constant_cutoff is not None:
@@ -185,3 +189,73 @@ def test_opencpmd_qmmm_stress_matches_ase(box, cluster_params, tmp_path):
     scale = np.abs(numeric).max()
     np.testing.assert_allclose(ours, numeric, rtol=0, atol=3e-5 * scale)
     assert "backend opencpmd" in (tmp_path / "sys.out").read_text()
+
+
+# An SCF at 1e-5 leaves errors in the energy that a displacement of 1e-4 Bohr
+# turns into 1e-6 Hartree/Bohr and more. At a 1e-7 orbital gradient and 1e-3
+# Bohr, force and difference agree within 2e-7 Hartree/Bohr, most of which is
+# the third derivative of the energy. The last digit of CONVERGENCE would
+# take two to four times as long and change nothing here.
+FORCE_CONVERGENCE = 1e-7
+DISPLACEMENT_BOHR = 1e-3
+FORCE_TOLERANCE = 5e-7
+
+
+@pytest.fixture(scope="module")
+def force_params(tmp_path_factory):
+    return tight("water_blyp_params.capnp.txt", tmp_path_factory.mktemp("force"),
+                 convergence=FORCE_CONVERGENCE)
+
+
+@pytest.fixture(scope="module")
+def capped_force_params(tmp_path_factory):
+    """The capped QM water is H3O+; see capped_params of test_gromacs.py."""
+    return tight("water_blyp_params.capnp.txt", tmp_path_factory.mktemp("capped"), charge=1,
+                 convergence=FORCE_CONVERGENCE)
+
+
+def assert_forces_are_the_gradient(inp: Path, out: Path, x_nm, box_nm, picks) -> None:
+    """The forces of one force environment against differences of its energy."""
+    x = np.asarray(x_nm) / BOHR_TO_NM
+    rows = np.asarray(box_nm) / BOHR_TO_NM
+    shim = Shim(inp, out)
+    _, forces = shim.step(x, rows)
+    for atom, axis in picks:
+        energies = []
+        for sign in (1, -1):
+            moved = x.copy()
+            moved[atom, axis] += sign * DISPLACEMENT_BOHR
+            energies.append(shim.step(moved, rows)[0])
+        slope = (energies[0] - energies[1]) / (2 * DISPLACEMENT_BOHR)
+        assert forces[atom, axis] == pytest.approx(-slope, rel=0, abs=FORCE_TOLERANCE), (atom, axis)
+        assert abs(slope) > 20 * FORCE_TOLERANCE, (atom, axis)
+    shim.close()
+    assert "backend opencpmd" in out.read_text()
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"embedding": "MECHANICAL", "qm_charges": QM_CHARGES, "epsilon_r": 3.25},
+        {"embedding": "ELECTROSTATIC", "cell": "NONE", "mm_width": 0.025, "epsilon_r": 3.25},
+    ],
+    ids=["mechanical", "electrostatic"],
+)
+def test_opencpmd_embedding_forces_are_the_gradient(options, force_params, tmp_path):
+    """Forces on QM and MM atoms are -dE/dx, with EPSILON_R.
+
+    In the 1.7 nm box no MM atom is half a box from the QM oxygen, where a
+    displacement changes its nearest image and the energy jumps.
+    """
+    inp = setup_env(tmp_path, qmi_input(force_params, **options), "OHH" * 4,
+                    [True] * 3 + [False] * 9, [0.0] * 3 + [gc.TIP3P[s] for s in "OHH" * 3], QMMM_NM)
+    assert_forces_are_the_gradient(inp, tmp_path / "sys.out", QMMM_NM, np.eye(3) * 1.7,
+                                   [(0, 0), (2, 1), (4, 2)])
+
+
+def test_opencpmd_link_forces_are_the_gradient(capped_force_params, tmp_path):
+    """The force on the link hydrogen reaches both atoms of the cut bond."""
+    qmi = qmi_input(capped_force_params, charge=1, embedding="NONE", links=[(1, 4)])
+    inp = setup_env(tmp_path, qmi, LINK_SYMBOLS, [True] * 3 + [False] * 6, [0.0] * 9, LINK_NM)
+    assert_forces_are_the_gradient(inp, tmp_path / "sys.out", LINK_NM, LINK_BOX_NM,
+                                   [(0, 0), (1, 1), (3, 0), (3, 1)])
