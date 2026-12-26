@@ -398,6 +398,7 @@ cpmd_embed_sources = [
   'src/cpmdc_cp.c',
   'src/cpmdc_atoms_extras.c',
   'src/cpmdc_scf_report.c',
+  'src/cpmdc_spin_state.c',
   'src/cpmdc_features.c',
   'src/cpmdc_capabilities.c',
 ] + cpmdc_params_sources
@@ -2568,6 +2569,17 @@ if get_option('with_tests')
       'test_scf_report',
       ['tests/test_scf_report.c', 'src/cpmdc_scf_report.c'],
       dependencies: [cmocka_dep],
+      include_directories: [inc, include_directories('src')],
+      c_args: common_c_args,
+    ),
+    suite: ['cmocka'],
+  )
+  test(
+    'spin-state',
+    executable(
+      'test_spin_state',
+      ['tests/test_spin_state.c', 'src/cpmdc_spin_state.c'],
+      dependencies: [cmocka_dep, math_dep],
       include_directories: [inc, include_directories('src')],
       c_args: common_c_args,
     ),

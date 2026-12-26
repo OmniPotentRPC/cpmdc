@@ -420,6 +420,8 @@ A position that is not finite fails that preflight first, with
 ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0.
 A session that already holds another system reports the topology change instead
 of the atom limit.
+An OpenCPMD build refuses a multiplicity that the electron count does not allow
+in every call below, with ~CPMDC_ERROR_INVALID_ARGUMENT~ and ~energy_h~ 0; see [[file:c-abi.org::*Multiplicity and the electron count][Multiplicity and the electron count]].
 
 *** ~cpmdc_session_energy_gradient~
 
@@ -1531,7 +1533,7 @@ Every macro and enum constant of the installed headers.
 | CPMDC_ABI_VERSION | 0 for every 0.x release | The ABI generation: the major number of ~version.txt~, written into the header by cog. Compare it with ~cpmdc_abi_version()~. | ~cpmdc.Session.abi_version~ returns the compiled value. |
 | CPMDC_API | the platform export attribute | Marks an exported function: default visibility on GCC and Clang, ~__declspec(dllexport)~ or ~dllimport~ on Windows, empty for a static build. | none |
 | CPMDC_ERROR_NONE | 0 | ~CPMDCErrorCode~: no failure recorded on the calling thread. | ~cpmdc.CPMDCError.code~ |
-| CPMDC_ERROR_INVALID_ARGUMENT | 1 | ~CPMDCErrorCode~: NULL handle, invalid geometry or charge input, or non-finite values. | ~cpmdc.CPMDCInvalidArgument~ |
+| CPMDC_ERROR_INVALID_ARGUMENT | 1 | ~CPMDCErrorCode~: NULL handle, invalid geometry or charge input, non-finite values, or a multiplicity the electron count does not allow. | ~cpmdc.CPMDCInvalidArgument~ |
 | CPMDC_ERROR_UNAVAILABLE | 2 | ~CPMDCErrorCode~: OpenCPMD embed not linked, finalized, or stub library. | ~cpmdc.CPMDCUnavailable~ |
 | CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING | 3 | ~CPMDCErrorCode~: external charges paired with a periodic cell or a periodic deck, unless ~CPMDC_PERIODIC_EMBEDDING~ is ~1~ on a reference build and the call passes a cell. A periodic deck with no cell still returns it. An OpenCPMD build always returns it. | ~cpmdc.CPMDCUnsupportedPeriodicEmbedding~ |
 | CPMDC_ERROR_EVALUATION_FAILED | 4 | ~CPMDCErrorCode~: SCF or backend evaluation did not produce a valid result. | ~cpmdc.CPMDCEvaluationFailed~ |
