@@ -1,3 +1,5 @@
+.. Written by meerkat from csvr.org
+
 =========================
 CSVR thermostat reference
 =========================
@@ -9,7 +11,7 @@ It is a separate library, ``libcpmdc_csvr``, and it is not part of ``libcpmdc``.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The update is the canonical velocity rescaling of Bussi, Donadio, and
-Parrinello, J. Chem. Phys. 126, 014101 (2007), `arXiv:0803.4060 <https://arxiv.org/abs/0803.4060>`_.
+Parrinello, J. Chem. Phys. 126, 014101 (2007), `arXiv:0803.4060 <https://arxiv.org/abs/0803.4060>`__.
 The finite-time propagator for ``y(t)`` is equation (21) in the arXiv HTML and
 equation (A6) in the arXiv PDF and the journal.
 The rescaling factor ``alpha^2`` is equation (22) in the arXiv HTML and equation

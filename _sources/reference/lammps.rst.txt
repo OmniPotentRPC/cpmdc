@@ -1,3 +1,5 @@
+.. Written by meerkat from lammps.org
+
 ==========================
 LAMMPS interface reference
 ==========================
@@ -190,8 +192,8 @@ MDI engine
 
 ``cpmdc-mdi`` is the engine LAMMPS
 ``fix mdi/qm`` drives (`fix
-mdi/qm <https://docs.lammps.org/fix_mdi_qm.html>`_, `Using LAMMPS with the MDI
-library <https://docs.lammps.org/Howto_mdi.html>`_).
+mdi/qm <https://docs.lammps.org/fix_mdi_qm.html>`__, `Using LAMMPS with the MDI
+library <https://docs.lammps.org/Howto_mdi.html>`__).
 LAMMPS integrates.
 The engine is one separate process, not a plugin, and it does not answer
 ``fix mdi/qmmm``.
@@ -232,7 +234,7 @@ a ``metal`` energy from this route is not bit-identical to ``FixExternal``.
     +----------------------+------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
     | ``<FORCES``          | every evaluation                                     | Hartree/Bohr, ``-dE/dR``, in ``>COORDS`` order                                                                                                      |
     +----------------------+------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``<STRESS``          | ``virial yes``                                       | nine Hartree/Bohr\ :sup:`3`  components, row-major ``xx xy xz yx yy yz zx zy zz``                                                                   |
+    | ``<STRESS``          | ``virial yes``                                       | nine Hartree/Bohr^3 components, row-major ``xx xy xz yx yy yz zx zy zz``                                                                            |
     +----------------------+------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------+
 
 ``fix mdi/qm`` copies ``atom->x`` and calls ``domain->remap`` before it sends

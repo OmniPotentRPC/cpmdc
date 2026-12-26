@@ -1,3 +1,5 @@
+.. Written by meerkat from wavefunction-state.org
+
 ================================
 Wavefunction state between calls
 ================================
@@ -258,12 +260,12 @@ Along a trajectory with equal time steps, a combination of the orbitals of the
 earlier steps predicts the next ones better.
 Car-Parrinello molecular dynamics (CPMD) does this in its own Born-Oppenheimer
 molecular dynamics (BO-MD) with ``EXTRAPOLATE WFN``, and the always stable
-predictor-corrector (ASPC) of Kolafa (J. Comput. Chem. 25, 335 (2004), `doi:10.1002/jcc.10385 <https://doi.org/10.1002/jcc.10385>`_)
+predictor-corrector (ASPC) of Kolafa (J. Comput. Chem. 25, 335 (2004), `doi:10.1002/jcc.10385 <https://doi.org/10.1002/jcc.10385>`__)
 is one of its coefficient sets.
 CP2K extrapolates by default, with ASPC of order 3
 (``FORCE_EVAL/DFT/QS EXTRAPOLATION``), and Quantum ESPRESSO offers first- and
 second-order extrapolation of the wavefunctions after Arias, Payne, and
-Joannopoulos (Phys. Rev. B 45, 1538 (1992), `doi:10.1103/PhysRevB.45.1538 <https://doi.org/10.1103/PhysRevB.45.1538>`_).
+Joannopoulos (Phys. Rev. B 45, 1538 (1992), `doi:10.1103/PhysRevB.45.1538 <https://doi.org/10.1103/PhysRevB.45.1538>`__).
 
 OpenCPMD turns the keyword off in a wavefunction optimisation, which is the job
 a host-driven call runs.
@@ -324,7 +326,7 @@ tenth decimal on.
 Cell changes at a constant cutoff
 ---------------------------------
 
-A plane wave is a reciprocal lattice vector G(m) = 2 pi m H\ :sup:`-1`  for integer m and
+A plane wave is a reciprocal lattice vector G(m) = 2 pi m H^-1 for integer m and
 lattice rows H, so the set of m inside the cutoff sphere, and with it the layout
 of ``c0``, belongs to the cell of the setup.
 The penalty of ``CONSTANT CUTOFF`` leaves the components above E0 + 2 sigma empty
@@ -332,8 +334,8 @@ in any cell.
 While the setup's set of m holds every m whose G in the new cell lies below E0 +
 2 sigma, the setup's plane waves span every occupied component of the new cell,
 and the stored orbitals still fit.
-With T = H\ :sub:`setup`  \ :sup:`-1`  H\ :sub:`new`\, the squared length of G(m) in the setup cell is at
-most the largest eigenvalue of T T\ :sup:`T`  times its length in the new cell, so
+With T = H\_setup^-1 H\_new, the squared length of G(m) in the setup cell is at
+most the largest eigenvalue of T T^T times its length in the new cell, so
 ``cpmdc`` asks that this eigenvalue times E0 + 2 sigma stay within the
 wavefunction cutoff, and four times as much within the density cutoff.
 
@@ -357,7 +359,7 @@ stretch in place differs from a new setup by 3.3 meV in the energy, 0.08
 meV/Angstrom in the forces, and 32 bar in the pressure.
 The tail of erf reaches further below E0 at a wider sigma: the one-water deck at
 40 Ry with E0 = 30 Ry and the default sigma of 3 Ry differs by about 3 meV, 1.5
-meV/Angstrom, and 3e-6 eV/Angstrom\ :sup:`3`  for the same stretch.
+meV/Angstrom, and 3e-6 eV/Angstrom^3 for the same stretch.
 Within one setup, the energies of the moved cells lie on one smooth surface
 whose derivative is the stress, which the ``python-pytest`` case
 ``test_the_constant_cutoff_stress_is_the_volume_derivative_of_the_energy`` checks.
@@ -492,6 +494,10 @@ The optimiser on a warm start
 
 A call that does not restore stored orbitals runs ``PCG MINIMIZE``, whichever
 optimiser the deck names, and then restores the deck's flags.
+A deck that diagonalizes the Hamiltonian keeps its own solver:
+``FREE ENERGY FUNCTIONAL``, ``LANCZOS DIAGONALIZATION``, ``DAVIDSON DIAGONALIZATION``,
+and ``FIXRHO UPWFN`` mix densities, and the energy that ``PCG MINIMIZE`` lowers is
+not theirs.
 A warm start uses the optimiser in the deck.
 That changes how far the SCF has to go, not the positions it starts from.
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of

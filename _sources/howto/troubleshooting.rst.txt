@@ -1,3 +1,5 @@
+.. Written by meerkat from troubleshooting.org
+
 ===============
 Troubleshooting
 ===============
@@ -14,7 +16,7 @@ The energy is off by about 2 eV from a hand-written deck
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Cause:** ``KLEINMAN-BYLANDER`` belongs on the pseudopotential file line,
-``\*Si_MT_BLYP.psp KLEINMAN-BYLANDER``.
+``*Si_MT_BLYP.psp KLEINMAN-BYLANDER``.
 On the ``LMAX=`` line below it CPMD ignores the keyword without a warning and
 integrates the nonlocal projectors by Gauss-Hermite quadrature.
 On a 7-atom Si3N4 cluster that alone moved the energy from -1396.2695 eV to
@@ -22,7 +24,7 @@ On a 7-atom Si3N4 cluster that alone moved the energy from -1396.2695 eV to
 
 **Fix:** set ``kleinmanBylander = true`` on each ``CPMDAtomsPseudopotential`` entry,
 which renders the keyword on the file line.
-In ``inputBlocks`` or ``raw`` text, write it on the ``\*file`` line yourself.
+In ``inputBlocks`` or ``raw`` text, write it on the ``*file`` line yourself.
 
 The system is treated as isolated
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -309,7 +311,7 @@ error and does not write a shortened deck.
 Report a new problem
 --------------------
 
-Open an issue on the `GitHub issue tracker <https://github.com/OmniPotentRPC/cpmdc/issues>`_
+Open an issue on the `GitHub issue tracker <https://github.com/OmniPotentRPC/cpmdc/issues>`__
 when no entry above matches.
 Questions go there too.
 

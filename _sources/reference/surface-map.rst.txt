@@ -1,3 +1,5 @@
+.. Written by meerkat from surface-map.org
+
 ====================
 Public C surface map
 ====================

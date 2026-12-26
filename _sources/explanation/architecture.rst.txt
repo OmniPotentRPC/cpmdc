@@ -1,3 +1,5 @@
+.. Written by meerkat from architecture.org
+
 ============
 Architecture
 ============

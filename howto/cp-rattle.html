@@ -2,82 +2,53 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Take a Car-Parrinello step with iterative RATTLE - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Thermostat momenta with a generalized Langevin propagator" href="gle.html" /><link rel="prev" title="Constrain distances with RATTLE" href="rattle.html" />
-      <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/cp-rattle.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Take a Car-Parrinello step with iterative RATTLE - cpmdc</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Thermostat momenta with a generalized Langevin propagator" href="gle.html" /><link rel="prev" title="Constrain distances with RATTLE" href="rattle.html" />
+      <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
     <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-site.css?v=5295e955" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-services.css?v=572dd5fb" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/index.css?v=2b35a5a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/wght-italic.css?v=9c735437" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/jetbrains-mono@5.3.1/index.css?v=8158df02" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-}
+    <style>
+  :root {
+    --sy-f-text: "Atkinson Hyperlegible Next Variable", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+    --sy-f-heading: var(--sy-f-text);
+    --sy-f-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 </style>
     
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="cpmdc"/>
-  <meta property="og:url" content="https://cpmdc.rgoswami.me/howto/cp-rattle.html"/>
-  <meta property="og:title" content="Take a Car-Parrinello step with iterative RATTLE"/>
-  <meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Take a Car-Parrinello step with iterative RATTLE"/>
-  <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "@id": "https://cpmdc.rgoswami.me/#software",
-  "name": "cpmdc",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Cross-platform",
-  "url": "https://cpmdc.rgoswami.me/",
-  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
-  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-  "author": {
-    "@type": "Person",
-    "name": "Rohit Goswami",
-    "url": "https://rgoswami.me/"
-  }
-}
-</script>
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="cpmdc">
-<meta property="og:title" content="Take a Car-Parrinello step with iterative RATTLE — cpmdc">
-<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:url" content="https://cpmdc.rgoswami.me/howto/cp-rattle.html">
-<link rel="canonical" href="https://cpmdc.rgoswami.me/howto/cp-rattle.html">
-<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Take a Car-Parrinello step with iterative RATTLE">
-<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../_static/favicons/android-chrome-512x512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../_static/favicons/apple-touch-icon.png">
-<link rel="shortcut icon" href="../_static/favicons/favicon.ico">
-<link rel="manifest" href="../_static/favicons/site.webmanifest">
-<!-- Antics analytics (TurtleTech) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step." />
+<link rel="canonical" href="https://cpmdc.rgoswami.me/howto/cp-rattle.html" />
+<meta property="og:url" content="https://cpmdc.rgoswami.me/howto/cp-rattle.html" />
+<meta property="og:title" content="Take a Car-Parrinello step with iterative RATTLE" />
+<meta name="twitter:title" content="Take a Car-Parrinello step with iterative RATTLE" />
+<meta property="og:description" content="Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step." />
+<meta name="twitter:description" content="Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="cpmdc" />
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:image:alt" content="cpmdc" />
+<meta name="twitter:image:alt" content="cpmdc" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://cpmdc.rgoswami.me/#software","name":"cpmdc","version":"0.10.1","description":"cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.","url":"https://cpmdc.rgoswami.me/","codeRepository":"https://github.com/OmniPotentRPC/cpmdc","license":"https://spdx.org/licenses/MIT","author":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]}],"sameAs":["https://pypi.org/project/cpmdc/","https://github.com/OmniPotentRPC/cpmdc"]},{"@type":"WebPage","@id":"https://cpmdc.rgoswami.me/howto/cp-rattle.html#webpage","name":"Take a Car-Parrinello step with iterative RATTLE","description":"Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step.","url":"https://cpmdc.rgoswami.me/howto/cp-rattle.html","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://cpmdc.rgoswami.me/#website","name":"cpmdc","url":"https://cpmdc.rgoswami.me/"}},{"@type":"BreadcrumbList","@id":"https://cpmdc.rgoswami.me/howto/cp-rattle.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cpmdc.rgoswami.me/"},{"@type":"ListItem","position":2,"name":"Howto","item":"https://cpmdc.rgoswami.me/howto.html"},{"@type":"ListItem","position":3,"name":"Take a Car-Parrinello step with iterative RATTLE","item":"https://cpmdc.rgoswami.me/howto/cp-rattle.html"}]}]}</script>
 <script defer src="https://antics-api.turtletech.us/antics.js" data-token="4004449732764607bb17d49ba00b8b2a" data-errors="true"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
-<!-- Snapper semantic line breaks reader toggle (TurtleTech ehf) -->
-<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script></head>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href});});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<link rel="apple-touch-icon" href="../_static/favicons/apple-touch-icon.png" />
+<link rel="manifest" href="../_static/favicons/site.webmanifest" />
+</head>
 <body><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
@@ -87,56 +58,56 @@
       <strong>cpmdc</strong>
     </a>
     <div class="sy-head-nav" id="head-nav">
-      <nav class="sy-head-links"><ul><li class="link"><a href="../stats.html">Stats</a></li>
-      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../tutorials/first-energy.html">Tutorials</a></li><li class="link"><a href="install.html">How-to</a></li><li class="link"><a href="../reference/c-abi.html">Reference</a></li><li class="link"><a href="../explanation/architecture.html">Explanation</a></li><li class="link"><a href="../stats.html">Stats</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
             <span>Ecosystem</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://research.rgoswami.me/software/">
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="https://research.rgoswami.me/software/">
                 <span>Research Portal</span>
-                <small>Catalog of research software</small>
+                <small>Research software catalog</small>
               </a></li><li><a href="https://scimap.rgoswami.me/">
                 <span>SciMap</span>
-                <small>Cross-section of repositories, features, and dependencies</small>
+                <small>Research software and its dependencies</small>
               </a></li><li><a href="https://eondocs.org/">
                 <span>eOn</span>
-                <small>Adaptive kinetic Monte Carlo for long-timescale dynamics</small>
+                <small>Saddle searches on potential energy surfaces</small>
               </a></li><li><a href="https://gpridge.rgoswami.me/">
                 <span>GPRidge</span>
-                <small>Gaussian-process surrogate engine using Q16.112 GPU Cholesky</small>
+                <small>Gaussian-process minimum-energy paths and saddles</small>
               </a></li><li><a href="https://rgpot.rgoswami.me/">
                 <span>rgpot</span>
-                <small>Potential-energy library and Cap'n Proto RPC server</small>
+                <small>Universal RPC potential interface</small>
               </a></li><li><a href="https://rgconf.rgoswami.me/">
                 <span>rgconf</span>
-                <small>Layered Cap'n Proto configuration and RFC 9162 provenance</small>
+                <small>Cap'n Proto configuration schema, 8-layer resolver, and RFC 9162 provenance</small>
               </a></li><li><a href="https://rgdesc.rgoswami.me/">
                 <span>rgdesc</span>
-                <small>Atomistic structural descriptors (SOAP, ACE, pair)</small>
+                <small>Differentiable atomistic structural descriptors and pullback geometry</small>
               </a></li><li><a href="https://rgmin.rgoswami.me/">
                 <span>rgmin</span>
                 <small>Local first-order minimization over eindir objectives</small>
               </a></li><li><a href="https://rgsaddle.rgoswami.me/">
                 <span>rgsaddle</span>
-                <small>Band, minimum-mode, and IRC saddle sessions over rgmin</small>
+                <small>Saddle-point band, minimum-mode, and IRC sessions over rgmin</small>
               </a></li><li><a href="https://rgsafemath.rgoswami.me/">
                 <span>rgsafemath</span>
-                <small>Certified IEEE-754 kernels, ReproAcc, and Q16.112 Ozaki-II GEMM</small>
+                <small>Safe numeric helpers for scientific code</small>
               </a></li><li><a href="https://docs.dseams.info/">
                 <span>d-SEAMS</span>
-                <small>Ice, clathrate, and ring topology for molecular simulation</small>
+                <small>Molecular structure analysis</small>
               </a></li><li><a href="https://rgpycrumbs.rgoswami.me/">
                 <span>rgpycrumbs</span>
-                <small>Analytical and computational suite for chemical physics</small>
+                <small>Small Python helpers for scientific workflows</small>
               </a></li><li><a href="https://chemparseplot.rgoswami.me/">
                 <span>chemparseplot</span>
-                <small>Parsers and plots for computational chemistry output</small>
+                <small>Parse and plot computational chemistry output</small>
               </a></li><li><a href="https://anneal.rgoswami.me/">
                 <span>anneal</span>
-                <small>Simulated annealing and quenching components</small>
+                <small>Simulated annealing utilities</small>
               </a></li><li><a href="https://rsx.rgoswami.me/">
                 <span>rsx-rs</span>
-                <small>Exact Gram and certified statistical genetics kernels</small>
+                <small>Streaming RAD-seq sex determination toolkit</small>
               </a></li></ul>
       </li></ul></nav>
       <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
@@ -194,7 +165,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="rattle.html">Constrain distances with RATTLE</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="debug-deck.html">Debug an input with CPMDC_DECK_OUT</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="csvr.html">Thermostat ions with CSVR</a></li>
@@ -396,42 +367,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
-  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
-  <div id="copy-page-trigger">
-    <button
-      type="button"
-      class="js-copy px-3 py-1 inline-flex items-center gap-1"
-      data-url="https://cpmdc.rgoswami.me/_sources/howto/cp-rattle.rst.txt"
-    >
-      <i class="i-lucide" data-icon="copy"></i>
-      <span>Copy page</span>
-    </button>
-    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
-      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
-      <i class="i-lucide chevron-down"></i>
-    </button>
-  </div>
-  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
-    <div role="presentation">
-      <div class="flex flex-col" role="group">
-        <button class="js-copy" type="button" role="menuitem"
-          data-url="https://cpmdc.rgoswami.me/_sources/howto/cp-rattle.rst.txt">
-          <span class="iconify-icon">
-            <i class="i-lucide" data-icon="copy"></i>
-          </span>
-          <span>Copy page</span>
-        </button>
-        <a role="menuitem" href="https://cpmdc.rgoswami.me/_sources/howto/cp-rattle.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
-            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//cpmdc.rgoswami.me/_sources/howto/cp-rattle.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//cpmdc.rgoswami.me/_sources/howto/cp-rattle.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
-    </div>
-  </div>
-</div><article class="yue dark-code" role="main">
+  <article class="yue dark-code" role="main">
           <section id="take-a-car-parrinello-step-with-iterative-rattle">
 <h1>Take a Car-Parrinello step with iterative RATTLE<a class="headerlink" href="#take-a-car-parrinello-step-with-iterative-rattle" title="Link to this heading">#</a></h1>
 <section id="goal">
@@ -575,26 +511,24 @@ The force-call path is unchanged, and RATTLE runs only when the caller selects
 </div>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <nav aria-label="Site services" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem .75rem;margin:1.5rem auto;padding:0 .5rem">
-      <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/antics-badge.svg" width="172" height="36" alt="Stats by Antics"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="../stats.html" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/meerkat-badge.svg" width="188" height="36" alt="Tracked with Meerkat"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://snapper.turtletech.us/community/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/snapper-badge.svg" width="172" height="36" alt="Read with Snapper"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://scimap.rgoswami.me/reports/cpmdc#citation" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/ookcite-badge.svg" width="172" height="36" alt="Cite with OokCite"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em"><button type="button" class="sembr-toggle" aria-pressed="false" title="Toggle Snapper semantic line breaks (one sentence per line)">semantic line breaks: <span class="sembr-state">off</span></button></span>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em">provided by <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">TurtleTech ehf</a></span>
-    </nav>
+    <div class="meerkat-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a">
+    <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy">
+  </a>
+  <a href="../stats.html">
+    <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy">
+  </a>
+  <a href="https://scimap.rgoswami.me/reports/cpmdc#citation">
+    <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy">
+  </a>
+  <a href="https://snapper.turtletech.us/community/">
+    <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy">
+  </a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
     <div class="sy-foot-reserved md:flex justify-between items-center">
       <div class="sy-foot-copyright"><p>2026-present, cpmdc developers</p>
   
@@ -613,9 +547,13 @@ The force-call path is unchanged, and RATTLE runs only when the caller selects
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=82662543"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=261ea15a"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script defer="defer" src="../_static/meerkat-events.js?v=51b12565"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>
 </html>

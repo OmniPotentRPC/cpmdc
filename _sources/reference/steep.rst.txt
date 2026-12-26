@@ -1,3 +1,5 @@
+.. Written by meerkat from steep.org
+
 ================
 Steepest descent
 ================
@@ -52,7 +54,7 @@ The factors are arguments, so a host can pass either pair.
 The source does not multiply the step on the initial energy evaluation.
 The host does the same by calling the resize only after a trial energy exists.
 The library does not stop the minimization.
-The GROMACS 2026.4 mdp page defaults ``emtol`` to 10.0 kJ mol\ :sup:`-1`  nm\ :sup:`-1`  and
+The GROMACS 2026.4 mdp page defaults ``emtol`` to 10.0 kJ mol^-1 nm^-1 and
 ``emstep`` to 0.01 nm.
 The source treats the step as converged when ``fmax`` is below ``emtol``.
 The manual instead compares the largest absolute force component with that
@@ -69,7 +71,7 @@ The caller picks one consistent system.
 ``grow`` and ``shrink`` are dimensionless and must be positive.
 ``accepted`` is 0 or 1.
 ``n`` counts atoms.
-GROMACS uses nm for ``emstep`` and kJ mol\ :sup:`-1`  for the energy when the mdp file is
+GROMACS uses nm for ``emstep`` and kJ mol^-1 for the energy when the mdp file is
 in those units.
 The default ``emstep`` on the GROMACS 2026.4 mdp page is 0.01 nm.
 
@@ -104,7 +106,7 @@ A host that wants the source passes 0.5.
 The source can also stop when the step becomes smaller than a fixed length, and
 it can reject a step whose constraints fail.
 This call does neither.
-The published Quantum ESPRESSO 7.5 INPUT\ :sub:`CP`  page lists ``ion_dynamics`` as ``none``,
+The published Quantum ESPRESSO 7.5 INPUT\_CP page lists ``ion_dynamics`` as ``none``,
 ``sd``, ``cg``, ``damp``, and ``verlet``.
 ``sd`` on that page minimizes the ionic configuration.
 The page does not state this maximum-displacement update.

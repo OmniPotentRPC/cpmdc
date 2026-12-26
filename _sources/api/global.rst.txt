@@ -405,7 +405,8 @@ Layout is row-major [xx, xy, xz, yx, yy, yz, zx, zy, zz] in Hartree/Bohr^3 (Open
 
 Wavefunction optimiser that produced the last SCF.
 
-``name`` is NUL-terminated. Spellings are the deck keywords the pass actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS", "STEEPEST DESCENT", or "DEFAULT". A call that does not restore stored orbitals reports "PCG MINIMIZE". A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE". ``valid`` is set only after that pass runs.
+``name`` is NUL-terminated. Spellings are the deck keywords the pass actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS", "STEEPEST DESCENT", "LANCZOS DIAGONALIZATION", "DAVIDSON
+DIAGONALIZATION", or "DEFAULT". A call that does not restore stored orbitals reports "PCG MINIMIZE", unless the deck diagonalizes. A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE". ``valid`` is set only after that pass runs.
 
 .. index:: pair: typedef; CPMDCRankSpread
 .. _doxid-cpmdc_8h_1a9da10067c6b6f8600a794799d2361dce:

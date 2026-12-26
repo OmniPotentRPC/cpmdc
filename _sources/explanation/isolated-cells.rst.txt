@@ -1,3 +1,5 @@
+.. Written by meerkat from isolated-cells.org
+
 =========================
 Atoms in an isolated cell
 =========================

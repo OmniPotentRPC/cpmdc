@@ -1,3 +1,5 @@
+.. Written by meerkat from lbfgs.org
+
 =================
 L-BFGS ionic step
 =================

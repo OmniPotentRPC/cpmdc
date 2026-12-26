@@ -1,3 +1,5 @@
+.. Written by meerkat from pwscale-ranks.org
+
 =====================================
 Time the plane-wave scaffold on ranks
 =====================================

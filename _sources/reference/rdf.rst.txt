@@ -1,3 +1,5 @@
+.. Written by meerkat from rdf.org
+
 =============================
 Radial distribution reference
 =============================
@@ -97,7 +99,7 @@ LAMMPS ``compute rdf`` in ``src/compute_rdf.cpp`` at develop commit
 truncation, and this ``(N - 1)`` factor for a set paired with itself.
 That file is 14023 bytes.
 Its URL is
-`https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp <https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp>`_.
+`https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp <https://github.com/lammps/lammps/blob/30020142e47377840fdf72d83053f1c01926c12f/src/compute_rdf.cpp>`__.
 The bin coordinate there is ``(i + 0.5) * delr``.
 ASE 3.30.0 ``get_rdf`` divides by ``N * rho`` with ``rho = N / V`` for one species,
 and it bins with ``numpy.ceil``.

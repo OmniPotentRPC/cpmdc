@@ -1,3 +1,5 @@
+.. Written by meerkat from csvr.org
+
 =========================
 Thermostat ions with CSVR
 =========================

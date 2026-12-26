@@ -1,3 +1,5 @@
+.. Written by meerkat from install.org
+
 =================
 Install and build
 =================
@@ -332,7 +334,7 @@ time.
 Install the Python package
 --------------------------
 
-Release tags publish wheels for Linux x86\ :sub:`64`  and aarch64 (manylinux\ :sub:`2`  \ :sub:`28`\) and
+Release tags publish wheels for Linux x86\_64 and aarch64 (manylinux\_2\_28) and
 macOS arm64 (macOS 15 or newer).
 One wheel per platform serves CPython 3.10 and newer; CI tests 3.10 to 3.13.
 The ``ase`` extra installs ASE for ``cpmdc.ase``:
@@ -374,4 +376,4 @@ Build the docs
 
 The :doc:`build reference <../reference/build-options>` lists the other
 Pixi tasks.
-The published site is `cpmdc.rgoswami.me <https://cpmdc.rgoswami.me>`_.
+The published site is `cpmdc.rgoswami.me <https://cpmdc.rgoswami.me>`__.

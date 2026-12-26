@@ -1,3 +1,5 @@
+.. Written by meerkat from neb.org
+
 ===================================
 Nudged elastic band force reference
 ===================================
@@ -10,11 +12,11 @@ It is a separate static library, ``libcpmdc_neb``, and it is not part of
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The projection is the one Goswami, Gunde, and Jónsson write as equations 4 to 8
-in the arXiv record 2601.12630 of Frontiers in Chemistry 14 (2026), `10.3389/fchem.2026.1807063 <https://doi.org/10.3389/fchem.2026.1807063>`_.
+in the arXiv record 2601.12630 of Frontiers in Chemistry 14 (2026), `10.3389/fchem.2026.1807063 <https://doi.org/10.3389/fchem.2026.1807063>`__.
 The tangent cases are the improved tangent of Henkelman and Jónsson, J. Chem.
-Phys. 113, 9978 (2000), `10.1063/1.1323224 <https://doi.org/10.1063/1.1323224>`_.
+Phys. 113, 9978 (2000), `10.1063/1.1323224 <https://doi.org/10.1063/1.1323224>`__.
 The climbing inversion is Henkelman, Uberuaga, and Jónsson, J. Chem. Phys. 113,
-9901 (2000), `10.1063/1.1329672 <https://doi.org/10.1063/1.1329672>`_.
+9901 (2000), `10.1063/1.1329672 <https://doi.org/10.1063/1.1329672>`__.
 Energy-weighted springs are not applied.
 The host passes the two spring constants it wants.
 

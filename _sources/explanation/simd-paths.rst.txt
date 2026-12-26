@@ -1,3 +1,5 @@
+.. Written by meerkat from simd-paths.org
+
 =======================
 SIMD paths and dispatch
 =======================
@@ -13,7 +15,7 @@ The optional plane-wave scaling scaffold (``-Dwith_pwscale=true``, see :doc:`the
 has kernels, and it is not on the force path.
 The Fortran sources are the embedding bridge into OpenCPMD.
 There is no AVX-512 path, no AVX2 path, and no NEON path in this repository.
-Every translation unit compiles for x86-64 (v1) on x86\ :sub:`64`  and armv8-a on
+Every translation unit compiles for x86-64 (v1) on x86\_64 and armv8-a on
 aarch64.
 The Meson build passes ``-march=x86-64`` or ``-march=armv8-a``. conda-forge
 compilers export ``CFLAGS=-march=nocona``, and Meson appends that environment
@@ -62,9 +64,9 @@ statically into an audited artefact.
 The default link is dynamic, so the allowlist has no vendored path.
 
 Dispatched kernels elsewhere in this set of libraries follow the cluster-pair
-layout of Páll and Hess, Comput. Phys. Commun. 184, 2641 (2013), `doi:10.1016/j.cpc.2013.06.003 <https://doi.org/10.1016/j.cpc.2013.06.003>`_.
+layout of Páll and Hess, Comput. Phys. Commun. 184, 2641 (2013), `doi:10.1016/j.cpc.2013.06.003 <https://doi.org/10.1016/j.cpc.2013.06.003>`__.
 One binary per microarchitecture belongs in EESSI (Dröge et al., Softw. Pract.
-Exp. 53, 176 (2023), `doi:10.1002/spe.3075 <https://doi.org/10.1002/spe.3075>`_).
+Exp. 53, 176 (2023), `doi:10.1002/spe.3075 <https://doi.org/10.1002/spe.3075>`__).
 
 Bit-identical results
 ---------------------

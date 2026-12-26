@@ -1,3 +1,5 @@
+.. Written by meerkat from langevin.org
+
 =============================
 Thermostat ions with Langevin
 =============================

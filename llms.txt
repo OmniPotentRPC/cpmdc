@@ -1,112 +1,110 @@
 # cpmdc
 
-> C ABI for embedding OpenCPMD in OmniPotentRPC tools. Hosts pass Cap'n Proto CPMDParams once, ForceInput per geometry step, and receive native C results or PotentialResult messages for rgpot and other drivers.
+> cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.
 
-Machine-readable inventory: schema/inventory/cpmd_features.json.
-Human docs source: docs/orgmode/ (export to Sphinx with pixi run -e docs docbld).
+## Pages
 
-The C ABI exposes 66 functions; the feature table lists 66 ABI rows, 523 parameter fields, 25 deck sections, and 624 catalog keywords.
-Authoritative API tables: reference/c-abi, reference/contracts, reference/python, reference/cpmd-options.
-
-Full plain text of every page: https://cpmdc.rgoswami.me/llms-full.txt (committed as llms-full.txt).
-
-## Tutorials
-
-- [First energy and forces through the C API](https://cpmdc.rgoswami.me/tutorials/first-energy)
-- [An energy and forces from ASE](https://cpmdc.rgoswami.me/tutorials/ase-energy)
-- [Scan a bond through one session](https://cpmdc.rgoswami.me/tutorials/bond-scan)
-- [Minimise a structure from eOn through rgpot](https://cpmdc.rgoswami.me/tutorials/eon-rgpot)
-
-## How-To Guides
-
-- [Install and build](https://cpmdc.rgoswami.me/howto/install)
-- [Build and test cpmdc](https://cpmdc.rgoswami.me/howto/quickstart)
-- [Build the OpenCPMD archive for embedding](https://cpmdc.rgoswami.me/howto/opencpmd-archive)
-- [Write a CPMDParams message](https://cpmdc.rgoswami.me/howto/write-cpmdparams)
-- [Embedding cpmdc](https://cpmdc.rgoswami.me/howto/embedding)
-- [Call cpmdc from Python](https://cpmdc.rgoswami.me/howto/python)
-- [Use cpmdc as an ASE calculator](https://cpmdc.rgoswami.me/howto/ase)
-- [Relax a cell at a constant cutoff](https://cpmdc.rgoswami.me/howto/constant-cutoff)
-- [Drive cpmdc over the i-PI socket protocol](https://cpmdc.rgoswami.me/howto/socket-drivers)
-- [Run LAMMPS on cpmdc forces](https://cpmdc.rgoswami.me/howto/lammps)
-- [Run GROMACS on cpmdc forces](https://cpmdc.rgoswami.me/howto/gromacs)
-- [Run under mpirun](https://cpmdc.rgoswami.me/howto/mpi)
-- [OpenCPMD rank and thread evidence](https://cpmdc.rgoswami.me/howto/opencpmd-invariance)
-- [Choose the wavefunction optimiser](https://cpmdc.rgoswami.me/howto/wavefunction-optimiser)
-- [Extrapolate the orbitals along a trajectory](https://cpmdc.rgoswami.me/howto/extrapolate-orbitals)
-- [Step fictitious orbitals with damping](https://cpmdc.rgoswami.me/howto/damp)
-- [Constrain distances with RATTLE](https://cpmdc.rgoswami.me/howto/rattle)
-- [Take a Car-Parrinello step with iterative RATTLE](https://cpmdc.rgoswami.me/howto/cp-rattle)
-- [Thermostat momenta with a generalized Langevin propagator](https://cpmdc.rgoswami.me/howto/gle)
-- [Debug an input with CPMDC_DECK_OUT](https://cpmdc.rgoswami.me/howto/debug-deck)
-- [Check forces and stress by finite differences](https://cpmdc.rgoswami.me/howto/check-forces)
-- [Time the plane-wave scaffold on ranks](https://cpmdc.rgoswami.me/howto/pwscale-ranks)
-- [Thermostat ions with CSVR](https://cpmdc.rgoswami.me/howto/csvr)
-- [Thermostat ions with Langevin](https://cpmdc.rgoswami.me/howto/langevin)
-- [Thermostat ions with BAOAB](https://cpmdc.rgoswami.me/howto/baoab)
-- [Add a two-body DFT-D3 correction](https://cpmdc.rgoswami.me/howto/d3)
-- [Project a nudged elastic band force](https://cpmdc.rgoswami.me/howto/neb)
-- [Relax ions with FIRE](https://cpmdc.rgoswami.me/howto/fire)
-- [L-BFGS ionic step](https://cpmdc.rgoswami.me/howto/lbfgs)
-- [Relax ions with BFGS](https://cpmdc.rgoswami.me/howto/bfgs)
-- [Step ions with conjugate gradient](https://cpmdc.rgoswami.me/howto/cg)
-- [Relax ions with steepest descent](https://cpmdc.rgoswami.me/howto/steep)
-- [Histogram pair distances](https://cpmdc.rgoswami.me/howto/rdf)
-- [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting)
-
-## Reference
-
-- [C ABI reference](https://cpmdc.rgoswami.me/reference/c-abi)
-- [Plane-wave scaffold reference](https://cpmdc.rgoswami.me/reference/pwscale)
-- [CSVR thermostat reference](https://cpmdc.rgoswami.me/reference/csvr)
-- [Damped electronic dynamics](https://cpmdc.rgoswami.me/reference/damp)
-- [RATTLE distance constraints](https://cpmdc.rgoswami.me/reference/rattle)
-- [Generalized Langevin propagator reference](https://cpmdc.rgoswami.me/reference/gle)
-- [Langevin step reference](https://cpmdc.rgoswami.me/reference/langevin)
-- [BAOAB step reference](https://cpmdc.rgoswami.me/reference/baoab)
-- [Two-body DFT-D3 reference](https://cpmdc.rgoswami.me/reference/d3)
-- [Nudged elastic band force reference](https://cpmdc.rgoswami.me/reference/neb)
-- [FIRE relaxation](https://cpmdc.rgoswami.me/reference/fire)
-- [L-BFGS ionic step](https://cpmdc.rgoswami.me/reference/lbfgs)
-- [BFGS relaxation](https://cpmdc.rgoswami.me/reference/bfgs)
-- [Conjugate gradient ionic step](https://cpmdc.rgoswami.me/reference/cg)
-- [Steepest descent](https://cpmdc.rgoswami.me/reference/steep)
-- [Radial distribution reference](https://cpmdc.rgoswami.me/reference/rdf)
-- [Python API](https://cpmdc.rgoswami.me/reference/python)
-- [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs)
-- [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps)
-- [Environment variables](https://cpmdc.rgoswami.me/reference/environment)
-- [Build options, artifacts, and Pixi tasks](https://cpmdc.rgoswami.me/reference/build-options)
-- [CPMDParams schema fields](https://cpmdc.rgoswami.me/reference/cpmdparams-schema)
-- [CPMD option mapping](https://cpmdc.rgoswami.me/reference/cpmd-options)
-- [Feature inventory](https://cpmdc.rgoswami.me/reference/feature-inventory)
-- [Public C surface map](https://cpmdc.rgoswami.me/reference/surface-map)
-- [API contracts](https://cpmdc.rgoswami.me/reference/contracts)
-- [Glossary](https://cpmdc.rgoswami.me/reference/glossary)
-
-## Explanation
-
-- [Architecture](https://cpmdc.rgoswami.me/explanation/architecture)
-- [File, in-process, RPC, and protocol routes](https://cpmdc.rgoswami.me/explanation/routes)
-- [Wavefunction state between calls](https://cpmdc.rgoswami.me/explanation/wavefunction-state)
-- [The MPI model](https://cpmdc.rgoswami.me/explanation/mpi-model)
-- [Atoms in an isolated cell](https://cpmdc.rgoswami.me/explanation/isolated-cells)
-- [cpmdc inside MD engines](https://cpmdc.rgoswami.me/explanation/md-engines)
-- [Density of water at a constant cutoff](https://cpmdc.rgoswami.me/explanation/constant-cutoff-npt)
-- [The PBE density of water against Miceli et al.](https://cpmdc.rgoswami.me/explanation/pbe-water-density)
-- [How the OpenCPMD patches work](https://cpmdc.rgoswami.me/explanation/opencpmd-patches)
-- [SIMD paths and dispatch](https://cpmdc.rgoswami.me/explanation/simd-paths)
-
-## Contributing
-
-- [Contributing](https://cpmdc.rgoswami.me/contributing/index)
-
-## Project
-
-- [Usage & Adoption Statistics](https://cpmdc.rgoswami.me/stats)
-- [Changelog](https://cpmdc.rgoswami.me/changelog)
-
-## Repository
-
-- [Source](https://github.com/OmniPotentRPC/cpmdc): MIT licensed cpmdc
-- [Schema](https://cpmdc.rgoswami.me/reference/cpmdparams-schema): Potentials.capnp CPMDParams
+- [cpmdc](https://cpmdc.rgoswami.me/): cpmdc is the C ABI layer for embedding OpenCPMD in OmniPotentRPC tools. It keeps the public boundary small and language-neutral.
+- [enum CPMDCErrorCode](https://cpmdc.rgoswami.me/api/enum_CPMDCErrorCode.html): Machine-readable reason for the most recent failing public call. More…
+- [enum CPMDCFeatureKind](https://cpmdc.rgoswami.me/api/enum_CPMDCFeatureKind.html): Feature namespace represented by a CPMDCFeatureEntry. More…
+- [Global Namespace](https://cpmdc.rgoswami.me/api/global.html): Result returned by energy / gradient / forces entry points.
+- [API Reference](https://cpmdc.rgoswami.me/api/index.html)
+- [struct CPMDCChargeIntegrals](https://cpmdc.rgoswami.me/api/struct_CPMDCChargeIntegrals.html): OpenCPMD chrg_t density integrals (post-SCF module state). More…
+- [struct CPMDCDipole](https://cpmdc.rgoswami.me/api/struct_CPMDCDipole.html): Molecular dipole after a successful evaluation. More…
+- [struct CPMDCEnergyComponents](https://cpmdc.rgoswami.me/api/struct_CPMDCEnergyComponents.html): In-process snapshot of OpenCPMD ener_com scalars (Hartree a.u.). More…
+- [struct CPMDCFeatureEntry](https://cpmdc.rgoswami.me/api/struct_CPMDCFeatureEntry.html): One discoverable ABI, parameter, section, or keyword capability. More…
+- [struct CPMDCMDTrajectoryRow](https://cpmdc.rgoswami.me/api/struct_CPMDCMDTrajectoryRow.html): One ENERGY-file-equivalent trajectory row (Hartree). More…
+- [struct CPMDCMethodInfo](https://cpmdc.rgoswami.me/api/struct_CPMDCMethodInfo.html): Effective scalar method settings decoded from CPMDParams. More…
+- [struct CPMDCMultiStateEnergies](https://cpmdc.rgoswami.me/api/struct_CPMDCMultiStateEnergies.html): Flattened CAS22-class multi-state catalog (ener_c + ener_d). More…
+- [struct CPMDCPropertySnapshot](https://cpmdc.rgoswami.me/api/struct_CPMDCPropertySnapshot.html): PROP-style property snapshot after a successful evaluation. More…
+- [struct CPMDCRankSpread](https://cpmdc.rgoswami.me/api/struct_CPMDCRankSpread.html): How far the ranks of one calculator were from its rank 0. More…
+- [struct CPMDCResult](https://cpmdc.rgoswami.me/api/struct_CPMDCResult.html): Result returned by energy / gradient / forces entry points. More…
+- [struct CPMDCStressTensor](https://cpmdc.rgoswami.me/api/struct_CPMDCStressTensor.html): Cartesian stress tensor after a successful PEF evaluation. More…
+- [struct CPMDCWavefunctionOptimiser](https://cpmdc.rgoswami.me/api/struct_CPMDCWavefunctionOptimiser.html): Wavefunction optimiser that produced the last SCF. More…
+- [struct cpmdc_cp_step_info](https://cpmdc.rgoswami.me/api/struct_cpmdc_cp_step_info.html): SHAKE iterations on the RATTLE path, or Jacobi sweeps of the overlap on the Löwdin path.
+- [struct cpmdc_cp_step_opts](https://cpmdc.rgoswami.me/api/struct_cpmdc_cp_step_opts.html): Time step in atomic units.
+- [struct cpmdc_cp_system](https://cpmdc.rgoswami.me/api/struct_cpmdc_cp_system.html): Fictitious electronic mass, atomic units.
+- [struct cpmdc_csvr_rng](https://cpmdc.rgoswami.me/api/struct_cpmdc_csvr_rng.html): Caller-owned generator for one CSVR trajectory. More…
+- [struct cpmdc_d3_bj](https://cpmdc.rgoswami.me/api/struct_cpmdc_d3_bj.html): Becke-Johnson damping coefficients of a two-body DFT-D3 term. More…
+- [struct cpmdc_pwscale_problem](https://cpmdc.rgoswami.me/api/struct_cpmdc_pwscale_problem.html): One scaffold problem: atom count, plane waves, and the Gaussian width. More…
+- [struct cpmdc_pwscale_stats](https://cpmdc.rgoswami.me/api/struct_cpmdc_pwscale_stats.html): Timers and visit counts from one scaffold evaluation. More…
+- [Changelog](https://cpmdc.rgoswami.me/changelog.html): A deck with FREE ENERGY FUNCTIONAL, Fermi smearing, LANCZOS DIAGONALIZATION, or DAVIDSON DIAGONALIZATION returns an energy.
+- [Release](https://cpmdc.rgoswami.me/contributing/developer/release.html): cpmdc uses semantic versioning on the public C ABI and Cap’n Proto schema fields.
+- [Contributing](https://cpmdc.rgoswami.me/contributing/index.html): Bug reports, fixes, tests, documentation, and new typed keywords for the input deck are welcome.
+- [Architecture](https://cpmdc.rgoswami.me/explanation/architecture.html): OpenCPMD is a Fortran program. Its state lives in module variables, its input is a deck of &SECTION blocks read from a file, and its normal life is one
+- [Density of water at a constant cutoff](https://cpmdc.rgoswami.me/explanation/constant-cutoff-npt.html): This page explains why NPT dynamics on a fixed plane-wave cutoff gives liquid water the wrong density, and measures the density that CPMDCCalculator gives
+- [Atoms in an isolated cell](https://cpmdc.rgoswami.me/explanation/isolated-cells.html): An isolated deck (SYMMETRY 0, a Poisson solver, CLUSTER, SURFACE or POLYMER) holds the density on a box of fixed size with its origin at a corner, so a
+- [cpmdc inside MD engines](https://cpmdc.rgoswami.me/explanation/md-engines.html): This page explains why GROMACS reaches cpmdc through its CP2K QM/MM interface, reports runs of that route on OpenCPMD, and compares the cost per step of
+- [The MPI model](https://cpmdc.rgoswami.me/explanation/mpi-model.html): CPMD is an MPI program: one SCF is spread over the ranks of a communicator, and one of those ranks, the parent, owns input and output.
+- [How the OpenCPMD patches work](https://cpmdc.rgoswami.me/explanation/opencpmd-patches.html): A stock OpenCPMD runs one job per process and ends it with STOP.
+- [The PBE density of water against Miceli et al.](https://cpmdc.rgoswami.me/explanation/pbe-water-density.html): Density of water at a constant cutoff gives 826.1 +- 5.7 kg/m^3 for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that cc100 averages, and its
+- [File, in-process, RPC, and protocol routes](https://cpmdc.rgoswami.me/explanation/routes.html): A host can reach CPMD through several layers.
+- [SIMD paths and dispatch](https://cpmdc.rgoswami.me/explanation/simd-paths.html): The force path of cpmdc has no hot numeric kernel. The C sources compile a deck and read Cap’n Proto messages.
+- [Wavefunction state between calls](https://cpmdc.rgoswami.me/explanation/wavefunction-state.html): A force call on a geometry close to the previous one should not start its self-consistent field (SCF) from scratch.
+- [Use cpmdc as an ASE calculator](https://cpmdc.rgoswami.me/howto/ase.html): cpmdc.ase.CPMDCCalculator is an ASE calculator that evaluates each step in the Python process, through one cpmdc session.
+- [Thermostat ions with BAOAB](https://cpmdc.rgoswami.me/howto/baoab.html): Use the BAOAB step when a host wants the exact Ornstein-Uhlenbeck map in the middle of a velocity-Verlet drift and wants the session itself left unchanged.
+- [Relax ions with BFGS](https://cpmdc.rgoswami.me/howto/bfgs.html): Use the BFGS step when a host wants ionic relaxation and wants the session itself left unchanged. The step follows ASE BFGS.
+- [Step ions with conjugate gradient](https://cpmdc.rgoswami.me/howto/cg.html): Use the conjugate gradient step when a host wants an ionic search direction and wants the session itself left unchanged. The direction is Polak-Ribiere+.
+- [Check forces and stress by finite differences](https://cpmdc.rgoswami.me/howto/check-forces.html): Compare the forces a session returns with central differences of its energy, the way the CP2K DEBUG run type does with DEBUG_FORCES and
+- [Relax a cell at a constant cutoff](https://cpmdc.rgoswami.me/howto/constant-cutoff.html): Give an ASE cell filter, a LAMMPS fix box/relax or fix npt, or GROMACS pressure coupling a stress that follows the energy of a periodic OpenCPMD deck.
+- [Take a Car-Parrinello step with iterative RATTLE](https://cpmdc.rgoswami.me/howto/cp-rattle.html): Advance orbitals with velocity Verlet under the orthonormality constraints, and report the conserved energy of that step.
+- [Thermostat ions with CSVR](https://cpmdc.rgoswami.me/howto/csvr.html): Use CSVR when a host wants canonical ionic velocities and wants the session itself left unchanged. libcpmdc does not call the thermostat.
+- [Add a two-body DFT-D3 correction](https://cpmdc.rgoswami.me/howto/d3.html): Use this correction when a host wants the Becke-Johnson two-body dispersion energy, forces, and virial without changing the session.
+- [Step fictitious orbitals with damping](https://cpmdc.rgoswami.me/howto/damp.html): Move fictitious electronic coefficients with the damped Verlet step that Quantum ESPRESSO uses when electron_dynamics is damp.
+- [Debug an input with CPMDC_DECK_OUT](https://cpmdc.rgoswami.me/howto/debug-deck.html): See the CPMD input deck that cpmdc renders from a CPMDParams message, and work out what the OpenCPMD path changes before CPMD (Car-Parrinello Molecular
+- [Embedding cpmdc](https://cpmdc.rgoswami.me/howto/embedding.html): Call libcpmdc from a host program: pick an entry point, send the method message and one geometry message per step, step a session, read the result, and
+- [Extrapolate the orbitals along a trajectory](https://cpmdc.rgoswami.me/howto/extrapolate-orbitals.html): Start each self-consistent field (SCF) of a host-driven trajectory from a prediction over the orbitals of the previous steps.
+- [Relax ions with FIRE](https://cpmdc.rgoswami.me/howto/fire.html): Use the FIRE step when a host wants ionic relaxation and wants the session itself left unchanged. The step follows ASE FIRE2 with use_abc left false.
+- [Thermostat momenta with a generalized Langevin propagator](https://cpmdc.rgoswami.me/howto/gle.html): Advance mass-scaled momenta with the exact free-particle propagator of the Markovian generalized Langevin equation.
+- [Run GROMACS on cpmdc forces](https://cpmdc.rgoswami.me/howto/gromacs.html): GROMACS can integrate on cpmdc energies and forces in process, for a QM group that is part of the system or all of it.
+- [Install and build](https://cpmdc.rgoswami.me/howto/install.html): A cpmdc build produces the shared libraries libcpmdc.so, libcpmdc_csvr, and libcpmdc_langevin, and a few helpers around them.
+- [Run LAMMPS on cpmdc forces](https://cpmdc.rgoswami.me/howto/lammps.html): LAMMPS can take its energy, forces, and virial from cpmdc in process, or from a separate cpmdc process, so its integrators, thermostats, barostats
+- [Thermostat ions with Langevin](https://cpmdc.rgoswami.me/howto/langevin.html): Use the Langevin step when a host wants white-noise ionic dynamics and wants the session itself left unchanged.
+- [L-BFGS ionic step](https://cpmdc.rgoswami.me/howto/lbfgs.html): This page shows the opt-in limited-memory BFGS step for ion positions. It is not part of a session.
+- [Run under mpirun](https://cpmdc.rgoswami.me/howto/mpi.html): Run a host that embeds cpmdc on several MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation over
+- [Project a nudged elastic band force](https://cpmdc.rgoswami.me/howto/neb.html): Use this projection when a host already has energies and forces for three images and wants the climbing-image band force for the middle image.
+- [Build the OpenCPMD archive for embedding](https://cpmdc.rgoswami.me/howto/opencpmd-archive.html): Produce an OpenCPMD build tree whose lib/libcpmd.a can be linked into the shared libcpmdc.so and evaluated repeatedly from one host process.
+- [OpenCPMD rank and thread evidence](https://cpmdc.rgoswami.me/howto/opencpmd-invariance.html): bench/opencpmd_invariance/ holds a harness that builds OpenCPMD 062582b7cfd832d36f88f504cd08e4ead42eb404 and compares cpmd.x across MPI ranks and OpenMP
+- [Time the plane-wave scaffold on ranks](https://cpmdc.rgoswami.me/howto/pwscale-ranks.html): Time the rank path of the opt-in plane-wave scaffold, cpmdc_pwscale_eval_mpi, without measuring the scheduler instead.
+- [Call cpmdc from Python](https://cpmdc.rgoswami.me/howto/python.html): The Python package in python/cpmdc is a handle around one CPMDCSession. It loads libcpmdc with ctypes. Positions are Angstrom.
+- [Build and test cpmdc](https://cpmdc.rgoswami.me/howto/quickstart.html): Build the default library from a checkout, run its tests, and pick the smallest test for a change. No OpenCPMD checkout is needed.
+- [Constrain distances with RATTLE](https://cpmdc.rgoswami.me/howto/rattle.html): Hold selected pairs of atoms at fixed distances while the host integrates the ions with velocity Verlet. Use it for any list of pairs.
+- [Histogram pair distances](https://cpmdc.rgoswami.me/howto/rdf.html): Use this histogram when a host wants g(r) and a running coordination number and wants the session left unchanged. libcpmdc does not call it.
+- [Drive cpmdc over the i-PI socket protocol](https://cpmdc.rgoswami.me/howto/socket-drivers.html): Protocol frontends belong in rgpot, where they can wrap every potential.
+- [Relax ions with steepest descent](https://cpmdc.rgoswami.me/howto/steep.html): Use the steepest-descent step when a host wants a robust ionic move and wants the session itself left unchanged.
+- [Troubleshooting](https://cpmdc.rgoswami.me/howto/troubleshooting.html): Each entry names the symptom, the cause in the code, and the fix. Set CPMDC_DECK_OUT first when the symptom involves energies (see debugging a deck).
+- [Choose the wavefunction optimiser](https://cpmdc.rgoswami.me/howto/wavefunction-optimiser.html): Pick the CPMD wavefunction optimiser for a session that evaluates many nearby geometries, such as a minimisation, a saddle search, or a nudged elastic
+- [Write a CPMDParams message](https://cpmdc.rgoswami.me/howto/write-cpmdparams.html): Turn a CPMD input deck into a CPMDParams message file that cpmdc_session_create(), rgpot, or eOn’s params_path can load.
+- [BAOAB step reference](https://cpmdc.rgoswami.me/reference/baoab.html): The fixed-cell ionic BAOAB step is declared in include/cpmdc_baoab.h and implemented in src/cpmdc_baoab.c. It is a separate static library
+- [BFGS relaxation](https://cpmdc.rgoswami.me/reference/bfgs.html): The BFGS step is declared in include/cpmdc_bfgs.h and implemented in src/cpmdc_bfgs.c. It is a separate static library, libcpmdc_bfgs, installed as
+- [Build options, artifacts, and Pixi tasks](https://cpmdc.rgoswami.me/reference/build-options.html): Every option of meson_options.txt. Pass one as -DNAME=VALUE to meson setup.
+- [C ABI reference](https://cpmdc.rgoswami.me/reference/c-abi.html): The public C ABI (application binary interface) of libcpmdc is declared in include/cpmdc.h and include/cpmdc_features.h, with the export mark in
+- [Conjugate gradient ionic step](https://cpmdc.rgoswami.me/reference/cg.html): The conjugate gradient step is declared in include/cpmdc_cg.h and implemented in src/cpmdc_cg.c. It is a separate static library, libcpmdc_cg, installed
+- [API contracts](https://cpmdc.rgoswami.me/reference/contracts.html): Every public name of cpmdc has one entry on this page: the exported C functions, the C types and constants, the Python names that each module lists in
+- [CPMD option mapping](https://cpmdc.rgoswami.me/reference/cpmd-options.html): All method knobs for the OpenCPMD backend are fields of CPMDParams in schema/Potentials.capnp.
+- [CPMDParams schema fields](https://cpmdc.rgoswami.me/reference/cpmdparams-schema.html): The schema is schema/Potentials.capnp (alongside schema/common.capnp), a vendored copy of the shared rgconf schema pinned in
+- [CSVR thermostat reference](https://cpmdc.rgoswami.me/reference/csvr.html): The ionic CSVR thermostat is declared in include/cpmdc_csvr.h and implemented in src/cpmdc_csvr.c. It is a separate library, libcpmdc_csvr, and it is not
+- [Two-body DFT-D3 reference](https://cpmdc.rgoswami.me/reference/d3.html): The two-body dispersion correction is declared in include/cpmdc_d3.h and implemented in src/cpmdc_d3.c. It is a separate static library, libcpmdc_d3
+- [Damped electronic dynamics](https://cpmdc.rgoswami.me/reference/damp.html): The damped electronic step is declared in include/cpmdc_damp.h and implemented in src/cpmdc_damp.c. It is a separate static library, libcpmdc_damp
+- [Environment variables](https://cpmdc.rgoswami.me/reference/environment.html): src/cpmdc_embed_host.c, each cold OpenCPMD evaluation
+- [Feature inventory](https://cpmdc.rgoswami.me/reference/feature-inventory.html): cpmdc keeps its capability list twice. src/cpmdc_features.c compiles it into the library, where cpmdc_feature_count(), cpmdc_feature_table(), and
+- [FIRE relaxation](https://cpmdc.rgoswami.me/reference/fire.html): The FIRE step is declared in include/cpmdc_fire.h and implemented in src/cpmdc_fire.c. It is a separate static library, libcpmdc_fire, installed as
+- [Generalized Langevin propagator reference](https://cpmdc.rgoswami.me/reference/gle.html): The generalized Langevin propagator is declared in include/cpmdc_gle.h and implemented in src/cpmdc_gle.c. It is a separate static library, libcpmdc_gle
+- [Glossary](https://cpmdc.rgoswami.me/reference/glossary.html): Application binary interface: the functions, types, and calling conventions of libcpmdc as a compiled library.
+- [GROMACS interface reference](https://cpmdc.rgoswami.me/reference/gromacs.html): libcpmdc_gromacs answers the libcp2k C API of GROMACS’ CP2K QM/MM interface with cpmdc_session_calculate_au() calls.
+- [LAMMPS interface reference](https://cpmdc.rgoswami.me/reference/lammps.html): The in-process routes of Run LAMMPS on cpmdc forces, cpmdc.lammps.FixExternal and pair_style cpmdc, pass the same numbers to LAMMPS.
+- [Langevin step reference](https://cpmdc.rgoswami.me/reference/langevin.html): The ionic Langevin step is declared in include/cpmdc_langevin.h and implemented in src/cpmdc_langevin.c. It is a separate library, libcpmdc_langevin, and
+- [L-BFGS ionic step](https://cpmdc.rgoswami.me/reference/lbfgs.html): This page is the contract for the opt-in limited-memory BFGS step. The header is not part of the session ABI. A session does not call it.
+- [Nudged elastic band force reference](https://cpmdc.rgoswami.me/reference/neb.html): The climbing-image band force is declared in include/cpmdc_neb.h and implemented in src/cpmdc_neb.c. It is a separate static library, libcpmdc_neb, and it
+- [Plane-wave scaffold reference](https://cpmdc.rgoswami.me/reference/pwscale.html): The plane-wave scaffold is declared in include/cpmdc_pwscale.h and implemented in src/cpmdc_pwscale.c (CPU and MPI), src/cpmdc_pwscale_cuda.cu (CUDA), and
+- [Python API](https://cpmdc.rgoswami.me/reference/python.html): The public names live in python/cpmdc. Session.energy_forces and Potential.evaluate take positions and cells in Angstrom (Session.calculate_au takes Bohr).
+- [RATTLE distance constraints](https://cpmdc.rgoswami.me/reference/rattle.html): The RATTLE step is declared in include/cpmdc_rattle.h and implemented in src/cpmdc_rattle.c. It is a separate static library, libcpmdc_rattle, installed
+- [Radial distribution reference](https://cpmdc.rgoswami.me/reference/rdf.html): The pair-distance histogram is declared in include/cpmdc_rdf.h and implemented in src/cpmdc_rdf.c. It is a separate static library, libcpmdc_rdf, and it
+- [Steepest descent](https://cpmdc.rgoswami.me/reference/steep.html): The steepest-descent step is declared in include/cpmdc_steep.h and implemented in src/cpmdc_steep.c. It is a separate static library, libcpmdc_steep
+- [Public C surface map](https://cpmdc.rgoswami.me/reference/surface-map.html): A cross-check of the in-process C ABI: every public function against the header, the inventory, both implementations, and the feature table.
+- [Usage & Adoption Statistics](https://cpmdc.rgoswami.me/stats.html): Public, aggregate adoption and distribution metrics for cpmdc are refreshed automatically each week from public registry and scholarly APIs.
+- [An energy and forces from ASE](https://cpmdc.rgoswami.me/tutorials/ase-energy.html): This lesson evaluates the same internal water geometry as the first tutorial, placed near the origin rather than at (5, 5, 5), with the ASE calculator.
+- [Scan a bond through one session](https://cpmdc.rgoswami.me/tutorials/bond-scan.html): This tutorial stretches both O-H bonds of the water molecule from the first tutorial through 13 lengths, all in one cpmdc session, and plots the BLYP
+- [Minimise a structure from eOn through rgpot](https://cpmdc.rgoswami.me/tutorials/eon-rgpot.html): This tutorial relaxes the water molecule of the first tutorial with eOn’s minimiser, with every force call going through rgpot into libcpmdc inside the
+- [First energy and forces through the C API](https://cpmdc.rgoswami.me/tutorials/first-energy.html): This tutorial starts from a fresh checkout and ends with the energy and forces of a water molecule from the cpmdc C application programming interface
+- [Build and test cpmdc](https://cpmdc.rgoswami.me/tutorials/quickstart.html): This page moved to Build and test cpmdc under the how-to guides.

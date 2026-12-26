@@ -1,3 +1,5 @@
+.. Written by meerkat from mpi.org
+
 ================
 Run under mpirun
 ================
@@ -159,8 +161,8 @@ A communicator the host already split
 
 A host that has already split its ranks passes that communicator to
 ``cpmdc_adopt_calculator_comm(comm, nbytes, ranks_per_calc)``.
-`rgpot <https://rgpot.rgoswami.me>`_ does this when it binds calculator groups.
-Its MPI contract is the `rgpot MPI reference <https://rgpot.rgoswami.me/reference/mpi.html>`_,
+`rgpot <https://rgpot.rgoswami.me>`__ does this when it binds calculator groups.
+Its MPI contract is the `rgpot MPI reference <https://rgpot.rgoswami.me/reference/mpi.html>`__,
 and the messages those hosts share are the ones in the :doc:`cpmdc overview <../index>`.
 ``nbytes`` is ``sizeof(MPI_Comm)``.
 The call is collective on ``comm``.

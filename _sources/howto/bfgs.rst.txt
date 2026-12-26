@@ -1,3 +1,5 @@
+.. Written by meerkat from bfgs.org
+
 ====================
 Relax ions with BFGS
 ====================

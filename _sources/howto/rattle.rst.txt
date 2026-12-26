@@ -1,3 +1,5 @@
+.. Written by meerkat from rattle.org
+
 ===============================
 Constrain distances with RATTLE
 ===============================

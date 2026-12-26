@@ -1,3 +1,5 @@
+.. Written by meerkat from cg.org
+
 =================================
 Step ions with conjugate gradient
 =================================

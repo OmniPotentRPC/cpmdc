@@ -1,3 +1,5 @@
+.. Written by meerkat from embedding.org
+
 ===============
 Embedding cpmdc
 ===============
@@ -20,25 +22,25 @@ Pick the entry point
 
 .. table::
 
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Need                                        | Entry point                                                                            | Input                                                                  | Output                                                            |
-    +=============================================+========================================================================================+========================================================================+===================================================================+
-    | Repeated RPC or optimizer steps             | ``cpmdc_session_calculate_result``                                                     | one ``CPMDParams`` session, one ``ForceInput`` per step                | serialized ``PotentialResult``                                    |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Repeated native C forces                    | ``cpmdc_session_energy_forces``                                                        | one ``CPMDParams`` session, C coordinate arrays                        | Hartree plus Hartree/Bohr forces                                  |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Repeated periodic steps without Cap'n Proto | ``cpmdc_session_calculate_au``                                                         | one ``CPMDParams`` session, Bohr positions and an optional cell        | Hartree, Hartree/Bohr forces, Hartree virial                      |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Hessian of one geometry                     | ``cpmdc_session_hessian``, or ``cpmdc_session_calculate_hessian_result``               | one ``CPMDParams`` session, C coordinate arrays, or one ``ForceInput`` | Hartree/Bohr\ :sup:`2`  matrix, or serialized ``PotentialResult`` |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Dipole polarizability of one geometry       | ``cpmdc_session_polarizability``, or ``cpmdc_session_calculate_polarizability_result`` | one ``CPMDParams`` session, C coordinate arrays, or one ``ForceInput`` | nine values in Bohr\ :sup:`3`\, or serialized ``PotentialResult`` |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Single serialized calculation               | ``cpmdc_calculate_result``                                                             | ``CPMDParams`` and ``ForceInput`` bytes                                | serialized ``PotentialResult``                                    |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Scalar compatibility call                   | ``cpmdc_energy_forces``                                                                | C coordinate arrays plus ``CPMDParams`` bytes                          | Hartree plus Hartree/Bohr forces                                  |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
-    | Capability discovery                        | ``cpmdc_feature_find``                                                                 | stable feature ID                                                      | ``CPMDCFeatureEntry`` or ``NULL``                                 |
-    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+-------------------------------------------------------------------+
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Need                                        | Entry point                                                                            | Input                                                                  | Output                                                   |
+    +=============================================+========================================================================================+========================================================================+==========================================================+
+    | Repeated RPC or optimizer steps             | ``cpmdc_session_calculate_result``                                                     | one ``CPMDParams`` session, one ``ForceInput`` per step                | serialized ``PotentialResult``                           |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Repeated native C forces                    | ``cpmdc_session_energy_forces``                                                        | one ``CPMDParams`` session, C coordinate arrays                        | Hartree plus Hartree/Bohr forces                         |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Repeated periodic steps without Cap'n Proto | ``cpmdc_session_calculate_au``                                                         | one ``CPMDParams`` session, Bohr positions and an optional cell        | Hartree, Hartree/Bohr forces, Hartree virial             |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Hessian of one geometry                     | ``cpmdc_session_hessian``, or ``cpmdc_session_calculate_hessian_result``               | one ``CPMDParams`` session, C coordinate arrays, or one ``ForceInput`` | Hartree/Bohr^2 matrix, or serialized ``PotentialResult`` |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Dipole polarizability of one geometry       | ``cpmdc_session_polarizability``, or ``cpmdc_session_calculate_polarizability_result`` | one ``CPMDParams`` session, C coordinate arrays, or one ``ForceInput`` | nine values in Bohr^3, or serialized ``PotentialResult`` |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Single serialized calculation               | ``cpmdc_calculate_result``                                                             | ``CPMDParams`` and ``ForceInput`` bytes                                | serialized ``PotentialResult``                           |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Scalar compatibility call                   | ``cpmdc_energy_forces``                                                                | C coordinate arrays plus ``CPMDParams`` bytes                          | Hartree plus Hartree/Bohr forces                         |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
+    | Capability discovery                        | ``cpmdc_feature_find``                                                                 | stable feature ID                                                      | ``CPMDCFeatureEntry`` or ``NULL``                        |
+    +---------------------------------------------+----------------------------------------------------------------------------------------+------------------------------------------------------------------------+----------------------------------------------------------+
 
 Use the session result path for new drivers.
 It keeps method setup and topology state in one object while preserving the same
@@ -472,7 +474,7 @@ species-block gradients back to atom order.
 Drive cpmdc through rgpot or a socket
 -------------------------------------
 
-`rgpot <https://github.com/OmniPotentRPC/rgpot>`_ loads ``libcpmdc.so`` in
+`rgpot <https://github.com/OmniPotentRPC/rgpot>`__ loads ``libcpmdc.so`` in
 ``CPMDPot``, maps host coordinates into ``ForceInput``, and reads a serialized
 ``PotentialResult`` from ``cpmdc_session_calculate_result()``.
 ``CPMDC_LIBRARY``, ``RGPOT_CPMDC_ENGINE``, and ``RGPOT_CPMD_ENGINE`` name the library
@@ -493,7 +495,7 @@ Check forces from a live link
 :doc:`Nuclear forces from repeated SCF calls <../explanation/opencpmd-patches>`
 explains how a live OpenCPMD link exports forces and what makes a call warm.
 A call that does not restore stored orbitals runs ``PCG MINIMIZE``, then restores
-the deck flags.
+the deck flags, unless the deck diagonalizes, as with ``FREE ENERGY FUNCTIONAL``.
 A later unconverged ODIIS pass continues once with ``PCG MINIMIZE`` from the
 previous converged copy.
 :doc:`Check forces and stress by finite differences <check-forces>`

@@ -1,3 +1,5 @@
+.. Written by meerkat from opencpmd-patches.org
+
 =============================
 How the OpenCPMD patches work
 =============================
@@ -119,8 +121,8 @@ how-to <../howto/extrapolate-orbitals>` shows the message and the check.
 
 The constant-cutoff patch is optional and changes no physics.
 With ``CONSTANT CUTOFF`` in ``&SYSTEM``, ``kin_energy``, ``vpsi``, and the kinetic
-stress replace G\ :sup:`2`  by G\ :sup:`2`  + A [1 + erf((G\ :sup:`2`  - E0) / sigma)], but ``hesele`` still
-builds the ODIIS preconditioner from G\ :sup:`2`  alone.
+stress replace G^2 by G^2 + A [1 + erf((G^2 - E0) / sigma)], but ``hesele`` still
+builds the ODIIS preconditioner from G^2 alone.
 That diagonal underestimates the curvature of the plane waves above E0 by up to
 2A, so ODIIS overshoots on them and stops at its step limit, and ``cpmdc`` falls
 back to PCG.
@@ -128,7 +130,7 @@ The patch adds the same term to the diagonal.
 On the 60 Ry water deck with A = 100, sigma = 4, and E0 = 40 Ry, ODIIS then
 converges in 16 steps, a stress call takes 7.1 s instead of 42.5 s, and the
 energy and the mean stress agree with the PCG result to 1e-6 eV and 2e-7
-eV/Angstrom\ :sup:`3`\.
+eV/Angstrom^3.
 A deck without ``CONSTANT CUTOFF`` has A = 0 and keeps the stock diagonal.
 
 Dipoles from repeated SCF calls
@@ -210,7 +212,7 @@ OpenCPMD computes a polarizability with ``&RESP RAMAN`` and the second derivativ
 of the energy with ``&RESP PHONON``.
 Both solve the first-order equations of density functional perturbation theory
 for the orbitals of a finished SCF (Putrino, Sebastiani and Parrinello, J. Chem.
-Phys. 113, 7102 (2000), `doi:10.1063/1.1312830 <https://doi.org/10.1063/1.1312830>`_).
+Phys. 113, 7102 (2000), `doi:10.1063/1.1312830 <https://doi.org/10.1063/1.1312830>`__).
 ``cpmd.x`` reads that section when the deck has ``LINEAR RESPONSE`` and writes the
 results to the files ``POLARIZABILITY`` and ``HESSIAN``.
 The setup of an embedded run did not read the section, and no routine handed
@@ -304,6 +306,29 @@ the rank-1 slice
 The patch allocates a local
 ``smat_c(nleft, MAX(atwp%nattot, nleft))`` around each ``gs_ortho_c`` call and fixes
 the spin-up slice.
+
+Free energies and fixed-density optimization
+--------------------------------------------
+
+``FREE ENERGY FUNCTIONAL`` applies the exponential of the Hamiltonian to the
+orbitals, and ``calc_alm`` prepares the overlaps of the nonlocal projectors for
+it.
+``calc_alm`` divided by the number of projectors to size two arrays.
+Hydrogen's pseudopotential is local, so a hydrogen system divided by zero and
+the process ended with ``SIGFPE``.
+The free-energy patch sizes the arrays by the number of states.
+
+``adjmu`` finds the chemical potential of each spin channel by bisection.
+It allowed an error of ``LOG(N + 1)`` times a small factor for ``N`` electrons,
+which is 0 for a channel without electrons, so a hydrogen atom never converged.
+The patch counts at least one electron there.
+
+``FIXRHO UPWFN`` optimizes the orbitals at a fixed density and then diagonalizes
+the Hamiltonian in them with ``DSYEV``.
+``ev_ksener`` passed ``2N - 1`` words of workspace, enough for the complex ``ZHEEV``,
+where ``DSYEV`` needs ``3N - 1``.
+``DSYEV`` refused, and the eigenvalues kept whatever the array held.
+The patch passes ``3N - 1`` words.
 
 Nuclear forces from repeated SCF calls
 --------------------------------------

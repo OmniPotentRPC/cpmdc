@@ -1,3 +1,5 @@
+.. Written by meerkat from cg.org
+
 =============================
 Conjugate gradient ionic step
 =============================
@@ -105,7 +107,7 @@ The CP2K trunk ``MOTION/GEO_OPT`` page, fetched on 2026-11-29, defaults
 The values are ``BFGS``, ``LBFGS``, ``CG``, ``FIRE``, and ``FIRE2``.
 That page describes ``CG`` as conjugate gradients with a line search.
 This call is the direction update without that line search.
-The Quantum ESPRESSO INPUT\ :sub:`CP`  page, fetched on 2026-11-29, lists ``ion_dynamics``
+The Quantum ESPRESSO INPUT\_CP page, fetched on 2026-11-29, lists ``ion_dynamics``
 as ``none``, ``sd``, ``cg``, ``damp``, and ``verlet``.
 ``cg`` on that page minimizes the ions by conjugate gradient.
 A search of that page for bfgs has count 0.
@@ -116,7 +118,7 @@ minimum.
 It gives the steepest-descent displacement and says the conjugate gradient
 parameters match that method.
 It does not print a Polak-Ribiere quotient.
-Rohit Goswami, AIP Advances 15, 085210 (2025), `doi:10.1063/5.0283639 <https://doi.org/10.1063/5.0283639>`_, `arXiv:2505.13621 <https://arxiv.org/abs/2505.13621>`_,
+Rohit Goswami, AIP Advances 15, 085210 (2025), `doi:10.1063/5.0283639 <https://doi.org/10.1063/5.0283639>`__, `arXiv:2505.13621 <https://arxiv.org/abs/2505.13621>`__,
 compares conjugate gradient with L-BFGS as dimer rotation optimizers on 500
 molecular systems.
 The abstract says CG offers higher overall robustness than L-BFGS in that set.

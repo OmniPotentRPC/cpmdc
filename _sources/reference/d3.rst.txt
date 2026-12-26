@@ -1,3 +1,5 @@
+.. Written by meerkat from d3.org
+
 =========================
 Two-body DFT-D3 reference
 =========================
@@ -22,9 +24,9 @@ What is evaluated
 -----------------
 
 The energy is the two-body term of Grimme, Antony, Ehrlich, and Krieg, J. Chem.
-Phys. 132, 154104 (2010), `10.1063/1.3382344 <https://doi.org/10.1063/1.3382344>`_,
+Phys. 132, 154104 (2010), `10.1063/1.3382344 <https://doi.org/10.1063/1.3382344>`__,
 with the rational damping of Grimme, Ehrlich, and Goerigk, J. Comput. Chem. 32,
-1456 (2011), `10.1002/jcc.21759 <https://doi.org/10.1002/jcc.21759>`_.
+1456 (2011), `10.1002/jcc.21759 <https://doi.org/10.1002/jcc.21759>`__.
 The three-body ATM term is not evaluated.
 The supported atomic numbers are 1, 6, 7, and 8.
 Any other atomic number returns -1.
@@ -38,7 +40,7 @@ that energy, so a host can add them to the session forces.
 The virial is nine doubles, row-major, in Hartree.
 It is minus the derivative of the energy with respect to strain, the same sign
 as the session virial, so a host can add the two.
-Coordination numbers use 1/(1+exp(-16\*((Rcov\ :sub:`i`\+Rcov\ :sub:`j`\)/r-1))).
+Coordination numbers use 1/(1+exp(-16\*((Rcov\_i+Rcov\_j)/r-1))).
 Rcov is 4/3 times 0.32, 0.75, 0.71, and 0.63 Angstrom for H, C, N, and O, times
 1.8897261259077824 Bohr per Angstrom.
 Reference coordination numbers and C6 coefficients are the published D3 values

@@ -1,3 +1,5 @@
+.. Written by meerkat from damp.org
+
 ==========================
 Damped electronic dynamics
 ==========================
@@ -31,7 +33,7 @@ The update is the damped Verlet step of Quantum ESPRESSO's CP code.
 ``cm = verl1 * c0 + verl2 * cm + emaver * grad``.
 After that write, ``CPV/src/cpr.f90`` swaps the two coefficient buffers, and
 multiplies ``frice`` by ``grease``.
-Tassone, Mauri, and Car, Phys. Rev. B 50, 10561 (1994), `doi:10.1103/PhysRevB.50.10561 <https://doi.org/10.1103/PhysRevB.50.10561>`_,
+Tassone, Mauri, and Car, Phys. Rev. B 50, 10561 (1994), `doi:10.1103/PhysRevB.50.10561 <https://doi.org/10.1103/PhysRevB.50.10561>`__,
 give the damped fictitious-orbital equation this discretization integrates.
 The library does not compute the electronic force, does not orthonormalize the
 coefficients, and does not clear a gamma-point imaginary part.

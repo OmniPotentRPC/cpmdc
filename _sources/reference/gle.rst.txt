@@ -1,3 +1,5 @@
+.. Written by meerkat from gle.org
+
 =========================================
 Generalized Langevin propagator reference
 =========================================
@@ -15,9 +17,9 @@ A default build does not install that shared library.
 The white-noise ionic step is ``libcpmdc_langevin`` and is not this propagator.
 The map is the exact finite-time propagator of the Markovian generalized
 Langevin equation, equation (15) of Ceriotti, Bussi, and Parrinello, J. Chem.
-Theory Comput. 6, pages 1170 to 1180 (2010), `doi:10.1021/ct900563s <https://doi.org/10.1021/ct900563s>`_.
+Theory Comput. 6, pages 1170 to 1180 (2010), `doi:10.1021/ct900563s <https://doi.org/10.1021/ct900563s>`__.
 The same propagator is the colored-noise thermostat of Ceriotti, Bussi, and
-Parrinello, Phys. Rev. Lett. 102, 020601 (2009), `PRL 102, 020601 <https://doi.org/10.1103/PhysRevLett.102.020601>`_.
+Parrinello, Phys. Rev. Lett. 102, 020601 (2009), `PRL 102, 020601 <https://doi.org/10.1103/PhysRevLett.102.020601>`__.
 The :doc:`how-to <../howto/gle>` shows when a host calls it.
 
 Update

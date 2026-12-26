@@ -2,82 +2,53 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>C ABI reference - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Plane-wave scaffold reference" href="pwscale.html" /><link rel="prev" title="Troubleshooting" href="../howto/troubleshooting.html" />
-      <link rel="canonical" href="https://cpmdc.rgoswami.me/reference/c-abi.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>C ABI reference - cpmdc</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Plane-wave scaffold reference" href="pwscale.html" /><link rel="prev" title="Troubleshooting" href="../howto/troubleshooting.html" />
+      <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
     <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-site.css?v=5295e955" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-services.css?v=572dd5fb" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/index.css?v=2b35a5a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/wght-italic.css?v=9c735437" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/jetbrains-mono@5.3.1/index.css?v=8158df02" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-}
+    <style>
+  :root {
+    --sy-f-text: "Atkinson Hyperlegible Next Variable", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+    --sy-f-heading: var(--sy-f-text);
+    --sy-f-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 </style>
     
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="cpmdc"/>
-  <meta property="og:url" content="https://cpmdc.rgoswami.me/reference/c-abi.html"/>
-  <meta property="og:title" content="C ABI reference"/>
-  <meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="C ABI reference"/>
-  <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "@id": "https://cpmdc.rgoswami.me/#software",
-  "name": "cpmdc",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Cross-platform",
-  "url": "https://cpmdc.rgoswami.me/",
-  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
-  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-  "author": {
-    "@type": "Person",
-    "name": "Rohit Goswami",
-    "url": "https://rgoswami.me/"
-  }
-}
-</script>
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="cpmdc">
-<meta property="og:title" content="C ABI reference — cpmdc">
-<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:url" content="https://cpmdc.rgoswami.me/reference/c-abi.html">
-<link rel="canonical" href="https://cpmdc.rgoswami.me/reference/c-abi.html">
-<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="C ABI reference">
-<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../_static/favicons/android-chrome-512x512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../_static/favicons/apple-touch-icon.png">
-<link rel="shortcut icon" href="../_static/favicons/favicon.ico">
-<link rel="manifest" href="../_static/favicons/site.webmanifest">
-<!-- Antics analytics (TurtleTech) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="The public C ABI (application binary interface) of libcpmdc is declared in include/cpmdc.h and include/cpmdc_features.h, with the export mark in" />
+<link rel="canonical" href="https://cpmdc.rgoswami.me/reference/c-abi.html" />
+<meta property="og:url" content="https://cpmdc.rgoswami.me/reference/c-abi.html" />
+<meta property="og:title" content="C ABI reference" />
+<meta name="twitter:title" content="C ABI reference" />
+<meta property="og:description" content="The public C ABI (application binary interface) of libcpmdc is declared in include/cpmdc.h and include/cpmdc_features.h, with the export mark in" />
+<meta name="twitter:description" content="The public C ABI (application binary interface) of libcpmdc is declared in include/cpmdc.h and include/cpmdc_features.h, with the export mark in" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="cpmdc" />
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:image:alt" content="cpmdc" />
+<meta name="twitter:image:alt" content="cpmdc" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://cpmdc.rgoswami.me/#software","name":"cpmdc","version":"0.10.1","description":"cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.","url":"https://cpmdc.rgoswami.me/","codeRepository":"https://github.com/OmniPotentRPC/cpmdc","license":"https://spdx.org/licenses/MIT","author":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]}],"sameAs":["https://pypi.org/project/cpmdc/","https://github.com/OmniPotentRPC/cpmdc"]},{"@type":"WebPage","@id":"https://cpmdc.rgoswami.me/reference/c-abi.html#webpage","name":"C ABI reference","description":"The public C ABI (application binary interface) of libcpmdc is declared in include/cpmdc.h and include/cpmdc_features.h, with the export mark in","url":"https://cpmdc.rgoswami.me/reference/c-abi.html","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://cpmdc.rgoswami.me/#website","name":"cpmdc","url":"https://cpmdc.rgoswami.me/"}},{"@type":"BreadcrumbList","@id":"https://cpmdc.rgoswami.me/reference/c-abi.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cpmdc.rgoswami.me/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://cpmdc.rgoswami.me/reference.html"},{"@type":"ListItem","position":3,"name":"C ABI reference","item":"https://cpmdc.rgoswami.me/reference/c-abi.html"}]}]}</script>
 <script defer src="https://antics-api.turtletech.us/antics.js" data-token="4004449732764607bb17d49ba00b8b2a" data-errors="true"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
-<!-- Snapper semantic line breaks reader toggle (TurtleTech ehf) -->
-<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script></head>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href});});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<link rel="apple-touch-icon" href="../_static/favicons/apple-touch-icon.png" />
+<link rel="manifest" href="../_static/favicons/site.webmanifest" />
+</head>
 <body><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
@@ -87,56 +58,56 @@
       <strong>cpmdc</strong>
     </a>
     <div class="sy-head-nav" id="head-nav">
-      <nav class="sy-head-links"><ul><li class="link"><a href="../stats.html">Stats</a></li>
-      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../tutorials/first-energy.html">Tutorials</a></li><li class="link"><a href="../howto/install.html">How-to</a></li><li class="link"><a href="#">Reference</a></li><li class="link"><a href="../explanation/architecture.html">Explanation</a></li><li class="link"><a href="../stats.html">Stats</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
             <span>Ecosystem</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://research.rgoswami.me/software/">
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="https://research.rgoswami.me/software/">
                 <span>Research Portal</span>
-                <small>Catalog of research software</small>
+                <small>Research software catalog</small>
               </a></li><li><a href="https://scimap.rgoswami.me/">
                 <span>SciMap</span>
-                <small>Cross-section of repositories, features, and dependencies</small>
+                <small>Research software and its dependencies</small>
               </a></li><li><a href="https://eondocs.org/">
                 <span>eOn</span>
-                <small>Adaptive kinetic Monte Carlo for long-timescale dynamics</small>
+                <small>Saddle searches on potential energy surfaces</small>
               </a></li><li><a href="https://gpridge.rgoswami.me/">
                 <span>GPRidge</span>
-                <small>Gaussian-process surrogate engine using Q16.112 GPU Cholesky</small>
+                <small>Gaussian-process minimum-energy paths and saddles</small>
               </a></li><li><a href="https://rgpot.rgoswami.me/">
                 <span>rgpot</span>
-                <small>Potential-energy library and Cap'n Proto RPC server</small>
+                <small>Universal RPC potential interface</small>
               </a></li><li><a href="https://rgconf.rgoswami.me/">
                 <span>rgconf</span>
-                <small>Layered Cap'n Proto configuration and RFC 9162 provenance</small>
+                <small>Cap'n Proto configuration schema, 8-layer resolver, and RFC 9162 provenance</small>
               </a></li><li><a href="https://rgdesc.rgoswami.me/">
                 <span>rgdesc</span>
-                <small>Atomistic structural descriptors (SOAP, ACE, pair)</small>
+                <small>Differentiable atomistic structural descriptors and pullback geometry</small>
               </a></li><li><a href="https://rgmin.rgoswami.me/">
                 <span>rgmin</span>
                 <small>Local first-order minimization over eindir objectives</small>
               </a></li><li><a href="https://rgsaddle.rgoswami.me/">
                 <span>rgsaddle</span>
-                <small>Band, minimum-mode, and IRC saddle sessions over rgmin</small>
+                <small>Saddle-point band, minimum-mode, and IRC sessions over rgmin</small>
               </a></li><li><a href="https://rgsafemath.rgoswami.me/">
                 <span>rgsafemath</span>
-                <small>Certified IEEE-754 kernels, ReproAcc, and Q16.112 Ozaki-II GEMM</small>
+                <small>Safe numeric helpers for scientific code</small>
               </a></li><li><a href="https://docs.dseams.info/">
                 <span>d-SEAMS</span>
-                <small>Ice, clathrate, and ring topology for molecular simulation</small>
+                <small>Molecular structure analysis</small>
               </a></li><li><a href="https://rgpycrumbs.rgoswami.me/">
                 <span>rgpycrumbs</span>
-                <small>Analytical and computational suite for chemical physics</small>
+                <small>Small Python helpers for scientific workflows</small>
               </a></li><li><a href="https://chemparseplot.rgoswami.me/">
                 <span>chemparseplot</span>
-                <small>Parsers and plots for computational chemistry output</small>
+                <small>Parse and plot computational chemistry output</small>
               </a></li><li><a href="https://anneal.rgoswami.me/">
                 <span>anneal</span>
-                <small>Simulated annealing and quenching components</small>
+                <small>Simulated annealing utilities</small>
               </a></li><li><a href="https://rsx.rgoswami.me/">
                 <span>rsx-rs</span>
-                <small>Exact Gram and certified statistical genetics kernels</small>
+                <small>Streaming RAD-seq sex determination toolkit</small>
               </a></li></ul>
       </li></ul></nav>
       <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
@@ -194,7 +165,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC_DECK_OUT</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
@@ -423,42 +394,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
-  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
-  <div id="copy-page-trigger">
-    <button
-      type="button"
-      class="js-copy px-3 py-1 inline-flex items-center gap-1"
-      data-url="https://cpmdc.rgoswami.me/_sources/reference/c-abi.rst.txt"
-    >
-      <i class="i-lucide" data-icon="copy"></i>
-      <span>Copy page</span>
-    </button>
-    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
-      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
-      <i class="i-lucide chevron-down"></i>
-    </button>
-  </div>
-  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
-    <div role="presentation">
-      <div class="flex flex-col" role="group">
-        <button class="js-copy" type="button" role="menuitem"
-          data-url="https://cpmdc.rgoswami.me/_sources/reference/c-abi.rst.txt">
-          <span class="iconify-icon">
-            <i class="i-lucide" data-icon="copy"></i>
-          </span>
-          <span>Copy page</span>
-        </button>
-        <a role="menuitem" href="https://cpmdc.rgoswami.me/_sources/reference/c-abi.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
-            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//cpmdc.rgoswami.me/_sources/reference/c-abi.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//cpmdc.rgoswami.me/_sources/reference/c-abi.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
-    </div>
-  </div>
-</div><article class="yue dark-code" role="main">
+  <article class="yue dark-code" role="main">
           <section id="c-abi-reference">
 <h1>C ABI reference<a class="headerlink" href="#c-abi-reference" title="Link to this heading">#</a></h1>
 <p>The public C ABI (application binary interface) of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> is declared in
@@ -596,7 +532,7 @@ sources directly; the Python package loads only public functions.</p>
 <td><p>Hartree/Bohr; forces are the negative gradient</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> values</p></td>
-<td><p>energy in <code class="docutils literal notranslate"><span class="pre">ForceInput.energyUnit</span></code>, forces and gradient in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code>, Hessian in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> squared, stress in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> cubed; the dipole in electron Bohr and the polarizability in Bohr<sup>3</sup>  whatever the units</p></td>
+<td><p>energy in <code class="docutils literal notranslate"><span class="pre">ForceInput.energyUnit</span></code>, forces and gradient in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code>, Hessian in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> squared, stress in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> cubed; the dipole in electron Bohr and the polarizability in Bohr^3 whatever the units</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int</span></code> calls</p></td>
 <td><p>0 on success, -1 on failure; <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code> returns the calculator index (0 or more) instead of 0</p></td>
@@ -620,7 +556,7 @@ sources directly; the Python package loads only public functions.</p>
 <td><p>session, atom count, positions, atomic numbers, cell, then the outputs; a size follows the buffer it measures</p></td>
 </tr>
 <tr class="row-even"><td><p>unit suffixes</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">_ang</span></code> Angstrom, <code class="docutils literal notranslate"><span class="pre">_bohr</span></code> Bohr, <code class="docutils literal notranslate"><span class="pre">_bohr3</span></code> Bohr<sup>3</sup>, <code class="docutils literal notranslate"><span class="pre">_h</span></code> Hartree, <code class="docutils literal notranslate"><span class="pre">_h_bohr</span></code> Hartree/Bohr, <code class="docutils literal notranslate"><span class="pre">_h_bohr2</span></code> Hartree/Bohr<sup>2</sup>, <code class="docutils literal notranslate"><span class="pre">_bytes</span></code> bytes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">_ang</span></code> Angstrom, <code class="docutils literal notranslate"><span class="pre">_bohr</span></code> Bohr, <code class="docutils literal notranslate"><span class="pre">_bohr3</span></code> Bohr^3, <code class="docutils literal notranslate"><span class="pre">_h</span></code> Hartree, <code class="docutils literal notranslate"><span class="pre">_h_bohr</span></code> Hartree/Bohr, <code class="docutils literal notranslate"><span class="pre">_h_bohr2</span></code> Hartree/Bohr^2, <code class="docutils literal notranslate"><span class="pre">_bytes</span></code> bytes</p></td>
 </tr>
 <tr class="row-odd"><td><p>Ownership</p></td>
 <td><p>the caller owns every buffer it passes; the library copies what it keeps</p></td>
@@ -776,7 +712,7 @@ A rejected preflight leaves the topology configurable.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code></p></td>
 <td><p>row-major <code class="docutils literal notranslate"><span class="pre">values[9]</span></code>, <code class="docutils literal notranslate"><span class="pre">paiu/omega</span></code></p></td>
-<td><p>Hartree/Bohr<sup>3</sup></p></td>
+<td><p>Hartree/Bohr^3</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ranks</span></code>, <code class="docutils literal notranslate"><span class="pre">energy_h</span></code>, <code class="docutils literal notranslate"><span class="pre">gradient_h_bohr</span></code> (see <a class="reference internal" href="#results-of-the-last-evaluation">Results of the last evaluation</a>)</p></td>
@@ -1015,7 +951,7 @@ a call filled.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">polarizability[9]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCPropertySnapshot</span></code></p></td>
-<td><p>static dipole polarizability of the electrons, row-major <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Bohr<sup>3</sup>; zeros when the count is 0. <code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability()</span></code> or the parameters ask for it</p></td>
+<td><p>static dipole polarizability of the electrons, row-major <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Bohr^3; zeros when the count is 0. <code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability()</span></code> or the parameters ask for it</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">values[3]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCDipole</span></code></p></td>
@@ -1023,7 +959,7 @@ a call filled.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">values[9]</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code></p></td>
-<td><p>row-major <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Hartree/Bohr<sup>3</sup></p></td>
+<td><p>row-major <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Hartree/Bohr^3</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ranks</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code></p></td>
@@ -1413,8 +1349,8 @@ result, as a failed cold call does.</p>
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_constant_cutoff()</span></code> sets the constant-cutoff kinetic
-functional of Bernasconi et al. (1995), which CPMD applies as G<sup>2</sup>  + A [1 +
-erf((G<sup>2</sup>  - E0) / sigma)], with <code class="docutils literal notranslate"><span class="pre">cutoff_ry</span></code> as E0, <code class="docutils literal notranslate"><span class="pre">height_ry</span></code> as A, and
+functional of Bernasconi et al. (1995), which CPMD applies as G^2 + A [1 +
+erf((G^2 - E0) / sigma)], with <code class="docutils literal notranslate"><span class="pre">cutoff_ry</span></code> as E0, <code class="docutils literal notranslate"><span class="pre">height_ry</span></code> as A, and
 <code class="docutils literal notranslate"><span class="pre">width_ry</span></code> as sigma, all in Ry.
 A height or width of 0 selects 50 times the deck cutoff, or E0 / 10.
 The stress then carries no Pulay stress; see <a class="reference internal" href="../howto/constant-cutoff.html"><span class="doc">relaxing a cell at a constant cutoff</span></a>.
@@ -1447,7 +1383,7 @@ least 1e-12 Angstrom, from the argument or from
 A narrower width fails <code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_external_charges()</span></code> with
 <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code> and keeps the previous charge set, because the
 <span class="math notranslate nohighlight">\(1/\sigma^4\)</span> force terms overflow to NaN for much narrower Gaussians.
-The total energy includes electron–MM and ion–MM coupling; QM and MM force
+The total energy includes electron--MM and ion--MM coupling; QM and MM force
 arrays are both <code class="docutils literal notranslate"><span class="pre">-dE/dR</span></code>.
 External charges use the isolated Gaussian kernel unless
 <code class="docutils literal notranslate"><span class="pre">CPMDC_PERIODIC_EMBEDDING</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span></code> on a reference build.
@@ -1552,10 +1488,10 @@ the deck has none.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span> <span class="pre">cpmdc_session_hessian(CPMDCSession</span> <span class="pre">*s,</span> <span class="pre">int</span> <span class="pre">n_atoms,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*positions_ang,</span> <span class="pre">const</span> <span class="pre">int</span> <span class="pre">*atomic_numbers,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*cell_ang,</span> <span class="pre">double</span> <span class="pre">*hessian_h_bohr2)</span></code></p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">(3</span> <span class="pre">*</span> <span class="pre">n_atoms)^2</span></code> second derivatives of the energy in the nuclear positions, row-major, Hartree/Bohr<sup>2</sup></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">(3</span> <span class="pre">*</span> <span class="pre">n_atoms)^2</span></code> second derivatives of the energy in the nuclear positions, row-major, Hartree/Bohr^2</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span> <span class="pre">cpmdc_session_polarizability(CPMDCSession</span> <span class="pre">*s,</span> <span class="pre">int</span> <span class="pre">n_atoms,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*positions_ang,</span> <span class="pre">const</span> <span class="pre">int</span> <span class="pre">*atomic_numbers,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*cell_ang,</span> <span class="pre">double</span> <span class="pre">*polarizability_bohr3)</span></code></p></td>
-<td><p>the static dipole polarizability of the electrons at fixed nuclei, nine doubles <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Bohr<sup>3</sup></p></td>
+<td><p>the static dipole polarizability of the electrons at fixed nuclei, nine doubles <code class="docutils literal notranslate"><span class="pre">[xx,</span> <span class="pre">xy,</span> <span class="pre">xz,</span> <span class="pre">yx,</span> <span class="pre">yy,</span> <span class="pre">yz,</span> <span class="pre">zx,</span> <span class="pre">zy,</span> <span class="pre">zz]</span></code>, Bohr^3</p></td>
 </tr>
 </tbody>
 </table>
@@ -1655,13 +1591,13 @@ holds no Hessian.</p>
 <td><p>energy in Hartree and forces in Hartree/Bohr; <code class="docutils literal notranslate"><span class="pre">forces_len</span> <span class="pre">&gt;=</span> <span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_atoms</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span> <span class="pre">cpmdc_session_calculate_result(CPMDCSession</span> <span class="pre">*s,</span> <span class="pre">const</span> <span class="pre">void</span> <span class="pre">*force_input,</span> <span class="pre">size_t</span> <span class="pre">size,</span> <span class="pre">void</span> <span class="pre">*out,</span> <span class="pre">size_t</span> <span class="pre">capacity,</span> <span class="pre">size_t</span> <span class="pre">*out_size)</span></code></p></td>
-<td><p>a serialized <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> in <code class="docutils literal notranslate"><span class="pre">out</span></code>, its byte count in <code class="docutils literal notranslate"><span class="pre">\*out_size</span></code></p></td>
+<td><p>a serialized <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> in <code class="docutils literal notranslate"><span class="pre">out</span></code>, its byte count in <code class="docutils literal notranslate"><span class="pre">*out_size</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span> <span class="pre">cpmdc_session_calculate_hessian_result(CPMDCSession</span> <span class="pre">*s,</span> <span class="pre">const</span> <span class="pre">void</span> <span class="pre">*force_input,</span> <span class="pre">size_t</span> <span class="pre">size,</span> <span class="pre">void</span> <span class="pre">*out,</span> <span class="pre">size_t</span> <span class="pre">capacity,</span> <span class="pre">size_t</span> <span class="pre">*out_size)</span></code></p></td>
 <td><p>the same with <code class="docutils literal notranslate"><span class="pre">PotentialResult.hessian</span></code>, the matrix of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_hessian()</span></code> in <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> per <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> squared</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span> <span class="pre">cpmdc_session_calculate_polarizability_result(CPMDCSession</span> <span class="pre">*s,</span> <span class="pre">const</span> <span class="pre">void</span> <span class="pre">*force_input,</span> <span class="pre">size_t</span> <span class="pre">size,</span> <span class="pre">void</span> <span class="pre">*out,</span> <span class="pre">size_t</span> <span class="pre">capacity,</span> <span class="pre">size_t</span> <span class="pre">*out_size)</span></code></p></td>
-<td><p>the same with <code class="docutils literal notranslate"><span class="pre">PotentialResult.polarizability</span></code>, the tensor of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability()</span></code> in Bohr<sup>3</sup></p></td>
+<td><p>the same with <code class="docutils literal notranslate"><span class="pre">PotentialResult.polarizability</span></code>, the tensor of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability()</span></code> in Bohr^3</p></td>
 </tr>
 </tbody>
 </table>
@@ -1679,7 +1615,7 @@ A position that is not finite fails before evaluation with
 <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code> and
 <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>, and <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> stays 0.
 That failure is reported before the property gradient snapshot limit.
-<code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code> writes the required byte count to <code class="docutils literal notranslate"><span class="pre">\*out_size</span></code>
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code> writes the required byte count to <code class="docutils literal notranslate"><span class="pre">*out_size</span></code>
 before it checks <code class="docutils literal notranslate"><span class="pre">capacity</span></code>.
 When <code class="docutils literal notranslate"><span class="pre">capacity</span></code> is too small, or <code class="docutils literal notranslate"><span class="pre">out</span></code> is <code class="docutils literal notranslate"><span class="pre">NULL</span></code>, it returns <code class="docutils literal notranslate"><span class="pre">ok</span> <span class="pre">==</span> <span class="pre">0</span></code> with
 <code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code> and does not evaluate; this is the contract
@@ -1759,7 +1695,7 @@ The virial is <code class="docutils literal notranslate"><span class="pre">W</sp
 with the opposite sign, so a compressed cell whose energy falls on expansion has
 a positive diagonal.
 It equals <code class="docutils literal notranslate"><span class="pre">|det(cell)|</span></code> times the stress of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_stress()</span></code> and of
-<code class="docutils literal notranslate"><span class="pre">PotentialResult.stress</span></code>, which is <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code> in Hartree/Bohr<sup>3</sup>.
+<code class="docutils literal notranslate"><span class="pre">PotentialResult.stress</span></code>, which is <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code> in Hartree/Bohr^3.
 <code class="docutils literal notranslate"><span class="pre">virial_h</span></code> holds zeros when the cell is <code class="docutils literal notranslate"><span class="pre">NULL</span></code> and when the evaluation produced
 no stress, for example for an isolated deck or a cell of zeros.
 ASE’s stress is <code class="docutils literal notranslate"><span class="pre">-W/V</span></code> and i-PI’s virial is <code class="docutils literal notranslate"><span class="pre">W</span></code>.</p>
@@ -1830,7 +1766,7 @@ Both leave <code class="docutils literal notranslate"><span class="pre">energy_h
 </section>
 <section id="results-of-the-last-evaluation">
 <h2>Results of the last evaluation<a class="headerlink" href="#results-of-the-last-evaluation" title="Link to this heading">#</a></h2>
-<p>Each getter copies a snapshot into <code class="docutils literal notranslate"><span class="pre">\*out</span></code> and returns 0 when <code class="docutils literal notranslate"><span class="pre">out-&gt;valid</span></code> is
+<p>Each getter copies a snapshot into <code class="docutils literal notranslate"><span class="pre">*out</span></code> and returns 0 when <code class="docutils literal notranslate"><span class="pre">out-&gt;valid</span></code> is
 set, -1 otherwise.
 A host reads the energy terms in Hartree through
 <code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components()</span></code> without parsing CLI <code class="docutils literal notranslate"><span class="pre">ENERGY</span></code> files or opening a
@@ -1968,6 +1904,8 @@ A call with no stored orbitals reports <code class="docutils literal notranslate
 A warm call reports the deck optimiser (<code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> when the deck contains that
 keyword and DIIS ran, otherwise <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, <code class="docutils literal notranslate"><span class="pre">PCG</span></code>, <code class="docutils literal notranslate"><span class="pre">DIIS</span></code>,
 <code class="docutils literal notranslate"><span class="pre">STEEPEST</span> <span class="pre">DESCENT</span></code>, or <code class="docutils literal notranslate"><span class="pre">DEFAULT</span></code>).
+A deck that diagonalizes keeps its solver on both and reports
+<code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code> or <code class="docutils literal notranslate"><span class="pre">DAVIDSON</span> <span class="pre">DIAGONALIZATION</span></code>.
 An ODIIS pass that continues with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> reports <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>.
 <code class="docutils literal notranslate"><span class="pre">valid</span></code> stays unset until an SCF pass runs.</p>
 </section>
@@ -2186,7 +2124,7 @@ A session force call does not use them.</p>
 <td><p>the matching row or <code class="docutils literal notranslate"><span class="pre">NULL</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_capabilities_result(void</span> <span class="pre">*out,</span> <span class="pre">size_t</span> <span class="pre">capacity,</span> <span class="pre">size_t</span> <span class="pre">*out_size)</span></code></p></td>
-<td><p>a serialized <code class="docutils literal notranslate"><span class="pre">Capabilities</span></code> message; 0, or -1 with the required size in <code class="docutils literal notranslate"><span class="pre">\*out_size</span></code></p></td>
+<td><p>a serialized <code class="docutils literal notranslate"><span class="pre">Capabilities</span></code> message; 0, or -1 with the required size in <code class="docutils literal notranslate"><span class="pre">*out_size</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -2269,7 +2207,7 @@ Its functions are not marked
 <td><p>the section 1 header text, owned by the image; <code class="docutils literal notranslate"><span class="pre">NULL</span></code> when absent</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_restart_section(const</span> <span class="pre">CPMDCRestart</span> <span class="pre">*file,</span> <span class="pre">int</span> <span class="pre">section,</span> <span class="pre">int</span> <span class="pre">*count)</span></code></p></td>
-<td><p>the record count of section 1..99 in <code class="docutils literal notranslate"><span class="pre">\*count</span></code> (1 for section 1, 0 for an empty one); -1 when the section is absent</p></td>
+<td><p>the record count of section 1..99 in <code class="docutils literal notranslate"><span class="pre">*count</span></code> (1 for section 1, 0 for an empty one); -1 when the section is absent</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_restart_cell(const</span> <span class="pre">CPMDCRestart</span> <span class="pre">*file,</span> <span class="pre">int</span> <span class="pre">*ibrav,</span> <span class="pre">int</span> <span class="pre">*indpg,</span> <span class="pre">double</span> <span class="pre">celldm[6])</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ibrav</span></code>, <code class="docutils literal notranslate"><span class="pre">indpg</span></code> (each may be <code class="docutils literal notranslate"><span class="pre">NULL</span></code>) and the six <code class="docutils literal notranslate"><span class="pre">celldm</span></code> values; -1 without a cell section</p></td>
@@ -2318,7 +2256,7 @@ Its functions are not marked
 </div>
 <p>Editing coordinates or velocities rewrites only those 24-byte records and copies
 every other record, the wavefunction among them, byte for byte.
-The host endianness must match the file (little endian for gfortran on x86<sub>64</sub>
+The host endianness must match the file (little endian for gfortran on x86_64
 and aarch64).
 The <code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span></code> command exposes <code class="docutils literal notranslate"><span class="pre">info</span></code>, <code class="docutils literal notranslate"><span class="pre">positions</span></code>, <code class="docutils literal notranslate"><span class="pre">velocities</span></code>,
 <code class="docutils literal notranslate"><span class="pre">patch-positions</span></code>, and <code class="docutils literal notranslate"><span class="pre">patch-velocities</span></code>, with <code class="docutils literal notranslate"><span class="pre">--angstrom</span></code> for Angstrom input
@@ -2352,26 +2290,24 @@ and output (Angstrom per atomic unit of time for velocities), and, in a
 </div>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <nav aria-label="Site services" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem .75rem;margin:1.5rem auto;padding:0 .5rem">
-      <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/antics-badge.svg" width="172" height="36" alt="Stats by Antics"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="../stats.html" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/meerkat-badge.svg" width="188" height="36" alt="Tracked with Meerkat"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://snapper.turtletech.us/community/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/snapper-badge.svg" width="172" height="36" alt="Read with Snapper"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://scimap.rgoswami.me/reports/cpmdc#citation" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/ookcite-badge.svg" width="172" height="36" alt="Cite with OokCite"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em"><button type="button" class="sembr-toggle" aria-pressed="false" title="Toggle Snapper semantic line breaks (one sentence per line)">semantic line breaks: <span class="sembr-state">off</span></button></span>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em">provided by <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">TurtleTech ehf</a></span>
-    </nav>
+    <div class="meerkat-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a">
+    <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy">
+  </a>
+  <a href="../stats.html">
+    <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy">
+  </a>
+  <a href="https://scimap.rgoswami.me/reports/cpmdc#citation">
+    <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy">
+  </a>
+  <a href="https://snapper.turtletech.us/community/">
+    <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy">
+  </a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
     <div class="sy-foot-reserved md:flex justify-between items-center">
       <div class="sy-foot-copyright"><p>2026-present, cpmdc developers</p>
   
@@ -2390,10 +2326,14 @@ and output (Angstrom per atomic unit of time for velocities), and, in a
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=82662543"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=261ea15a"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script defer="defer" src="../_static/meerkat-events.js?v=51b12565"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script>
-      <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script></body>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script></body>
 </html>

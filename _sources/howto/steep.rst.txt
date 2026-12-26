@@ -1,3 +1,5 @@
+.. Written by meerkat from steep.org
+
 ================================
 Relax ions with steepest descent
 ================================

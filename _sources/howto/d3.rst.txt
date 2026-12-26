@@ -1,3 +1,5 @@
+.. Written by meerkat from d3.org
+
 ================================
 Add a two-body DFT-D3 correction
 ================================

@@ -1,3 +1,5 @@
+.. Written by meerkat from gle.org
+
 =========================================================
 Thermostat momenta with a generalized Langevin propagator
 =========================================================
@@ -52,7 +54,7 @@ the covariance of those mass-scaled momenta.
 ``dt`` uses the reciprocal of the time unit of ``a``.
 A velocity-Verlet split passes ``dt/2`` on each half step.
 That split is equation (14) of Ceriotti, Bussi, and Parrinello, J. Chem. Theory
-Comput. 6, pages 1170 to 1180 (2010), `doi:10.1021/ct900563s <https://doi.org/10.1021/ct900563s>`_.
+Comput. 6, pages 1170 to 1180 (2010), `doi:10.1021/ct900563s <https://doi.org/10.1021/ct900563s>`__.
 The host supplies one standard normal sample per extended entry.
 
 .. code:: c

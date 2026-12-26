@@ -2,82 +2,53 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>API contracts - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Glossary" href="glossary.html" /><link rel="prev" title="Public C surface map" href="surface-map.html" />
-      <link rel="canonical" href="https://cpmdc.rgoswami.me/reference/contracts.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>API contracts - cpmdc</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Glossary" href="glossary.html" /><link rel="prev" title="Public C surface map" href="surface-map.html" />
+      <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
     <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-site.css?v=5295e955" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-services.css?v=572dd5fb" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/index.css?v=2b35a5a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/wght-italic.css?v=9c735437" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/jetbrains-mono@5.3.1/index.css?v=8158df02" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-}
+    <style>
+  :root {
+    --sy-f-text: "Atkinson Hyperlegible Next Variable", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+    --sy-f-heading: var(--sy-f-text);
+    --sy-f-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 </style>
     
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="cpmdc"/>
-  <meta property="og:url" content="https://cpmdc.rgoswami.me/reference/contracts.html"/>
-  <meta property="og:title" content="API contracts"/>
-  <meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="API contracts"/>
-  <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "@id": "https://cpmdc.rgoswami.me/#software",
-  "name": "cpmdc",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Cross-platform",
-  "url": "https://cpmdc.rgoswami.me/",
-  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
-  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-  "author": {
-    "@type": "Person",
-    "name": "Rohit Goswami",
-    "url": "https://rgoswami.me/"
-  }
-}
-</script>
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="cpmdc">
-<meta property="og:title" content="API contracts — cpmdc">
-<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:url" content="https://cpmdc.rgoswami.me/reference/contracts.html">
-<link rel="canonical" href="https://cpmdc.rgoswami.me/reference/contracts.html">
-<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="API contracts">
-<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../_static/favicons/android-chrome-512x512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../_static/favicons/apple-touch-icon.png">
-<link rel="shortcut icon" href="../_static/favicons/favicon.ico">
-<link rel="manifest" href="../_static/favicons/site.webmanifest">
-<!-- Antics analytics (TurtleTech) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Every public name of cpmdc has one entry on this page: the exported C functions, the C types and constants, the Python names that each module lists in" />
+<link rel="canonical" href="https://cpmdc.rgoswami.me/reference/contracts.html" />
+<meta property="og:url" content="https://cpmdc.rgoswami.me/reference/contracts.html" />
+<meta property="og:title" content="API contracts" />
+<meta name="twitter:title" content="API contracts" />
+<meta property="og:description" content="Every public name of cpmdc has one entry on this page: the exported C functions, the C types and constants, the Python names that each module lists in" />
+<meta name="twitter:description" content="Every public name of cpmdc has one entry on this page: the exported C functions, the C types and constants, the Python names that each module lists in" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="cpmdc" />
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:image:alt" content="cpmdc" />
+<meta name="twitter:image:alt" content="cpmdc" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://cpmdc.rgoswami.me/#software","name":"cpmdc","version":"0.10.1","description":"cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.","url":"https://cpmdc.rgoswami.me/","codeRepository":"https://github.com/OmniPotentRPC/cpmdc","license":"https://spdx.org/licenses/MIT","author":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]}],"sameAs":["https://pypi.org/project/cpmdc/","https://github.com/OmniPotentRPC/cpmdc"]},{"@type":"WebPage","@id":"https://cpmdc.rgoswami.me/reference/contracts.html#webpage","name":"API contracts","description":"Every public name of cpmdc has one entry on this page: the exported C functions, the C types and constants, the Python names that each module lists in","url":"https://cpmdc.rgoswami.me/reference/contracts.html","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://cpmdc.rgoswami.me/#website","name":"cpmdc","url":"https://cpmdc.rgoswami.me/"}},{"@type":"BreadcrumbList","@id":"https://cpmdc.rgoswami.me/reference/contracts.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cpmdc.rgoswami.me/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://cpmdc.rgoswami.me/reference.html"},{"@type":"ListItem","position":3,"name":"API contracts","item":"https://cpmdc.rgoswami.me/reference/contracts.html"}]}]}</script>
 <script defer src="https://antics-api.turtletech.us/antics.js" data-token="4004449732764607bb17d49ba00b8b2a" data-errors="true"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
-<!-- Snapper semantic line breaks reader toggle (TurtleTech ehf) -->
-<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script></head>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href});});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<link rel="apple-touch-icon" href="../_static/favicons/apple-touch-icon.png" />
+<link rel="manifest" href="../_static/favicons/site.webmanifest" />
+</head>
 <body><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
@@ -87,56 +58,56 @@
       <strong>cpmdc</strong>
     </a>
     <div class="sy-head-nav" id="head-nav">
-      <nav class="sy-head-links"><ul><li class="link"><a href="../stats.html">Stats</a></li>
-      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../tutorials/first-energy.html">Tutorials</a></li><li class="link"><a href="../howto/install.html">How-to</a></li><li class="link"><a href="c-abi.html">Reference</a></li><li class="link"><a href="../explanation/architecture.html">Explanation</a></li><li class="link"><a href="../stats.html">Stats</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
             <span>Ecosystem</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://research.rgoswami.me/software/">
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="https://research.rgoswami.me/software/">
                 <span>Research Portal</span>
-                <small>Catalog of research software</small>
+                <small>Research software catalog</small>
               </a></li><li><a href="https://scimap.rgoswami.me/">
                 <span>SciMap</span>
-                <small>Cross-section of repositories, features, and dependencies</small>
+                <small>Research software and its dependencies</small>
               </a></li><li><a href="https://eondocs.org/">
                 <span>eOn</span>
-                <small>Adaptive kinetic Monte Carlo for long-timescale dynamics</small>
+                <small>Saddle searches on potential energy surfaces</small>
               </a></li><li><a href="https://gpridge.rgoswami.me/">
                 <span>GPRidge</span>
-                <small>Gaussian-process surrogate engine using Q16.112 GPU Cholesky</small>
+                <small>Gaussian-process minimum-energy paths and saddles</small>
               </a></li><li><a href="https://rgpot.rgoswami.me/">
                 <span>rgpot</span>
-                <small>Potential-energy library and Cap'n Proto RPC server</small>
+                <small>Universal RPC potential interface</small>
               </a></li><li><a href="https://rgconf.rgoswami.me/">
                 <span>rgconf</span>
-                <small>Layered Cap'n Proto configuration and RFC 9162 provenance</small>
+                <small>Cap'n Proto configuration schema, 8-layer resolver, and RFC 9162 provenance</small>
               </a></li><li><a href="https://rgdesc.rgoswami.me/">
                 <span>rgdesc</span>
-                <small>Atomistic structural descriptors (SOAP, ACE, pair)</small>
+                <small>Differentiable atomistic structural descriptors and pullback geometry</small>
               </a></li><li><a href="https://rgmin.rgoswami.me/">
                 <span>rgmin</span>
                 <small>Local first-order minimization over eindir objectives</small>
               </a></li><li><a href="https://rgsaddle.rgoswami.me/">
                 <span>rgsaddle</span>
-                <small>Band, minimum-mode, and IRC saddle sessions over rgmin</small>
+                <small>Saddle-point band, minimum-mode, and IRC sessions over rgmin</small>
               </a></li><li><a href="https://rgsafemath.rgoswami.me/">
                 <span>rgsafemath</span>
-                <small>Certified IEEE-754 kernels, ReproAcc, and Q16.112 Ozaki-II GEMM</small>
+                <small>Safe numeric helpers for scientific code</small>
               </a></li><li><a href="https://docs.dseams.info/">
                 <span>d-SEAMS</span>
-                <small>Ice, clathrate, and ring topology for molecular simulation</small>
+                <small>Molecular structure analysis</small>
               </a></li><li><a href="https://rgpycrumbs.rgoswami.me/">
                 <span>rgpycrumbs</span>
-                <small>Analytical and computational suite for chemical physics</small>
+                <small>Small Python helpers for scientific workflows</small>
               </a></li><li><a href="https://chemparseplot.rgoswami.me/">
                 <span>chemparseplot</span>
-                <small>Parsers and plots for computational chemistry output</small>
+                <small>Parse and plot computational chemistry output</small>
               </a></li><li><a href="https://anneal.rgoswami.me/">
                 <span>anneal</span>
-                <small>Simulated annealing and quenching components</small>
+                <small>Simulated annealing utilities</small>
               </a></li><li><a href="https://rsx.rgoswami.me/">
                 <span>rsx-rs</span>
-                <small>Exact Gram and certified statistical genetics kernels</small>
+                <small>Streaming RAD-seq sex determination toolkit</small>
               </a></li></ul>
       </li></ul></nav>
       <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
@@ -194,7 +165,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC_DECK_OUT</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
@@ -690,42 +661,7 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
-  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
-  <div id="copy-page-trigger">
-    <button
-      type="button"
-      class="js-copy px-3 py-1 inline-flex items-center gap-1"
-      data-url="https://cpmdc.rgoswami.me/_sources/reference/contracts.rst.txt"
-    >
-      <i class="i-lucide" data-icon="copy"></i>
-      <span>Copy page</span>
-    </button>
-    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
-      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
-      <i class="i-lucide chevron-down"></i>
-    </button>
-  </div>
-  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
-    <div role="presentation">
-      <div class="flex flex-col" role="group">
-        <button class="js-copy" type="button" role="menuitem"
-          data-url="https://cpmdc.rgoswami.me/_sources/reference/contracts.rst.txt">
-          <span class="iconify-icon">
-            <i class="i-lucide" data-icon="copy"></i>
-          </span>
-          <span>Copy page</span>
-        </button>
-        <a role="menuitem" href="https://cpmdc.rgoswami.me/_sources/reference/contracts.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
-            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//cpmdc.rgoswami.me/_sources/reference/contracts.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//cpmdc.rgoswami.me/_sources/reference/contracts.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
-    </div>
-  </div>
-</div><article class="yue dark-code" role="main">
+  <article class="yue dark-code" role="main">
           <section id="api-contracts">
 <h1>API contracts<a class="headerlink" href="#api-contracts" title="Link to this heading">#</a></h1>
 <p>Every public name of cpmdc has one entry on this page: the exported C functions,
@@ -751,8 +687,8 @@ The array calls of the C library take positions in Angstrom and give Hartree and
 Hartree/Bohr. <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> takes Bohr and gives Hartree, Hartree/Bohr
 and a virial <code class="docutils literal notranslate"><span class="pre">-dE/d(strain)</span></code> in Hartree.
 The stress of the C library has the OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code> in
-Hartree/Bohr<sup>3</sup>, which is the opposite of ASE’s. The Python <code class="docutils literal notranslate"><span class="pre">Potential</span></code> and the ASE calculator return eV, eV/Angstrom
-and eV/Angstrom<sup>3</sup>  with the ASE sign.
+Hartree/Bohr^3, which is the opposite of ASE’s. The Python <code class="docutils literal notranslate"><span class="pre">Potential</span></code> and the ASE calculator return eV, eV/Angstrom
+and eV/Angstrom^3 with the ASE sign.
 <code class="docutils literal notranslate"><span class="pre">Session</span></code> returns the atomic units of the C ABI.</p>
 <p>Arrays are C order and atom-major: <code class="docutils literal notranslate"><span class="pre">x0</span> <span class="pre">y0</span> <span class="pre">z0</span> <span class="pre">x1</span> <span class="pre">...</span></code>.
 A matrix is row-major with one lattice vector per row, except in the i-PI wire,
@@ -1878,7 +1814,7 @@ of the atom limit.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">positions_ang</span></code> and <code class="docutils literal notranslate"><span class="pre">cell_ang</span></code> in Angstrom; <code class="docutils literal notranslate"><span class="pre">hessian_h_bohr2</span></code> in Hartree/Bohr<sup>2</sup>; the returned energy in Hartree.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positions_ang</span></code> and <code class="docutils literal notranslate"><span class="pre">cell_ang</span></code> in Angstrom; <code class="docutils literal notranslate"><span class="pre">hessian_h_bohr2</span></code> in Hartree/Bohr^2; the returned energy in Hartree.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positions_ang</span></code> is <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_atoms</span></code> doubles, atom-major, C order; <code class="docutils literal notranslate"><span class="pre">atomic_numbers</span></code> is <code class="docutils literal notranslate"><span class="pre">n_atoms</span></code> ints in 1..118; <code class="docutils literal notranslate"><span class="pre">cell_ang</span></code> is NULL or nine doubles, row-major, one lattice vector per row; <code class="docutils literal notranslate"><span class="pre">hessian_h_bohr2</span></code> is <code class="docutils literal notranslate"><span class="pre">(3</span> <span class="pre">*</span> <span class="pre">n_atoms)^2</span></code> doubles, row-major and symmetric, element <code class="docutils literal notranslate"><span class="pre">(3</span> <span class="pre">a</span> <span class="pre">+</span> <span class="pre">i)</span> <span class="pre">*</span> <span class="pre">3</span> <span class="pre">n_atoms</span> <span class="pre">+</span> <span class="pre">3</span> <span class="pre">b</span> <span class="pre">+</span> <span class="pre">j</span></code> the derivative in coordinate <code class="docutils literal notranslate"><span class="pre">i</span></code> of atom <code class="docutils literal notranslate"><span class="pre">a</span></code> and coordinate <code class="docutils literal notranslate"><span class="pre">j</span></code> of atom <code class="docutils literal notranslate"><span class="pre">b</span></code>.</p></td>
@@ -1913,7 +1849,7 @@ of the atom limit.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">positions_ang</span></code> and <code class="docutils literal notranslate"><span class="pre">cell_ang</span></code> in Angstrom; <code class="docutils literal notranslate"><span class="pre">polarizability_bohr3</span></code> in Bohr<sup>3</sup>; the returned energy in Hartree.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positions_ang</span></code> and <code class="docutils literal notranslate"><span class="pre">cell_ang</span></code> in Angstrom; <code class="docutils literal notranslate"><span class="pre">polarizability_bohr3</span></code> in Bohr^3; the returned energy in Hartree.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positions_ang</span></code> is <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_atoms</span></code> doubles, atom-major, C order; <code class="docutils literal notranslate"><span class="pre">atomic_numbers</span></code> is <code class="docutils literal notranslate"><span class="pre">n_atoms</span></code> ints in 1..118; <code class="docutils literal notranslate"><span class="pre">cell_ang</span></code> is NULL or nine doubles, row-major, one lattice vector per row; <code class="docutils literal notranslate"><span class="pre">polarizability_bohr3</span></code> is nine doubles, row-major <code class="docutils literal notranslate"><span class="pre">xx</span> <span class="pre">xy</span> <span class="pre">xz</span> <span class="pre">yx</span> <span class="pre">yy</span> <span class="pre">yz</span> <span class="pre">zx</span> <span class="pre">zy</span> <span class="pre">zz</span></code>, symmetric.</p></td>
@@ -1995,7 +1931,7 @@ of the atom limit.</p>
 <td><p>Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls <code class="docutils literal notranslate"><span class="pre">MPI_Allreduce</span></code> from <code class="docutils literal notranslate"><span class="pre">rank_consensus_all</span></code> on the session cache path when <code class="docutils literal notranslate"><span class="pre">CPMDC_RANK_CONSENSUS</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span></code> and MPI is initialized.</p></td>
 </tr>
 <tr class="row-even"><td><p>Returns and errors</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code> is 0 with <code class="docutils literal notranslate"><span class="pre">message</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> naming the reason for a NULL session or buffer, an invalid message (including a <code class="docutils literal notranslate"><span class="pre">box</span></code> length other than 0 or 9 with <code class="docutils literal notranslate"><span class="pre">invalid</span> <span class="pre">ForceInput</span> <span class="pre">geometry</span></code>), an atomic number outside 1..118, a non-zero <code class="docutils literal notranslate"><span class="pre">box</span></code> failing finiteness (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>), rank 3 under <code class="docutils literal notranslate"><span class="pre">sigma_max</span> <span class="pre">*</span> <span class="pre">3</span> <span class="pre">*</span> <span class="pre">DBL_EPSILON</span></code> (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">have</span> <span class="pre">three</span> <span class="pre">independent</span> <span class="pre">vectors</span></code>), or Angstrom volume underflow (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">volume</span> <span class="pre">is</span> <span class="pre">too</span> <span class="pre">small</span> <span class="pre">for</span> <span class="pre">binary64</span></code>) before topology is fixed, an isolated deck given a diagonal box with a non-positive entry, a topology change, or a failed evaluation (including <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">volume</span> <span class="pre">is</span> <span class="pre">too</span> <span class="pre">large</span> <span class="pre">for</span> <span class="pre">binary64</span></code> or <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">volume</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">representable</span> <span class="pre">for</span> <span class="pre">stress</span></code> in the reference evaluator). An isolated deck accepts an off-diagonal box as <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code> with <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code>. A position that is not finite fails before evaluation with <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>, and <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> stays 0. <code class="docutils literal notranslate"><span class="pre">\*potential_result_capnp_size_bytes</span></code> is written before the capacity is checked: a capacity that is too small gives <code class="docutils literal notranslate"><span class="pre">ok</span></code> 0 with <code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code> and no evaluation.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code> is 0 with <code class="docutils literal notranslate"><span class="pre">message</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> naming the reason for a NULL session or buffer, an invalid message (including a <code class="docutils literal notranslate"><span class="pre">box</span></code> length other than 0 or 9 with <code class="docutils literal notranslate"><span class="pre">invalid</span> <span class="pre">ForceInput</span> <span class="pre">geometry</span></code>), an atomic number outside 1..118, a non-zero <code class="docutils literal notranslate"><span class="pre">box</span></code> failing finiteness (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>), rank 3 under <code class="docutils literal notranslate"><span class="pre">sigma_max</span> <span class="pre">*</span> <span class="pre">3</span> <span class="pre">*</span> <span class="pre">DBL_EPSILON</span></code> (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">does</span> <span class="pre">not</span> <span class="pre">have</span> <span class="pre">three</span> <span class="pre">independent</span> <span class="pre">vectors</span></code>), or Angstrom volume underflow (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">volume</span> <span class="pre">is</span> <span class="pre">too</span> <span class="pre">small</span> <span class="pre">for</span> <span class="pre">binary64</span></code>) before topology is fixed, an isolated deck given a diagonal box with a non-positive entry, a topology change, or a failed evaluation (including <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">volume</span> <span class="pre">is</span> <span class="pre">too</span> <span class="pre">large</span> <span class="pre">for</span> <span class="pre">binary64</span></code> or <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">volume</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">representable</span> <span class="pre">for</span> <span class="pre">stress</span></code> in the reference evaluator). An isolated deck accepts an off-diagonal box as <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code> with <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code>. A position that is not finite fails before evaluation with <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>, and <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> stays 0. <code class="docutils literal notranslate"><span class="pre">*potential_result_capnp_size_bytes</span></code> is written before the capacity is checked: a capacity that is too small gives <code class="docutils literal notranslate"><span class="pre">ok</span></code> 0 with <code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code> and no evaluation.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
 <td><p>not wrapped.</p></td>
@@ -2053,7 +1989,7 @@ of the atom limit.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">force_input_capnp</span></code> carries its own <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> and <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code>; the <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> holds what <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code> writes and <code class="docutils literal notranslate"><span class="pre">polarizability</span></code> in Bohr<sup>3</sup>  whatever the units; the returned <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> is Hartree.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">force_input_capnp</span></code> carries its own <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> and <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code>; the <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code> holds what <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code> writes and <code class="docutils literal notranslate"><span class="pre">polarizability</span></code> in Bohr^3 whatever the units; the returned <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> is Hartree.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">force_input_capnp</span></code> is <code class="docutils literal notranslate"><span class="pre">force_input_capnp_size_bytes</span></code> bytes; <code class="docutils literal notranslate"><span class="pre">potential_result_capnp</span></code> has room for <code class="docutils literal notranslate"><span class="pre">potential_result_capnp_capacity_bytes</span></code> bytes and receives one unpacked flat <code class="docutils literal notranslate"><span class="pre">PotentialResult</span></code>; <code class="docutils literal notranslate"><span class="pre">potential_result_capnp_size_bytes</span></code> is one <code class="docutils literal notranslate"><span class="pre">size_t</span></code> that receives the byte count.</p></td>
@@ -2139,7 +2075,7 @@ of the atom limit.</p>
 <td><p>Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls <code class="docutils literal notranslate"><span class="pre">MPI_Allreduce</span></code> from <code class="docutils literal notranslate"><span class="pre">rank_consensus_all</span></code> on the session cache path when <code class="docutils literal notranslate"><span class="pre">CPMDC_RANK_CONSENSUS</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span></code> and MPI is initialized.</p></td>
 </tr>
 <tr class="row-even"><td><p>Returns and errors</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code> is 0 with <code class="docutils literal notranslate"><span class="pre">message</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> naming the reason for a NULL or empty input, an invalid message, a buffer that is too small (<code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code>, with the required size in <code class="docutils literal notranslate"><span class="pre">\*potential_result_capnp_size_bytes</span></code>) or a failed step. A position that is not finite fails with <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>, and a cell that is not finite fails with <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>. Both set <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code> and leave <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> at 0.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code> is 0 with <code class="docutils literal notranslate"><span class="pre">message</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> naming the reason for a NULL or empty input, an invalid message, a buffer that is too small (<code class="docutils literal notranslate"><span class="pre">PotentialResult</span> <span class="pre">buffer</span> <span class="pre">too</span> <span class="pre">small</span></code>, with the required size in <code class="docutils literal notranslate"><span class="pre">*potential_result_capnp_size_bytes</span></code>) or a failed step. A position that is not finite fails with <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>, and a cell that is not finite fails with <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>. Both set <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code> and leave <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> at 0.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
 <td><p>not wrapped.</p></td>
@@ -2283,7 +2219,7 @@ of the atom limit.</p>
 <td><p>Thread-safe once <code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span></code> has run on one thread. MPI: local, no communication.</p></td>
 </tr>
 <tr class="row-even"><td><p>Returns and errors</p></td>
-<td><p>Returns 0 on success; -1 with the required size in <code class="docutils literal notranslate"><span class="pre">\*capabilities_capnp_size_bytes</span></code> when the buffer is too small (the pure size query is NULL and 0), and -1 for a NULL size pointer. The -1 does not write <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code>.</p></td>
+<td><p>Returns 0 on success; -1 with the required size in <code class="docutils literal notranslate"><span class="pre">*capabilities_capnp_size_bytes</span></code> when the buffer is too small (the pure size query is NULL and 0), and -1 for a NULL size pointer. The -1 does not write <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
 <td><p>not wrapped.</p></td>
@@ -2975,7 +2911,7 @@ of the atom limit.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Units</p></td>
-<td><p>the fields of <code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code> in Hartree/Bohr<sup>3</sup>.</p></td>
+<td><p>the fields of <code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code> in Hartree/Bohr^3.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">out</span></code> points at one <code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code> that the call overwrites whole; its <code class="docutils literal notranslate"><span class="pre">valid</span></code> field says whether the snapshot was written.</p></td>
@@ -3010,7 +2946,7 @@ of the atom limit.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Units</p></td>
-<td><p>the fields of <code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code> in Hartree/Bohr<sup>3</sup>.</p></td>
+<td><p>the fields of <code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code> in Hartree/Bohr^3.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">out</span></code> points at one <code class="docutils literal notranslate"><span class="pre">CPMDCStressTensor</span></code> that the call overwrites whole.</p></td>
@@ -3342,7 +3278,7 @@ state.</p>
 <td><p>Thread-safe on distinct images; one image must not be used by two threads at once when either writes. MPI: none, the library never calls MPI.</p></td>
 </tr>
 <tr class="row-even"><td><p>Returns and errors</p></td>
-<td><p>Returns 0 when the section is present and -1 otherwise (a NULL image, a section outside 1..99, an absent section); <code class="docutils literal notranslate"><span class="pre">\*count</span></code> is 1 for section 1 and 0 for an empty one.</p></td>
+<td><p>Returns 0 when the section is present and -1 otherwise (a NULL image, a section outside 1..99, an absent section); <code class="docutils literal notranslate"><span class="pre">*count</span></code> is 1 for section 1 and 0 for an empty one.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
 <td><p>not wrapped.</p></td>
@@ -3403,10 +3339,10 @@ state.</p>
 <td><p>none: counts of atoms.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">nsp</span></code> is one int or NULL; <code class="docutils literal notranslate"><span class="pre">na_per_species</span></code> is one pointer to an int array of <code class="docutils literal notranslate"><span class="pre">\*nsp</span></code> entries, or NULL.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nsp</span></code> is one int or NULL; <code class="docutils literal notranslate"><span class="pre">na_per_species</span></code> is one pointer to an int array of <code class="docutils literal notranslate"><span class="pre">*nsp</span></code> entries, or NULL.</p></td>
 </tr>
 <tr class="row-even"><td><p>Ownership</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">file</span></code> is borrowed. <code class="docutils literal notranslate"><span class="pre">nsp</span></code> is a caller-owned int that the call only writes. <code class="docutils literal notranslate"><span class="pre">\*na_per_species</span></code> points at the image’s own array: the caller never frees it, and it is valid until the image is freed or rewritten.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">file</span></code> is borrowed. <code class="docutils literal notranslate"><span class="pre">nsp</span></code> is a caller-owned int that the call only writes. <code class="docutils literal notranslate"><span class="pre">*na_per_species</span></code> points at the image’s own array: the caller never frees it, and it is valid until the image is freed or rewritten.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Threads and MPI</p></td>
 <td><p>Thread-safe on distinct images; one image must not be used by two threads at once when either writes. MPI: none, the library never calls MPI.</p></td>
@@ -3791,7 +3727,7 @@ state.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">bytes</span></code> is one <code class="docutils literal notranslate"><span class="pre">void</span> <span class="pre">*</span></code> that receives the buffer; <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> is one <code class="docutils literal notranslate"><span class="pre">size_t</span></code> that receives its length; <code class="docutils literal notranslate"><span class="pre">err</span></code> is a buffer of <code class="docutils literal notranslate"><span class="pre">err_cap</span></code> bytes or NULL.</p></td>
 </tr>
 <tr class="row-even"><td><p>Ownership</p></td>
-<td><p>The buffer <code class="docutils literal notranslate"><span class="pre">\*bytes</span></code> comes from <code class="docutils literal notranslate"><span class="pre">malloc</span></code> and the caller releases it with <code class="docutils literal notranslate"><span class="pre">free</span></code>; <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> and <code class="docutils literal notranslate"><span class="pre">err</span></code> are caller-owned and only written; <code class="docutils literal notranslate"><span class="pre">file</span></code> is borrowed.</p></td>
+<td><p>The buffer <code class="docutils literal notranslate"><span class="pre">*bytes</span></code> comes from <code class="docutils literal notranslate"><span class="pre">malloc</span></code> and the caller releases it with <code class="docutils literal notranslate"><span class="pre">free</span></code>; <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> and <code class="docutils literal notranslate"><span class="pre">err</span></code> are caller-owned and only written; <code class="docutils literal notranslate"><span class="pre">file</span></code> is borrowed.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Threads and MPI</p></td>
 <td><p>Thread-safe on distinct images; one image must not be used by two threads at once when either writes. MPI: none, the library never calls MPI.</p></td>
@@ -4315,7 +4251,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">stress_tensor</span></code> in Hartree/Bohr<sup>3</sup>, pressure-positive, so that stress times the cell volume is the virial <code class="docutils literal notranslate"><span class="pre">-dE/d(strain)</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">stress_tensor</span></code> in Hartree/Bohr^3, pressure-positive, so that stress times the cell volume is the virial <code class="docutils literal notranslate"><span class="pre">-dE/d(strain)</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Layout</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">stress_tensor</span></code> is 9 doubles, column-major; <code class="docutils literal notranslate"><span class="pre">available</span></code> is one int, 1 when the stress was computed and 0, with a zero tensor, when it was not.</p></td>
@@ -4327,7 +4263,7 @@ by <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs
 <td><p>Not thread-safe: GROMACS calls from its main thread. MPI: under an MPI GROMACS every rank of the simulation communicator makes each call; the shim duplicates the communicator and uses collectives on it.</p></td>
 </tr>
 <tr class="row-even"><td><p>Returns and errors</p></td>
-<td><p>none returned: the libcp2k API has no error channel. A failure prints <code class="docutils literal notranslate"><span class="pre">cpmdc-gromacs:</span></code> and the reason to stderr and to the CP2K output file, and stops the process with status 1. Without a box, or on an isolated deck, <code class="docutils literal notranslate"><span class="pre">\*available</span></code> is 0.</p></td>
+<td><p>none returned: the libcp2k API has no error channel. A failure prints <code class="docutils literal notranslate"><span class="pre">cpmdc-gromacs:</span></code> and the reason to stderr and to the CP2K output file, and stops the process with status 1. Without a box, or on an isolated deck, <code class="docutils literal notranslate"><span class="pre">*available</span></code> is 0.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
 <td><p>not wrapped.</p></td>
@@ -4620,7 +4556,7 @@ Python.</p>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">valid</span></code>, then <code class="docutils literal notranslate"><span class="pre">size_t</span> <span class="pre">hessian_count</span></code> and <code class="docutils literal notranslate"><span class="pre">double</span> <span class="pre">hessian[4096]</span></code>, <code class="docutils literal notranslate"><span class="pre">size_t</span> <span class="pre">dipole_count</span></code> and <code class="docutils literal notranslate"><span class="pre">double</span> <span class="pre">dipole[3]</span></code>, <code class="docutils literal notranslate"><span class="pre">size_t</span> <span class="pre">polarizability_count</span></code> and <code class="docutils literal notranslate"><span class="pre">double</span> <span class="pre">polarizability[9]</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>Atomic units: <code class="docutils literal notranslate"><span class="pre">hessian</span></code> holds the nuclear gradient in Hartree/Bohr, <code class="docutils literal notranslate"><span class="pre">dipole</span></code> is the molecular dipole in electron Bohr, and <code class="docutils literal notranslate"><span class="pre">polarizability</span></code> is the dipole polarizability in Bohr<sup>3</sup>  with <code class="docutils literal notranslate"><span class="pre">polarizability_count</span></code> 9 when the evaluation computed it, 0 otherwise. Evaluations above the 4096-component gradient capacity fail instead of truncating.</p></td>
+<td><p>Atomic units: <code class="docutils literal notranslate"><span class="pre">hessian</span></code> holds the nuclear gradient in Hartree/Bohr, <code class="docutils literal notranslate"><span class="pre">dipole</span></code> is the molecular dipole in electron Bohr, and <code class="docutils literal notranslate"><span class="pre">polarizability</span></code> is the dipole polarizability in Bohr^3 with <code class="docutils literal notranslate"><span class="pre">polarizability_count</span></code> 9 when the evaluation computed it, 0 otherwise. Evaluations above the 4096-component gradient capacity fail instead of truncating.</p></td>
 </tr>
 <tr class="row-even"><td><p>Ownership</p></td>
 <td><p>Filled by <code class="docutils literal notranslate"><span class="pre">cpmdc_last_property_snapshot()</span></code> into a caller-owned struct; no pointers.</p></td>
@@ -4672,7 +4608,7 @@ Python.</p>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">valid</span></code>, then <code class="docutils literal notranslate"><span class="pre">double</span> <span class="pre">values[9]</span></code>, row-major <code class="docutils literal notranslate"><span class="pre">xx</span> <span class="pre">xy</span> <span class="pre">xz</span> <span class="pre">yx</span> <span class="pre">yy</span> <span class="pre">yz</span> <span class="pre">zx</span> <span class="pre">zy</span> <span class="pre">zz</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>Hartree/Bohr<sup>3</sup>, OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code>.</p></td>
+<td><p>Hartree/Bohr^3, OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p>Ownership</p></td>
 <td><p>Filled by <code class="docutils literal notranslate"><span class="pre">cpmdc_last_stress()</span></code> into a caller-owned struct; no pointers.</p></td>
@@ -4932,72 +4868,72 @@ Python.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>CPMDC<sub>ABI</sub>  <sub>VERSION</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_ABI_VERSION</p></td>
 <td><p>0 for every 0.x release</p></td>
 <td><p>The ABI generation: the major number of <code class="docutils literal notranslate"><span class="pre">version.txt</span></code>, written into the header by cog. Compare it with <code class="docutils literal notranslate"><span class="pre">cpmdc_abi_version()</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.Session.abi_version</span></code> returns the compiled value.</p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>API</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_API</p></td>
 <td><p>the platform export attribute</p></td>
 <td><p>Marks an exported function: default visibility on GCC and Clang, <code class="docutils literal notranslate"><span class="pre">__declspec(dllexport)</span></code> or <code class="docutils literal notranslate"><span class="pre">dllimport</span></code> on Windows, empty for a static build.</p></td>
 <td><p>none</p></td>
 </tr>
-<tr class="row-even"><td><p>CPMDC<sub>ERROR</sub>  <sub>NONE</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_ERROR_NONE</p></td>
 <td><p>0</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: no failure recorded on the calling thread.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCError.code</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>ERROR</sub>  <sub>INVALID</sub>  <sub>ARGUMENT</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_ERROR_INVALID_ARGUMENT</p></td>
 <td><p>1</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: NULL handle, invalid geometry or charge input, or non-finite values.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCInvalidArgument</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>CPMDC<sub>ERROR</sub>  <sub>UNAVAILABLE</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_ERROR_UNAVAILABLE</p></td>
 <td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: OpenCPMD embed not linked, finalized, or stub library.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnavailable</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>ERROR</sub>  <sub>UNSUPPORTED</sub>  <sub>PERIODIC</sub>  <sub>EMBEDDING</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING</p></td>
 <td><p>3</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: external charges paired with a periodic cell or a periodic deck, unless <code class="docutils literal notranslate"><span class="pre">CPMDC_PERIODIC_EMBEDDING</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span></code> on a reference build and the call passes a cell. A periodic deck with no cell still returns it. An OpenCPMD build always returns it.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedPeriodicEmbedding</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>CPMDC<sub>ERROR</sub>  <sub>EVALUATION</sub>  <sub>FAILED</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_ERROR_EVALUATION_FAILED</p></td>
 <td><p>4</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: SCF or backend evaluation did not produce a valid result.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCEvaluationFailed</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>ERROR</sub>  <sub>DECK</sub>  <sub>EXTERNAL</sub>  <sub>POTENTIAL</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL</p></td>
 <td><p>5</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: session external charges paired with a deck <code class="docutils literal notranslate"><span class="pre">EXTERNAL</span> <span class="pre">POTENTIAL</span></code> block.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCDeckExternalPotential</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>CPMDC<sub>ERROR</sub>  <sub>UNSUPPORTED</sub>  <sub>RESPONSE</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_ERROR_UNSUPPORTED_RESPONSE</p></td>
 <td><p>6</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCErrorCode</span></code>: a Hessian or a polarizability of a deck whose linear response is not implemented.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.CPMDCUnsupportedResponse</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>FEATURE</sub>  <sub>SECTION</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_FEATURE_SECTION</p></td>
 <td><p>1</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code>: a CPMD input section, such as <code class="docutils literal notranslate"><span class="pre">catalog.section.PIMD</span></code>.</p></td>
 <td><p>none</p></td>
 </tr>
-<tr class="row-even"><td><p>CPMDC<sub>FEATURE</sub>  <sub>PARAMS</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_FEATURE_PARAMS</p></td>
 <td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code>: a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> field.</p></td>
 <td><p>none</p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>FEATURE</sub>  <sub>ABI</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_FEATURE_ABI</p></td>
 <td><p>3</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code>: an exported C function.</p></td>
 <td><p>none</p></td>
 </tr>
-<tr class="row-even"><td><p>CPMDC<sub>FEATURE</sub>  <sub>KEYWORD</sub></p></td>
+<tr class="row-even"><td><p>CPMDC_FEATURE_KEYWORD</p></td>
 <td><p>4</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCFeatureKind</span></code>: a CPMD keyword inside a catalog section.</p></td>
 <td><p>none</p></td>
 </tr>
-<tr class="row-odd"><td><p>CPMDC<sub>RESTART</sub>  <sub>ANGSTROM</sub>  <sub>PER</sub>  <sub>BOHR</sub></p></td>
+<tr class="row-odd"><td><p>CPMDC_RESTART_ANGSTROM_PER_BOHR</p></td>
 <td><p>0.529177210859</p></td>
 <td><p>Angstrom per Bohr as <code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code> uses it. The parameter lowering uses 0.529177210903, which <code class="docutils literal notranslate"><span class="pre">cpmdc.BOHR_TO_ANGSTROM</span></code> repeats.</p></td>
 <td><p>none</p></td>
@@ -5828,7 +5764,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">Evaluation(energy_h,</span> <span class="pre">forces_h_bohr,</span> <span class="pre">stress_h_bohr3,</span> <span class="pre">dipole_e_bohr=None,</span> <span class="pre">charges_e=None)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>Hartree, Hartree/Bohr, Hartree/Bohr<sup>3</sup>, electron Bohr, and electrons (atomic units, not eV).</p></td>
+<td><p>Hartree, Hartree/Bohr, Hartree/Bohr^3, electron Bohr, and electrons (atomic units, not eV).</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p>A dataclass of five fields, compared and hashed by identity: <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> a <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">forces_h_bohr</span></code> an N by 3 <code class="docutils literal notranslate"><span class="pre">list[list[float]]</span></code>, <code class="docutils literal notranslate"><span class="pre">stress_h_bohr3</span></code> nine floats or <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">dipole_e_bohr</span></code> three floats or <code class="docutils literal notranslate"><span class="pre">None</span></code>, and <code class="docutils literal notranslate"><span class="pre">charges_e</span></code> N floats or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
@@ -5924,7 +5860,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">stress_h_bohr3</span> <span class="pre">(attribute)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>Hartree/Bohr<sup>3</sup>, OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code>, the opposite of ASE’s.</p></td>
+<td><p>Hartree/Bohr^3, OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code>, the opposite of ASE’s.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p>Nine <code class="docutils literal notranslate"><span class="pre">float</span></code> values, a row-major 3 by 3 Cartesian tensor, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when the step had no periodic cell or the library computed no stress.</p></td>
@@ -6148,7 +6084,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">Potential(params,</span> <span class="pre">*,</span> <span class="pre">library=None,</span> <span class="pre">schema=None,</span> <span class="pre">constant_cutoff=None)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>Angstrom in; eV, eV/Angstrom and eV/Angstrom<sup>3</sup>  out; <code class="docutils literal notranslate"><span class="pre">constant_cutoff</span></code> in Rydberg.</p></td>
+<td><p>Angstrom in; eV, eV/Angstrom and eV/Angstrom^3 out; <code class="docutils literal notranslate"><span class="pre">constant_cutoff</span></code> in Rydberg.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p>See <code class="docutils literal notranslate"><span class="pre">Potential.evaluate</span></code>. <code class="docutils literal notranslate"><span class="pre">params</span></code> is <code class="docutils literal notranslate"><span class="pre">bytes</span></code> or a path of a serialized <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message.</p></td>
@@ -6244,7 +6180,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">evaluate(positions,</span> <span class="pre">numbers,</span> <span class="pre">box=None)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">box</span></code> in Angstrom; the result has <code class="docutils literal notranslate"><span class="pre">energy</span></code> in eV, <code class="docutils literal notranslate"><span class="pre">forces</span></code> in eV/Angstrom, <code class="docutils literal notranslate"><span class="pre">stress</span></code> in eV/Angstrom<sup>3</sup>  with the ASE sign <code class="docutils literal notranslate"><span class="pre">(1/V)</span> <span class="pre">dE/d(strain)</span></code>, and <code class="docutils literal notranslate"><span class="pre">charges</span></code> in electrons.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">box</span></code> in Angstrom; the result has <code class="docutils literal notranslate"><span class="pre">energy</span></code> in eV, <code class="docutils literal notranslate"><span class="pre">forces</span></code> in eV/Angstrom, <code class="docutils literal notranslate"><span class="pre">stress</span></code> in eV/Angstrom^3 with the ASE sign <code class="docutils literal notranslate"><span class="pre">(1/V)</span> <span class="pre">dE/d(strain)</span></code>, and <code class="docutils literal notranslate"><span class="pre">charges</span></code> in electrons.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> N by 3 floats; <code class="docutils literal notranslate"><span class="pre">numbers</span></code> N integers in 1..118; <code class="docutils literal notranslate"><span class="pre">box</span></code> a 3 by 3 matrix or nine floats in row-major order, one lattice vector per row. Returns a new <code class="docutils literal notranslate"><span class="pre">dict</span></code>: <code class="docutils literal notranslate"><span class="pre">energy</span></code> a float, <code class="docutils literal notranslate"><span class="pre">forces</span></code> an N by 3 list, <code class="docutils literal notranslate"><span class="pre">stress</span></code> nine floats only when the library computed one, <code class="docutils literal notranslate"><span class="pre">dipole</span></code> three e*Angstrom components only when the evaluation recomputed one, and <code class="docutils literal notranslate"><span class="pre">charges</span></code> N floats only when the evaluation stored Hirshfeld charges.</p></td>
@@ -6564,7 +6500,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">energy_forces(positions,</span> <span class="pre">atomic_numbers,</span> <span class="pre">cell=None)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">cell</span></code> in Angstrom; returns Hartree, Hartree/Bohr and Hartree/Bohr<sup>3</sup>  (atomic units, the stress with the OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code>).</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">cell</span></code> in Angstrom; returns Hartree, Hartree/Bohr and Hartree/Bohr^3 (atomic units, the stress with the OpenCPMD sign <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code>: N rows of three finite floats; <code class="docutils literal notranslate"><span class="pre">atomic_numbers</span></code>: N integers in 1..118; <code class="docutils literal notranslate"><span class="pre">cell</span></code>: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or <code class="docutils literal notranslate"><span class="pre">None</span></code>. Returns an <code class="docutils literal notranslate"><span class="pre">Evaluation</span></code>.</p></td>
@@ -6628,7 +6564,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">hessian(positions,</span> <span class="pre">atomic_numbers,</span> <span class="pre">cell=None)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">cell</span></code> in Angstrom; returns Hartree/Bohr<sup>2</sup>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">cell</span></code> in Angstrom; returns Hartree/Bohr^2.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code>: N rows of three finite floats; <code class="docutils literal notranslate"><span class="pre">atomic_numbers</span></code>: N integers in 1..118; <code class="docutils literal notranslate"><span class="pre">cell</span></code>: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or <code class="docutils literal notranslate"><span class="pre">None</span></code>. Returns <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">N</span></code> lists of <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">N</span></code> floats, the coordinates in the order of the positions.</p></td>
@@ -6660,7 +6596,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">polarizability(positions,</span> <span class="pre">atomic_numbers,</span> <span class="pre">cell=None)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">cell</span></code> in Angstrom; returns Bohr<sup>3</sup>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code> and <code class="docutils literal notranslate"><span class="pre">cell</span></code> in Angstrom; returns Bohr^3.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">positions</span></code>: N rows of three finite floats; <code class="docutils literal notranslate"><span class="pre">atomic_numbers</span></code>: N integers in 1..118; <code class="docutils literal notranslate"><span class="pre">cell</span></code>: a 3 by 3 matrix or nine finite floats in row-major order, one lattice vector per row, or <code class="docutils literal notranslate"><span class="pre">None</span></code>. Returns three lists of three floats, the symmetric tensor.</p></td>
@@ -6948,7 +6884,7 @@ A name that is a context manager says so in its Ownership and threads row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">stress_to_ev_per_angstrom3(stress_h_bohr3)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>Hartree/Bohr<sup>3</sup>  in, eV/Angstrom<sup>3</sup>  out; the sign is kept.</p></td>
+<td><p>Hartree/Bohr^3 in, eV/Angstrom^3 out; the sign is kept.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p>Nine floats in row-major order in; a new list of nine floats out.</p></td>
@@ -7049,7 +6985,7 @@ Importing it imports ASE.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">CPMDCCalculator(params=None,</span> <span class="pre">*,</span> <span class="pre">library=None,</span> <span class="pre">constant_cutoff=None,</span> <span class="pre">**kwargs)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>ASE units: eV, eV/Angstrom, eV/Angstrom<sup>3</sup>  (Voigt); <code class="docutils literal notranslate"><span class="pre">constant_cutoff</span></code> in Rydberg.</p></td>
+<td><p>ASE units: eV, eV/Angstrom, eV/Angstrom^3 (Voigt); <code class="docutils literal notranslate"><span class="pre">constant_cutoff</span></code> in Rydberg.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">params</span></code> is <code class="docutils literal notranslate"><span class="pre">bytes</span></code> or a path of a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message; the properties are listed in the ASE tables.</p></td>
@@ -7081,7 +7017,7 @@ Importing it imports ASE.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">calculate(atoms=None,</span> <span class="pre">properties=None,</span> <span class="pre">system_changes=['positions',</span> <span class="pre">'numbers',</span> <span class="pre">'cell',</span> <span class="pre">'pbc',</span> <span class="pre">'initial_charges',</span> <span class="pre">'initial_magmoms'])</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>ASE units: energy in eV, forces in eV/Angstrom, stress in eV/Angstrom<sup>3</sup>  in Voigt order, dipole in e*Angstrom, charges in electrons.</p></td>
+<td><p>ASE units: energy in eV, forces in eV/Angstrom, stress in eV/Angstrom^3 in Voigt order, dipole in e*Angstrom, charges in electrons.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">atoms</span></code> an <code class="docutils literal notranslate"><span class="pre">ase.Atoms</span></code>; fills <code class="docutils literal notranslate"><span class="pre">results</span></code> with <code class="docutils literal notranslate"><span class="pre">energy</span></code> and <code class="docutils literal notranslate"><span class="pre">free_energy</span></code> floats, <code class="docutils literal notranslate"><span class="pre">forces</span></code> an N by 3 <code class="docutils literal notranslate"><span class="pre">float64</span></code> array, <code class="docutils literal notranslate"><span class="pre">stress</span></code> a six-component <code class="docutils literal notranslate"><span class="pre">float64</span></code> array when the cell is fully periodic, <code class="docutils literal notranslate"><span class="pre">dipole</span></code> a length-3 <code class="docutils literal notranslate"><span class="pre">float64</span></code> array when the step recomputed one, and <code class="docutils literal notranslate"><span class="pre">charges</span></code> a length-N <code class="docutils literal notranslate"><span class="pre">float64</span></code> array when the step stored Hirshfeld charges.</p></td>
@@ -7090,7 +7026,7 @@ Importing it imports ASE.</p>
 <td><p>The calculator keeps the results; <code class="docutils literal notranslate"><span class="pre">atoms</span></code> is copied by ASE. Not thread-safe. The step runs with <code class="docutils literal notranslate"><span class="pre">directory</span></code> as the working directory, which is a process-wide change.</p></td>
 </tr>
 <tr class="row-even"><td><p>Raises</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.UnsupportedAtoms</span></code> for a partly periodic cell, a cell of rank below 3 (singular values count only above sigma<sub>max</sub>  times 3 times the float64 unit roundoff, the numpy.linalg.matrix<sub>rank</sub>  cutoff), or a cell volume below the normal float64 range; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for no atoms, an <code class="docutils literal notranslate"><span class="pre">initial_charges</span></code> or <code class="docutils literal notranslate"><span class="pre">initial_magmoms</span></code> total that is not an integer (it must lie within <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">*</span> <span class="pre">eps</span> <span class="pre">*</span> <span class="pre">sum(abs(x))</span></code> of one, the float64 rounding bound of <code class="docutils literal notranslate"><span class="pre">n</span></code> terms, <code class="docutils literal notranslate"><span class="pre">eps</span></code> the float64 unit roundoff), non-collinear <code class="docutils literal notranslate"><span class="pre">initial_magmoms</span></code>, a nonzero total charge or total moment that differs from the charge or multiplicity <code class="docutils literal notranslate"><span class="pre">params</span></code> sets, where charge 0 is set when <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> is true and unset when <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> is false (the message names both values and both sources, and the set charge is kept) or that a typed section of <code class="docutils literal notranslate"><span class="pre">params</span></code> fixes, <code class="docutils literal notranslate"><span class="pre">pbc</span></code> of the wrong length, and invalid coordinates or atomic numbers; <code class="docutils literal notranslate"><span class="pre">PropertyNotImplementedError</span></code> when stress is asked for a cluster or for a step the library gave no stress for, and when dipole or charges are asked for a step that stored none; <code class="docutils literal notranslate"><span class="pre">CalculationFailed</span></code> when the library rejects the step or returns a non-finite value; <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code> when an <code class="docutils literal notranslate"><span class="pre">Atoms</span></code> total needs <code class="docutils literal notranslate"><span class="pre">cpmdc_params_method()</span></code> and the library has none or refuses the message as ambiguous.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cpmdc.ase.UnsupportedAtoms</span></code> for a partly periodic cell, a cell of rank below 3 (singular values count only above sigma_max times 3 times the float64 unit roundoff, the numpy.linalg.matrix_rank cutoff), or a cell volume below the normal float64 range; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for no atoms, an <code class="docutils literal notranslate"><span class="pre">initial_charges</span></code> or <code class="docutils literal notranslate"><span class="pre">initial_magmoms</span></code> total that is not an integer (it must lie within <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">*</span> <span class="pre">eps</span> <span class="pre">*</span> <span class="pre">sum(abs(x))</span></code> of one, the float64 rounding bound of <code class="docutils literal notranslate"><span class="pre">n</span></code> terms, <code class="docutils literal notranslate"><span class="pre">eps</span></code> the float64 unit roundoff), non-collinear <code class="docutils literal notranslate"><span class="pre">initial_magmoms</span></code>, a nonzero total charge or total moment that differs from the charge or multiplicity <code class="docutils literal notranslate"><span class="pre">params</span></code> sets, where charge 0 is set when <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> is true and unset when <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> is false (the message names both values and both sources, and the set charge is kept) or that a typed section of <code class="docutils literal notranslate"><span class="pre">params</span></code> fixes, <code class="docutils literal notranslate"><span class="pre">pbc</span></code> of the wrong length, and invalid coordinates or atomic numbers; <code class="docutils literal notranslate"><span class="pre">PropertyNotImplementedError</span></code> when stress is asked for a cluster or for a step the library gave no stress for, and when dipole or charges are asked for a step that stored none; <code class="docutils literal notranslate"><span class="pre">CalculationFailed</span></code> when the library rejects the step or returns a non-finite value; <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code> when an <code class="docutils literal notranslate"><span class="pre">Atoms</span></code> total needs <code class="docutils literal notranslate"><span class="pre">cpmdc_params_method()</span></code> and the library has none or refuses the message as ambiguous.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Defaults</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">atoms</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>: the atoms already attached; <code class="docutils literal notranslate"><span class="pre">properties</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>: <code class="docutils literal notranslate"><span class="pre">['energy']</span></code>, but every property the step can provide is filled; <code class="docutils literal notranslate"><span class="pre">system_changes</span></code> is ASE’s <code class="docutils literal notranslate"><span class="pre">all_changes</span></code>.</p></td>
@@ -7241,7 +7177,7 @@ Importing it imports ASE.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">implemented_properties</span> <span class="pre">(attribute)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>eV, eV/Angstrom, eV/Angstrom<sup>3</sup>, e*Angstrom and electrons (ASE units); see the ASE properties table.</p></td>
+<td><p>eV, eV/Angstrom, eV/Angstrom^3, e*Angstrom and electrons (ASE units); see the ASE properties table.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">list</span></code> of <code class="docutils literal notranslate"><span class="pre">energy</span></code>, <code class="docutils literal notranslate"><span class="pre">free_energy</span></code>, <code class="docutils literal notranslate"><span class="pre">forces</span></code>, <code class="docutils literal notranslate"><span class="pre">stress</span></code>, <code class="docutils literal notranslate"><span class="pre">dipole</span></code> and <code class="docutils literal notranslate"><span class="pre">charges</span></code>.</p></td>
@@ -7273,7 +7209,7 @@ Importing it imports ASE.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">potential</span> <span class="pre">(property)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Units</p></td>
-<td><p>eV, eV/Angstrom and eV/Angstrom<sup>3</sup>  through <code class="docutils literal notranslate"><span class="pre">cpmdc.Potential</span></code>.</p></td>
+<td><p>eV, eV/Angstrom and eV/Angstrom^3 through <code class="docutils literal notranslate"><span class="pre">cpmdc.Potential</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p>Shape and dtype</p></td>
 <td><p>Returns the <code class="docutils literal notranslate"><span class="pre">cpmdc.Potential</span></code> the calculator owns.</p></td>
@@ -7577,7 +7513,7 @@ Importing it imports ASE.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for an unknown <code class="docutils literal notranslate"><span class="pre">cell</span></code> or <code class="docutils literal notranslate"><span class="pre">embedding</span></code> keyword, <code class="docutils literal notranslate"><span class="pre">qm_ranks</span></code> other than <code class="docutils literal notranslate"><span class="pre">ALL</span></code> or <code class="docutils literal notranslate"><span class="pre">1</span></code>, <code class="docutils literal notranslate"><span class="pre">qm_charges</span></code> without <code class="docutils literal notranslate"><span class="pre">MECHANICAL</span></code> embedding or <code class="docutils literal notranslate"><span class="pre">MECHANICAL</span></code> embedding without <code class="docutils literal notranslate"><span class="pre">qm_charges</span></code>, <code class="docutils literal notranslate"><span class="pre">epsilon_r</span></code> without <code class="docutils literal notranslate"><span class="pre">MECHANICAL</span></code> or <code class="docutils literal notranslate"><span class="pre">ELECTROSTATIC</span></code> embedding, <code class="docutils literal notranslate"><span class="pre">mm_width</span></code> without <code class="docutils literal notranslate"><span class="pre">ELECTROSTATIC</span></code> embedding or below <code class="docutils literal notranslate"><span class="pre">1e-13</span></code> nm, a non-finite value, a non-positive <code class="docutils literal notranslate"><span class="pre">ewald_rcut</span></code>, <code class="docutils literal notranslate"><span class="pre">ewald_precision</span></code>, or <code class="docutils literal notranslate"><span class="pre">epsilon_r</span></code>, a <code class="docutils literal notranslate"><span class="pre">multiplicity</span></code> below 1, a <code class="docutils literal notranslate"><span class="pre">charge</span></code>, <code class="docutils literal notranslate"><span class="pre">multiplicity</span></code>, or link atom number that is not a whole number, a link that is not a pair, has an atom number below 1, or joins an atom to itself, a <code class="docutils literal notranslate"><span class="pre">link_alpha</span></code> of 1 or less, or <code class="docutils literal notranslate"><span class="pre">link_alpha</span></code> without <code class="docutils literal notranslate"><span class="pre">links</span></code>; <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for a value that is not a real number or not an integer.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Defaults</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">cell</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding</span></code>, <code class="docutils literal notranslate"><span class="pre">qm_charges</span></code>, <code class="docutils literal notranslate"><span class="pre">mm_width</span></code>, <code class="docutils literal notranslate"><span class="pre">ewald_rcut</span></code>, <code class="docutils literal notranslate"><span class="pre">ewald_precision</span></code>, <code class="docutils literal notranslate"><span class="pre">epsilon_r</span></code> and <code class="docutils literal notranslate"><span class="pre">qm_ranks</span></code> are <code class="docutils literal notranslate"><span class="pre">None</span></code> and not written, so the library defaults apply (<code class="docutils literal notranslate"><span class="pre">PERIODIC</span></code> when every atom is QM and <code class="docutils literal notranslate"><span class="pre">NONE</span></code> otherwise; no embedding; <code class="docutils literal notranslate"><span class="pre">MM_WIDTH</span></code> 0.03 nm; the smaller of 1 nm and half the shortest box height; Ewald precision 10<sup>-8</sup>  as assigned in <code class="docutils literal notranslate"><span class="pre">tools/gromacs/cpmdc_gromacs.c</span></code>; <code class="docutils literal notranslate"><span class="pre">EPSILON_R</span></code> 1; <code class="docutils literal notranslate"><span class="pre">ALL</span></code>); <code class="docutils literal notranslate"><span class="pre">links</span></code> and <code class="docutils literal notranslate"><span class="pre">link_alpha</span></code> are <code class="docutils literal notranslate"><span class="pre">None</span></code>, so no bond is capped, and <code class="docutils literal notranslate"><span class="pre">ALPHA_IMOMM</span></code> is not written, so the library takes 1.38; <code class="docutils literal notranslate"><span class="pre">charge</span></code> is 0 and <code class="docutils literal notranslate"><span class="pre">multiplicity</span></code> is 1.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell</span></code>, <code class="docutils literal notranslate"><span class="pre">embedding</span></code>, <code class="docutils literal notranslate"><span class="pre">qm_charges</span></code>, <code class="docutils literal notranslate"><span class="pre">mm_width</span></code>, <code class="docutils literal notranslate"><span class="pre">ewald_rcut</span></code>, <code class="docutils literal notranslate"><span class="pre">ewald_precision</span></code>, <code class="docutils literal notranslate"><span class="pre">epsilon_r</span></code> and <code class="docutils literal notranslate"><span class="pre">qm_ranks</span></code> are <code class="docutils literal notranslate"><span class="pre">None</span></code> and not written, so the library defaults apply (<code class="docutils literal notranslate"><span class="pre">PERIODIC</span></code> when every atom is QM and <code class="docutils literal notranslate"><span class="pre">NONE</span></code> otherwise; no embedding; <code class="docutils literal notranslate"><span class="pre">MM_WIDTH</span></code> 0.03 nm; the smaller of 1 nm and half the shortest box height; Ewald precision 10^-8 as assigned in <code class="docutils literal notranslate"><span class="pre">tools/gromacs/cpmdc_gromacs.c</span></code>; <code class="docutils literal notranslate"><span class="pre">EPSILON_R</span></code> 1; <code class="docutils literal notranslate"><span class="pre">ALL</span></code>); <code class="docutils literal notranslate"><span class="pre">links</span></code> and <code class="docutils literal notranslate"><span class="pre">link_alpha</span></code> are <code class="docutils literal notranslate"><span class="pre">None</span></code>, so no bond is capped, and <code class="docutils literal notranslate"><span class="pre">ALPHA_IMOMM</span></code> is not written, so the library takes 1.38; <code class="docutils literal notranslate"><span class="pre">charge</span></code> is 0 and <code class="docutils literal notranslate"><span class="pre">multiplicity</span></code> is 1.</p></td>
 </tr>
 </tbody>
 </table>
@@ -7866,7 +7802,7 @@ Importing it imports ASE.</p>
 <td><p>Returns new lists; counts the step in <code class="docutils literal notranslate"><span class="pre">steps</span></code>. Not thread-safe: the C library keeps the active calculator in process globals, so one session is used by one thread at a time and two sessions are not evaluated at the same time. MPI: the package never calls MPI; an OpenCPMD build runs the collectives of the C call on the calculator communicator, so every rank makes the same call.</p></td>
 </tr>
 <tr class="row-even"><td><p>Raises</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ProtocolError</span></code> for a position count that is not a multiple of three, an atom count that differs from the driver’s, a cell of rank below 3 (the numpy.linalg.matrix<sub>rank</sub>  cutoff, sigma<sub>max</sub>  times 3 times the float64 unit roundoff), or a cell volume below the normal float64 range, both judged on the Bohr values of <code class="docutils literal notranslate"><span class="pre">cell</span></code>; <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code> for a cell volume above the largest float64, before the session is called, a virial component that is not finite, a dipole that is not three components (<code class="docutils literal notranslate"><span class="pre">dipole</span> <span class="pre">must</span> <span class="pre">have</span> <span class="pre">three</span> <span class="pre">components</span></code>), or a dipole component that is not finite (<code class="docutils literal notranslate"><span class="pre">dipole</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">finite</span></code>), the dipole checks before the step is counted; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a position that is not finite (<code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">finite</span></code>) or, when the cell is used, a cell value that is not finite (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">finite</span></code>), checked after the rank and before the volume; <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code> and <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> from the session.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ProtocolError</span></code> for a position count that is not a multiple of three, an atom count that differs from the driver’s, a cell of rank below 3 (the numpy.linalg.matrix_rank cutoff, sigma_max times 3 times the float64 unit roundoff), or a cell volume below the normal float64 range, both judged on the Bohr values of <code class="docutils literal notranslate"><span class="pre">cell</span></code>; <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code> for a cell volume above the largest float64, before the session is called, a virial component that is not finite, a dipole that is not three components (<code class="docutils literal notranslate"><span class="pre">dipole</span> <span class="pre">must</span> <span class="pre">have</span> <span class="pre">three</span> <span class="pre">components</span></code>), or a dipole component that is not finite (<code class="docutils literal notranslate"><span class="pre">dipole</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">finite</span></code>), the dipole checks before the step is counted; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a position that is not finite (<code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">finite</span></code>) or, when the cell is used, a cell value that is not finite (<code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">finite</span></code>), checked after the rank and before the volume; <code class="docutils literal notranslate"><span class="pre">CPMDCError</span></code> and <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> from the session.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Defaults</p></td>
 <td><p>none: both arguments are required.</p></td>
@@ -8829,7 +8765,7 @@ Importing it imports ASE.</p>
 <td><p>The potential energy of the step; the library separates no electronic entropy.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CalculationFailed</span></code> when the library rejects the step or returns a non-finite value; <code class="docutils literal notranslate"><span class="pre">UnsupportedAtoms</span></code> for mixed <code class="docutils literal notranslate"><span class="pre">pbc</span></code> flags, a cell of rank below 3, or a cell volume below the normal float64 range; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for other invalid atoms.</p></td>
 </tr>
-<tr class="row-odd"><td><p>free<sub>energy</sub></p></td>
+<tr class="row-odd"><td><p>free_energy</p></td>
 <td><p>eV</p></td>
 <td><p>scalar <code class="docutils literal notranslate"><span class="pre">float</span></code></p></td>
 <td><p>Equal to <code class="docutils literal notranslate"><span class="pre">energy</span></code>.</p></td>
@@ -8842,7 +8778,7 @@ Importing it imports ASE.</p>
 <td><p>As for <code class="docutils literal notranslate"><span class="pre">energy</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>stress</p></td>
-<td><p>eV/Angstrom<sup>3</sup></p></td>
+<td><p>eV/Angstrom^3</p></td>
 <td><p>(6,) <code class="docutils literal notranslate"><span class="pre">float64</span></code> array in Voigt order xx, yy, zz, yz, xz, xy</p></td>
 <td><p>ASE sign, <code class="docutils literal notranslate"><span class="pre">(1/V)</span> <span class="pre">dE/d(strain)</span></code>, the opposite of the OpenCPMD sign; shear parts are averaged.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PropertyNotImplementedError</span></code> for a cluster (every <code class="docutils literal notranslate"><span class="pre">pbc</span></code> flag false) or for a step the library gave no stress for; <code class="docutils literal notranslate"><span class="pre">UnsupportedAtoms</span></code> for a partly periodic cell.</p></td>
@@ -8890,7 +8826,7 @@ keywords.</p>
 <td><p>None</p></td>
 <td><p>The shared library. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the search of <code class="docutils literal notranslate"><span class="pre">cpmdc.find_library</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p>constant<sub>cutoff</sub></p></td>
+<tr class="row-even"><td><p>constant_cutoff</p></td>
 <td><p>Rydberg</p></td>
 <td><p>a number <code class="docutils literal notranslate"><span class="pre">E0</span></code>, a mapping of the <code class="docutils literal notranslate"><span class="pre">ConstantCutoff</span></code> fields, or a <code class="docutils literal notranslate"><span class="pre">ConstantCutoff</span></code></p></td>
 <td><p>None</p></td>
@@ -8918,7 +8854,7 @@ release.</p>
 <td><p>cpmdc.CPMDCError</p></td>
 <td><p>The same class under its old spelling; reading the name emits a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p>cpmdc<sub>restart</sub></p></td>
+<tr class="row-odd"><td><p>cpmdc_restart</p></td>
 <td><p>CPMDCRestart</p></td>
 <td><p>The same C type under its name of 0.4.0; the compiler does not warn.</p></td>
 </tr>
@@ -8961,26 +8897,24 @@ release.</p>
 </div>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <nav aria-label="Site services" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem .75rem;margin:1.5rem auto;padding:0 .5rem">
-      <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/antics-badge.svg" width="172" height="36" alt="Stats by Antics"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="../stats.html" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/meerkat-badge.svg" width="188" height="36" alt="Tracked with Meerkat"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://snapper.turtletech.us/community/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/snapper-badge.svg" width="172" height="36" alt="Read with Snapper"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://scimap.rgoswami.me/reports/cpmdc#citation" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/ookcite-badge.svg" width="172" height="36" alt="Cite with OokCite"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em"><button type="button" class="sembr-toggle" aria-pressed="false" title="Toggle Snapper semantic line breaks (one sentence per line)">semantic line breaks: <span class="sembr-state">off</span></button></span>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em">provided by <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">TurtleTech ehf</a></span>
-    </nav>
+    <div class="meerkat-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a">
+    <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy">
+  </a>
+  <a href="../stats.html">
+    <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy">
+  </a>
+  <a href="https://scimap.rgoswami.me/reports/cpmdc#citation">
+    <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy">
+  </a>
+  <a href="https://snapper.turtletech.us/community/">
+    <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy">
+  </a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
     <div class="sy-foot-reserved md:flex justify-between items-center">
       <div class="sy-foot-copyright"><p>2026-present, cpmdc developers</p>
   
@@ -8999,9 +8933,13 @@ release.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=82662543"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=261ea15a"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script defer="defer" src="../_static/meerkat-events.js?v=51b12565"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>
 </html>

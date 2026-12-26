@@ -1,3 +1,5 @@
+.. Written by meerkat from fire.org
+
 ===============
 FIRE relaxation
 ===============
@@ -40,10 +42,10 @@ Otherwise the scaled path divides by the largest absolute entry and then by the
 root.
 Every step the base accepted is unchanged.
 Bitzek, Koskinen, Gähler, Moseler, and Gumbsch, Physical Review Letters 97
-(2006) 170201, `doi:10.1103/PhysRevLett.97.170201 <https://doi.org/10.1103/PhysRevLett.97.170201>`_,
+(2006) 170201, `doi:10.1103/PhysRevLett.97.170201 <https://doi.org/10.1103/PhysRevLett.97.170201>`__,
 introduced FIRE.
 Guénolé, Nöhring, Vaid, Houllé, Xie, Prakash, and Bitzek, Computational
-Materials Science 175 (2020), 109584, `doi:10.1016/j.commatsci.2020.109584 <https://doi.org/10.1016/j.commatsci.2020.109584>`_,
+Materials Science 175 (2020), 109584, `doi:10.1016/j.commatsci.2020.109584 <https://doi.org/10.1016/j.commatsci.2020.109584>`__,
 assess that integrator and the half-step correction.
 The ASE defaults copied by the how-to are ``dt`` 0.1, ``maxstep`` 0.2, ``dtmax`` 1.0,
 ``dtmin`` 2e-3, ``Nmin`` 20, ``finc`` 1.1, ``fdec`` 0.5, ``astart`` 0.25, and ``fa`` 0.99.
@@ -136,7 +138,7 @@ The development manual pages show a build time of Sun, 29 Nov 2026 01:04:07
 +0000.
 The 2026.2 manual pages are dated 2026-07-15.
 The published Quantum ESPRESSO 7.5
-INPUT\ :sub:`CP`  page for ``cp.x``, namelist ``&IONS``, fetched on 2026-11-29, lists ``ion_dynamics``
+INPUT\_CP page for ``cp.x``, namelist ``&IONS``, fetched on 2026-11-29, lists ``ion_dynamics``
 as ``none``, ``sd``, ``cg``, ``damp``, and ``verlet``.
 ``cg`` on that page minimizes the ions by conjugate gradient.
 The ``qe-7.5`` tag of ``CPV/Doc/INPUT_CP.def`` lists the same five values.

@@ -1,3 +1,5 @@
+.. Written by meerkat from constant-cutoff-npt.org
+
 =====================================
 Density of water at a constant cutoff
 =====================================
@@ -46,7 +48,7 @@ Each step evaluates the energy, the forces, and the stress through
 Every run shares these settings:
 
 - 32 waters, from the box that ``start`` writes: a 9.8555 Angstrom cube at 1000
-  kg/m\ :sup:`3`\, after 10 ps of a classical flexible TIP3P model at 350 K.
+  kg/m^3, after 10 ps of a classical flexible TIP3P model at 350 K.
 
 - PBE with the Troullier-Martins pseudopotentials ``O_MT_PBE`` and ``H_MT_PBE`` of
   the CPMD library (reference 3), orbital convergence 1e-5, and orbitals
@@ -70,26 +72,26 @@ Every run shares these settings:
 
 .. table::
 
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
-    | Run      | Basis                      | P\ :sub:`tau`\, fs | Start                                     | Steps |
-    +==========+============================+====================+===========================================+=======+
-    | relax100 | 100 Ry, E0 85 Ry           |                500 | box32.xyz                                 |   470 |
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
-    | cc100    | 100 Ry, E0 85 Ry           |                100 | relax100.state.npz, 0.47 ps into relax100 |   700 |
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
-    | cc100b   | 100 Ry, E0 85 Ry           |                100 | cc100.final.state.npz, 0.7 ps into cc100  |    50 |
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
-    | off100   | 100 Ry, no constant cutoff |                100 | cc100.final.state.npz, 0.7 ps into cc100  |    50 |
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
-    | off120   | 120 Ry, no constant cutoff |                100 | cc100.final.state.npz, 0.7 ps into cc100  |    50 |
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
-    | cc120    | 120 Ry, E0 102 Ry          |                100 | cc100.final.state.npz, 0.7 ps into cc100  |   100 |
-    +----------+----------------------------+--------------------+-------------------------------------------+-------+
+    +----------+----------------------------+------------+-------------------------------------------+-------+
+    | Run      | Basis                      | P\_tau, fs | Start                                     | Steps |
+    +==========+============================+============+===========================================+=======+
+    | relax100 | 100 Ry, E0 85 Ry           |        500 | box32.xyz                                 |   470 |
+    +----------+----------------------------+------------+-------------------------------------------+-------+
+    | cc100    | 100 Ry, E0 85 Ry           |        100 | relax100.state.npz, 0.47 ps into relax100 |   700 |
+    +----------+----------------------------+------------+-------------------------------------------+-------+
+    | cc100b   | 100 Ry, E0 85 Ry           |        100 | cc100.final.state.npz, 0.7 ps into cc100  |    50 |
+    +----------+----------------------------+------------+-------------------------------------------+-------+
+    | off100   | 100 Ry, no constant cutoff |        100 | cc100.final.state.npz, 0.7 ps into cc100  |    50 |
+    +----------+----------------------------+------------+-------------------------------------------+-------+
+    | off120   | 120 Ry, no constant cutoff |        100 | cc100.final.state.npz, 0.7 ps into cc100  |    50 |
+    +----------+----------------------------+------------+-------------------------------------------+-------+
+    | cc120    | 120 Ry, E0 102 Ry          |        100 | cc100.final.state.npz, 0.7 ps into cc100  |   100 |
+    +----------+----------------------------+------------+-------------------------------------------+-------+
 
 ``relax100`` starts from the box with a barostat time ``--p-tau`` of 500 fs.
 ASE sets the piston mass from that time with a heuristic fitted to aluminium,
 and on 32 waters that mass gives a slow swing of the volume: in 0.43 ps the
-density falls from 1000 to 761 kg/m\ :sup:`3`\, where it turns.
+density falls from 1000 to 761 kg/m^3, where it turns.
 ``cc100`` continues from the state of ``relax100`` at 0.47 ps with ``--p-tau 100``,
 which divides the piston mass by 25 and multiplies its friction by 5, and keeps
 the strain rate of the state.
@@ -101,7 +103,7 @@ The stress of one configuration
 -------------------------------
 
 ``constant_cutoff_npt.py pressure`` evaluated the last state of ``cc100``, at 763.9
-kg/m\ :sup:`3`  (1253.21 Angstrom\ :sup:`3`\), at six bases with orbital convergence 1e-6 and wrote ``bench/results/constant_cutoff_pressure.org``.
+kg/m^3 (1253.21 Angstrom^3), at six bases with orbital convergence 1e-6 and wrote ``bench/results/constant_cutoff_pressure.org``.
 The atomic pressure is the virial of the forces on the atoms; the molecular
 pressure is the virial of the forces on the molecular centres of mass, which
 leaves out the intramolecular forces.
@@ -151,19 +153,19 @@ blocking level with at least 8 blocks:
 
 .. table::
 
-    +-------+------------+---------------+-------------+-----------------------+--------------------------+---------------+----------------+---------+
-    | Run   | Length, ps | Discarded, ps | Frames used | Volume, nm\ :sup:`3`  | Density, kg/m\ :sup:`3`  | Pressure, bar | Temperature, K | Wall, s |
-    +=======+============+===============+=============+=======================+==========================+===============+================+=========+
-    | cc100 |        0.7 |          0.05 |         651 | 1.1598 +- 0.00801     | 826.1 +- 5.67            | -23 +- 244.5  | 352 +- 6.1     |    8398 |
-    +-------+------------+---------------+-------------+-----------------------+--------------------------+---------------+----------------+---------+
+    +-------+------------+---------------+-------------+-------------------+-----------------+---------------+----------------+---------+
+    | Run   | Length, ps | Discarded, ps | Frames used | Volume, nm^3      | Density, kg/m^3 | Pressure, bar | Temperature, K | Wall, s |
+    +=======+============+===============+=============+===================+=================+===============+================+=========+
+    | cc100 |        0.7 |          0.05 |         651 | 1.1598 +- 0.00801 | 826.1 +- 5.67   | -23 +- 244.5  | 352 +- 6.1     |    8398 |
+    +-------+------------+---------------+-------------+-------------------+-----------------+---------------+----------------+---------+
 
 Only ``cc100`` is long enough for a mean, and its standard error is a lower bound:
 the error of the density still grows from 3.65
-kg/m\ :sup:`3`  at blocks of 0.016 ps to 5.67 kg/m\ :sup:`3`  at 0.064 ps, the coarsest level with
+kg/m^3 at blocks of 0.016 ps to 5.67 kg/m^3 at 0.064 ps, the coarsest level with
 10 blocks.
 The density swings with a period of about 0.1 ps, so the 0.65 ps averaged hold
 six or seven swings, and the last took it from 824
-kg/m\ :sup:`3`  at 0.65 ps to 755 kg/m\ :sup:`3`  at 0.69 ps.
+kg/m^3 at 0.65 ps to 755 kg/m^3 at 0.69 ps.
 The volume fluctuations over those 0.65 ps give a compressibility var(V)/(kT
 mean(V)) of 2.3e-5 /bar, uncertain by tens of percent with so few swings.
 The mean temperature, 352 +- 6 K, agrees with the 350 K of the thermostat.
@@ -172,49 +174,49 @@ The runs that are too short for a mean:
 
 .. table::
 
-    +----------+-------------------------------------------------------------+---------------------------------------+-------------------------------------+--------------------+
-    | Run      | No mean                                                     | Density at the start, kg/m\ :sup:`3`  | Density at the end, kg/m\ :sup:`3`  | Mean pressure, bar |
-    +==========+=============================================================+=======================================+=====================================+====================+
-    | relax100 | 0.47 ps, less than 0.5 ps to discard and 0.1 ps to average  |                                1000.0 |                               766.0 |                766 |
-    +----------+-------------------------------------------------------------+---------------------------------------+-------------------------------------+--------------------+
-    | cc100b   | 0.05 ps, less than 0.05 ps to discard and 0.1 ps to average |                                 763.9 |                               817.8 |               1463 |
-    +----------+-------------------------------------------------------------+---------------------------------------+-------------------------------------+--------------------+
-    | off100   | 0.05 ps, less than 0.05 ps to discard and 0.1 ps to average |                                 763.9 |                              1049.5 |               5016 |
-    +----------+-------------------------------------------------------------+---------------------------------------+-------------------------------------+--------------------+
-    | off120   | 0.05 ps, less than 0.05 ps to discard and 0.1 ps to average |                                 763.9 |                               859.0 |               1769 |
-    +----------+-------------------------------------------------------------+---------------------------------------+-------------------------------------+--------------------+
-    | cc120    | 0.1 ps, less than 0.05 ps to discard and 0.1 ps to average  |                                 763.9 |                               737.0 |                371 |
-    +----------+-------------------------------------------------------------+---------------------------------------+-------------------------------------+--------------------+
+    +----------+-------------------------------------------------------------+------------------------------+----------------------------+--------------------+
+    | Run      | No mean                                                     | Density at the start, kg/m^3 | Density at the end, kg/m^3 | Mean pressure, bar |
+    +==========+=============================================================+==============================+============================+====================+
+    | relax100 | 0.47 ps, less than 0.5 ps to discard and 0.1 ps to average  |                       1000.0 |                      766.0 |                766 |
+    +----------+-------------------------------------------------------------+------------------------------+----------------------------+--------------------+
+    | cc100b   | 0.05 ps, less than 0.05 ps to discard and 0.1 ps to average |                        763.9 |                      817.8 |               1463 |
+    +----------+-------------------------------------------------------------+------------------------------+----------------------------+--------------------+
+    | off100   | 0.05 ps, less than 0.05 ps to discard and 0.1 ps to average |                        763.9 |                     1049.5 |               5016 |
+    +----------+-------------------------------------------------------------+------------------------------+----------------------------+--------------------+
+    | off120   | 0.05 ps, less than 0.05 ps to discard and 0.1 ps to average |                        763.9 |                      859.0 |               1769 |
+    +----------+-------------------------------------------------------------+------------------------------+----------------------------+--------------------+
+    | cc120    | 0.1 ps, less than 0.05 ps to discard and 0.1 ps to average  |                        763.9 |                      737.0 |                371 |
+    +----------+-------------------------------------------------------------+------------------------------+----------------------------+--------------------+
 
 From the last state of ``cc100``, with the same noise:
 
 .. table::
 
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    | After the start, ps | cc100b, kg/m\ :sup:`3`  | off100, kg/m\ :sup:`3`  | off120, kg/m\ :sup:`3`  | cc120, kg/m\ :sup:`3`  |
-    +=====================+=========================+=========================+=========================+========================+
-    |                   0 |                   763.9 |                   763.9 |                   763.9 |                  763.9 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.01 |                   784.0 |                   823.7 |                   791.6 |                  785.2 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.02 |                   802.7 |                   946.5 |                   826.9 |                  805.4 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.03 |                   820.4 |                  1074.4 |                   859.5 |                  820.8 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.04 |                   828.2 |                  1117.4 |                   873.8 |                  823.4 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.05 |                   817.8 |                  1049.5 |                   859.0 |                  807.9 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.06 | \                       | \                       | \                       |                  780.5 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.07 | \                       | \                       | \                       |                  762.0 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.08 | \                       | \                       | \                       |                  745.9 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                0.09 | \                       | \                       | \                       |                  735.2 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
-    |                 0.1 | \                       | \                       | \                       |                  737.0 |
-    +---------------------+-------------------------+-------------------------+-------------------------+------------------------+
+    +---------------------+----------------+----------------+----------------+---------------+
+    | After the start, ps | cc100b, kg/m^3 | off100, kg/m^3 | off120, kg/m^3 | cc120, kg/m^3 |
+    +=====================+================+================+================+===============+
+    |                   0 |          763.9 |          763.9 |          763.9 |         763.9 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.01 |          784.0 |          823.7 |          791.6 |         785.2 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.02 |          802.7 |          946.5 |          826.9 |         805.4 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.03 |          820.4 |         1074.4 |          859.5 |         820.8 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.04 |          828.2 |         1117.4 |          873.8 |         823.4 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.05 |          817.8 |         1049.5 |          859.0 |         807.9 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.06 | \              | \              | \              |         780.5 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.07 | \              | \              | \              |         762.0 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.08 | \              | \              | \              |         745.9 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                0.09 | \              | \              | \              |         735.2 |
+    +---------------------+----------------+----------------+----------------+---------------+
+    |                 0.1 | \              | \              | \              |         737.0 |
+    +---------------------+----------------+----------------+----------------+---------------+
 
 With the kinetic term, the state has a pressure of -2.5 kbar at E0 = 85 Ry, -7.6
 kbar at E0 = 102 Ry, -25.7 kbar at a fixed 100 Ry, and -11.5 kbar at a fixed 120
@@ -222,8 +224,8 @@ Ry.
 At the same deck cutoff, the barostat of the run without the functional pulls
 the cell in by the Pulay stress, on top of the swing that all four runs share:
 at 40 fs, near the top of that swing, off100 stands 289
-kg/m\ :sup:`3`  (35%) above cc100b at 1117 kg/m\ :sup:`3`\, and the compression has heated it to
-507 K by 50 fs, while off120 stands 50 kg/m\ :sup:`3`  (6%) above cc120.
+kg/m^3 (35%) above cc100b at 1117 kg/m^3, and the compression has heated it to
+507 K by 50 fs, while off120 stands 50 kg/m^3 (6%) above cc120.
 The static compressibility of ``cc100`` turns the 2.9 kbar Pulay stress of 120 Ry
 into a density 7% higher; 50 fs show the start of that shift, not where a run
 settles.
@@ -232,10 +234,10 @@ Between the two constant cutoffs, the change of basis at the start rings the O-D
 bonds, whose virial swings the pressure of cc120 against cc100b by up to 5 kbar
 at the 13 fs period of the stretch.
 That difference averages +1.0, -0.2, and +0.5 kbar over steps 1 to 10, 11 to 30,
-and 31 to 50, and the first push leaves cc120 10 kg/m\ :sup:`3`  (1.2%) below cc100b at
+and 31 to 50, and the first push leaves cc120 10 kg/m^3 (1.2%) below cc100b at
 50 fs.
 The molecular pressures of the single points, 0.2 kbar apart, put the
-equilibrium density at E0 = 102 Ry about 4 kg/m\ :sup:`3`  above that at E0 = 85 Ry.
+equilibrium density at E0 = 102 Ry about 4 kg/m^3 above that at E0 = 85 Ry.
 
 .. figure:: /_static/constant-cutoff-npt.svg
    :alt: Density of 32 PBE waters against time, with and without the constant cutoff
@@ -257,18 +259,18 @@ Miceli, de Gironcoli, and Pasquarello (reference 6) ran isobaric dynamics of 64
 waters with PBE in Quantum ESPRESSO: Troullier-Martins pseudopotentials,
 Parrinello-Rahman cell dynamics at zero pressure, 0.48 fs steps, and velocities
 rescaled only when the mean temperature left 350 +- 20 K. They kept the number
-of plane waves constant, at a cutoff of 85 Ry in a cell of 1 g/cm\ :sup:`3`\, which
+of plane waves constant, at a cutoff of 85 Ry in a cell of 1 g/cm^3, which
 converges the stress within 1 kbar, and averaged runs of 25 to 35 ps after 5 ps
 of equilibration.
 At a mean temperature of 349 K, PBE gave them 0.87
-g/cm\ :sup:`3`\, 13% below experiment, which is 870 kg/m\ :sup:`3`\; they quote no error bar.
+g/cm^3, 13% below experiment, which is 870 kg/m^3; they quote no error bar.
 
-``cc100`` gives 826 +- 6 kg/m\ :sup:`3`  at 352 K, 44 kg/m\ :sup:`3`  or 5% below their density, and
+``cc100`` gives 826 +- 6 kg/m^3 at 352 K, 44 kg/m^3 or 5% below their density, and
 its standard error is a lower bound.
 Its basis explains little of the gap: with the compressibility of ``cc100``, the
 0.35 kbar between the molecular pressures at E0 = 85 and 136 Ry puts the density
 of the converged basis about 7
-kg/m\ :sup:`3`  higher, and the 1 kbar within which Miceli et al. converge their stress is worth about 20 kg/m\ :sup:`3`\.
+kg/m^3 higher, and the 1 kbar within which Miceli et al. converge their stress is worth about 20 kg/m^3.
 The rest lies within what differs between the runs: 0.65 ps of 32 waters against
 25 to 35 ps of 64, Troullier-Martins pseudopotentials on both sides but not
 necessarily the same ones, and a Langevin thermostat against occasional
@@ -277,7 +279,7 @@ The deuterium masses do not enter, since the density of classical nuclei does
 not depend on their masses.
 A fixed cutoff, by contrast, sets the density by its Pulay stress: 100 Ry passes
 1100
-kg/m\ :sup:`3`  within 40 fs, and the 7% that 120 Ry adds would put it near 880 kg/m\ :sup:`3`\,
+kg/m^3 within 40 fs, and the 7% that 120 Ry adds would put it near 880 kg/m^3,
 close to the published density by accident.
 
 :doc:`The PBE density of water against Miceli et al. <pbe-water-density>`
@@ -321,7 +323,7 @@ Tests that keep the stress
 - ``test_the_constant_cutoff_stress_is_the_volume_derivative_of_the_energy`` in ``tests/python/test_ase_calculator.py``
   integrates the pressure of the one-water deck at E0 = 30 Ry over a 2% stretch
   and requires it to equal the energy change; the fixed-basis stress of that
-  deck misses the slope by 1.6e-2 eV/Angstrom\ :sup:`3`\, about 1 eV over the stretch.
+  deck misses the slope by 1.6e-2 eV/Angstrom^3, about 1 eV over the stretch.
 
 - ``test_a_constant_cutoff_cell_moves_in_place_within_the_strain_limit`` requires
   the in-place moves to start from the stored orbitals and to give the energy,
@@ -387,20 +389,20 @@ References
 ----------
 
 1. M. Bernasconi, G. L. Chiarotti, P. Focher, S. Scandolo, E. Tosatti, M.
-   Parrinello, "First-principle-constant pressure molecular dynamics", *J. Phys. Chem. Solids* **56**, 501-505 (1995), `doi:10.1016/0022-3697(94)00228-2 <https://doi.org/10.1016/0022-3697(94)00228-2>`_.
+   Parrinello, "First-principle-constant pressure molecular dynamics", *J. Phys. Chem. Solids* **56**, 501-505 (1995), `doi:10.1016/0022-3697(94)00228-2 <https://doi.org/10.1016/0022-3697(94)00228-2>`__.
 
 2. D. Quigley, M. I. J. Probert, "Langevin dynamics in constant pressure
-   extended systems", *J. Chem. Phys.* **120**, 11432-11441 (2004), `doi:10.1063/1.1755657 <https://doi.org/10.1063/1.1755657>`_.
+   extended systems", *J. Chem. Phys.* **120**, 11432-11441 (2004), `doi:10.1063/1.1755657 <https://doi.org/10.1063/1.1755657>`__.
 
 3. N. Troullier, J. L. Martins, "Efficient pseudopotentials for plane-wave
-   calculations", *Phys. Rev. B* **43**, 1993-2006 (1991), `doi:10.1103/PhysRevB.43.1993 <https://doi.org/10.1103/PhysRevB.43.1993>`_.
+   calculations", *Phys. Rev. B* **43**, 1993-2006 (1991), `doi:10.1103/PhysRevB.43.1993 <https://doi.org/10.1103/PhysRevB.43.1993>`__.
 
 4. J. D. Chodera, "A Simple Method for Automated Equilibration Detection in
-   Molecular Simulations", *J. Chem. Theory Comput.* **12**, 1799-1805 (2016), `doi:10.1021/acs.jctc.5b00784 <https://doi.org/10.1021/acs.jctc.5b00784>`_.
+   Molecular Simulations", *J. Chem. Theory Comput.* **12**, 1799-1805 (2016), `doi:10.1021/acs.jctc.5b00784 <https://doi.org/10.1021/acs.jctc.5b00784>`__.
 
 5. H. Flyvbjerg, H. G. Petersen, "Error estimates on averages of correlated
-   data", *J. Chem. Phys.* **91**, 461-466 (1989), `doi:10.1063/1.457480 <https://doi.org/10.1063/1.457480>`_.
+   data", *J. Chem. Phys.* **91**, 461-466 (1989), `doi:10.1063/1.457480 <https://doi.org/10.1063/1.457480>`__.
 
 6. G. Miceli, S. de Gironcoli, A. Pasquarello, "Isobaric first-principles
    molecular dynamics of liquid water with nonlocal van der Waals interactions",
-   *J. Chem. Phys.* **142**, 034501 (2015), `doi:10.1063/1.4905333 <https://doi.org/10.1063/1.4905333>`_.
+   *J. Chem. Phys.* **142**, 034501 (2015), `doi:10.1063/1.4905333 <https://doi.org/10.1063/1.4905333>`__.

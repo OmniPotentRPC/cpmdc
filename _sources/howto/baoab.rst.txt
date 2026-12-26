@@ -1,3 +1,5 @@
+.. Written by meerkat from baoab.org
+
 ==========================
 Thermostat ions with BAOAB
 ==========================

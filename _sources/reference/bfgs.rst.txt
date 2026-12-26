@@ -1,3 +1,5 @@
+.. Written by meerkat from bfgs.org
+
 ===============
 BFGS relaxation
 ===============
@@ -123,10 +125,10 @@ The ``BFGS`` subsection fetched the same day defaults ``METHOD`` to ``INVERSE``.
 This call stores the Hessian, diagonalizes it, and caps the longest atomic step.
 It does not build a model Hessian, update an inverse, or apply a trust radius.
 The published Quantum ESPRESSO
-INPUT\ :sub:`CP`  page, fetched on 2026-11-29, lists ``ion_dynamics`` as ``none``, ``sd``,
+INPUT\_CP page, fetched on 2026-11-29, lists ``ion_dynamics`` as ``none``, ``sd``,
 ``cg``, ``damp``, and ``verlet``.
 A search of that page for bfgs has count 0.
-The INPUT\ :sub:`PW`  page fetched the same day defaults ``ion_dynamics`` to ``bfgs`` when
+The INPUT\_PW page fetched the same day defaults ``ion_dynamics`` to ``bfgs`` when
 ``calculation`` is ``relax``, and that algorithm uses a trust radius.
 It also lists ``damp`` and ``fire``.
 That trust-radius step is not this call.
@@ -146,7 +148,7 @@ The ``bfgs`` value there is an inverse Hessian.
 The i-PI 3.0 article lists steepest descent, conjugate gradient, L-BFGS, and
 trust radius BFGS.
 Those are not this ASE step.
-Rohit Goswami, AIP Advances 15, 085210 (2025), `doi:10.1063/5.0283639 <https://doi.org/10.1063/5.0283639>`_, `arXiv:2505.13621 <https://arxiv.org/abs/2505.13621>`_,
+Rohit Goswami, AIP Advances 15, 085210 (2025), `doi:10.1063/5.0283639 <https://doi.org/10.1063/5.0283639>`__, `arXiv:2505.13621 <https://arxiv.org/abs/2505.13621>`__,
 compares conjugate gradient with L-BFGS for dimer rotation on 500 molecular
 systems.
 The University of Iceland IRIS record, fetched on 2026-11-29, is that paper.

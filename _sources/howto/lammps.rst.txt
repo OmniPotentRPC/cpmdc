@@ -1,3 +1,5 @@
+.. Written by meerkat from lammps.org
+
 ==========================
 Run LAMMPS on cpmdc forces
 ==========================
@@ -86,8 +88,8 @@ bare ``lmp.command("run ...")`` raises LAMMPS' halt error instead.
 Any ``run`` or ``minimize`` works: ``minimize`` uses the cpmdc energy through
 ``fix_modify energy yes``.
 
-From an input script with pair\ :sub:`style`  cpmdc
----------------------------------------------------
+From an input script with pair\_style cpmdc
+-------------------------------------------
 
 Meson builds ``cpmdcplugin.so`` when a C++ compiler, MPI for C++, and the LAMMPS
 headers are found.
@@ -116,7 +118,7 @@ Load it and select the pair style:
     timestep         0.00025
     run              1000
 
-LAMMPS also loads every ``\*plugin.so`` in the directories of ``LAMMPS_PLUGIN_PATH``
+LAMMPS also loads every ``*plugin.so`` in the directories of ``LAMMPS_PLUGIN_PATH``
 at startup.
 ``pair_coeff * *`` takes one element symbol or atomic number per atom type.
 The pair style needs no cutoff and requests no neighbor list.
@@ -140,7 +142,7 @@ From a separate process with fix mdi/qm
 ---------------------------------------
 
 ``cpmdc-mdi`` answers the MDI commands
-``fix mdi/qm`` sends (`fix mdi/qm <https://docs.lammps.org/fix_mdi_qm.html>`_).
+``fix mdi/qm`` sends (`fix mdi/qm <https://docs.lammps.org/fix_mdi_qm.html>`__).
 Meson builds the executable when it finds the MDI library (``-Dwith_mdi=auto``),
 by pkg-config or by the CMake package.
 MDI 1.4.40's CMake package exports the library and ``mdi_INCLUDE_DIR`` but does
@@ -296,7 +298,7 @@ a plain deck sets up a new basis whenever the cell moves.
 Its target, 0 bar, lies near the -135 bar the two waters average over the run.
 The pressure at the first step, +18 kbar, is the virial of the stretched O-H
 bonds, which swings by about 15 kbar each vibration; as the target it compressed
-the cube from 729 to 202 Angstrom\ :sup:`3`  in 50 fs.
+the cube from 729 to 202 Angstrom^3 in 50 fs.
 NVE on the same deck leaves its start by 5.9e-3 of the swing of pe, so the
 barostat adds no visible error to econserve.
 

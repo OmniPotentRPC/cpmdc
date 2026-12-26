@@ -1,10 +1,12 @@
+.. Written by meerkat from stats.org
+
 ===========================
 Usage & Adoption Statistics
 ===========================
 
 
 Public, aggregate adoption and distribution metrics for ``cpmdc`` are refreshed automatically each week from public registry and scholarly APIs.
-Machine-readable snapshot (including longitudinal history): `stats.json <https://cpmdc.rgoswami.me/_static/stats.json>`_.
+Machine-readable snapshot (including longitudinal history): `stats.json <https://cpmdc.rgoswami.me/_static/stats.json>`__.
 
 .. note::
 
@@ -42,29 +44,29 @@ Package Registries & Releases
 
 .. table::
 
-    +----------------------------------------------------------------------+---------------------------------+------------+-----------------+---------------------+
-    | Channel                                                              | Package / Artifact              | Latest     | Total Downloads | Recent / Notes      |
-    +======================================================================+=================================+============+=================+=====================+
-    | `PyPI <https://pypi.org/project/cpmdc/>`_                            | ``cpmdc``                       | ``n/a``    |               0 | 0 (30d), 0 releases |
-    +----------------------------------------------------------------------+---------------------------------+------------+-----------------+---------------------+
-    | `GitHub Releases <https://github.com/OmniPotentRPC/cpmdc/releases>`_ | ``Release assets & installers`` | ``v0.8.0`` |               0 | 4 tagged releases   |
-    +----------------------------------------------------------------------+---------------------------------+------------+-----------------+---------------------+
+    +-----------------------------------------------------------------------+---------------------------------+------------+-----------------+---------------------+
+    | Channel                                                               | Package / Artifact              | Latest     | Total Downloads | Recent / Notes      |
+    +=======================================================================+=================================+============+=================+=====================+
+    | `PyPI <https://pypi.org/project/cpmdc/>`__                            | ``cpmdc``                       | ``n/a``    |               0 | 0 (30d), 0 releases |
+    +-----------------------------------------------------------------------+---------------------------------+------------+-----------------+---------------------+
+    | `GitHub Releases <https://github.com/OmniPotentRPC/cpmdc/releases>`__ | ``Release assets & installers`` | ``v0.8.0`` |               0 | 4 tagged releases   |
+    +-----------------------------------------------------------------------+---------------------------------+------------+-----------------+---------------------+
 
 Scholarly Impact & Reproducibility Archives
 -------------------------------------------
 
 .. table::
 
-    +--------+--------------------------------------------------------------------------+-----------------------------+---------------+
-    | Source | Identifier                                                               | Citations / Downloads       | Views / Notes |
-    +========+==========================================================================+=============================+===============+
-    | cpmdc  | `doi:10.5281/zenodo.23652379 <https://doi.org/10.5281/zenodo.23652379>`_ | 0 (Crossref) / 0 (OpenAlex) | paper         |
-    +--------+--------------------------------------------------------------------------+-----------------------------+---------------+
+    +--------+---------------------------------------------------------------------------+-----------------------------+---------------+
+    | Source | Identifier                                                                | Citations / Downloads       | Views / Notes |
+    +========+===========================================================================+=============================+===============+
+    | cpmdc  | `doi:10.5281/zenodo.23652379 <https://doi.org/10.5281/zenodo.23652379>`__ | 0 (Crossref) / 0 (OpenAlex) | paper         |
+    +--------+---------------------------------------------------------------------------+-----------------------------+---------------+
 
 Documentation Traffic
 ---------------------
 
-Documentation pages on ``cpmdc.rgoswami.me`` use cookieless, privacy-respecting `Antics <https://antics.turtletech.us/>`_ analytics. View the live read-only public dashboard: `Antics public dashboard <https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a>`_.
+Documentation pages on ``cpmdc.rgoswami.me`` use cookieless, privacy-respecting `Antics <https://antics.turtletech.us/>`__ analytics. View the live read-only public dashboard: `Antics public dashboard <https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a>`__.
 
 .. table::
 

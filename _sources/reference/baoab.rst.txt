@@ -1,3 +1,5 @@
+.. Written by meerkat from baoab.org
+
 ====================
 BAOAB step reference
 ====================
@@ -12,7 +14,7 @@ It is not the Langevin step in
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The splitting is the one Leimkuhler and Matthews name BAOAB in J. Chem. Phys.
-138, 174102 (2013), `10.1063/1.4802990 <https://doi.org/10.1063/1.4802990>`_.
+138, 174102 (2013), `10.1063/1.4802990 <https://doi.org/10.1063/1.4802990>`__.
 A repeated letter is a half step, and the middle Ornstein-Uhlenbeck piece is one
 full step.
 On a harmonic oscillator that paper's configurational average is exact.

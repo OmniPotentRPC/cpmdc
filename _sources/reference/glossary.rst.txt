@@ -1,3 +1,5 @@
+.. Written by meerkat from glossary.org
+
 ========
 Glossary
 ========
@@ -145,7 +147,7 @@ K
 Kleinman-Bylander form
     A separable form of the nonlocal pseudopotential,
     selected per species with ``KLEINMAN-BYLANDER`` on the
-    ``\*file`` line, or ``kleinmanBylander = true`` in
+    ``*file`` line, or ``kleinmanBylander = true`` in
     ``CPMDAtomsPseudopotential``.
 
 L

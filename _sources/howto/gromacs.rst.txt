@@ -1,3 +1,5 @@
+.. Written by meerkat from gromacs.org
+
 ===========================
 Run GROMACS on cpmdc forces
 ===========================

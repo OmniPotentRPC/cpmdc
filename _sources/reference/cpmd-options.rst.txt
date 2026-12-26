@@ -1,3 +1,5 @@
+.. Written by meerkat from cpmd-options.org
+
 ===================
 CPMD option mapping
 ===================

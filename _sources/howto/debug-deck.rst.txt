@@ -1,6 +1,8 @@
-=====================================================
-Debug an input with CPMDC\ :sub:`DECK`  \ :sub:`OUT` 
-=====================================================
+.. Written by meerkat from debug-deck.org
+
+====================================
+Debug an input with CPMDC\_DECK\_OUT
+====================================
 
 
 
@@ -48,7 +50,7 @@ it in three steps:
    Otherwise every ``&ATOMS`` block is dropped and a new one is written from the
    step's atomic numbers and positions.
    A ``!SPECIES SYM`` comment in the method deck selects that element's file,
-   ``LMAX``, ``LOC``, and, when the ``\*file`` line has it, ``KLEINMAN-BYLANDER``.
+   ``LMAX``, ``LOC``, and, when the ``*file`` line has it, ``KLEINMAN-BYLANDER``.
    An element with no such comment uses the built-in table (see :doc:`writing a CPMDParams message <write-cpmdparams>`).
    An element in neither fails before CPMD starts, and the error names the
    atomic number.
@@ -97,7 +99,7 @@ Checks worth making on the file
     +--------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | ``CELL``                                                     | present means the message fixes the cell; absent means each step's box supplies it                                                                                                                                                    |
     +--------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``KLEINMAN-BYLANDER`` on the ``\*file`` line                 | on the ``LMAX`` line CPMD ignores it and integrates the projectors by Gauss-Hermite                                                                                                                                                   |
+    | ``KLEINMAN-BYLANDER`` on the ``*file`` line                  | on the ``LMAX`` line CPMD ignores it and integrates the projectors by Gauss-Hermite                                                                                                                                                   |
     +--------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | ``MAXITER``                                                  | absent means the OpenCPMD path caps the SCF at 40 steps                                                                                                                                                                               |
     +--------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

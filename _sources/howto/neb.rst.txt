@@ -1,3 +1,5 @@
+.. Written by meerkat from neb.org
+
 ===================================
 Project a nudged elastic band force
 ===================================

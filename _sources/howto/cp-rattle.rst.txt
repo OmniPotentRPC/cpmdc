@@ -1,3 +1,5 @@
+.. Written by meerkat from cp-rattle.org
+
 ================================================
 Take a Car-Parrinello step with iterative RATTLE
 ================================================
@@ -19,7 +21,7 @@ Without that keyword the same routine calls Gram-Schmidt (``rgs``).
 Quantum ESPRESSO ``cp.x`` selects the iterative orthonormalisation with
 ``orthogonalization = 'ortho'`` and warns that ``Gram-Schmidt`` yields incorrect
 energies and eigenvalues
-(`cp.x input description <https://www.quantum-espresso.org/Doc/INPUT_CP.html>`_,
+(`cp.x input description <https://www.quantum-espresso.org/Doc/INPUT_CP.html>`__,
 keywords ``orthogonalization``, ``ortho_eps``, and ``ortho_max``).
 CP2K's production dynamics are Born-Oppenheimer molecular dynamics and the
 second-generation Car-Parrinello scheme of Kühne and co-workers (J. Chem. Phys.

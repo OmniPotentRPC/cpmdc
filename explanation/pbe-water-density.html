@@ -2,82 +2,53 @@
 <html lang="en" data-accent-color="violet" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The PBE density of water against Miceli et al. - cpmdc 0.10.0 documentation</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="How the OpenCPMD patches work" href="opencpmd-patches.html" /><link rel="prev" title="Density of water at a constant cutoff" href="constant-cutoff-npt.html" />
-      <link rel="canonical" href="https://cpmdc.rgoswami.me/explanation/pbe-water-density.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The PBE density of water against Miceli et al. - cpmdc</title><link rel="shortcut icon" href="../_static/favicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="How the OpenCPMD patches work" href="opencpmd-patches.html" /><link rel="prev" title="Density of water at a constant cutoff" href="constant-cutoff-npt.html" />
+      <script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
     <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-site.css?v=5295e955" />
+    <link rel="stylesheet" type="text/css" href="../_static/meerkat-services.css?v=572dd5fb" />
     <link rel="stylesheet" type="text/css" href="../_static/doxyrest-pygments.css?v=ff3f4257" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/index.css?v=2b35a5a9" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/atkinson-hyperlegible-next@5.3.1/wght-italic.css?v=9c735437" />
+    <link rel="stylesheet" type="text/css" href="../_static/fonts/jetbrains-mono@5.3.1/index.css?v=8158df02" />
     <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=eba7a9a6" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
-}
+    <style>
+  :root {
+    --sy-f-text: "Atkinson Hyperlegible Next Variable", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+    --sy-f-heading: var(--sy-f-text);
+    --sy-f-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 </style>
     
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:site_name" content="cpmdc"/>
-  <meta property="og:url" content="https://cpmdc.rgoswami.me/explanation/pbe-water-density.html"/>
-  <meta property="og:title" content="The PBE density of water against Miceli et al."/>
-  <meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/>
-  <meta property="og:image:width" content="1200"/>
-  <meta property="og:image:height" content="630"/>
-  <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="The PBE density of water against Miceli et al."/>
-  <meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations."/>
-  <meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png"/><script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "@id": "https://cpmdc.rgoswami.me/#software",
-  "name": "cpmdc",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Cross-platform",
-  "url": "https://cpmdc.rgoswami.me/",
-  "image": "https://cpmdc.rgoswami.me/_static/og-card.png",
-  "codeRepository": "https://github.com/OmniPotentRPC/cpmdc",
-  "description": "Cap'n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.",
-  "author": {
-    "@type": "Person",
-    "name": "Rohit Goswami",
-    "url": "https://rgoswami.me/"
-  }
-}
-</script>
-  <meta name="description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="cpmdc">
-<meta property="og:title" content="The PBE density of water against Miceli et al. — cpmdc">
-<meta property="og:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta property="og:url" content="https://cpmdc.rgoswami.me/explanation/pbe-water-density.html">
-<link rel="canonical" href="https://cpmdc.rgoswami.me/explanation/pbe-water-density.html">
-<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The PBE density of water against Miceli et al.">
-<meta name="twitter:description" content="Cap&#39;n Proto molecular dynamics client and high-throughput potential server interface for scientific simulations.">
-<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png">
-<link rel="icon" type="image/png" sizes="16x16" href="../_static/favicons/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../_static/favicons/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="../_static/favicons/android-chrome-192x192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="../_static/favicons/android-chrome-512x512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../_static/favicons/apple-touch-icon.png">
-<link rel="shortcut icon" href="../_static/favicons/favicon.ico">
-<link rel="manifest" href="../_static/favicons/site.webmanifest">
-<!-- Antics analytics (TurtleTech) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Density of water at a constant cutoff gives 826.1 +- 5.7 kg/m^3 for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that cc100 averages, and its" />
+<link rel="canonical" href="https://cpmdc.rgoswami.me/explanation/pbe-water-density.html" />
+<meta property="og:url" content="https://cpmdc.rgoswami.me/explanation/pbe-water-density.html" />
+<meta property="og:title" content="The PBE density of water against Miceli et al." />
+<meta name="twitter:title" content="The PBE density of water against Miceli et al." />
+<meta property="og:description" content="Density of water at a constant cutoff gives 826.1 +- 5.7 kg/m^3 for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that cc100 averages, and its" />
+<meta name="twitter:description" content="Density of water at a constant cutoff gives 826.1 +- 5.7 kg/m^3 for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that cc100 averages, and its" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="cpmdc" />
+<meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="og:image:alt" content="cpmdc" />
+<meta name="twitter:image:alt" content="cpmdc" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://cpmdc.rgoswami.me/#software","name":"cpmdc","version":"0.10.1","description":"cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.","url":"https://cpmdc.rgoswami.me/","codeRepository":"https://github.com/OmniPotentRPC/cpmdc","license":"https://spdx.org/licenses/MIT","author":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]}],"sameAs":["https://pypi.org/project/cpmdc/","https://github.com/OmniPotentRPC/cpmdc"]},{"@type":"WebPage","@id":"https://cpmdc.rgoswami.me/explanation/pbe-water-density.html#webpage","name":"The PBE density of water against Miceli et al.","description":"Density of water at a constant cutoff gives 826.1 +- 5.7 kg/m^3 for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that cc100 averages, and its","url":"https://cpmdc.rgoswami.me/explanation/pbe-water-density.html","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://cpmdc.rgoswami.me/#website","name":"cpmdc","url":"https://cpmdc.rgoswami.me/"}},{"@type":"BreadcrumbList","@id":"https://cpmdc.rgoswami.me/explanation/pbe-water-density.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cpmdc.rgoswami.me/"},{"@type":"ListItem","position":2,"name":"Explanation","item":"https://cpmdc.rgoswami.me/explanation.html"},{"@type":"ListItem","position":3,"name":"The PBE density of water against Miceli et al.","item":"https://cpmdc.rgoswami.me/explanation/pbe-water-density.html"}]}]}</script>
 <script defer src="https://antics-api.turtletech.us/antics.js" data-token="4004449732764607bb17d49ba00b8b2a" data-errors="true"></script>
-<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
-<!-- Snapper semantic line breaks reader toggle (TurtleTech ehf) -->
-<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script></head>
+<script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href});});</script>
+<script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
+<link rel="apple-touch-icon" href="../_static/favicons/apple-touch-icon.png" />
+<link rel="manifest" href="../_static/favicons/site.webmanifest" />
+</head>
 <body><div class="sy-head">
   <div class="sy-head-blur"></div>
   <div class="sy-head-inner sy-container mx-auto">
@@ -87,56 +58,56 @@
       <strong>cpmdc</strong>
     </a>
     <div class="sy-head-nav" id="head-nav">
-      <nav class="sy-head-links"><ul><li class="link"><a href="../stats.html">Stats</a></li>
-      <li class="link"><button class="js-menu" type="button" id="nav-trigger-2" aria-controls="nav-children-2">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../tutorials/first-energy.html">Tutorials</a></li><li class="link"><a href="../howto/install.html">How-to</a></li><li class="link"><a href="../reference/c-abi.html">Reference</a></li><li class="link"><a href="architecture.html">Explanation</a></li><li class="link"><a href="../stats.html">Stats</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
             <span>Ecosystem</span>
             <i class="i-lucide chevron-down"></i>
           </button>
-        <ul id="nav-children-2" aria-labelledby="nav-trigger-2"><li><a href="https://research.rgoswami.me/software/">
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="https://research.rgoswami.me/software/">
                 <span>Research Portal</span>
-                <small>Catalog of research software</small>
+                <small>Research software catalog</small>
               </a></li><li><a href="https://scimap.rgoswami.me/">
                 <span>SciMap</span>
-                <small>Cross-section of repositories, features, and dependencies</small>
+                <small>Research software and its dependencies</small>
               </a></li><li><a href="https://eondocs.org/">
                 <span>eOn</span>
-                <small>Adaptive kinetic Monte Carlo for long-timescale dynamics</small>
+                <small>Saddle searches on potential energy surfaces</small>
               </a></li><li><a href="https://gpridge.rgoswami.me/">
                 <span>GPRidge</span>
-                <small>Gaussian-process surrogate engine using Q16.112 GPU Cholesky</small>
+                <small>Gaussian-process minimum-energy paths and saddles</small>
               </a></li><li><a href="https://rgpot.rgoswami.me/">
                 <span>rgpot</span>
-                <small>Potential-energy library and Cap'n Proto RPC server</small>
+                <small>Universal RPC potential interface</small>
               </a></li><li><a href="https://rgconf.rgoswami.me/">
                 <span>rgconf</span>
-                <small>Layered Cap'n Proto configuration and RFC 9162 provenance</small>
+                <small>Cap'n Proto configuration schema, 8-layer resolver, and RFC 9162 provenance</small>
               </a></li><li><a href="https://rgdesc.rgoswami.me/">
                 <span>rgdesc</span>
-                <small>Atomistic structural descriptors (SOAP, ACE, pair)</small>
+                <small>Differentiable atomistic structural descriptors and pullback geometry</small>
               </a></li><li><a href="https://rgmin.rgoswami.me/">
                 <span>rgmin</span>
                 <small>Local first-order minimization over eindir objectives</small>
               </a></li><li><a href="https://rgsaddle.rgoswami.me/">
                 <span>rgsaddle</span>
-                <small>Band, minimum-mode, and IRC saddle sessions over rgmin</small>
+                <small>Saddle-point band, minimum-mode, and IRC sessions over rgmin</small>
               </a></li><li><a href="https://rgsafemath.rgoswami.me/">
                 <span>rgsafemath</span>
-                <small>Certified IEEE-754 kernels, ReproAcc, and Q16.112 Ozaki-II GEMM</small>
+                <small>Safe numeric helpers for scientific code</small>
               </a></li><li><a href="https://docs.dseams.info/">
                 <span>d-SEAMS</span>
-                <small>Ice, clathrate, and ring topology for molecular simulation</small>
+                <small>Molecular structure analysis</small>
               </a></li><li><a href="https://rgpycrumbs.rgoswami.me/">
                 <span>rgpycrumbs</span>
-                <small>Analytical and computational suite for chemical physics</small>
+                <small>Small Python helpers for scientific workflows</small>
               </a></li><li><a href="https://chemparseplot.rgoswami.me/">
                 <span>chemparseplot</span>
-                <small>Parsers and plots for computational chemistry output</small>
+                <small>Parse and plot computational chemistry output</small>
               </a></li><li><a href="https://anneal.rgoswami.me/">
                 <span>anneal</span>
-                <small>Simulated annealing and quenching components</small>
+                <small>Simulated annealing utilities</small>
               </a></li><li><a href="https://rsx.rgoswami.me/">
                 <span>rsx-rs</span>
-                <small>Exact Gram and certified statistical genetics kernels</small>
+                <small>Streaming RAD-seq sex determination toolkit</small>
               </a></li></ul>
       </li></ul></nav>
       <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
@@ -194,7 +165,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/rattle.html">Constrain distances with RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/cp-rattle.html">Take a Car-Parrinello step with iterative RATTLE</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/gle.html">Thermostat momenta with a generalized Langevin propagator</a></li>
-<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC<sub>DECK</sub>  <sub>OUT</sub></a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../howto/debug-deck.html">Debug an input with CPMDC_DECK_OUT</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/check-forces.html">Check forces and stress by finite differences</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/pwscale-ranks.html">Time the plane-wave scaffold on ranks</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="../howto/csvr.html">Thermostat ions with CSVR</a></li>
@@ -403,51 +374,16 @@ data-aria-dark="Switch to auto color mode">
   </div>
 </div><div class="flex flex-col break-words justify-between">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
-  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
-  <div id="copy-page-trigger">
-    <button
-      type="button"
-      class="js-copy px-3 py-1 inline-flex items-center gap-1"
-      data-url="https://cpmdc.rgoswami.me/_sources/explanation/pbe-water-density.rst.txt"
-    >
-      <i class="i-lucide" data-icon="copy"></i>
-      <span>Copy page</span>
-    </button>
-    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
-      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
-      <i class="i-lucide chevron-down"></i>
-    </button>
-  </div>
-  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
-    <div role="presentation">
-      <div class="flex flex-col" role="group">
-        <button class="js-copy" type="button" role="menuitem"
-          data-url="https://cpmdc.rgoswami.me/_sources/explanation/pbe-water-density.rst.txt">
-          <span class="iconify-icon">
-            <i class="i-lucide" data-icon="copy"></i>
-          </span>
-          <span>Copy page</span>
-        </button>
-        <a role="menuitem" href="https://cpmdc.rgoswami.me/_sources/explanation/pbe-water-density.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
-            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//cpmdc.rgoswami.me/_sources/explanation/pbe-water-density.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:openai"></iconify-icon>
-          <span>Open in ChatGPT</span>
-        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//cpmdc.rgoswami.me/_sources/explanation/pbe-water-density.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
-          <iconify-icon icon="bi:claude"></iconify-icon>
-          <span>Open in Claude</span>
-        </a></div>
-    </div>
-  </div>
-</div><article class="yue dark-code" role="main">
+  <article class="yue dark-code" role="main">
           <section id="the-pbe-density-of-water-against-miceli-et-al">
 <h1>The PBE density of water against Miceli et al.<a class="headerlink" href="#the-pbe-density-of-water-against-miceli-et-al" title="Link to this heading">#</a></h1>
 <p><a class="reference internal" href="constant-cutoff-npt.html"><span class="doc">Density of water at a constant cutoff</span></a> gives
-826.1 +- 5.7 kg/m<sup>3</sup>  for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that
+826.1 +- 5.7 kg/m^3 for 32 PBE waters at 350 K and 1 bar from the 0.65 ps that
 <code class="docutils literal notranslate"><span class="pre">cc100</span></code> averages, and its standard error still grew with the block length.
-Miceli, de Gironcoli, and Pasquarello found about 870 kg/m<sup>3</sup>  at 349 K (reference
+Miceli, de Gironcoli, and Pasquarello found about 870 kg/m^3 at 349 K (reference
 1).
 This page makes a step cheaper, runs the 32 waters for longer, and measures what
-the statistics, the basis, and the pseudopotentials contribute to the 44 kg/m<sup>3</sup>
+the statistics, the basis, and the pseudopotentials contribute to the 44 kg/m^3
 between the two.
 Thermostat and barostat effects are outside its scope.
 The water count and the 349 K of Miceli et al. are the two settings a longer
@@ -462,19 +398,19 @@ which they cite Troullier and Martins (reference 2); the paper does not name the
 files.
 The nuclei are classical and move by the Beeman algorithm in 0.48 fs steps, and
 a Parrinello-Rahman barostat holds a cubic cell at zero pressure.
-Each run starts from a configuration of classical NVT dynamics at 1 g/cm<sup>3</sup>  and
+Each run starts from a configuration of classical NVT dynamics at 1 g/cm^3 and
 300 K and equilibrates for about 5 ps at 350 K under a velocity rescaling that
 acts only when the cumulative mean temperature leaves 350 +- 20 K. During the
 production runs, of 25 to 35 ps, the rescaling never acts, so they sample NpH.
 The basis keeps a constant number of plane waves: the cutoff converges the
-stress within 1 kbar in a cell at 1 g/cm<sup>3</sup>, and a run whose density fell during
+stress within 1 kbar in a cell at 1 g/cm^3, and a run whose density fell during
 the equilibration started again from a larger cell “to restore the originally
 set higher cut-off”.</p>
 <p>Sec. V A gives the density: “the PBE functional gives an average density for
-liquid water of ∼0.87 g/cm<sup>3</sup>  underestimating the experimental value by about
+liquid water of ∼0.87 g/cm^3 underestimating the experimental value by about
 13%”.
 Fig. 4 plots it beside the densities of rVV10, and Sec. V C reads that figure as
-densities from 1.10 to 0.87 g/cm<sup>3</sup>, the lower end for PBE.
+densities from 1.10 to 0.87 g/cm^3, the lower end for PBE.
 No table of the paper lists the value, and the paper gives no error bar.
 The caption of Fig. 5 gives the mean temperature of the PBE run, 349 K, and that
 of Fig. 4 puts every run within 345 +- 4 K.</p>
@@ -489,7 +425,7 @@ averages of classical nuclei do not depend on the masses.</p>
 <h2>The cost of a step<a class="headerlink" href="#the-cost-of-a-step" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">constant_cutoff_npt.py</span> <span class="pre">cost</span></code> compares runs of 30 steps from <code class="docutils literal notranslate"><span class="pre">box32.xyz</span></code> with
 the basis of <code class="docutils literal notranslate"><span class="pre">long32</span></code> and
-P<sub>tau</sub>  500 fs, on the 8 ranks of one node, from step 5 on; <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_cost.org</span></code>
+P_tau 500 fs, on the 8 ranks of one node, from step 5 on; <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_cost.org</span></code>
 gives:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -558,7 +494,7 @@ The other four ran with <code class="docutils literal notranslate"><span class="
 (<a class="reference internal" href="../howto/opencpmd-archive.html"><span class="doc">Build the OpenCPMD archive for embedding</span></a>)
 and took 5.552 to 5.826 s a step, 12.3% to 16.5% below <code class="docutils literal notranslate"><span class="pre">keep30</span></code>’s 6.646 s in
 <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_cost.org</span></code>.
-<code class="docutils literal notranslate"><span class="pre">bench/cpmd_pwcount.py</span></code> reads the 1139.60 Angstrom<sup>3</sup>  cell of the 840 kg/m<sup>3</sup>  rows
+<code class="docutils literal notranslate"><span class="pre">bench/cpmd_pwcount.py</span></code> reads the 1139.60 Angstrom^3 cell of the 840 kg/m^3 rows
 in <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_pressure.org</span></code> and at 100 Ry prints 65002 plane
 waves, a mesh of 128 on the shipped FFT, and a mesh of 126 on FFTW.
 That build also carried a change to OpenCPMD that this series leaves out, which
@@ -590,7 +526,7 @@ seconds, with those of the routines that it calls:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>embed<sub>scf</sub></p></td>
+<tr class="row-even"><td><p>embed_scf</p></td>
 <td><p>1.0</p></td>
 <td><p>7.585</p></td>
 <td><p>1.0</p></td>
@@ -638,7 +574,7 @@ seconds, with those of the routines that it calls:</p>
 <td><p>9.8</p></td>
 <td><p>5.193</p></td>
 </tr>
-<tr class="row-even"><td><p>forces<sub>a</sub></p></td>
+<tr class="row-even"><td><p>forces_a</p></td>
 <td><p>9.9</p></td>
 <td><p>3.272</p></td>
 <td><p>9.9</p></td>
@@ -737,7 +673,7 @@ the long run keeps 32 waters.</p>
 <h2>The long run<a class="headerlink" href="#the-long-run" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">long32</span></code> runs the 32 waters from <code class="docutils literal notranslate"><span class="pre">box32.xyz</span></code> with the settings of <code class="docutils literal notranslate"><span class="pre">cc100</span></code>, the
 constant cutoff E0 = 85 Ry on the 100 Ry deck, the Langevin thermostat, and the
-MTK barostat with P<sub>tau</sub>  100 fs, and with <code class="docutils literal notranslate"><span class="pre">--rs-wfn-keep</span></code>, on 8 ranks of the FFTW
+MTK barostat with P_tau 100 fs, and with <code class="docutils literal notranslate"><span class="pre">--rs-wfn-keep</span></code>, on 8 ranks of the FFTW
 build with the change above.
 <code class="docutils literal notranslate"><span class="pre">constant_cutoff_npt.py</span> <span class="pre">table</span></code> wrote <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_npt.org</span></code> from its
 first 11.0 ps with the first 0.5 ps discarded (<code class="docutils literal notranslate"><span class="pre">--discard-ps</span> <span class="pre">0.5</span></code>), the least
@@ -751,8 +687,8 @@ blocking level (reference 3) that has at least 8 blocks and once with at least
 <th class="head"><p>Length, ps</p></th>
 <th class="head"><p>Discarded, ps</p></th>
 <th class="head"><p>Frames used</p></th>
-<th class="head"><p>Volume, nm<sup>3</sup></p></th>
-<th class="head"><p>Density, kg/m<sup>3</sup></p></th>
+<th class="head"><p>Volume, nm^3</p></th>
+<th class="head"><p>Density, kg/m^3</p></th>
 <th class="head"><p>Pressure, bar</p></th>
 <th class="head"><p>Temperature, K</p></th>
 <th class="head"><p>Wall, s</p></th>
@@ -788,7 +724,7 @@ blocking level (reference 3) that has at least 8 blocks and once with at least
 </thead>
 <tbody>
 <tr class="row-even"><td><p>long32</p></td>
-<td><p>Volume, nm<sup>3</sup></p></td>
+<td><p>Volume, nm^3</p></td>
 <td><p>5.08</p></td>
 <td><p>0.05587</p></td>
 <td><p>10</p></td>
@@ -798,7 +734,7 @@ blocking level (reference 3) that has at least 8 blocks and once with at least
 <td><p>0.01000</p></td>
 </tr>
 <tr class="row-odd"><td><p>long32</p></td>
-<td><p>Density, kg/m<sup>3</sup></p></td>
+<td><p>Density, kg/m^3</p></td>
 <td><p>5.08</p></td>
 <td><p>41.82</p></td>
 <td><p>10</p></td>
@@ -820,9 +756,9 @@ blocking level (reference 3) that has at least 8 blocks and once with at least
 </tbody>
 </table>
 </div>
-<p>The density is 849.3 +- 10.06 kg/m<sup>3</sup>  over the frames after 0.5 ps.
+<p>The density is 849.3 +- 10.06 kg/m^3 over the frames after 0.5 ps.
 The error comes from the 10 blocks of 1.024 ps and carries an uncertainty of
-2.37 kg/m<sup>3</sup>  of its own.
+2.37 kg/m^3 of its own.
 The standard error still grows with the block length, here at every level with
 at least 4 blocks:</p>
 <div class="table-wrapper docutils container">
@@ -850,7 +786,7 @@ at least 4 blocks:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>long32</p></td>
-<td><p>Volume, nm<sup>3</sup></p></td>
+<td><p>Volume, nm^3</p></td>
 <td><p>0.00055</p></td>
 <td><p>0.00077</p></td>
 <td><p>0.00109</p></td>
@@ -869,7 +805,7 @@ at least 4 blocks:</p>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p>long32</p></td>
-<td><p>Density, kg/m<sup>3</sup></p></td>
+<td><p>Density, kg/m^3</p></td>
 <td><p>0.41</p></td>
 <td><p>0.58</p></td>
 <td><p>0.82</p></td>
@@ -927,14 +863,14 @@ with at least 8 blocks or with at least 4:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>long32</p></td>
-<td><p>Volume, nm<sup>3</sup></p></td>
+<td><p>Volume, nm^3</p></td>
 <td><p>none up to 1.024</p></td>
 <td><p></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p>long32</p></td>
-<td><p>Density, kg/m<sup>3</sup></p></td>
+<td><p>Density, kg/m^3</p></td>
 <td><p>none up to 1.024</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -963,14 +899,14 @@ with at least 8 blocks or with at least 4:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>long32</p></td>
-<td><p>Volume, nm<sup>3</sup></p></td>
+<td><p>Volume, nm^3</p></td>
 <td><p>none up to 2.048</p></td>
 <td><p></p></td>
 <td><p></p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p>long32</p></td>
-<td><p>Density, kg/m<sup>3</sup></p></td>
+<td><p>Density, kg/m^3</p></td>
 <td><p>none up to 2.048</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -987,7 +923,7 @@ with at least 8 blocks or with at least 4:</p>
 </table>
 </div>
 <p>The blocking curve of the density has not levelled off in 11.0 ps, and 10.06
-kg/m<sup>3</sup>  is a lower bound for its error.
+kg/m^3 is a lower bound for its error.
 Lee et al. also ask for B &lt; n/50, at least 50 blocks, which gives the error to
 10%; with 10 blocks it is known to 22%.
 The pressure meets the criterion at 0.064 ps, and its error falls at longer
@@ -995,12 +931,12 @@ blocks.
 The mean of the frames after the discard is -68 +- 8.5 bar in
 <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_npt.org</span></code>.</p>
 <p>The mean density over consecutive picoseconds wanders between 787.8 and 896.3
-kg/m<sup>3</sup>:</p>
+kg/m^3:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>After the start, ps</p></th>
-<th class="head"><p>long32, kg/m<sup>3</sup></p></th>
+<th class="head"><p>long32, kg/m^3</p></th>
 </tr>
 </thead>
 <tbody>
@@ -1050,8 +986,8 @@ With that start discarded, <code class="docutils literal notranslate"><span clas
 <th class="head"><p>Length, ps</p></th>
 <th class="head"><p>Discarded, ps</p></th>
 <th class="head"><p>Frames used</p></th>
-<th class="head"><p>Volume, nm<sup>3</sup></p></th>
-<th class="head"><p>Density, kg/m<sup>3</sup></p></th>
+<th class="head"><p>Volume, nm^3</p></th>
+<th class="head"><p>Density, kg/m^3</p></th>
 <th class="head"><p>Pressure, bar</p></th>
 <th class="head"><p>Temperature, K</p></th>
 <th class="head"><p>Wall, s</p></th>
@@ -1071,18 +1007,18 @@ With that start discarded, <code class="docutils literal notranslate"><span clas
 </tbody>
 </table>
 </div>
-<p>The window means before 5 ps lie between 787.8 and 846.8 kg/m<sup>3</sup>, and those after
+<p>The window means before 5 ps lie between 787.8 and 846.8 kg/m^3, and those after
 it between 846.9 and 896.3: 11.0 ps cannot tell a slow wandering of the density
 from an equilibration that ends near 5 ps.
-The 870.8 +- 6.42 kg/m<sup>3</sup>  of the frames after the detected start lie 21.5 kg/m<sup>3</sup>
-above the 849.3 kg/m<sup>3</sup>  of the frames after 0.5 ps; the page keeps the latter,
+The 870.8 +- 6.42 kg/m^3 of the frames after the detected start lie 21.5 kg/m^3
+above the 849.3 kg/m^3 of the frames after 0.5 ps; the page keeps the latter,
 and the difference between the two is a measure of what 11.0 ps leave open.</p>
 <p>The volume fluctuations give the isothermal compressibility:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Run</p></th>
-<th class="head"><p>kappa<sub>T</sub>, 1e-5/bar</p></th>
+<th class="head"><p>kappa_T, 1e-5/bar</p></th>
 <th class="head"><p>Error</p></th>
 </tr>
 </thead>
@@ -1095,12 +1031,12 @@ and the difference between the two is a measure of what 11.0 ps leave open.</p>
 </table>
 </div>
 <p>By linear response a pressure change dP moves the density by <code class="docutils literal notranslate"><span class="pre">-rho</span> <span class="pre">kappa_T</span> <span class="pre">dP</span></code>,
-and 849.3 kg/m<sup>3</sup>  times 5.72e-5/bar is 48.6 +- 9.5 kg/m<sup>3</sup>  per kbar; the sections
+and 849.3 kg/m^3 times 5.72e-5/bar is 48.6 +- 9.5 kg/m^3 per kbar; the sections
 below turn differences of pressure into densities with it.
 The compressibility is 5.72 +-
 1.12e-5/bar after the 0.5 ps discard and 3.49 +- 0.43e-5/bar after the detected
 start.
-The 870 kg/m<sup>3</sup>  of Miceli et al. lie 20.7 kg/m<sup>3</sup>  above the density of <code class="docutils literal notranslate"><span class="pre">long32</span></code>,
+The 870 kg/m^3 of Miceli et al. lie 20.7 kg/m^3 above the density of <code class="docutils literal notranslate"><span class="pre">long32</span></code>,
 2.1 times its blocking error, which is a lower bound.</p>
 </section>
 <section id="pseudopotentials">
@@ -1119,7 +1055,7 @@ The same record gives those projectors a cutoff radius of 1.434 bohr for oxygen
 and 1.276 bohr for hydrogen.
 CPMD reads both UPF files as they define their channels.</p>
 <p><code class="docutils literal notranslate"><span class="pre">constant_cutoff_npt.py</span> <span class="pre">pressure</span></code> evaluated <code class="docutils literal notranslate"><span class="pre">box32.xyz</span></code>, 1000
-kg/m<sup>3</sup>, with each pair at fixed and constant cutoffs, orbital convergence 1e-6, and wrote <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_pressure.org</span></code>.
+kg/m^3, with each pair at fixed and constant cutoffs, orbital convergence 1e-6, and wrote <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_pressure.org</span></code>.
 With the CPMD files:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
@@ -1491,7 +1427,7 @@ At a constant cutoff the molecular pressure converges with both pairs, within
 85 to 170 Ry with the FHI files, and the two pairs differ by 0.47 kbar at E0 =
 136 Ry.</p>
 <p>The same molecules scaled rigidly to 870
-kg/m<sup>3</sup>  (<code class="docutils literal notranslate"><span class="pre">--density</span> <span class="pre">870</span></code>), where a fixed 77.46 Ry holds the plane waves of 85 Ry at 1000 kg/m<sup>3</sup>:</p>
+kg/m^3 (<code class="docutils literal notranslate"><span class="pre">--density</span> <span class="pre">870</span></code>), where a fixed 77.46 Ry holds the plane waves of 85 Ry at 1000 kg/m^3:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -1619,13 +1555,13 @@ from the FHI files at E0 = 136 Ry:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Configuration</p></th>
-<th class="head"><p>Density, kg/m<sup>3</sup></p></th>
-<th class="head"><p>O<sub>MT</sub>  <sub>PBE.psp</sub>, H<sub>MT</sub>  <sub>PBE.psp</sub>, 100/85/4.25, kbar</p></th>
-<th class="head"><p>O<sub>MT</sub>  <sub>PBE.psp</sub>, H<sub>MT</sub>  <sub>PBE.psp</sub>, 160/136/6.8, kbar</p></th>
-<th class="head"><p>O<sub>MT</sub>  <sub>PBE.psp</sub>, H<sub>MT</sub>  <sub>PBE.psp</sub>, 200/170/8.5, kbar</p></th>
-<th class="head"><p>O.pbe-mt<sub>fhi.UPF</sub>, H.pbe-mt<sub>fhi.UPF</sub>, 85, kbar</p></th>
-<th class="head"><p>O.pbe-mt<sub>fhi.UPF</sub>, H.pbe-mt<sub>fhi.UPF</sub>, 100/85/4.25, kbar</p></th>
-<th class="head"><p>O.pbe-mt<sub>fhi.UPF</sub>, H.pbe-mt<sub>fhi.UPF</sub>, 160/136/6.8, kbar</p></th>
+<th class="head"><p>Density, kg/m^3</p></th>
+<th class="head"><p>O_MT_PBE.psp, H_MT_PBE.psp, 100/85/4.25, kbar</p></th>
+<th class="head"><p>O_MT_PBE.psp, H_MT_PBE.psp, 160/136/6.8, kbar</p></th>
+<th class="head"><p>O_MT_PBE.psp, H_MT_PBE.psp, 200/170/8.5, kbar</p></th>
+<th class="head"><p>O.pbe-mt_fhi.UPF, H.pbe-mt_fhi.UPF, 85, kbar</p></th>
+<th class="head"><p>O.pbe-mt_fhi.UPF, H.pbe-mt_fhi.UPF, 100/85/4.25, kbar</p></th>
+<th class="head"><p>O.pbe-mt_fhi.UPF, H.pbe-mt_fhi.UPF, 160/136/6.8, kbar</p></th>
 </tr>
 </thead>
 <tbody>
@@ -1733,37 +1669,37 @@ from the FHI files at E0 = 136 Ry:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>O<sub>MT</sub>  <sub>PBE.psp</sub>, H<sub>MT</sub>  <sub>PBE.psp</sub>, 100/85/4.25</p></td>
+<tr class="row-even"><td><p>O_MT_PBE.psp, H_MT_PBE.psp, 100/85/4.25</p></td>
 <td><p>-1.409</p></td>
 <td><p>0.675</p></td>
 <td><p>0.577</p></td>
 <td><p>0.209</p></td>
 </tr>
-<tr class="row-odd"><td><p>O<sub>MT</sub>  <sub>PBE.psp</sub>, H<sub>MT</sub>  <sub>PBE.psp</sub>, 160/136/6.8</p></td>
+<tr class="row-odd"><td><p>O_MT_PBE.psp, H_MT_PBE.psp, 160/136/6.8</p></td>
 <td><p>-1.479</p></td>
 <td><p>0.680</p></td>
 <td><p>0.507</p></td>
 <td><p>0.022</p></td>
 </tr>
-<tr class="row-even"><td><p>O<sub>MT</sub>  <sub>PBE.psp</sub>, H<sub>MT</sub>  <sub>PBE.psp</sub>, 200/170/8.5</p></td>
+<tr class="row-even"><td><p>O_MT_PBE.psp, H_MT_PBE.psp, 200/170/8.5</p></td>
 <td><p>-1.513</p></td>
 <td><p>0.680</p></td>
 <td><p>0.473</p></td>
 <td><p>0.022</p></td>
 </tr>
-<tr class="row-odd"><td><p>O.pbe-mt<sub>fhi.UPF</sub>, H.pbe-mt<sub>fhi.UPF</sub>, 85</p></td>
+<tr class="row-odd"><td><p>O.pbe-mt_fhi.UPF, H.pbe-mt_fhi.UPF, 85</p></td>
 <td><p>-3.025</p></td>
 <td><p>0.655</p></td>
 <td><p>-1.039</p></td>
 <td><p>0.017</p></td>
 </tr>
-<tr class="row-even"><td><p>O.pbe-mt<sub>fhi.UPF</sub>, H.pbe-mt<sub>fhi.UPF</sub>, 100/85/4.25</p></td>
+<tr class="row-even"><td><p>O.pbe-mt_fhi.UPF, H.pbe-mt_fhi.UPF, 100/85/4.25</p></td>
 <td><p>-1.992</p></td>
 <td><p>0.662</p></td>
 <td><p>-0.006</p></td>
 <td><p>0.003</p></td>
 </tr>
-<tr class="row-odd"><td><p>O.pbe-mt<sub>fhi.UPF</sub>, H.pbe-mt<sub>fhi.UPF</sub>, 160/136/6.8</p></td>
+<tr class="row-odd"><td><p>O.pbe-mt_fhi.UPF, H.pbe-mt_fhi.UPF, 160/136/6.8</p></td>
 <td><p>-1.986</p></td>
 <td><p>0.663</p></td>
 <td><p></p></td>
@@ -1790,14 +1726,14 @@ runs of Miceli et al., whose effective cutoff falls as the cell grows.
 cube at 40 Ry: at the setup cell the energy and pressure equal those of a plain
 40 Ry setup within 2e-6 eV and 1e-4 kbar, and in the cell stretched by 5% in
 place the 14336 plane waves of the setup give the energy and pressure of a new
-setup at 40/1.05<sup>2</sup>  = 36.28 Ry, which holds the same 14336, within 3e-6 eV and
+setup at 40/1.05^2 = 36.28 Ry, which holds the same 14336, within 3e-6 eV and
 2e-4 kbar.
 No run here uses that basis.</p>
-<p>Miceli et al. set their basis at 1 g/cm<sup>3</sup>  and restarted a run whose density fell
+<p>Miceli et al. set their basis at 1 g/cm^3 and restarted a run whose density fell
 from a larger cell, so their production runs kept about the plane waves of 85 Ry
 at the density they sampled.
 At 870
-kg/m<sup>3</sup>, a fixed 85 Ry setup of the FHI files gives a molecular pressure 1.15 kbar below the converged -1.62 kbar, and the plane waves of 85 Ry at 1000 kg/m<sup>3</sup>
+kg/m^3, a fixed 85 Ry setup of the FHI files gives a molecular pressure 1.15 kbar below the converged -1.62 kbar, and the plane waves of 85 Ry at 1000 kg/m^3
 (77.46 Ry) give 2.15 kbar below it.
 On the states of <code class="docutils literal notranslate"><span class="pre">long32</span></code>, the fixed 85 Ry setup of the FHI files gives a
 molecular pressure 1.039 +- 0.017 kbar below that of E0 = 136 Ry, from 0.93 to
@@ -1807,14 +1743,14 @@ molecular pressure 1.039 +- 0.017 kbar below that of E0 = 136 Ry, from 0.93 to
 <h2>Where the gap goes<a class="headerlink" href="#where-the-gap-goes" title="Link to this heading">#</a></h2>
 <p>A setup whose molecular pressure lies dP above that of another on the same
 configurations holds the liquid less dense at 1 bar, by dP times the 48.6 +- 9.5
-kg/m<sup>3</sup>  per kbar of <code class="docutils literal notranslate"><span class="pre">long32</span></code>.
+kg/m^3 per kbar of <code class="docutils literal notranslate"><span class="pre">long32</span></code>.
 On the states of <code class="docutils literal notranslate"><span class="pre">long32</span></code>, taking the converged FHI files as the middle ground:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Change, toward the runs of Miceli et al.</p></th>
 <th class="head"><p>Molecular pressure, kbar</p></th>
-<th class="head"><p>Density, kg/m<sup>3</sup></p></th>
+<th class="head"><p>Density, kg/m^3</p></th>
 </tr>
 </thead>
 <tbody>
@@ -1840,11 +1776,11 @@ On the states of <code class="docutils literal notranslate"><span class="pre">lo
 <p>The errors in the last column are those of the pressures; the 20% of the
 compressibility scales the column as a whole.
 The measured changes of setup move the density by +78.5
-kg/m<sup>3</sup>, more than the 20.7 kg/m<sup>3</sup>  between <code class="docutils literal notranslate"><span class="pre">long32</span></code> and Miceli et al.: 20.7 -
-78.5 = -57.8 kg/m<sup>3</sup>  is left, against a blocking error of at least 10.06 kg/m<sup>3</sup>,
+kg/m^3, more than the 20.7 kg/m^3 between <code class="docutils literal notranslate"><span class="pre">long32</span></code> and Miceli et al.: 20.7 -
+78.5 = -57.8 kg/m^3 is left, against a blocking error of at least 10.06 kg/m^3,
 10.2
-kg/m<sup>3</sup>  from the scatter of the basis error of the CPMD files at E0 = 85 Ry, and 15.4 kg/m<sup>3</sup>
-from the compressibility, or 21.0 kg/m<sup>3</sup>  together.
+kg/m^3 from the scatter of the basis error of the CPMD files at E0 = 85 Ry, and 15.4 kg/m^3
+from the compressibility, or 21.0 kg/m^3 together.
 The largest change is the fixed basis, whose Pulay stress makes the liquid of
 Miceli et al. denser than a converged basis would, if their pseudopotentials are
 the FHI files; the paper does not name them.</p>
@@ -1859,8 +1795,8 @@ NpH;</p></li>
 </ul>
 <p>The two changes of setup that this page measures move the density by 28.0 and
 50.5
-kg/m<sup>3</sup>, each more than the gap, and together they overshoot it by 57.8 kg/m<sup>3</sup>,
-2.8 times the 21.0 kg/m<sup>3</sup>  of the combined uncertainty.
+kg/m^3, each more than the gap, and together they overshoot it by 57.8 kg/m^3,
+2.8 times the 21.0 kg/m^3 of the combined uncertainty.
 The linear response over the 1.6 kbar of the last row, a change of 9% in density
 at the compressibility of <code class="docutils literal notranslate"><span class="pre">long32</span></code>, is the largest assumption of the column, and
 this page takes it as given.
@@ -1914,7 +1850,7 @@ and <code class="docutils literal notranslate"><span class="pre">H_MT_PBE</span>
 name.
 The 64-water run matches their water count and their 349 K. The masses and the
 timestep do not change the classical configurational distribution, and 1 bar
-against 0 bar is about 0.05 kg/m<sup>3</sup>  at the compressibility of the 11.0 ps.
+against 0 bar is about 0.05 kg/m^3 at the compressibility of the 11.0 ps.
 The basis and the pseudopotentials are the differences <strong>Where the gap goes</strong>
 already estimates, and this protocol does not refit that estimate.</p>
 </section>
@@ -1933,8 +1869,8 @@ no <code class="docutils literal notranslate"><span class="pre">--discard-ps</sp
 <th class="head"><p>Length, ps</p></th>
 <th class="head"><p>Discarded, ps</p></th>
 <th class="head"><p>Frames used</p></th>
-<th class="head"><p>Volume, nm<sup>3</sup></p></th>
-<th class="head"><p>Density, kg/m<sup>3</sup></p></th>
+<th class="head"><p>Volume, nm^3</p></th>
+<th class="head"><p>Density, kg/m^3</p></th>
 <th class="head"><p>Pressure, bar</p></th>
 <th class="head"><p>Temperature, K</p></th>
 <th class="head"><p>Wall, s</p></th>
@@ -1979,8 +1915,8 @@ no <code class="docutils literal notranslate"><span class="pre">--discard-ps</sp
 <p>The detected starts of the volume, the density and the pressure are 0, 0 and
 0.001 ps, so the discarded time is the 0.5 ps floor.
 Production is 1.36 ps, 1361 frames, and the density of those frames is 873.5
-kg/m<sup>3</sup>.
-The standard error at the coarsest level with at least 8 blocks is 13.41 kg/m<sup>3</sup>,
+kg/m^3.
+The standard error at the coarsest level with at least 8 blocks is 13.41 kg/m^3,
 from 10 blocks of 0.128 ps (reference 3).
 The blocking curve of the density is</p>
 <div class="table-wrapper docutils container">
@@ -2008,7 +1944,7 @@ The blocking curve of the density is</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>long32</p></td>
-<td><p>Density, kg/m<sup>3</sup></p></td>
+<td><p>Density, kg/m^3</p></td>
 <td><p>1.19</p></td>
 <td><p>1.68</p></td>
 <td><p>2.37</p></td>
@@ -2043,7 +1979,7 @@ The blocking curve of the density is</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>long32</p></td>
-<td><p>Density, kg/m<sup>3</sup></p></td>
+<td><p>Density, kg/m^3</p></td>
 <td><p>none up to 0.128</p></td>
 <td><p></p></td>
 <td><p></p></td>
@@ -2052,30 +1988,30 @@ The blocking curve of the density is</p>
 </tbody>
 </table>
 </div>
-<p>so 13.41 kg/m<sup>3</sup>  is a lower bound.
+<p>so 13.41 kg/m^3 is a lower bound.
 The state of this 1.86 ps trajectory is not in the repository, so those prefix
 discards are not generated here.
 Production is 1.36 ps, short of the 40 ps the protocol asks for after the start,
 and the blocking curve is still rising.
 The mean is an average over a trajectory that has not levelled off.
-The 3.5 kg/m<sup>3</sup>  between 873.5 and 870 sits inside a lower bound of 13.41 kg/m<sup>3</sup>,
+The 3.5 kg/m^3 between 873.5 and 870 sits inside a lower bound of 13.41 kg/m^3,
 which is too wide, and still growing, to decide the comparison.
-The windows of the whole 1.86 ps are 871.9 kg/m<sup>3</sup>  over 0-1 ps and 867.8 kg/m<sup>3</sup>
+The windows of the whole 1.86 ps are 871.9 kg/m^3 over 0-1 ps and 867.8 kg/m^3
 over the partial window 1-2 ps.
 A step took 7.2 s, so 40 ps of steps is 80 h on these 8 ranks.
 The numbers above are the checkpoint at 1.86 ps.</p>
 <p>The 11.0 ps record is the one in the sections above.
 With the 0.5 ps override its density is 849.3 +- 10.06
-kg/m<sup>3</sup>, the curve still rising, and 20.7 kg/m<sup>3</sup>  separates 849.3 from 870.
+kg/m^3, the curve still rising, and 20.7 kg/m^3 separates 849.3 from 870.
 The ratio of that error to the error at 0.001 ps is
-10.06/0.41, so the statistical inefficiency of that series is at least (10.06/0.41)<sup>2</sup>
+10.06/0.41, so the statistical inefficiency of that series is at least (10.06/0.41)^2
 = 602 frames, and the curve is still rising, so the true inefficiency is larger.
 The detected start of the density in that 11.0 ps record is 5.08 ps.
 The state of the 11.0 ps series is not in the repository, so the prefix test
 cannot be repeated on it.
-The frames after 5.08 ps average 870.8 +- 6.42 kg/m<sup>3</sup>.
+The frames after 5.08 ps average 870.8 +- 6.42 kg/m^3.
 No blocking level up to 0.512 ps meets the criterion of Lee et al. on those
-frames, so 6.42 kg/m<sup>3</sup>  is a lower bound too, and (6.42/0.45)<sup>2</sup>  = 203.5 frames is
+frames, so 6.42 kg/m^3 is a lower bound too, and (6.42/0.45)^2 = 203.5 frames is
 a lower bound on their inefficiency.
 The locked rule leaves 870.8 aside: the blocking curve had not levelled off.</p>
 <p>64 waters at 349 K have a classical box and no production frames.
@@ -2084,11 +2020,11 @@ The recorded cost of 64 waters on this stack is 26.1 s a step, the mean from
 step 5 through the last of the 12-step run, and 40 ps at that cost is 12.1 days.
 The fresh 32-water step, 7.2 s against 7.8 s on the 11.0 ps, puts a 64-water run
 on this build in the same range.</p>
-<p>The gap to 870 kg/m<sup>3</sup>  is open.
+<p>The gap to 870 kg/m^3 is open.
 The fresh trajectory has 1.36 ps of production and a density error that is still
 a lower bound.
 The 11.0 ps trajectory has a density error that is still a lower bound, and
-849.3 kg/m<sup>3</sup>  lies 20.7 kg/m<sup>3</sup>  below 870, 2.1 times that lower bound.
+849.3 kg/m^3 lies 20.7 kg/m^3 below 870, 2.1 times that lower bound.
 The setup differences from Miceli et al. stay as <strong>What Miceli et al. ran</strong> and
 <strong>Protocol for the longer runs</strong> list them.
 The code is cpmdc on OpenCPMD with ASE’s LangevinBAOAB, against Quantum
@@ -2103,8 +2039,8 @@ Pressure meets the criterion of Lee et al. at 139.7 +- 15.4 bar on the fresh
 run, 42 blocks of 0.032 ps, and at 65.8 +- 3.6 bar on the 11.0 ps, 164 blocks of
 0.064 ps, both in <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_water_npt.org</span></code>.
 At the 48.6
-kg/m<sup>3</sup>  per kbar of the 11.0 ps, 1 bar against 0 is about 0.05 kg/m<sup>3</sup>, and -68
-bar is about 3.3 kg/m<sup>3</sup>.
+kg/m^3 per kbar of the 11.0 ps, 1 bar against 0 is about 0.05 kg/m^3, and -68
+bar is about 3.3 kg/m^3.
 Production here is NPT with Langevin atoms and a Langevin-MTK piston, time
 constants 100 fs, against their NpH, where velocity rescaling acts only if the
 cumulative mean temperature leaves 350 +- 20 K and does not fire in production.
@@ -2123,14 +2059,14 @@ of 1.12 bohr on s, p and d and hydrogen at 0.50 bohr on s.
 The decks take p local for oxygen and s local for hydrogen, against the
 Troullier-Martins files the paper cites and does not name.
 The liquid starts from 10 ps of classical flexible TIP3P-like dynamics at 1
-g/cm<sup>3</sup>  and the target temperature, against their classical NVT at 1 g/cm<sup>3</sup>  and
+g/cm^3 and the target temperature, against their classical NVT at 1 g/cm^3 and
 300 K and then about 5 ps of QM equilibration.
 Their production is 25 to 35 ps.
 <strong>Where the gap goes</strong> estimates the change from these pseudopotentials at E0 = 85
 Ry to the FHI Troullier-Martins files at a converged constant cutoff, and from
-that to a fixed 85 Ry basis, at 28.0 and 50.5 kg/m<sup>3</sup>, about +78 kg/m<sup>3</sup>  together.
+that to a fixed 85 Ry basis, at 28.0 and 50.5 kg/m^3, about +78 kg/m^3 together.
 That estimate is not refit on the fresh trajectory.
-A setup difference of that size can carry the 20.7 kg/m<sup>3</sup>  between the 11.0 ps
+A setup difference of that size can carry the 20.7 kg/m^3 between the 11.0 ps
 and 870, and the fresh 1.86 ps leaves it open.</p>
 </section>
 <section id="tests">
@@ -2152,7 +2088,7 @@ requires this page to carry the tables of <code class="docutils literal notransl
 </section>
 <section id="run-it">
 <h2>Run it<a class="headerlink" href="#run-it" title="Link to this heading">#</a></h2>
-<p>The CPMD files O<sub>MT</sub>  <sub>PBE.psp</sub>  and H<sub>MT</sub>  <sub>PBE.psp</sub>  come from the OpenCPMD extended
+<p>The CPMD files O_MT_PBE.psp and H_MT_PBE.psp come from the OpenCPMD extended
 pseudopotential library, and the FHI files from the Quantum ESPRESSO table.
 <code class="docutils literal notranslate"><span class="pre">bench/results/pbe_pseudopotential_headers.org</span></code> records their headers, and the
 runs used the files with these SHA-256 sums:</p>
@@ -2298,26 +2234,24 @@ calculations of poly-atomic systems using density-functional theory”,
 </div>
 <footer class="sy-foot">
   <div class="sy-foot-inner sy-container mx-auto">
-    <nav aria-label="Site services" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem .75rem;margin:1.5rem auto;padding:0 .5rem">
-      <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/antics-badge.svg" width="172" height="36" alt="Stats by Antics"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="../stats.html" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/meerkat-badge.svg" width="188" height="36" alt="Tracked with Meerkat"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://snapper.turtletech.us/community/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/snapper-badge.svg" width="172" height="36" alt="Read with Snapper"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <a href="https://scimap.rgoswami.me/reports/cpmdc#citation" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%">
-        <img src="../_static/badges/ookcite-badge.svg" width="172" height="36" alt="Cite with OokCite"
-             style="max-width:100%;height:auto" loading="lazy" referrerpolicy="no-referrer">
-      </a>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em"><button type="button" class="sembr-toggle" aria-pressed="false" title="Toggle Snapper semantic line breaks (one sentence per line)">semantic line breaks: <span class="sembr-state">off</span></button></span>
-      <span style="color:var(--sy-c-text-weak);font-size:0.9em">provided by <a href="https://turtletech.us/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">TurtleTech ehf</a></span>
-    </nav>
+    <div class="meerkat-services" role="group" aria-label="Reading, citations and statistics">
+  <a href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a">
+    <img src="../_static/badges/antics-badge.svg" alt="Stats by Antics" width="172" height="36" loading="lazy">
+  </a>
+  <a href="../stats.html">
+    <img src="../_static/badges/meerkat-badge.svg" alt="Tracked with Meerkat" width="188" height="36" loading="lazy">
+  </a>
+  <a href="https://scimap.rgoswami.me/reports/cpmdc#citation">
+    <img src="../_static/badges/ookcite-badge.svg" alt="Cite with OokCite" width="172" height="36" loading="lazy">
+  </a>
+  <a href="https://snapper.turtletech.us/community/">
+    <img src="../_static/badges/snapper-badge.svg" alt="Read with Snapper" width="172" height="36" loading="lazy">
+  </a>
+  <button type="button" class="sembr-toggle" aria-pressed="false">
+    One sentence per line <span class="sembr-state">off</span>
+  </button>
+  <a class="service-provider" href="https://turtletech.us/">TurtleTech ehf</a>
+</div>
     <div class="sy-foot-reserved md:flex justify-between items-center">
       <div class="sy-foot-copyright"><p>2026-present, cpmdc developers</p>
   
@@ -2336,9 +2270,13 @@ calculations of poly-atomic systems using density-functional theory”,
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=82662543"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=261ea15a"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fc97db16"></script>
       <script src="../_static/target-highlight.js?v=df7d332b"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script defer="defer" src="../_static/meerkat-events.js?v=51b12565"></script>
       <script src="../_static/shibuya.js?v=50760d75"></script></body>
 </html>

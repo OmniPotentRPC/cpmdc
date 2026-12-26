@@ -1,3 +1,5 @@
+.. Written by meerkat from python.org
+
 ======================
 Call cpmdc from Python
 ======================
@@ -97,7 +99,7 @@ Use it as an rgpot provider
 ---------------------------
 
 ``Potential.evaluate(positions, numbers, box)`` returns ``energy`` in eV, ``forces``
-in eV/Angstrom, and ``stress`` as nine row-major eV/Angstrom\ :sup:`3`  components when the
+in eV/Angstrom, and ``stress`` as nine row-major eV/Angstrom^3 components when the
 library computed a tensor.
 It returns ``dipole`` as three e\*Angstrom components only when OpenCPMD recomputed
 the molecular moment for that step.

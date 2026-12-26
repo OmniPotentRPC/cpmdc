@@ -1,3 +1,5 @@
+.. Written by meerkat from pwscale.org
+
 =============================
 Plane-wave scaffold reference
 =============================
@@ -265,7 +267,7 @@ Functions
     +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+
     | ``int cpmdc_pwscale_eval_mpi(const cpmdc_pwscale_problem *prob, const double *positions_bohr, const int *atomic_numbers, double *forces_h_bohr, int nthreads, int dist, cpmdc_pwscale_stats *stats, const void *comm, size_t comm_bytes)``                          | a status code, forces and stats, the same on every rank  |
     +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+
-    | ``int cpmdc_pwscale_mpi_bind_create(const cpmdc_pwscale_problem *prob, int dist, const void *comm, size_t comm_bytes, cpmdc_pwscale_mpi_bind **out)``                                                                                                               | a status code and a binding in ``\*out``                 |
+    | ``int cpmdc_pwscale_mpi_bind_create(const cpmdc_pwscale_problem *prob, int dist, const void *comm, size_t comm_bytes, cpmdc_pwscale_mpi_bind **out)``                                                                                                               | a status code and a binding in ``*out``                  |
     +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+
     | ``int cpmdc_pwscale_eval_mpi_bound(cpmdc_pwscale_mpi_bind *bind, const double *positions_bohr, const int *atomic_numbers, double *forces_h_bohr, int nthreads, cpmdc_pwscale_stats *stats)``                                                                        | a status code, forces and stats, the same on every rank  |
     +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------------------+
@@ -333,7 +335,7 @@ atom-visit counts.
     +------------------+-----------+-------------------------------------------------------------------------+
 
 Returns 1 only when ``cpmdc_pwscale_within`` accepts the energy and every force
-component and ``\*counts_match`` is 1.
+component and ``*counts_match`` is 1.
 It returns 0 and writes nothing when ``got_forces``, ``ref_forces``, ``max_abs_dE``,
 ``max_abs_dF``, or ``counts_match`` is ``NULL``, or ``n3`` is below 1.
 The three outputs are written on every other call, including a failing one.
@@ -456,11 +458,11 @@ holds a valid problem and buffers, and that ``npw``, ``natoms``, and ``dist`` ma
 across ranks.
 ``cell_bohr``, ``alpha``, and ``sigma`` must match as well, but they are not compared.
 On failure after that collective every rank returns ``CPMDC_PWSCALE_ERR_ARG`` and
-``\*out`` is ``NULL``.
+``*out`` is ``NULL``.
 Three failures come before the collective and do not join it: ``out`` is ``NULL``,
 ``comm_bytes`` differs from ``sizeof(MPI_Comm)`` for a non-``NULL`` ``comm``, and a rank
 or size query of the communicator fails.
-A build without MPI returns ``CPMDC_PWSCALE_ERR_NOMPI`` and sets ``\*out`` to ``NULL``
+A build without MPI returns ``CPMDC_PWSCALE_ERR_NOMPI`` and sets ``*out`` to ``NULL``
 when ``out`` is not ``NULL``.
 
 ``cpmdc_pwscale_eval_mpi_bound``

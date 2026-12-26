@@ -1,3 +1,5 @@
+.. Written by meerkat from socket-drivers.org
+
 =========================================
 Drive cpmdc over the i-PI socket protocol
 =========================================
@@ -7,7 +9,7 @@ Drive cpmdc over the i-PI socket protocol
 Migration status
 ----------------
 
-Protocol frontends belong in `rgpot <https://github.com/OmniPotentRPC/rgpot>`_,
+Protocol frontends belong in `rgpot <https://github.com/OmniPotentRPC/rgpot>`__,
 where they can wrap every potential.
 The primary socket route is rgpot's ``IPIDriver`` over ``CPMDPot``, while direct
 ``Session.calculate_au()`` calls and rgpot's Cap'n Proto RPC remain the preferred
@@ -106,7 +108,7 @@ GROMACS has no i-PI client; it reaches cpmdc in process through :doc:`its CP2K Q
 ``cpmdc-ipi-c`` is the same fallback client written in C, for hosts without
 Python.
 
-The protocol is the one in the i-PI documentation, `Distributed execution: communication protocol <https://docs.ipi-code.org/distributed.html>`_,
+The protocol is the one in the i-PI documentation, `Distributed execution: communication protocol <https://docs.ipi-code.org/distributed.html>`__,
 with the byte layout of i-PI's ``ipi/interfaces/sockets.py`` and ASE's
 ``ase/calculators/socketio.py``.
 ``python/cpmdc/ipi.py`` cites both.
@@ -343,7 +345,7 @@ returns.
     +--------------+---------------------------------------------------------------+-----------------------------------------------------------------------------+
     | forces       | Hartree/Bohr, ``3N`` reals                                    | ``Evaluation.forces_h_bohr``                                                |
     +--------------+---------------------------------------------------------------+-----------------------------------------------------------------------------+
-    | virial       | Hartree, nine reals laid out as the cell                      | ``-dE/d(strain)``, the library stress times the volume in Bohr\ :sup:`3`    |
+    | virial       | Hartree, nine reals laid out as the cell                      | ``-dE/d(strain)``, the library stress times the volume in Bohr^3            |
     +--------------+---------------------------------------------------------------+-----------------------------------------------------------------------------+
     | extra string | ``{"dipole":[x,y,z]}`` in electron Bohr, or empty             | ``Evaluation.dipole_e_bohr`` when that step recomputed a finite dipole      |
     +--------------+---------------------------------------------------------------+-----------------------------------------------------------------------------+
@@ -353,7 +355,7 @@ i-PI's ASE driver sends, so ASE's ``stress = -virial / volume`` comes back with
 ASE's sign, ``(1/V) dE/d(strain)``.
 cpmdc converts with CODATA 2018 constants and ASE with CODATA 2014 ones.
 Through ``SocketIOCalculator`` the energy therefore differs from ``CPMDCCalculator``
-by about one part in 10\ :sup:`8`\, from ASE's conversions on its side of the socket.
+by about one part in 10^8, from ASE's conversions on its side of the socket.
 With ASE's ``Bohr`` and ``Ha`` set to ``BOHR_TO_ANGSTROM`` and ``HARTREE_TO_EV`` the two
 agree to 1e-10, which the pytest suite checks.
 
@@ -376,14 +378,14 @@ Limits
   each value in electron Bohr with 16 digits after the decimal in scientific
   notation and no spaces.
   i-PI ``parse_extra`` loads that object
-  (`https://github.com/i-pi/i-pi/blob/master/ipi/interfaces/utils.py <https://github.com/i-pi/i-pi/blob/master/ipi/interfaces/utils.py>`_), and the
+  (`https://github.com/i-pi/i-pi/blob/master/ipi/interfaces/utils.py <https://github.com/i-pi/i-pi/blob/master/ipi/interfaces/utils.py>`__), and the
   ``dipole`` field is the electric dipole in the same atomic units as the rest of
   the wire, as in i-PI's own dummy driver
-  (`https://github.com/i-pi/i-pi/blob/master/ipi/pes/dummy.py <https://github.com/i-pi/i-pi/blob/master/ipi/pes/dummy.py>`_).
+  (`https://github.com/i-pi/i-pi/blob/master/ipi/pes/dummy.py <https://github.com/i-pi/i-pi/blob/master/ipi/pes/dummy.py>`__).
   Only an OpenCPMD periodic Gamma-point deck with ``DIPOLE DYNAMICS`` or
   ``PROP / DIPOLE MOMENT BERRY`` recomputes a dipole.
   ASE reads the announced extra bytes and does not interpret them
-  (`https://gitlab.com/ase/ase/-/blob/master/ase/calculators/socketio.py <https://gitlab.com/ase/ase/-/blob/master/ase/calculators/socketio.py>`_).
+  (`https://gitlab.com/ase/ase/-/blob/master/ase/calculators/socketio.py <https://gitlab.com/ase/ase/-/blob/master/ase/calculators/socketio.py>`__).
   A dipole that is not three finite components stops either driver with "dipole
   must have three components" or "dipole is not finite" before the step is
   counted, and no reply is sent.
@@ -392,7 +394,7 @@ Limits
   periodic cell without a library stress warns once on standard error.
 
 - A cell that is neither all zero nor rank 3 stops the driver.
-  Rank 3 uses the numpy.linalg.matrix\ :sub:`rank`  cutoff: a singular value counts only
+  Rank 3 uses the numpy.linalg.matrix\_rank cutoff: a singular value counts only
   when it exceeds the largest times 3 times the float64 unit roundoff.
   Both drivers and the library compute the singular values with the same
   one-sided Jacobi iteration on the cell scaled by a power of two, so they agree
@@ -401,7 +403,7 @@ Limits
 
 - Both drivers judge the cell on the wire values, in Bohr, before any
   conversion.
-  A full-rank cell whose volume in Bohr\ :sup:`3`  is below the least normal float64
+  A full-rank cell whose volume in Bohr^3 is below the least normal float64
   stops the driver with "the server sent a cell whose volume is too small for
   binary64", so the virial volume cannot underflow.
   The library then checks the Angstrom cell it is given; a cell that passes in

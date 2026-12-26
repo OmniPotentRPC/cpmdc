@@ -1,3 +1,5 @@
+.. Written by meerkat from opencpmd-invariance.org
+
 =================================
 OpenCPMD rank and thread evidence
 =================================

@@ -1,3 +1,5 @@
+.. Written by meerkat from rattle.org
+
 ===========================
 RATTLE distance constraints
 ===========================
@@ -22,9 +24,9 @@ Source of the update
 --------------------
 
 The update is the distance-constraint form of RATTLE.
-Andersen, J. Comput. Phys. 52, 24 (1983), `doi:10.1016/0021-9991(83)90014-1 <https://doi.org/10.1016/0021-9991(83)90014-1>`_,
+Andersen, J. Comput. Phys. 52, 24 (1983), `doi:10.1016/0021-9991(83)90014-1 <https://doi.org/10.1016/0021-9991(83)90014-1>`__,
 gives the iteration in Appendix C. The coordinate half is the SHAKE iteration of
-Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), `doi:10.1016/0021-9991(77)90098-5 <https://doi.org/10.1016/0021-9991(77)90098-5>`_,
+Ryckaert, Ciccotti, and Berendsen, J. Comput. Phys. 23, 327 (1977), `doi:10.1016/0021-9991(77)90098-5 <https://doi.org/10.1016/0021-9991(77)90098-5>`__,
 applied to the velocity-Verlet half step.
 Each constraint fixes the distance between one pair of atoms.
 Angle constraints, coupled matrix solves, and water-specific analytic solvers

@@ -1,3 +1,5 @@
+.. Written by meerkat from ase-energy.org
+
 =============================
 An energy and forces from ASE
 =============================

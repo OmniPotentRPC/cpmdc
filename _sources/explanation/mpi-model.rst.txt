@@ -1,3 +1,5 @@
+.. Written by meerkat from mpi-model.org
+
 =============
 The MPI model
 =============
@@ -90,8 +92,8 @@ size 2 and lowest ranks 0 and 1, so both would have been index 0.
 Reversing the key order inside an aligned block does not change the index.
 One group of 4, two groups of 2, and four groups of 1 are the same rule.
 The :doc:`mpirun how-to <../howto/mpi>` shows the call.
-`rgpot <https://rgpot.rgoswami.me>`_ is the host that loads this library and may
-already have split the ranks; its group contract is the `rgpot MPI reference <https://rgpot.rgoswami.me/reference/mpi.html>`_.
+`rgpot <https://rgpot.rgoswami.me>`__ is the host that loads this library and may
+already have split the ranks; its group contract is the `rgpot MPI reference <https://rgpot.rgoswami.me/reference/mpi.html>`__.
 
 Open MPI's Fortran handle for ``MPI_COMM_WORLD`` is 0, and ``MPI_COMM_NULL`` is a
 different value.
@@ -139,7 +141,7 @@ The robust rule is that the host takes the parent's result and broadcasts it, so
 every rank's optimiser steps from the same numbers.
 The MPI standard gives the same advice: an application that needs a reproducible
 result computes it at one process and broadcasts it
-(`MPI 4.1, section 6.9.1 <https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node130.htm>`_).
+(`MPI 4.1, section 6.9.1 <https://www.mpi-forum.org/docs/mpi-4.1/mpi41-report/node130.htm>`__).
 ``cpmdc`` does not broadcast by default.
 ``CPMDC_RANK_CONSENSUS=1`` makes it broadcast inside each calculator: after each
 evaluation, rank 0 of the calculator communicator sends its energy, gradient,
