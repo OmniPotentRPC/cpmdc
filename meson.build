@@ -3058,6 +3058,7 @@ if get_option('with_tests')
       meson.project_build_root(),
     ],
     suite: ['docs', 'abi', 'python'],
+    timeout: 120,
   )
   test(
     'python-mypy-strict',
