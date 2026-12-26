@@ -1328,6 +1328,8 @@ CPMDC_API int cpmdc_last_wavefunction_optimiser(CPMDCWavefunctionOptimiser *out)
 /** @brief Copy the optimiser stored on @p session. */
 CPMDC_API int cpmdc_session_last_wavefunction_optimiser(
     const CPMDCSession *session, CPMDCWavefunctionOptimiser *out);
+
+/**
  * @brief Classify an EXTRAPOLATE WFN options token.
  *
  * The token XLBOMD with order 0 or 3 through 9 selects extended Lagrangian

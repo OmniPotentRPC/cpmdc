@@ -2591,6 +2591,9 @@ static int cpmdc_cold_setup_stop_drill(void) {
 #else
   return 0;
 #endif
+}
+#endif
+
 #if !defined(CPMDC_HAS_CPMD)
 /* The reference evaluator has no plane-wave orbitals. This stand-in mixes
  * the Cartesian coordinates, in Bohr and caller atom order, from the stored

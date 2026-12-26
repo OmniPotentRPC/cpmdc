@@ -545,6 +545,9 @@ int cpmdc_session_last_wavefunction_optimiser(const CPMDCSession *session,
   (void)session;
   if (out)
     memset(out, 0, sizeof(*out));
+  return -1;
+}
+
 int cpmdc_xlbomd_classify(const char *text, int len, int order,
                           int *order_out) {
   return xlbomd_classify(text, len, order, order_out);

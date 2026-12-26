@@ -407,7 +407,7 @@ A session is created by one of two functions and released by
 | Python | ~cpmdc.Session.copy_orbitals~ raises ~cpmdc.CPMDCError~, also for a library that lacks the symbol. |
 | Defaults | none |
 
-* Extended Lagrangian propagation
+** Extended Lagrangian propagation
 
 The auxiliary vector is dimensionless.
 Order 0 is the reversible Verlet step.
