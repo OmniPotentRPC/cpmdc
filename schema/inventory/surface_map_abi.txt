@@ -77,8 +77,17 @@ libcpmdc exports these symbols and no other.
 | =cpmdc_session_set_constant_cutoff=             | cpmdc.h          | -   | Y        |
 | =cpmdc_session_set_external_charges=            | cpmdc.h          | -   | Y        |
 | =cpmdc_session_set_params=                      | cpmdc.h          | -   | Y        |
+| =cpmdc_session_xlbomd_export=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_session_xlbomd_import=                   | cpmdc.h          | -   | Y        |
+| =cpmdc_session_xlbomd_last=                     | cpmdc.h          | -   | Y        |
 | =cpmdc_set_params=                              | cpmdc.h          | -   | Y        |
 | =cpmdc_version=                                 | cpmdc.h          | -   | Y        |
+| =cpmdc_xlbomd_classify=                         | cpmdc.h          | -   | Y        |
+| =cpmdc_xlbomd_clear_key=                        | cpmdc.h          | -   | Y        |
+| =cpmdc_xlbomd_coefficients=                     | cpmdc.h          | -   | Y        |
+| =cpmdc_xlbomd_configured_order=                 | cpmdc.h          | -   | Y        |
+| =cpmdc_xlbomd_observe=                          | cpmdc.h          | -   | Y        |
+| =cpmdc_xlbomd_propagate=                        | cpmdc.h          | -   | Y        |
 
 * Summary
 Public declarations: 66
