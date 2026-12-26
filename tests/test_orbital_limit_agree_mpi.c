@@ -32,7 +32,11 @@ enum {
   kCoords = 3 * kAtoms,
   kRanks = 2,
   kMessage = 256,
+#if defined(CPMDC_HAS_CPMD)
+  kAlarmSeconds = 600
+#else
   kAlarmSeconds = 100
+#endif
 };
 
 static const int kZ[kAtoms] = {8, 1, 1};
