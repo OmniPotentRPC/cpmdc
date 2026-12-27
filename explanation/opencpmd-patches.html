@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -317,6 +318,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#linear-response-from-the-converged-orbitals">Linear response from the converged orbitals</a></li>
 <li><a class="reference internal" href="#external-potentials-and-the-pcg-line-search">External potentials and the PCG line search</a></li>
 <li><a class="reference internal" href="#randomized-orbitals-at-k-points">Randomized orbitals at k points</a></li>
+<li><a class="reference internal" href="#one-spin-block-in-the-complex-overlap">One spin block in the complex overlap</a></li>
+<li><a class="reference internal" href="#brillouin-zone-of-a-second-k-point-setup">Brillouin zone of a second k-point setup</a></li>
 <li><a class="reference internal" href="#free-energies-and-fixed-density-optimization">Free energies and fixed-density optimization</a></li>
 <li><a class="reference internal" href="#nuclear-forces-from-repeated-scf-calls">Nuclear forces from repeated SCF calls</a></li>
 <li><a class="reference internal" href="#why-the-mpi-sentinels-stay-exported">Why the MPI sentinels stay exported</a></li>
@@ -416,6 +419,10 @@ true, so the guess does not run.
 A restart read inside <code class="docutils literal notranslate"><span class="pre">initrun</span></code> can replace <code class="docutils literal notranslate"><span class="pre">c0</span></code>, so the same copy is applied
 again after <code class="docutils literal notranslate"><span class="pre">initrun</span></code> when the shape still matches, and a different shape calls
 <code class="docutils literal notranslate"><span class="pre">stopgm</span></code>.
+With k points the first iteration reads the density that <code class="docutils literal notranslate"><span class="pre">initrun</span></code> left instead
+of building it from <code class="docutils literal notranslate"><span class="pre">c0</span></code>.
+A continuation from unconverged orbitals runs the guess in <code class="docutils literal notranslate"><span class="pre">initrun</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">rwfopt</span></code> builds that density again from the restored orbitals.
 <code class="docutils literal notranslate"><span class="pre">rwfopt</span></code> sets <code class="docutils literal notranslate"><span class="pre">tfor</span></code> when <code class="docutils literal notranslate"><span class="pre">embed_need_forces</span></code> is true.
 The stop patch publishes <code class="docutils literal notranslate"><span class="pre">cpmd_stopgm_hook</span></code>, a C function pointer.
 <code class="docutils literal notranslate"><span class="pre">stopgm</span></code> calls it with the stop code passed by value, after writing
@@ -660,6 +667,28 @@ The patch allocates a local
 <code class="docutils literal notranslate"><span class="pre">smat_c(nleft,</span> <span class="pre">MAX(atwp%nattot,</span> <span class="pre">nleft))</span></code> around each <code class="docutils literal notranslate"><span class="pre">gs_ortho_c</span></code> call and fixes
 the spin-up slice.</p>
 </section>
+<section id="one-spin-block-in-the-complex-overlap">
+<h2>One spin block in the complex overlap<a class="headerlink" href="#one-spin-block-in-the-complex-overlap" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ovlap_c</span></code> overlaps both spins on every spin-polarised call.
+The beta block starts at column <code class="docutils literal notranslate"><span class="pre">nsup+1</span></code>.
+That address is inside the array when the caller still passes both spins, which
+is <code class="docutils literal notranslate"><span class="pre">nstate</span></code> equal to <code class="docutils literal notranslate"><span class="pre">nsup+nsdown</span></code>.
+A caller that already split the spins passes one block, and the beta index lies
+past the end of it.
+The two-spin overlap runs only for the combined count.
+A single block uses one <code class="docutils literal notranslate"><span class="pre">zgemm</span></code> of <code class="docutils literal notranslate"><span class="pre">nstate</span></code>, which is the non-polarised path.</p>
+</section>
+<section id="brillouin-zone-of-a-second-k-point-setup">
+<h2>Brillouin zone of a second k-point setup<a class="headerlink" href="#brillouin-zone-of-a-second-k-point-setup" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">bzdefi</span></code> finds the planes that bound the first Brillouin zone, and <code class="docutils literal notranslate"><span class="pre">sppt2</span></code>
+reduces every point of a Monkhorst-Pack mesh with them.
+The planes are local arrays of <code class="docutils literal notranslate"><span class="pre">sppt2</span></code>, but <code class="docutils literal notranslate"><span class="pre">bzdefi</span></code> returns at once after its
+first call in a process.
+<code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> makes that call once.
+A process that sets OpenCPMD up again, for another cell or other elements,
+reduced the second mesh with whatever the stack held and stopped in <code class="docutils literal notranslate"><span class="pre">BZRDUC</span></code>.
+The patch computes the planes in every call.</p>
+</section>
 <section id="free-energies-and-fixed-density-optimization">
 <h2>Free energies and fixed-density optimization<a class="headerlink" href="#free-energies-and-fixed-density-optimization" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code> applies the exponential of the Hamiltonian to the
@@ -673,6 +702,17 @@ The free-energy patch sizes the arrays by the number of states.</p>
 It allowed an error of <code class="docutils literal notranslate"><span class="pre">LOG(N</span> <span class="pre">+</span> <span class="pre">1)</span></code> times a small factor for <code class="docutils literal notranslate"><span class="pre">N</span></code> electrons,
 which is 0 for a channel without electrons, so a hydrogen atom never converged.
 The patch counts at least one electron there.</p>
+<p>Both <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code> and <code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code> find the orbitals
+with the Lanczos recursion in <code class="docutils literal notranslate"><span class="pre">krylov_ref</span></code>.
+At the Gamma point the orbitals are real, so the imaginary part of the G=0
+coefficient has to be zero.
+<code class="docutils literal notranslate"><span class="pre">dotp</span></code> leaves it out of every norm and overlap, and round-off starts it at about
+1e-17.
+The recursion then multiplied it by about <code class="docutils literal notranslate"><span class="pre">-1/beta</span></code> at each step, 115 for an OH
+cell, and after about ten steps it was as large as the vector itself.
+Trial vectors collapsed, the energy became NaN, and <code class="docutils literal notranslate"><span class="pre">krylov_ref</span></code> read outside an
+array.
+<code class="docutils literal notranslate"><span class="pre">opencpmd_lanczos_gzero.patch</span></code> clears that part at each step.</p>
 <p><code class="docutils literal notranslate"><span class="pre">FIXRHO</span> <span class="pre">UPWFN</span></code> optimizes the orbitals at a fixed density and then diagonalizes
 the Hamiltonian in them with <code class="docutils literal notranslate"><span class="pre">DSYEV</span></code>.
 <code class="docutils literal notranslate"><span class="pre">ev_ksener</span></code> passed <code class="docutils literal notranslate"><span class="pre">2N</span> <span class="pre">-</span> <span class="pre">1</span></code> words of workspace, enough for the complex <code class="docutils literal notranslate"><span class="pre">ZHEEV</span></code>,

@@ -1,0 +1,30 @@
+.. index:: pair: enum; CPMDCWfnExtrap
+.. _doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544:
+
+enum CPMDCWfnExtrap
+===================
+
+Overview
+~~~~~~~~
+
+Which wavefunction guess an extrapolateWfnOptions token selects. :ref:`More...<details-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544>`
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	#include <cpmdc.h>
+
+	enum CPMDCWfnExtrap {
+	    :target:`CPMDC_WFN_EXTRAP_DECK<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544ae01f873b4b1dd30512fe6834ca63fb9e>`   = 0,
+	    :target:`CPMDC_WFN_EXTRAP_XLBOMD<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544a2dd7a74ea45015e06e448e794800f007>` = 1,
+	};
+
+.. _details-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+Which wavefunction guess an extrapolateWfnOptions token selects.
+
+CPMDC_WFN_EXTRAP_DECK leaves the rendered EXTRAPOLATE WFN line unchanged. CPMDC_WFN_EXTRAP_XLBOMD selects extended Lagrangian propagation and omits that line.
+

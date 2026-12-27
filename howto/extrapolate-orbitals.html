@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -316,6 +317,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#ask-for-it-in-the-message">Ask for it in the message</a></li>
 <li><a class="reference internal" href="#check-that-it-runs">Check that it runs</a></li>
 <li><a class="reference internal" href="#know-when-the-history-restarts">Know when the history restarts</a></li>
+<li><a class="reference internal" href="#propagate-with-the-extended-lagrangian">Propagate with the extended Lagrangian</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
   data-type="github" data-user="OmniPotentRPC" data-repo="cpmdc">
@@ -380,7 +382,8 @@ molecular dynamics (BO-MD) with <code class="docutils literal notranslate"><span
 Use it when the host takes equal time steps, as a molecular dynamics (MD)
 integrator does.
 An optimiser or a saddle search moves by unequal steps, and the plain warm start
-of <a class="reference internal" href="../explanation/wavefunction-state.html"><span class="doc">wavefunction state between calls</span></a>
+of
+<a class="reference internal" href="../explanation/wavefunction-state.html"><span class="doc">wavefunction state between calls</span></a>
 suits them.
 A band or ring polymer whose images or beads each advance at equal intervals can
 name every trajectory with <code class="docutils literal notranslate"><span class="pre">cpmdc_session_select_orbitals()</span></code>; each key then
@@ -389,7 +392,8 @@ extrapolates from its own earlier converged orbitals.</p>
 <section id="apply-the-patch">
 <h2>Apply the patch<a class="headerlink" href="#apply-the-patch" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tools/opencpmd_embed_extrapolate.patch</span></code> goes onto the OpenCPMD tree after
-<code class="docutils literal notranslate"><span class="pre">opencpmd_embed_teardown.patch</span></code>, as the <a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a>
+<code class="docutils literal notranslate"><span class="pre">opencpmd_embed_teardown.patch</span></code>, as the
+<a class="reference internal" href="opencpmd-archive.html"><span class="doc">archive how-to</span></a>
 lists.
 Without it, OpenCPMD prints
 <code class="docutils literal notranslate"><span class="pre">WARNING!</span> <span class="pre">WAVEFUNCTION</span> <span class="pre">EXTRAPOLATION</span> <span class="pre">ONLY</span> <span class="pre">SUPPORTED</span> <span class="pre">FOR</span> <span class="pre">BO-MD.</span> <span class="pre">DISABLING...</span></code>.
@@ -508,6 +512,59 @@ A library call writes no <code class="docutils literal notranslate"><span class=
 <code class="docutils literal notranslate"><span class="pre">CONVERGENCE</span> <span class="pre">ORBITALS</span></code>.
 The energy and forces are those of a converged SCF, so only the number of
 iterations changes.</p>
+</section>
+<section id="propagate-with-the-extended-lagrangian">
+<h2>Propagate with the extended Lagrangian<a class="headerlink" href="#propagate-with-the-extended-lagrangian" title="Link to this heading">#</a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">extrapolateWfnOptions</span></code> to exactly <code class="docutils literal notranslate"><span class="pre">XLBOMD</span></code>.
+Order 0 is the reversible Verlet step of Niklasson, Phys. Rev. Lett. 100, 123004
+(2008)
+(<a class="reference external" href="https://doi.org/10.1103/PhysRevLett.100.123004">doi:10.1103/PhysRevLett.100.123004</a>),
+with kappa equal to 2.
+Orders 3 through 9 use the dissipative coefficients in Table I of Niklasson,
+Steneteg, Odell, Bock, Challacombe, Tymczak, Holmström, Zheng, and Weber, J.
+Chem. Phys. 130, 214109 (2009)
+(<a class="reference external" href="https://doi.org/10.1063/1.3148075">doi:10.1063/1.3148075</a>).
+The printed alpha in that table is alpha times 10^3.
+Any other order is refused, and the previous successful parameters stay.
+The rendered deck omits <code class="docutils literal notranslate"><span class="pre">EXTRAPOLATE</span> <span class="pre">WFN</span></code> for that section, so the deck does not
+also request the ASPC predictor.
+<code class="docutils literal notranslate"><span class="pre">ASPC</span></code>, <code class="docutils literal notranslate"><span class="pre">POLY</span></code>, an empty option, and any other token keep the deck line they
+have now.
+A build that links OpenCPMD refuses these parameters when they are applied.
+The embed API cannot export the converged plane-wave coefficients and cannot
+install an external orbital guess.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_create()</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_set_params()</span></code> report that refusal.
+The reference evaluator, used when OpenCPMD is not linked, does run the step.
+On that evaluator a successful <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> call, and the
+other session energy and force calls, mixes the caller coordinates in Bohr.
+The mix starts from the auxiliary guess of that session and orbital key.
+The first call for a key starts from zeros.
+Beta is 0.35, and the step fails when the residual stays at or above 1.0e-12
+after 400 mixes.
+The converged vector is stored, and the propagated vector is the next start.
+The published energy and forces stay those of the reference evaluator.
+A repeat of a stored geometry comes from the session cache and does not advance
+the history.
+A call with no session fails when <code class="docutils literal notranslate"><span class="pre">XLBOMD</span></code> is configured.
+Each session keeps its own samples.
+Orbital keys on one session stay apart, and the unkeyed trajectory is not key 0.
+The samples do not count toward <code class="docutils literal notranslate"><span class="pre">CPMDC_ORBITAL_SLOT_LIMIT</span></code>.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_copy_orbitals()</span></code> drops the destination samples when the keys
+differ and leaves them when the keys are the same.
+Destroying a session drops only that session’s samples.
+Replacing a session’s parameters clears that session’s samples.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_finalize()</span></code> leaves a live session’s samples in place.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_xlbomd_export()</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmdc_session_xlbomd_import()</span></code> copy the
+history.
+<code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_xlbomd()</span></code> stores those bytes after the CPMD sections, and <code class="docutils literal notranslate"><span class="pre">cpmdc_restart_xlbomd()</span></code>
+reads them back.
+A file with no trailer is unchanged, and the trailer is not a CPMD section.
+<code class="docutils literal notranslate"><span class="pre">tests/test_xlbomd.c</span></code> checks the coefficient table, the time reversal of the
+reversible step, and a session trajectory on the reference evaluator.
+The harmonic water drift in that test is the nuclear Verlet energy.
+The same 12 steps print the surrogate SCF totals.
+No extrapolation is 705, ASPC is 653, and XL-BOMD is 700.
+XL-BOMD does not beat ASPC on this stand-in.</p>
 </section>
 </section>
 

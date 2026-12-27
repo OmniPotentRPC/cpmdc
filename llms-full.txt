@@ -115,7 +115,7 @@ composition requires a new session.
      - Pick ODIIS or PCG; an unconverged DIIS pass continues once with ``PCG MINIMIZE``
      - :doc:`Choose a wavefunction optimiser <howto/wavefunction-optimiser>`
    * - Extrapolate orbitals across trajectory steps
-     - Seed each SCF from recent step orbitals with ASPC
+     - Seed each SCF from recent step orbitals with ASPC or opt-in XL-BOMD
      - :doc:`Extrapolate orbitals between steps <howto/extrapolate-orbitals>`
    * - Step fictitious electronic coefficients with damping
      - Link ``libcpmdc_damp``; a session evaluation does not call it
@@ -530,6 +530,40 @@ Exported C ABI symbol support.
 CPMD keyword support inside a catalog section.
 
 ---
+Title: enum CPMDCWfnExtrap
+Address: https://cpmdc.rgoswami.me/api/enum_CPMDCWfnExtrap.html
+
+.. index:: pair: enum; CPMDCWfnExtrap
+.. _doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544:
+
+enum CPMDCWfnExtrap
+===================
+
+Overview
+~~~~~~~~
+
+Which wavefunction guess an extrapolateWfnOptions token selects. :ref:`More...<details-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544>`
+
+.. ref-code-block:: cpp
+	:class: doxyrest-overview-code-block
+
+	#include <cpmdc.h>
+
+	enum CPMDCWfnExtrap {
+	    :target:`CPMDC_WFN_EXTRAP_DECK<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544ae01f873b4b1dd30512fe6834ca63fb9e>`   = 0,
+	    :target:`CPMDC_WFN_EXTRAP_XLBOMD<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544a2dd7a74ea45015e06e448e794800f007>` = 1,
+	};
+
+.. _details-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544:
+
+Detailed Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+Which wavefunction guess an extrapolateWfnOptions token selects.
+
+CPMDC_WFN_EXTRAP_DECK leaves the rendered EXTRAPOLATE WFN line unchanged. CPMDC_WFN_EXTRAP_XLBOMD selects extended Lagrangian propagation and omits that line.
+
+---
 Title: Global Namespace
 Address: https://cpmdc.rgoswami.me/api/global.html
 
@@ -544,6 +578,7 @@ Global Namespace
 
 	enum_CPMDCErrorCode.rst
 	enum_CPMDCFeatureKind.rst
+	enum_CPMDCWfnExtrap.rst
 	struct_CPMDCChargeIntegrals.rst
 	struct_CPMDCDipole.rst
 	struct_CPMDCEnergyComponents.rst
@@ -578,6 +613,7 @@ Overview
 
 	typedef struct CPMDCResult :ref:`CPMDCResult<doxid-cpmdc_8h_1a624f3d7d040e783aef1536f49e2a43ca>`;
 	typedef enum :ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1>` :ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a5b60d334b4f27c6afab0f764c9f581b9>`;
+	typedef enum :ref:`CPMDCWfnExtrap<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544>` :ref:`CPMDCWfnExtrap<doxid-cpmdc_8h_1af9ef45bc1a153879dba4b96a9974e5eb>`;
 	typedef struct CPMDCEnergyComponents :ref:`CPMDCEnergyComponents<doxid-cpmdc_8h_1aedc8eb0071a1f153ea4db9c0d96bce19>`;
 	typedef struct CPMDCChargeIntegrals :ref:`CPMDCChargeIntegrals<doxid-cpmdc_8h_1aae00229c7649a90a8da6e23113d367dd>`;
 	typedef struct CPMDCMultiStateEnergies :ref:`CPMDCMultiStateEnergies<doxid-cpmdc_8h_1a7154299d9d5bfe722eb33b24d941abf8>`;
@@ -617,6 +653,7 @@ Overview
 
 	enum :ref:`CPMDCErrorCode<doxid-cpmdc_8h_1a449e7c4e9c8d6b3d4525e621bbbd37d1>`;
 	enum :ref:`CPMDCFeatureKind<doxid-cpmdc__features_8h_1af730055345a93286960ba9ef1a3f05b2>`;
+	enum :ref:`CPMDCWfnExtrap<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544>`;
 
 	// structs
 
@@ -709,6 +746,15 @@ Overview
 	int :ref:`cpmdc_last_rank_spread<doxid-cpmdc_8h_1a8887106fa9386467d98b12ca2d1835c1>`(:ref:`CPMDCRankSpread<doxid-struct_c_p_m_d_c_rank_spread>`* out);
 	int :ref:`cpmdc_last_wavefunction_optimiser<doxid-cpmdc_8h_1a54cc01634d6936f6707d4f519d18a302>`(:ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out);
 	int :ref:`cpmdc_session_last_wavefunction_optimiser<doxid-cpmdc_8h_1a1f5856623fbbf38b937be09f8bc14ae7>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out);
+	int :ref:`cpmdc_xlbomd_classify<doxid-cpmdc_8h_1a4b80e983e9073e186cf80c24df6b55b9>`(const char* text, int len, int order, int* order_out);
+	int :ref:`cpmdc_xlbomd_coefficients<doxid-cpmdc_8h_1ae1008304f87738ce4e7c59e523a3bc15>`(int order, double* kappa, double* alpha, double* c, int c_len);
+	int :ref:`cpmdc_xlbomd_propagate<doxid-cpmdc_8h_1a379907347f227b74e5d0d4f1d5b11e3e>`(int order, const double* density, int n, const double* history, int nhist, double* p_next);
+	int :ref:`cpmdc_xlbomd_observe<doxid-cpmdc_8h_1a76d5838b352790c2f79384eac84d7c91>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int order, long long key, int has_key, const double* density, int n, double* p_next);
+	void :ref:`cpmdc_xlbomd_clear_key<doxid-cpmdc_8h_1a1915b39522e0dc66213e8fd0d3f040e9>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key, int has_key);
+	int :ref:`cpmdc_xlbomd_configured_order<doxid-cpmdc_8h_1a1fb8e08e9cafdea8d8adba91932757ea>`(void);
+	int :ref:`cpmdc_session_xlbomd_last<doxid-cpmdc_8h_1a7313dda26ace5656c4b98f78e2bfa03b>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int* order, int* scf_steps, int* propagated);
+	int :ref:`cpmdc_session_xlbomd_export<doxid-cpmdc_8h_1a4f9251eae165d80326550870c7b5a334>`(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, void** bytes, size_t* nbytes);
+	int :ref:`cpmdc_session_xlbomd_import<doxid-cpmdc_8h_1af69f4c55c78933e8258548417653d005>`(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* bytes, size_t nbytes);
 	int :ref:`cpmdc_atoms_extras_keep<doxid-cpmdc__atoms__extras_8h_1a14518f5d09ef4041e815a1d04ed25523>`(const char* deck, int deck_len, const int* z, int n_atoms, char* out, int out_cap, int* out_len, char* err, int err_cap);
 	int :ref:`cpmdc_baoab_coefficients<doxid-cpmdc__baoab_8h_1a5be7000d5310f94c77110e54d9fe964a>`(double dt, double kT, double friction, double mass, double* decay, double* noise);
 	int :ref:`cpmdc_baoab_advance<doxid-cpmdc__baoab_8h_1a56fe9a40e0327851989a909001f5697a>`(int n, double dt, double kT, double friction, const double* mass, const double* force, double* x, double* v, const double* normal);
@@ -784,6 +830,8 @@ Overview
 	int :ref:`cpmdc_restart_set_cell<doxid-cpmdc__restart_8h_1a5cdf11707dabc145181198bb18ac8b13>`(:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, const double celldm[6]);
 	int :ref:`cpmdc_restart_cutoff<doxid-cpmdc__restart_8h_1a64eff0952ab59152f5e52b59d8c86088>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, double* ecut, double* cdual, int* dual_flag, int* nel, int* nr1s, int* nr2s, int* nr3s);
 	int :ref:`cpmdc_restart_states<doxid-cpmdc__restart_8h_1adfcfe5d1c2bb52f7f056ae00a95cbf7e>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, int* n, int* nkpts, int* ngw, int* ngwl, int* nhg, int* nhgl);
+	int :ref:`cpmdc_restart_set_xlbomd<doxid-cpmdc__restart_8h_1acbca5cdbe9c694828a2c27712ddcfbc5>`(:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, const void* bytes, size_t nbytes);
+	int :ref:`cpmdc_restart_xlbomd<doxid-cpmdc__restart_8h_1aaf46202e11934f2f49662ede3c431e70>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, void** bytes, size_t* nbytes);
 	int :ref:`cpmdc_restart_write_mem<doxid-cpmdc__restart_8h_1a0d578abfe4158601d1e45725de86b9b0>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, void** bytes, size_t* nbytes, char* err, size_t err_cap);
 	int :ref:`cpmdc_restart_write_path<doxid-cpmdc__restart_8h_1af8cf5a3c9d2d2c2c79eee22b8dc51ff9>`(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, const char* path, char* err, size_t err_cap);
 	int :ref:`cpmdc_steep_displace<doxid-cpmdc__steep_8h_1a90886a9e4bc42ae4eb0b5deab7614d7f>`(int n, const double* x, const double* force, double max_step, double* x_trial);
@@ -841,6 +889,18 @@ Result returned by energy / gradient / forces entry points.
 Machine-readable reason for the most recent failing public call.
 
 The text from ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` remains the detailed diagnostic.
+
+.. index:: pair: typedef; CPMDCWfnExtrap
+.. _doxid-cpmdc_8h_1af9ef45bc1a153879dba4b96a9974e5eb:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	typedef enum :ref:`CPMDCWfnExtrap<doxid-cpmdc_8h_1a2858c8d3c747ebebe48c3896ec001544>` CPMDCWfnExtrap
+
+Which wavefunction guess an extrapolateWfnOptions token selects.
+
+CPMDC_WFN_EXTRAP_DECK leaves the rendered EXTRAPOLATE WFN line unchanged. CPMDC_WFN_EXTRAP_XLBOMD selects extended Lagrangian propagation and omits that line.
 
 .. index:: pair: typedef; CPMDCEnergyComponents
 .. _doxid-cpmdc_8h_1aedc8eb0071a1f153ea4db9c0d96bce19:
@@ -941,7 +1001,7 @@ Layout is row-major [xx, xy, xz, yx, yy, yz, zx, zy, zz] in Hartree/Bohr^3 (Open
 Wavefunction optimiser that produced the last SCF.
 
 ``name`` is NUL-terminated. Spellings are the deck keywords the pass actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS", "STEEPEST DESCENT", "LANCZOS DIAGONALIZATION", "DAVIDSON
-DIAGONALIZATION", or "DEFAULT". A call that does not restore stored orbitals reports "PCG MINIMIZE", unless the deck diagonalizes. A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE". ``valid`` is set only after that pass runs.
+DIAGONALIZATION", or "DEFAULT". The deck chooses the optimiser of every call. A deck with both ODIIS and PCG MINIMIZE reports "PCG MINIMIZE" for a pass that starts from the guess and "ODIIS" for a pass that starts from stored orbitals. An ODIIS or DIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE", and with k points, for which OpenCPMD has no line search, it continues with and reports "PCG". ``valid`` is set only after that pass runs.
 
 .. index:: pair: typedef; CPMDCRankSpread
 .. _doxid-cpmdc_8h_1a9da10067c6b6f8600a794799d2361dce:
@@ -1164,7 +1224,7 @@ The call replaces the process-wide parameters that ``:ref:`cpmdc_energy() <doxid
 
 Apply configuration from a ``PotentialConfig`` message.
 
-The ``cpmd`` union arm carries ``CPMDParams``. With ``common`` unset, the arm is applied as given. A set ``common`` overlay (``CommonMethodSpec``) is merged over that arm. The arm bytes stay, and the deck renderers and the recorded settings apply the same precedence to the functional, cutoff, charge, and multiplicity lines cpmdc writes. A value a typed field sets beats the overlay, the overlay beats a schema default, and a typed ``dft`` or ``system`` section beats the top-level field. A field that is omitted or holds its schema default (functional ``BLYP``, cutoff 70 Ry, charge 0 with ``hasCharge`` false, multiplicity 1) is unset, so it replaces neither the top-level arm value nor a merged overlay value; a typed ``system`` charge of 0 with ``hasCharge`` false is unset, and a non-zero charge or zero ``system.charge`` with ``system.hasCharge`` true is explicit. ``planewaveCutoffEv`` is in eV and is converted to Ry. ``spinMultiplicity`` 0 is unset, and any other value, an explicit singlet included, is set. An ``xcFunctionals`` list is mapped before that precedence, and an unmapped token is rejected for every arm functional. Those opaque carriers are rendered as given and are not read back into the recorded settings, so the carrier check runs for every set overlay field, whether or not a typed field also sets it, including zero ``charge`` with ``hasCharge`` true and an explicit singlet ``spinMultiplicity`` of 1: the overlay field is rejected when ``inputBlocks``, a raw section, or a generic section opens the owning section (``&DFT`` for ``xcFunctionals``, ``&SYSTEM`` for the cutoff, charge, and multiplicity), when a set directive names ``DFT.FUNCTIONAL``, ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY``, or when the ``directives`` list of the typed ``dft`` section holds ``FUNCTIONAL`` or that of the typed ``system`` section holds ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY``. Without an overlay, a ``FUNCTIONAL`` directive in the typed ``dft`` section or a ``DFT.FUNCTIONAL`` set directive is rejected when the deck is rendered, because the rendered ``&DFT`` section already carries the functional. The same render rejects a ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY`` directive in the typed ``system`` section, and a ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY`` set directive. ``CUTOFF`` is written on every deck, including the default 70 Ry. ``CHARGE`` is written only when it is not 0 and ``MULTIPLICITY`` only when it is greater than 1; an omitted line is the schema default the recorded configuration carries. Those directives are rejected for a default value and for any other value alike. A default leaves the directive as a value the recorded configuration does not carry, and any other value leaves two lines. The render does not keep one and drop the other. Fermi ``smearing`` is copied as ``FREE-ENERGY`` and ``TEMPERATURE ELECTRON`` when ``&CPMD`` sets no free-energy or electron-temperature control (including split ``TEMPERATURE`` and ``ELECTRON`` arguments in ``cpmd.directives`` or ``CPMD.TEMPERATURE`` set directives) and the arm has no raw or generic ``&CPMD`` block. ``vanDerWaalsS6`` is copied into a ``vdwParams`` section whose ``s6`` is unset. ``basisSet`` must be unset or ``"planewave"``. Next to the arm, ``kMesh``, ``scfMaxIterations``, ``scfEnergyToleranceEv``, ``vanDerWaalsMethod``, and ``relativityMethod`` are rejected, as are already-set smearing or ``s6``, ``vanDerWaalsS6`` without ``vdwParams``, a non-plane-wave ``basisSet``, and a negative or non-finite overlay scalar. With the arm unset, the overlay lowers to synthesized ``CPMDParams`` : functional, basis set, plane-wave cutoff, charge and ``hasCharge``, multiplicity, SCF energy tolerance, MAXITER, the Monkhorst-Pack kMesh, smearing, and the van der Waals method and S6, the fields ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>``` lists. That overlay-only lowering also rejects ``vanDerWaalsS6`` without ``vanDerWaalsMethod`` and a non-zero ``smearing.widthEv`` with ``kind = none``. Overlay fields without a CPMD lowering are rejected. Every rejection leaves a ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` that names its cause. An arm ``inputBlocks``, ``inputSections``, or ``directives`` list the merge cannot read is reported with the overlay field that needed it and the list, as in ``charge cannot merge: the cpmd arm has an invalid inputBlocks list``.
+The ``cpmd`` union arm carries ``CPMDParams``. With ``common`` unset, the arm is applied as given. A set ``common`` overlay (``CommonMethodSpec``) is merged over that arm. The arm bytes stay, and the deck renderers and the recorded settings apply the same precedence to the functional, cutoff, charge, and multiplicity lines cpmdc writes. A value a typed field sets beats the overlay, the overlay beats a schema default, and a typed ``dft`` or ``system`` section beats the top-level field. A field that is omitted or holds its schema default (functional ``BLYP``, cutoff 70 Ry, charge 0 with ``hasCharge`` false, multiplicity 1) is unset, so it replaces neither the top-level arm value nor a merged overlay value; a typed ``system`` charge of 0 with ``hasCharge`` false is unset, and a non-zero charge or zero ``system.charge`` with ``system.hasCharge`` true is explicit. ``planewaveCutoffEv`` is in eV and is converted to Ry. ``spinMultiplicity`` 0 is unset, and any other value, an explicit singlet included, is set. An ``xcFunctionals`` list is mapped before that precedence, and an unmapped token is rejected for every arm functional. Those opaque carriers are rendered as given and are not read back into the recorded settings, so the carrier check runs for every set overlay field, whether or not a typed field also sets it, including zero ``charge`` with ``hasCharge`` true and an explicit singlet ``spinMultiplicity`` of 1: the overlay field is rejected when ``inputBlocks``, a raw section, or a generic section opens the owning section (``&DFT`` for ``xcFunctionals``, ``&SYSTEM`` for the cutoff, charge, and multiplicity), when a set directive names ``DFT.FUNCTIONAL``, ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY``, or when the ``directives`` list of the typed ``dft`` section holds ``FUNCTIONAL`` or that of the typed ``system`` section holds ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY``. Without an overlay, a ``FUNCTIONAL`` directive in the typed ``dft`` section or a ``DFT.FUNCTIONAL`` set directive is rejected when the deck is rendered, because the rendered ``&DFT`` section already carries the functional. The same render rejects a ``CUTOFF``, ``CHARGE``, or ``MULTIPLICITY`` directive in the typed ``system`` section, and a ``SYSTEM.CUTOFF``, ``SYSTEM.CHARGE``, or ``SYSTEM.MULTIPLICITY`` set directive. ``CUTOFF`` is written on every deck, including the default 70 Ry. ``CHARGE`` is written only when it is not 0 and ``MULTIPLICITY`` only when it is greater than 1; an omitted line is the schema default the recorded configuration carries. An overlay ``spinMultiplicity`` of 1 with a typed ``lsd`` writes ``MULTIPLICITY`` 1 too. Those directives are rejected for a default value and for any other value alike. A default leaves the directive as a value the recorded configuration does not carry, and any other value leaves two lines. The render does not keep one and drop the other. Fermi ``smearing`` is copied as ``FREE-ENERGY`` and ``TEMPERATURE ELECTRON`` when ``&CPMD`` sets no free-energy or electron-temperature control (including split ``TEMPERATURE`` and ``ELECTRON`` arguments in ``cpmd.directives`` or ``CPMD.TEMPERATURE`` set directives) and the arm has no raw or generic ``&CPMD`` block. ``vanDerWaalsS6`` is copied into a ``vdwParams`` section whose ``s6`` is unset. ``basisSet`` must be unset or ``"planewave"``. Next to the arm, ``kMesh``, ``scfMaxIterations``, ``scfEnergyToleranceEv``, ``vanDerWaalsMethod``, and ``relativityMethod`` are rejected, as are already-set smearing or ``s6``, ``vanDerWaalsS6`` without ``vdwParams``, a non-plane-wave ``basisSet``, and a negative or non-finite overlay scalar. With the arm unset, the overlay lowers to synthesized ``CPMDParams`` : functional, basis set, plane-wave cutoff, charge and ``hasCharge``, multiplicity, SCF energy tolerance, MAXITER, the Monkhorst-Pack kMesh, smearing, and the van der Waals method and S6, the fields ``:ref:`cpmdc_capabilities_result() <doxid-cpmdc_8h_1a1b9502d082856395b03a28318cff24a7>``` lists. That overlay-only lowering also rejects ``vanDerWaalsS6`` without ``vanDerWaalsMethod`` and a non-zero ``smearing.widthEv`` with ``kind = none``. Overlay fields without a CPMD lowering are rejected. Every rejection leaves a ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` that names its cause. An arm ``inputBlocks``, ``inputSections``, or ``directives`` list the merge cannot read is reported with the overlay field that needed it and the list, as in ``charge cannot merge: the cpmd arm has an invalid inputBlocks list``.
 
 A message with neither the arm nor an overlay applies nothing and returns
 
@@ -1188,7 +1248,7 @@ Compute energy and nuclear gradient for an atomic configuration.
 
 Positions are Angstrom, ``3 * n_atoms`` doubles, atom-major. The gradient buffer holds ``3 * n_atoms`` doubles and receives Hartree/Bohr (CPMD ionic forces are negated into a nuclear gradient for API symmetry with nwchemc). Atomic numbers must be in 1..118.
 
-Each call applies ``params_capnp`` like ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` and then evaluates. ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` detaches the process image without clearing the stored orbitals: a call whose functional, deck, cutoff, charge, multiplicity, atom count, and elemental composition match the latched basis, and whose step without a cell matches a latched state that also has no cell (``CPMDC_CELL_IN_PLACE`` does not apply without a cell, because ``embed_cell_moves_in_place`` returns false when ``has_cell`` is 0), skips full CPMD setup. It then starts the SCF from the stored orbitals when the geometry is within ``CPMDC_WARM_RMSD`` (default 0.15 Angstrom) of a stored geometry, and from the deck's guess without full setup beyond that limit. Any other call runs full CPMD setup and starts from a cold SCF. On failure ``ok`` is 0, ``message`` holds the reason, and ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` repeats it. A coordinate that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. ``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>``` and ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>``` apply the same check. A call rejected before ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` does not install ``params_capnp``. The active session, the selected orbitals, and the previous result stay as they were. Once parameters are installed, a failed SCF or a stopgm clears the stored result, as a failed cold call does.
+Each call applies ``params_capnp`` like ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` and then evaluates. ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` detaches the process image without clearing the stored orbitals: a call whose functional, deck, cutoff, charge, multiplicity, atom count, and elemental composition match the latched basis, and whose step without a cell matches a latched state that also has no cell (``CPMDC_CELL_IN_PLACE`` does not apply without a cell, because ``embed_cell_moves_in_place`` returns false when ``has_cell`` is 0), skips full CPMD setup. It then starts the SCF from the stored orbitals when the geometry is within ``CPMDC_WARM_RMSD`` (default 0.15 Angstrom) of a stored geometry, and from the deck's guess without full setup beyond that limit. Any other call runs full CPMD setup and starts from a cold SCF. On failure ``ok`` is 0, ``message`` holds the reason, and ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>``` repeats it. A coordinate that is not finite fails before evaluation. ``energy_h`` is 0, ``message`` is ``positions contain a non-finite component``, and ``:ref:`cpmdc_last_error_code() <doxid-cpmdc_8h_1a3ac6dd44a629a0c59f4466b77b624d3e>``` is ``CPMDC_ERROR_INVALID_ARGUMENT``. ``:ref:`cpmdc_energy() <doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584>``` and ``:ref:`cpmdc_energy_forces() <doxid-cpmdc_8h_1ad653481360bf399295aed47e14cef118>``` apply the same check. With OpenCPMD, a multiplicity that the electron count does not allow fails before the SCF with the same code. The count is what the pseudopotentials and the charge leave, and ``message`` names both. A call rejected before ``:ref:`cpmdc_set_params() <doxid-cpmdc_8h_1a22da50d15419dadce4925c88100a1c23>``` does not install ``params_capnp``. The active session, the selected orbitals, and the previous result stay as they were. Once parameters are installed, a failed SCF or a stopgm clears the stored result, as a failed cold call does.
 
 .. index:: pair: function; cpmdc_energy
 .. _doxid-cpmdc_8h_1a6e17756faffc4d181352a5953991f584:
@@ -1388,7 +1448,7 @@ Release a persistent evaluation session.
 
 Name the calculation the next evaluations of this session belong to.
 
-The process stores the converged orbitals of one SCF. With a key named, those orbitals are kept per key: an evaluation under a key starts from the orbitals the last converged evaluation under the same key left, and a key that has none yet starts from the orbitals already stored. Of the stored orbitals of every key, the ones that converged nearest to the new geometry start the SCF, and only within CPMDC_WARM_RMSD (root-mean- square distance per atom, default 0.15 Angstrom); farther, the deck's guess starts it. A host that runs several calculations on one calculator, the images of a band or the beads of a ring polymer, names each by a stable key, so each starts from its own previous geometry instead of from its neighbour's. Every rank of a calculator names the same key before the same evaluation. The call records the key. The evaluation applies it, so a key that is named and then replaced before an evaluation does not park orbitals. A key also keeps its own ``EXTRAPOLATE WFN`` ring, so switching keys preserves each trajectory's predictor history. CPMDC_ORBITAL_SLOT_LIMIT, a positive integer, is the most parked orbital copies plus populated extrapolation-ring entries, including the selected key's entries, on an OpenCPMD build. The reference build stores neither orbitals nor rings and counts parked keys only. An evaluation that would add another copy past that limit fails, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>` names the variable, and every stored copy and the selected key are left unchanged. Unset storage is unbounded. A basis change clears every key's orbitals and history. A session that never names a key keeps the single process history exactly as the unkeyed route does. An unkeyed evaluation after a keyed one empties the history, and so does destroying the session that evaluated last.
+The process stores the converged orbitals of one SCF. With a key named, those orbitals are kept per key: an evaluation under a key starts from the orbitals the last converged evaluation under the same key left, and a key that has none yet starts from the orbitals already stored. Of the stored orbitals of every key, the ones that converged nearest to the new geometry start the SCF, and only within CPMDC_WARM_RMSD (root-mean- square distance per atom, default 0.15 Angstrom); farther, the deck's guess starts it. A host that runs several calculations on one calculator, the images of a band or the beads of a ring polymer, names each by a stable key, so each starts from its own previous geometry instead of from its neighbour's. Every rank of a calculator names the same key before the same evaluation. The call records the key. The evaluation applies it, so a key that is named and then replaced before an evaluation does not park orbitals. A key also keeps its own ``EXTRAPOLATE WFN`` ring, so switching keys preserves each trajectory's predictor history. An extended Lagrangian guess, selected when extrapolateWfnOptions is exactly XLBOMD, keeps a separate auxiliary vector per key. That vector is not an orbital copy and does not count toward CPMDC_ORBITAL_SLOT_LIMIT. CPMDC_ORBITAL_SLOT_LIMIT, a positive integer, is the most parked orbital copies plus populated extrapolation-ring entries, including the selected key's entries, on an OpenCPMD build. The reference build stores neither orbitals nor rings and counts parked keys only. An evaluation that would add another copy past that limit fails, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>` names the variable, and every stored copy and the selected key are left unchanged. Unset storage is unbounded. A basis change clears every key's orbitals and history. A session that never names a key keeps the single process history exactly as the unkeyed route does. An unkeyed evaluation after a keyed one empties the history, and so does destroying the session that evaluated last.
 
 
 
@@ -1406,7 +1466,7 @@ The process stores the converged orbitals of one SCF. With a key named, those or
 
 Copy stored orbitals from one key to another in this session.
 
-The call duplicates the converged orbitals ``from_key`` held at copy time, and the geometry they converged at, into ``to_key``, replacing whatever ``to_key`` already held. The selected key is unchanged. If ``to_key`` is the selected key, its live store is replaced immediately; otherwise the live store is unchanged. Selecting ``to_key`` afterwards starts from that copy. A donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key. A copy that would park a new key past CPMDC_ORBITAL_SLOT_LIMIT returns -1, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>` names that variable, and the copies already stored stay. The reference build has no orbital store and returns 0, unless the limit is set to a value that is not a positive integer, which fails the call. The link stub returns -1, including a same key copy. Every rank of a calculator names the same keys, the same rule ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>``` has.
+The call duplicates the converged orbitals ``from_key`` held at copy time, and the geometry they converged at, into ``to_key``, replacing whatever ``to_key`` already held. The selected key is unchanged. If ``to_key`` is the selected key, its live store is replaced immediately; otherwise the live store is unchanged. Selecting ``to_key`` afterwards starts from that copy. A donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key. A copy that would park a new key past CPMDC_ORBITAL_SLOT_LIMIT returns -1, :ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>` names that variable, and the copies already stored stay. The reference build has no orbital store and returns 0, unless the limit is set to a value that is not a positive integer, which fails the call. The link stub returns -1, including a same key copy. Every rank of a calculator names the same keys, the same rule ``:ref:`cpmdc_session_select_orbitals() <doxid-cpmdc_8h_1accf0bce90122cb45d3c3c0b6c9c4e801>``` has. An extended Lagrangian auxiliary vector on ``to_key`` is cleared when ``from_key`` differs. A copy onto the same key leaves that vector in place.
 
 
 
@@ -1961,6 +2021,156 @@ Same session rule as the other snapshots. Returns 0 when ``out->valid`` is set, 
 	int cpmdc_session_last_wavefunction_optimiser(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, :ref:`CPMDCWavefunctionOptimiser<doxid-struct_c_p_m_d_c_wavefunction_optimiser>`* out)
 
 Copy the optimiser stored on ``session``.
+
+.. index:: pair: function; cpmdc_xlbomd_classify
+.. _doxid-cpmdc_8h_1a4b80e983e9073e186cf80c24df6b55b9:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_xlbomd_classify(const char* text, int len, int order, int* order_out)
+
+Classify an EXTRAPOLATE WFN options token.
+
+The token XLBOMD with order 0 or 3 through 9 selects extended Lagrangian propagation and writes that order. Any other token, including a different length or a trailing space, selects the unchanged deck path. XLBOMD with any other order is refused.
+
+
+
+.. rubric:: Returns:
+
+CPMDC_WFN_EXTRAP_XLBOMD, CPMDC_WFN_EXTRAP_DECK, or -1.
+
+.. index:: pair: function; cpmdc_xlbomd_coefficients
+.. _doxid-cpmdc_8h_1ae1008304f87738ce4e7c59e523a3bc15:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_xlbomd_coefficients(int order, double* kappa, double* alpha, double* c, int c_len)
+
+Copy kappa, alpha, and the c_k row for one propagation order.
+
+Order 0 is the reversible Verlet step, kappa 2 and alpha 0. Orders 3 through 9 are Table I of Niklasson et al., J. Chem. Phys. 130, 214109 (2009). The table prints alpha times 10^3. This call writes the unscaled alpha. ``c`` may be NULL. When it is set, ``c_len`` must hold c_0 through c_K.
+
+
+
+.. rubric:: Returns:
+
+0, or -1 for another order, a NULL kappa, or a short c buffer.
+
+.. index:: pair: function; cpmdc_xlbomd_propagate
+.. _doxid-cpmdc_8h_1a379907347f227b74e5d0d4f1d5b11e3e:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_xlbomd_propagate(int order, const double* density, int n, const double* history, int nhist, double* p_next)
+
+Take one extended Lagrangian step.
+
+``history`` is most recent first: n doubles of P_n, then P\_{n-1}, and so on. Order 0 needs two samples. Order K needs K + 1. n == 0 writes nothing.
+
+
+
+.. rubric:: Returns:
+
+0, or -1 when the order, pointers, or history length are unusable.
+
+.. index:: pair: function; cpmdc_xlbomd_observe
+.. _doxid-cpmdc_8h_1a76d5838b352790c2f79384eac84d7c91:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_xlbomd_observe(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int order, long long key, int has_key, const double* density, int n, double* p_next)
+
+Record one converged vector and write the next guess.
+
+The samples belong to ``session``. ``has_key`` zero is the unkeyed trajectory and does not share storage with key 0. The first sample is stored and copied into ``p_next``. The reversible second call propagates. A dissipative order copies the converged vector until K + 1 samples are stored, then propagates. A new order or length on that key starts again.
+
+
+
+.. rubric:: Returns:
+
+1 when ``p_next`` was propagated, 0 on a startup copy, or -1.
+
+.. index:: pair: function; cpmdc_xlbomd_clear_key
+.. _doxid-cpmdc_8h_1a1915b39522e0dc66213e8fd0d3f040e9:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	void cpmdc_xlbomd_clear_key(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, long long key, int has_key)
+
+Drop the auxiliary samples stored for one key of this session.
+
+``has_key`` zero drops the unkeyed trajectory. Another session is left as it was.
+
+.. index:: pair: function; cpmdc_xlbomd_configured_order
+.. _doxid-cpmdc_8h_1a1fb8e08e9cafdea8d8adba91932757ea:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_xlbomd_configured_order(void)
+
+Order selected by the last successful CPMDParams apply.
+
+The last &CPMD section decides. A successful apply that does not select XLBOMD returns -1. A failed apply leaves the previous value. This record is process global. Each session keeps the order of its own apply.
+
+.. index:: pair: function; cpmdc_session_xlbomd_last
+.. _doxid-cpmdc_8h_1a7313dda26ace5656c4b98f78e2bfa03b:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_session_xlbomd_last(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, int* order, int* scf_steps, int* propagated)
+
+Read the extended Lagrangian state of the last real evaluation.
+
+``order`` is the session order, or -1 when the session is not XLBOMD. ``scf_steps`` is the surrogate mixing count of the last evaluation that updated the history. ``propagated`` is 1 when that step propagated, 0 when it stored a startup copy, and -1 before any such step. A cached repeat does not change these values. Any of the three pointers may be NULL. A failure writes ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
+
+
+
+.. rubric:: Returns:
+
+0, or -1 when ``session`` is NULL.
+
+.. index:: pair: function; cpmdc_session_xlbomd_export
+.. _doxid-cpmdc_8h_1a4f9251eae165d80326550870c7b5a334:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_session_xlbomd_export(const :ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, void** bytes, size_t* nbytes)
+
+Copy this session's auxiliary history into a new buffer.
+
+An empty history sets ``*bytes`` to NULL and ``*nbytes`` to 0. Otherwise ``*bytes`` is one malloc buffer and the caller releases it with free. A failure writes ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
+
+
+
+.. rubric:: Returns:
+
+0, or -1 when ``session``, ``bytes``, or ``nbytes`` is NULL.
+
+.. index:: pair: function; cpmdc_session_xlbomd_import
+.. _doxid-cpmdc_8h_1af69f4c55c78933e8258548417653d005:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_session_xlbomd_import(:ref:`CPMDCSession<doxid-cpmdc_8h_1a49ff1835247d81d2ea1d2bea854ba239>`* session, const void* bytes, size_t nbytes)
+
+Replace this session's auxiliary history.
+
+``bytes`` is a buffer from ``:ref:`cpmdc_session_xlbomd_export() <doxid-cpmdc_8h_1a4f9251eae165d80326550870c7b5a334>``` or from ``:ref:`cpmdc_restart_xlbomd() <doxid-cpmdc__restart_8h_1aaf46202e11934f2f49662ede3c431e70>```. A NULL buffer of length 0 clears the history. A bad buffer leaves the history as it was. The session order is not changed. A failure writes ``:ref:`cpmdc_last_error() <doxid-cpmdc_8h_1ac58f0528fddd704c6fcf57da49885956>```.
+
+
+
+.. rubric:: Returns:
+
+0, or -1 when ``session`` is NULL or the buffer is unusable.
 
 .. index:: pair: function; cpmdc_atoms_extras_keep
 .. _doxid-cpmdc__atoms__extras_8h_1a14518f5d09ef4041e815a1d04ed25523:
@@ -3351,6 +3561,86 @@ Read the electronic-state counts.
 .. rubric:: Returns:
 
 0 when the section is present, -1 otherwise.
+
+.. index:: pair: function; cpmdc_restart_set_xlbomd
+.. _doxid-cpmdc__restart_8h_1acbca5cdbe9c694828a2c27712ddcfbc5:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_restart_set_xlbomd(:ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, const void* bytes, size_t nbytes)
+
+Store or clear the auxiliary-history trailer.
+
+``bytes`` is copied. A NULL ``bytes`` with ``nbytes`` 0 removes the trailer, so a later write matches an image that never had one. The CPMD sections are not changed.
+
+
+
+.. rubric:: Parameters:
+
+.. list-table::
+	:widths: 20 80
+
+	*
+		- file
+
+		- Image to update.
+
+	*
+		- bytes
+
+		- Payload bytes. NULL only when ``nbytes`` is 0.
+
+	*
+		- nbytes
+
+		- Number of bytes in ``bytes``.
+
+
+
+.. rubric:: Returns:
+
+0 on success, -1 when ``file`` is NULL or ``bytes`` is NULL and ``nbytes`` is not 0.
+
+.. index:: pair: function; cpmdc_restart_xlbomd
+.. _doxid-cpmdc__restart_8h_1aaf46202e11934f2f49662ede3c431e70:
+
+.. ref-code-block:: cpp
+	:class: doxyrest-title-code-block
+
+	int cpmdc_restart_xlbomd(const :ref:`CPMDCRestart<doxid-cpmdc__restart_8h_1a34e3203b277ea436b77359e30d4339df>`* file, void** bytes, size_t* nbytes)
+
+Copy the auxiliary-history trailer.
+
+When the image has no trailer, ``*bytes`` is NULL and ``*nbytes`` is 0. Otherwise ``*bytes`` comes from malloc and the caller releases it with free.
+
+
+
+.. rubric:: Parameters:
+
+.. list-table::
+	:widths: 20 80
+
+	*
+		- file
+
+		- Image to query.
+
+	*
+		- bytes
+
+		- Receives the payload, or NULL when there is none.
+
+	*
+		- nbytes
+
+		- Receives the payload length.
+
+
+
+.. rubric:: Returns:
+
+0 on success, -1 when ``file``, ``bytes``, or ``nbytes`` is NULL.
 
 .. index:: pair: function; cpmdc_restart_write_mem
 .. _doxid-cpmdc__restart_8h_1a0d578abfe4158601d1e45725de86b9b0:
@@ -4796,7 +5086,7 @@ Detailed Documentation
 Wavefunction optimiser that produced the last SCF.
 
 ``name`` is NUL-terminated. Spellings are the deck keywords the pass actually ran: "PCG MINIMIZE", "PCG", "ODIIS", "DIIS", "STEEPEST DESCENT", "LANCZOS DIAGONALIZATION", "DAVIDSON
-DIAGONALIZATION", or "DEFAULT". A call that does not restore stored orbitals reports "PCG MINIMIZE", unless the deck diagonalizes. A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE". ``valid`` is set only after that pass runs.
+DIAGONALIZATION", or "DEFAULT". The deck chooses the optimiser of every call. A deck with both ODIIS and PCG MINIMIZE reports "PCG MINIMIZE" for a pass that starts from the guess and "ODIIS" for a pass that starts from stored orbitals. An ODIIS or DIIS pass that continues with PCG MINIMIZE reports "PCG MINIMIZE", and with k points, for which OpenCPMD has no line search, it continues with and reports "PCG". ``valid`` is set only after that pass runs.
 
 ---
 Title: struct cpmdc_cp_step_info
@@ -6691,6 +6981,9 @@ public change:
 ~scripts/ci/fetch_pseudopotentials.sh pp~ writes the pseudopotentials that suite reads into ~pp~, ~Si_MT_BLYP.psp~ from ~PP_LIBRARY/pseudo~
 included; point ~CPMDC_PSEUDO_DIR~ there.
 On one core the OpenCPMD build runs ~python-pytest~ in about half an hour.
+In CI, ~opencpmd-embed~ runs the OpenCPMD regressions, ~opencpmd-suite~ runs
+every other Meson test against the same OpenCPMD build, and ~opencpmd-python~
+runs the pytest files that ~opencpmd-embed~ does not run.
 
 Params render coverage lives under ~tests/cmocka/~ and uses cmocka assertions on
 generated Cap'n Proto types (~read_CPMDParams~, deck substrings) only.
@@ -8119,6 +8412,10 @@ true, so the guess does not run.
 A restart read inside ~initrun~ can replace ~c0~, so the same copy is applied
 again after ~initrun~ when the shape still matches, and a different shape calls
 ~stopgm~.
+With k points the first iteration reads the density that ~initrun~ left instead
+of building it from ~c0~.
+A continuation from unconverged orbitals runs the guess in ~initrun~, so
+~rwfopt~ builds that density again from the restored orbitals.
 ~rwfopt~ sets ~tfor~ when ~embed_need_forces~ is true.
 The stop patch publishes ~cpmd_stopgm_hook~, a C function pointer.
 ~stopgm~ calls it with the stop code passed by value, after writing
@@ -8368,6 +8665,26 @@ The patch allocates a local
 ~smat_c(nleft, MAX(atwp%nattot, nleft))~ around each ~gs_ortho_c~ call and fixes
 the spin-up slice.
 
+* One spin block in the complex overlap
+~ovlap_c~ overlaps both spins on every spin-polarised call.
+The beta block starts at column ~nsup+1~.
+That address is inside the array when the caller still passes both spins, which
+is ~nstate~ equal to ~nsup+nsdown~.
+A caller that already split the spins passes one block, and the beta index lies
+past the end of it.
+The two-spin overlap runs only for the combined count.
+A single block uses one ~zgemm~ of ~nstate~, which is the non-polarised path.
+
+* Brillouin zone of a second k-point setup
+~bzdefi~ finds the planes that bound the first Brillouin zone, and ~sppt2~
+reduces every point of a Monkhorst-Pack mesh with them.
+The planes are local arrays of ~sppt2~, but ~bzdefi~ returns at once after its
+first call in a process.
+~cpmd.x~ makes that call once.
+A process that sets OpenCPMD up again, for another cell or other elements,
+reduced the second mesh with whatever the stack held and stopped in ~BZRDUC~.
+The patch computes the planes in every call.
+
 * Free energies and fixed-density optimization
 ~FREE ENERGY FUNCTIONAL~ applies the exponential of the Hamiltonian to the
 orbitals, and ~calc_alm~ prepares the overlaps of the nonlocal projectors for
@@ -8381,6 +8698,18 @@ The free-energy patch sizes the arrays by the number of states.
 It allowed an error of ~LOG(N + 1)~ times a small factor for ~N~ electrons,
 which is 0 for a channel without electrons, so a hydrogen atom never converged.
 The patch counts at least one electron there.
+
+Both ~FREE ENERGY FUNCTIONAL~ and ~LANCZOS DIAGONALIZATION~ find the orbitals
+with the Lanczos recursion in ~krylov_ref~.
+At the Gamma point the orbitals are real, so the imaginary part of the G=0
+coefficient has to be zero.
+~dotp~ leaves it out of every norm and overlap, and round-off starts it at about
+1e-17.
+The recursion then multiplied it by about ~-1/beta~ at each step, 115 for an OH
+cell, and after about ten steps it was as large as the vector itself.
+Trial vectors collapsed, the energy became NaN, and ~krylov_ref~ read outside an
+array.
+~opencpmd_lanczos_gzero.patch~ clears that part at each step.
 
 ~FIXRHO UPWFN~ optimizes the orbitals at a fixed density and then diagonalizes
 the Hamiltonian in them with ~DSYEV~.
@@ -9476,7 +9805,8 @@ The charge and the multiplicity belong to the same match.
 A failed warm call leaves the counter where it was, so the next call is warm
 again; a failed cold call clears the stored results.
 An SCF that does not converge does not replace the stored orbitals.
-When ODIIS exhausts ~MAXITER~, the same call continues once with ~PCG MINIMIZE~.
+When ODIIS exhausts ~MAXITER~, the same call continues once with ~PCG MINIMIZE~,
+or with ~PCG~ when the setup has k points.
 That pass restores the previous converged ~c0~ when a converged copy is already
 stored, and it still counts as warm.
 When the continuation runs out too, the call fails, and the message in
@@ -9852,14 +10182,13 @@ Only a crash before the rename leaves a ~.tmp.~ file behind, and it can be
 deleted.
 
 * The optimiser on a warm start
-A call that does not restore stored orbitals runs ~PCG MINIMIZE~, whichever
-optimiser the deck names, and then restores the deck's flags.
-A deck that diagonalizes the Hamiltonian keeps its own solver:
-~FREE ENERGY FUNCTIONAL~, ~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~,
-and ~FIXRHO UPWFN~ mix densities, and the energy that ~PCG MINIMIZE~ lowers is
-not theirs.
-A warm start uses the optimiser in the deck.
-That changes how far the SCF has to go, not the positions it starts from.
+A warm start changes how far the SCF has to go, not the optimiser: the deck
+chooses that for every call.
+Only a deck that names both ~ODIIS~ and ~PCG MINIMIZE~ tells the two starts
+apart, with ~PCG MINIMIZE~ from the guess and ODIIS from stored orbitals (see [[file:../howto/wavefunction-optimiser.org][choosing the optimiser]]).
+A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
+These decks set ~FREE ENERGY FUNCTIONAL~, which Fermi ~smearing~ also sets,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~FIXRHO UPWFN~.
 CPMD's optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while ~PCG MINIMIZE~ runs a line minimisation per step.
 On the Si3N4 cluster of the [[file:routes.org][route comparison]], the same
@@ -10215,6 +10544,9 @@ An explicit charge of 0 (~hasCharge~ true) is a set value.
 A nonzero ~Atoms~ total raises ~ValueError~, and the charge stays 0.
 A multiplicity of 1 has no such flag on ~CPMDParams~, so a nonzero moment
 replaces a multiplicity of 1.
+With OpenCPMD, a multiplicity that the electron count does not allow raises
+~CPMDCInvalidArgument~, so an atom or ion with an odd count needs its moment or
+its multiplicity set.
 A message whose typed ~system~ section fixes the charge, including
 ~system.hasCharge~ ~true~ with charge 0, keeps that value.
 The calculator raises ~ValueError~ before the step runs.
@@ -11588,10 +11920,9 @@ The page also names the C ABI call that ~cpmdc-ipi~ makes for each step.
 * Check forces from a live link
 [[file:../explanation/opencpmd-patches.org::*Nuclear forces from repeated SCF calls][Nuclear forces from repeated SCF calls]]
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs ~PCG MINIMIZE~, then restores
-the deck flags, unless the deck diagonalizes, as with ~FREE ENERGY FUNCTIONAL~.
-A later unconverged ODIIS pass continues once with ~PCG MINIMIZE~ from the
-previous converged copy.
+Every call runs the optimiser of the deck.
+An unconverged ODIIS pass continues once with ~PCG MINIMIZE~, from the previous
+converged copy when there is one.
 [[file:check-forces.org][Check forces and stress by finite differences]]
 compares the forces of a session with central differences of its energy.
 
@@ -11623,7 +11954,8 @@ molecular dynamics (BO-MD) with ~EXTRAPOLATE WFN~.
 Use it when the host takes equal time steps, as a molecular dynamics (MD)
 integrator does.
 An optimiser or a saddle search moves by unequal steps, and the plain warm start
-of [[file:../explanation/wavefunction-state.org][wavefunction state between calls]]
+of
+[[file:../explanation/wavefunction-state.org][wavefunction state between calls]]
 suits them.
 A band or ring polymer whose images or beads each advance at equal intervals can
 name every trajectory with ~cpmdc_session_select_orbitals()~; each key then
@@ -11631,7 +11963,8 @@ extrapolates from its own earlier converged orbitals.
 
 * Apply the patch
 ~tools/opencpmd_embed_extrapolate.patch~ goes onto the OpenCPMD tree after
-~opencpmd_embed_teardown.patch~, as the [[file:opencpmd-archive.org][archive how-to]]
+~opencpmd_embed_teardown.patch~, as the
+[[file:opencpmd-archive.org][archive how-to]]
 lists.
 Without it, OpenCPMD prints
 ~WARNING! WAVEFUNCTION EXTRAPOLATION ONLY SUPPORTED FOR BO-MD. DISABLING...~.
@@ -11751,6 +12084,58 @@ A library call writes no ~RESTART~ file, and every call converges its SCF to
 ~CONVERGENCE ORBITALS~.
 The energy and forces are those of a converged SCF, so only the number of
 iterations changes.
+
+* Propagate with the extended Lagrangian
+Set ~extrapolateWfnOptions~ to exactly ~XLBOMD~.
+Order 0 is the reversible Verlet step of Niklasson, Phys. Rev. Lett. 100, 123004
+(2008)
+([[https://doi.org/10.1103/PhysRevLett.100.123004][doi:10.1103/PhysRevLett.100.123004]]),
+with kappa equal to 2.
+Orders 3 through 9 use the dissipative coefficients in Table I of Niklasson,
+Steneteg, Odell, Bock, Challacombe, Tymczak, Holmström, Zheng, and Weber, J.
+Chem. Phys. 130, 214109 (2009)
+([[https://doi.org/10.1063/1.3148075][doi:10.1063/1.3148075]]).
+The printed alpha in that table is alpha times 10^3.
+Any other order is refused, and the previous successful parameters stay.
+The rendered deck omits ~EXTRAPOLATE WFN~ for that section, so the deck does not
+also request the ASPC predictor.
+~ASPC~, ~POLY~, an empty option, and any other token keep the deck line they
+have now.
+A build that links OpenCPMD refuses these parameters when they are applied.
+The embed API cannot export the converged plane-wave coefficients and cannot
+install an external orbital guess.
+~cpmdc_session_create()~ and ~cpmdc_set_params()~ report that refusal.
+The reference evaluator, used when OpenCPMD is not linked, does run the step.
+On that evaluator a successful ~cpmdc_session_calculate_au()~ call, and the
+other session energy and force calls, mixes the caller coordinates in Bohr.
+The mix starts from the auxiliary guess of that session and orbital key.
+The first call for a key starts from zeros.
+Beta is 0.35, and the step fails when the residual stays at or above 1.0e-12
+after 400 mixes.
+The converged vector is stored, and the propagated vector is the next start.
+The published energy and forces stay those of the reference evaluator.
+A repeat of a stored geometry comes from the session cache and does not advance
+the history.
+A call with no session fails when ~XLBOMD~ is configured.
+Each session keeps its own samples.
+Orbital keys on one session stay apart, and the unkeyed trajectory is not key 0.
+The samples do not count toward ~CPMDC_ORBITAL_SLOT_LIMIT~.
+~cpmdc_session_copy_orbitals()~ drops the destination samples when the keys
+differ and leaves them when the keys are the same.
+Destroying a session drops only that session's samples.
+Replacing a session's parameters clears that session's samples.
+~cpmdc_finalize()~ leaves a live session's samples in place.
+~cpmdc_session_xlbomd_export()~ and ~cpmdc_session_xlbomd_import()~ copy the
+history.
+~cpmdc_restart_set_xlbomd()~ stores those bytes after the CPMD sections, and ~cpmdc_restart_xlbomd()~
+reads them back.
+A file with no trailer is unchanged, and the trailer is not a CPMD section.
+~tests/test_xlbomd.c~ checks the coefficient table, the time reversal of the
+reversible step, and a session trajectory on the reference evaluator.
+The harmonic water drift in that test is the nuclear Verlet energy.
+The same 12 steps print the surrogate SCF totals.
+No extrapolation is 705, ASPC is 653, and XL-BOMD is 700.
+XL-BOMD does not beat ASPC on this stand-in.
 
 ---
 Title: Relax ions with FIRE
@@ -13273,8 +13658,11 @@ GCC 14 rejects the stock return of a pointer from that function.
 | ~opencpmd_pcg_step.patch~ (optional) | ~src/pcgrad_driver.mod.F90~ | the PCG line minimisation can suppress its interpolated step for strict orbital targets; see [[file:wavefunction-optimiser.org][the optimiser how-to]] |
 | ~opencpmd_constant_cutoff_precon.patch~ (optional) | ~src/hesele_utils.mod.F90~ | with ~CONSTANT CUTOFF~ the ODIIS preconditioner misses the penalty on plane waves above E0, ODIIS stops at its step limit, and ~cpmdc~ falls back to PCG: a water stress call at 60 Ry took 42.5 s instead of 7.1 s; see [[file:constant-cutoff.org][relaxing a cell at a constant cutoff]] |
 | ~opencpmd_atomwf_kpts_ortho.patch~ | ~src/atomwf_utils.mod.F90~, ~src/gsortho_utils.mod.F90~ | k-point atomic wavefunction initialization with randomized extra states overflows ~zmatat~ because ~gs_ortho_c~ passes ~2*np*n0~ to ~mp_sum~ on a ~COMPLEX(real_8)~ array and ~atomwf~ passes ~zmatat(atwp%nattot, atwp%nattot)~ instead of sizing the orthogonalization scratch to ~(nleft, MAX(atwp%nattot, nleft))~ |
+| ~opencpmd_ovlap_lsd.patch~ | ~src/ovlap_utils.mod.F90~ | ~ovlap_c~ treats every spin-polarised call as a wavefunction that still holds both spins; a caller that already passed one spin writes the beta block past that array |
+| ~opencpmd_bzdefi_planes.patch~ | ~src/k290_2_utils.mod.F90~ | the second k-point setup of a process reduces its mesh with undefined Brillouin zone planes and stops in ~BZRDUC~ |
 | ~opencpmd_external_charges.patch~ | ~src/efld.mod.F90~, ~src/eextern_utils.mod.F90~, ~src/pcgrad_driver.mod.F90~ | external-charge embedding has no density-force hook on the real-space grid, and ~libcpmdc~ does not link against ~set_cpmdc_external_force_hook~; the PCG line search of a cold SCF next to charges compares energies that lack the energy of the charges, and stops improving short of the target |
 | ~opencpmd_free_energy.patch~ | ~src/adjmu_utils.mod.F90~, ~src/calc_alm_utils.mod.F90~, ~src/k_forces_driver.mod.F90~ | ~FREE ENERGY FUNCTIONAL~ on a system with local pseudopotentials only, such as hydrogen, divides by zero and ends the process with ~SIGFPE~; with a spin channel that has no electrons, such as in a hydrogen atom, it stops with ~BISECTION DID NOT CONVERGE~; ~FIXRHO UPWFN~ diagonalizes with too little workspace, and every eigenvalue is infinite or NaN |
+| ~opencpmd_lanczos_gzero.patch~ | ~src/friesner_utils.mod.F90~ | ~FREE ENERGY FUNCTIONAL~ or ~LANCZOS DIAGONALIZATION~ at the Gamma point, with a Krylov subspace of about 10 or more in ~LANCZOS PARAMETERS~, can give an energy of NaN and end the process with a segmentation fault |
 | ~opencpmd_response_isolated.patch~ | ~src/v1ofrho_p_utils.mod.F90~, ~src/d_mat_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/do_perturbation_p_utils.mod.F90~ | linear response stops with ~HOCKNEY NOT IMPLEMENTED~ for ~POISSON SOLVER HOCKNEY~, the default of an isolated ~cpmdc~ cell, and the polarizability of a molecule carries the finite-cell error of the Berry-phase operator |
 | ~opencpmd_embed_response.patch~ | ~src/embed_response.mod.F90~, ~src/embed_ctrl.mod.F90~, ~src/embed_teardown.mod.F90~, ~src/wfopts_utils.mod.F90~, ~src/respin_p_utils.mod.F90~, ~src/rwfopt_p_utils.mod.F90~, ~src/pcgrad_p_utils.mod.F90~, ~src/perturbation_p_utils.mod.F90~, ~src/raman_p_utils.mod.F90~, ~src/phonons_p_utils.mod.F90~, ~src/SOURCES~ | an in-process evaluation has no Hessian and no polarizability, and ~libcpmdc~ does not link, because it calls ~embed_read_response~ and ~embed_response_refusal~ |
 
@@ -13322,8 +13710,8 @@ git checkout 062582b7cfd832d36f88f504cd08e4ead42eb404
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges free_energy \
-         response_isolated embed_response; do
+         atomwf_kpts_ortho external_charges ovlap_lsd bzdefi_planes free_energy \
+         lanczos_gzero response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 #+end_src
@@ -13366,8 +13754,8 @@ cd /path/to/opencpmd-source
 for p in embed_rinitwf embed_geometry embed_rwfopt converged_state \
          kpoints_inputfile stopgm_return tistopgm c_mem_addrs \
          embed_teardown embed_extrapolate embed_dipole embed_charges omp_info \
-         atomwf_kpts_ortho external_charges free_energy \
-         response_isolated embed_response; do
+         atomwf_kpts_ortho external_charges ovlap_lsd bzdefi_planes free_energy \
+         lanczos_gzero response_isolated embed_response; do
   patch -p1 < /path/to/cpmdc/tools/opencpmd_$p.patch
 done
 /path/to/cpmdc/tools/rebuild_opencpmd_embed.sh /path/to/opencpmd-build
@@ -13381,11 +13769,11 @@ done
 ~ddipo_utils.mod.o~, ~wfopts_utils.mod.o~,
 ~updwf_utils.mod.o~, ~rkpnt_utils.mod.o~, ~timer.mod.o~, ~c_mem_utils.o~,
 ~gsortho_utils.mod.o~, ~atomwf_utils.mod.o~,
-~pcgrad_driver.mod.o~, ~adjmu_utils.mod.o~, ~k_forces_driver.mod.o~, the nine
-linear-response modules that the two response patches change,
-~embed_response.mod.o~, the 34 modules of the teardown patch, and ~embed_teardown.mod.o~
-after them, and ~scex_utils.mod.o~ for the module order, with one Make job, then
-replaces those members with ~ar r~ and runs ~ranlib~.
+~pcgrad_driver.mod.o~, ~adjmu_utils.mod.o~,
+~friesner_utils.mod.o~, ~k_forces_driver.mod.o~, the nine linear-response modules that the two response patches change, ~embed_response.mod.o~,
+the 34 modules of the teardown patch, and
+~embed_teardown.mod.o~ after them, and ~scex_utils.mod.o~ for the module order,
+with one Make job, then replaces those members with ~ar r~ and runs ~ranlib~.
 ~tests/test_opencpmd_embed_objects.py~ fails when a source file in ~tools/opencpmd_*.patch~
 has no object in that list or in the dedicated rebuild scripts.
 It runs one job because gfortran stores a copy of
@@ -13798,9 +14186,10 @@ provider can sit behind it.
 #+begin_src python
 from cpmdc import Potential
 
+water = [[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692]]
 with Potential("water.params.bin") as pot:
     print(pot.caps())
-    print(pot.evaluate([[0.0, 0.0, 0.0], [0.0, 0.0, 0.98]], [8, 1]))
+    print(pot.evaluate(water, [8, 1, 1]))
 #+end_src
 
 * Use it from ASE
@@ -13884,10 +14273,11 @@ The run passes when every configured test passes: parser, ABI, feature
 inventory, session lifecycle, result sizing, unit conversion, and the
 reference-evaluator E2E tests.
 OpenCPMD-only Meson tests (~water-capnp-cli-parity~, ~box-cell-energy~,
-~embed-teardown~, and ~scf-unconverged~) are registered only when OpenCPMD is
-linked; in the default build ~extrapolate-wfn~ reports ~SKIP~
-(~cpmdc_available() == 0~), OpenCPMD sub-cases inside the cmocka executables
-skip internally, and ~python-mypy-strict~ reports ~SKIP~ when ~mypy~ is absent.
+~embed-teardown~, ~scf-unconverged~, ~first-pass-optimiser~, and
+~kpoint-setups~) are registered only when OpenCPMD is linked; in the default
+build ~extrapolate-wfn~ reports ~SKIP~ (~cpmdc_available() == 0~), OpenCPMD
+sub-cases inside the cmocka executables skip internally, and
+~python-mypy-strict~ reports ~SKIP~ when ~mypy~ is absent.
 
 * Work Loop
 Build once, then iterate with focused tests.
@@ -13969,9 +14359,9 @@ Build the archive as the [[file:opencpmd-archive.org][archive how-to]]
 describes, then follow [[file:install.org][the install how-to]] to configure
 ~build-cpmd~ with ~-Dwith_cpmd=true -Dcpmd_root=/path/to/opencpmd-build~.
 Both options are required before ~meson.build~ links the archive: that build
-adds ~water-capnp-cli-parity~, ~box-cell-energy~, ~embed-teardown~, and
-~scf-unconverged~, and runs ~extrapolate-wfn~ plus the ~e2e~ and ~mpi~ suites
-against the linked archive.
+adds ~water-capnp-cli-parity~, ~box-cell-energy~, ~embed-teardown~,
+~scf-unconverged~, ~first-pass-optimiser~, and ~kpoint-setups~, and runs
+~extrapolate-wfn~ plus the ~e2e~ and ~mpi~ suites against the linked archive.
 When a build or a call fails, see [[file:troubleshooting.org][troubleshooting]].
 
 * Read next
@@ -14887,22 +15277,40 @@ To keep the deck's PCG line instead, use a directive:
            directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) )
 #+end_src
 
-Set only one optimiser in a message.
 Check the rendered ~&CPMD~ section with ~CPMDC_DECK_OUT~ (see [[file:debug-deck.org][debugging a deck]]).
 
-* Cold start, ODIIS continuation, and when to keep PCG
-A call that does not restore stored orbitals (~cfg_warm_steps <= 0~) runs
-~PCG MINIMIZE~, whichever optimiser the deck names, then restores the deck
-flags.
-A deck that diagonalizes the Hamiltonian is the exception.
-~FREE ENERGY FUNCTIONAL~, which Fermi ~smearing~ also sets,
-~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, and ~FIXRHO UPWFN~ keep
-their own solver on every call and have no ~PCG MINIMIZE~ continuation.
-ODIIS from an atomic guess can converge to a higher electronic state than
-~PCG MINIMIZE~ on the same geometry.
-The next call on the same basis uses the optimiser in the deck.
+* Use PCG MINIMIZE from the guess and ODIIS from stored orbitals
+The deck chooses the optimiser of every call, the first one included.
+A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
+These decks set ~FREE ENERGY FUNCTIONAL~, which Fermi ~smearing~ also sets,
+~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~FIXRHO UPWFN~.
+Name both optimisers to give the two kinds of start one each:
 
-On a warm call the first pass is one ~wfopts~ with the deck's optimiser.
+#+begin_src capnp
+( cpmd = ( optimizeWavefunction = true,
+           convergenceOrbitals = 1.0e-5,
+           maxIter = 400,
+           odiisVectors = 10,
+           directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) )
+#+end_src
+
+A pass that starts from the deck's guess then runs ~PCG MINIMIZE~, and a pass
+that starts from stored orbitals runs ODIIS.
+The guess is the start of the first call of a setup, and of a call whose
+geometry is farther than ~CPMDC_WARM_RMSD~ from every stored one (see [[file:../reference/environment.org][environment variables]]).
+~cpmd.x~ reads the same deck as an ODIIS deck.
+
+The CPMD manual, in its section on wavefunction convergence, calls the conjugate
+gradient minimizer with line search much more robust and recommends it from the
+start for spin-polarised and larger systems: where the energy has negative
+curvature, as it can near a guess, DIIS moves in the wrong direction.
+ODIIS alone is the cheaper choice where it converges.
+For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
+13 steps with DIIS and 14 with ~PCG MINIMIZE~, and each of the latter costs
+about two energy evaluations.
+
+* ODIIS continuation, and when to keep PCG
+The first pass of a call is one ~wfopts~ with the optimiser chosen above.
 ~cpmdc~ turns DIIS off and continues once with preconditioned ~PCG MINIMIZE~
 when that pass leaves the orbitals unconverged, DIIS is selected, and ~stopgm~
 has not fired.
@@ -14912,6 +15320,8 @@ OpenCPMD then uses preconditioned DIIS with 10 vectors.
 A ~PCG~ line, or electronic steepest descent (~TSDE~ or
 ~STEEPEST DESCENT ELECTRONS~), with no ~ODIIS~ line, leaves DIIS unselected, so
 that pass does not continue.
+OpenCPMD has no line search for k points, so there the continuation is
+preconditioned ~PCG~ without ~MINIMIZE~.
 The continuation restores the previous converged orbitals when a converged copy
 is already stored.
 With no converged copy yet, it starts from the orbitals of the pass that just
@@ -14924,7 +15334,8 @@ the call (~PCG MINIMIZE~, ~ODIIS~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~,
 
 Keep ~PCG MINIMIZE~ in the deck when that single continuation still fails, or
 when the first pass hits ~stopgm~ and the continuation is not attempted (see [[file:troubleshooting.org][troubleshooting]]).
-The optimiser choice does not change the converged state, only the path to it.
+Two optimisers that reach the same electronic state agree within the orbital
+convergence, as in the table above.
 
 * Always set MAXITER
 Without ~maxIter~, the OpenCPMD path inserts ~MAXITER 40~ into the first deck.
@@ -15887,7 +16298,7 @@ a call filled.
 | ~CPMDCErrorCode~ constant | Value | Meaning |
 |---------------------------+-------+---------|
 | ~CPMDC_ERROR_NONE~ | 0 | no failure recorded on the calling thread |
-| ~CPMDC_ERROR_INVALID_ARGUMENT~ | 1 | a null handle, a bad buffer, or a value the call refuses, such as a Gaussian width below 1e-12 Angstrom |
+| ~CPMDC_ERROR_INVALID_ARGUMENT~ | 1 | a null handle, a bad buffer, or a value the call refuses, such as a Gaussian width below 1e-12 Angstrom or a multiplicity the electron count does not allow |
 | ~CPMDC_ERROR_UNAVAILABLE~ | 2 | the backend is not linked, not ready, or this build is the link stub |
 | ~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~ | 3 | session charges with a periodic cell or a periodic deck, unless ~CPMDC_PERIODIC_EMBEDDING~ is ~1~ on a reference build and the call passes a cell; a periodic deck with no cell still returns this; an OpenCPMD build always returns this |
 | ~CPMDC_ERROR_EVALUATION_FAILED~ | 4 | the evaluation ran and produced no result |
@@ -15991,6 +16402,8 @@ typed ~system~ section, and a ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or
 ~CHARGE~ is written only when it is not 0 and ~MULTIPLICITY~ only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A ~common~ overlay that sets ~spinMultiplicity~ to 1 for a deck with typed ~lsd~
+writes ~MULTIPLICITY~ 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.
@@ -16015,6 +16428,44 @@ An arm ~inputBlocks~, ~inputSections~, or ~directives~ list the merge cannot
 read is reported with the overlay field that needed it, as in
 ~charge cannot merge: the cpmd arm has an invalid inputBlocks list~.
 A message with neither the arm nor an overlay applies nothing and returns 0.
+
+* Multiplicity and the electron count
+
+A multiplicity ~2S + 1~ needs ~2S~ unpaired electrons.
+It cannot be larger than the electron count plus one, and an odd count needs an
+even multiplicity.
+An OpenCPMD build checks this in every evaluation that runs the CPMD setup,
+after CPMD has read the pseudopotentials and before it fills the orbitals.
+The count is the sum of the pseudopotential valence charges minus the charge of
+the deck.
+An impossible state fails with ~CPMDC_ERROR_INVALID_ARGUMENT~, and the message
+gives the multiplicity, the charge, and the count:
+
+#+begin_example
+the electron count does not allow multiplicity 1: the pseudopotentials and charge 0 leave 1 electron, and an odd count needs an even multiplicity
+#+end_example
+
+A charge that removes more electrons than the pseudopotentials have fails the
+same way.
+Later calls are not affected, and the next possible state evaluates.
+
+~CPMDParams~ and its ~system~ section store multiplicity 1 as an absent field.
+A message that leaves the field out therefore reads the same as one that asks
+for 1, and the check treats both as a singlet.
+Three decks name no spin state, and their multiplicity 1 is not checked:
+
+- ~lsd~ with multiplicity 1 or unset, where CPMD takes the lowest multiplicity
+  the count allows, a doublet for an odd count
+- ~FREE ENERGY FUNCTIONAL~ without ~lsd~, whose occupations follow the
+  electronic temperature
+- ~OCCUPATION~ without ~lsd~, whose occupations are in the deck
+
+The ~common~ overlay stores an unset ~spinMultiplicity~ as 0.
+Its value 1 is a request for a singlet, so an ~lsd~ deck with that overlay and
+an odd count is refused.
+
+The reference build has no pseudopotentials and no electrons, so it accepts
+every multiplicity.
 
 * Global array calls
 Each call applies the message it is given like ~cpmdc_set_params()~ and then
@@ -16474,13 +16925,15 @@ The spread belongs to the process, not to a session, so it has no
 See [[file:environment.org][environment variables]].
 
 The wavefunction-optimiser snapshot names the pass that produced the call.
-A call with no stored orbitals reports ~PCG MINIMIZE~.
-A warm call reports the deck optimiser (~ODIIS~ when the deck contains that
-keyword and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~,
-~STEEPEST DESCENT~, or ~DEFAULT~).
-A deck that diagonalizes keeps its solver on both and reports
-~LANCZOS DIAGONALIZATION~ or ~DAVIDSON DIAGONALIZATION~.
+That is the optimiser of the deck (~ODIIS~ when the deck contains that keyword
+and DIIS ran, otherwise ~PCG MINIMIZE~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~, or
+~DEFAULT~).
+A deck with both ~ODIIS~ and ~PCG MINIMIZE~ reports ~PCG MINIMIZE~ for a pass
+from the guess and ~ODIIS~ for a pass from stored orbitals.
+A deck that diagonalizes reports ~LANCZOS DIAGONALIZATION~ or
+~DAVIDSON DIAGONALIZATION~.
 An ODIIS pass that continues with ~PCG MINIMIZE~ reports ~PCG MINIMIZE~.
+With k points it continues with ~PCG~ and reports ~PCG~.
 ~valid~ stays unset until an SCF pass runs.
 
 * ~CPMDCWavefunctionOptimiser~
@@ -16613,6 +17066,8 @@ Its functions are not marked
 | ~int cpmdc_restart_set_cell(CPMDCRestart *file, const double celldm[6])~ | replace the six lattice parameters; -1 without a cell section |
 | ~int cpmdc_restart_cutoff(const CPMDCRestart *file, double *ecut, double *cdual, int *dual_flag, int *nel, int *nr1s, int *nr2s, int *nr3s)~ | the section 7 cutoff, real dual factor ~cdual~, logical ~dual_flag~ (0 or 1), ~nel~, and grid sizes; each output may be ~NULL~; -1 without the section |
 | ~int cpmdc_restart_states(const CPMDCRestart *file, int *n, int *nkpts, int *ngw, int *ngwl, int *nhg, int *nhgl)~ | the state, k-point and plane-wave counts; each output may be ~NULL~; -1 without the section |
+| ~int cpmdc_restart_set_xlbomd(CPMDCRestart *file, const void *bytes, size_t nbytes)~ | copy an auxiliary-history payload onto the image, or clear it when ~nbytes~ is 0 |
+| ~int cpmdc_restart_xlbomd(const CPMDCRestart *file, void **bytes, size_t *nbytes)~ | copy that payload into a ~malloc~ buffer the caller releases with ~free~; an image with no trailer sets ~*bytes~ to NULL |
 | ~int cpmdc_restart_write_mem(const CPMDCRestart *file, void **bytes, size_t *nbytes, char *err, size_t err_cap)~ | serialize the image into a ~malloc~ buffer the caller releases with ~free~ |
 | ~int cpmdc_restart_write_path(const CPMDCRestart *file, const char *path, char *err, size_t err_cap)~ | write the image to ~path~ |
 
@@ -16624,6 +17079,53 @@ The ~cpmdc-restart~ command exposes ~info~, ~positions~, ~velocities~,
 ~patch-positions~, and ~patch-velocities~, with ~--angstrom~ for Angstrom input
 and output (Angstrom per atomic unit of time for velocities), and, in a
 ~-Dwith_readcon=true~ build, ~export-con~ and ~import-con~.
+
+* Extended Lagrangian orbital propagation
+
+~CPMDCWfnExtrap~ says whether an ~extrapolateWfnOptions~ token stays on the deck
+path.
+The token must be exactly ~XLBOMD~.
+Order 0 is the reversible Verlet step of Niklasson, Phys. Rev. Lett. 100, 123004
+(2008).
+Orders 3 through 9 are Table I of Niklasson, Steneteg, Odell, Bock, Challacombe,
+Tymczak, Holmström, Zheng, and Weber, J. Chem. Phys. 130, 214109 (2009), with
+alpha stored unscaled.
+The last successful ~CPMDParams~ apply records the order of its last ~&CPMD~
+section.
+A failed apply leaves that record unchanged.
+Each session keeps its own samples, per orbital key, and the unkeyed trajectory
+does not share storage with key 0.
+They do not count toward ~CPMDC_ORBITAL_SLOT_LIMIT~.
+~cpmdc_session_copy_orbitals()~ drops the destination samples when the keys
+differ and leaves them when the keys are the same.
+Destroying a session drops only that session's samples.
+A build that links OpenCPMD refuses ~XLBOMD~ when the parameters are applied.
+The embed API cannot export the converged plane-wave coefficients or install a
+propagated guess, so the option would otherwise run with no extrapolation.
+The reference evaluator mixes the caller coordinates in Bohr from the stored
+guess and records the converged vector on that session.
+The published energy and forces stay the reference potential.
+A repeat of a stored geometry does not take another step.
+A call with no session fails when ~XLBOMD~ is configured.
+~cpmdc_session_xlbomd_export()~ copies the samples, and ~cpmdc_restart_set_xlbomd()~
+stores that blob after the CPMD sections.
+
+| ~CPMDCWfnExtrap~ constant | Value | Meaning |
+|---------------------------+-------+---------|
+| ~CPMDC_WFN_EXTRAP_DECK~ | 0 | render the token as written |
+| ~CPMDC_WFN_EXTRAP_XLBOMD~ | 1 | options are exactly ~XLBOMD~ and the order is 0 or 3 through 9; the deck omits the line |
+
+| Function | Behaviour |
+|----------+-----------|
+| ~int cpmdc_xlbomd_classify(const char *text, int len, int order, int *order_out)~ | ~CPMDC_WFN_EXTRAP_XLBOMD~ and the order when the token is exactly ~XLBOMD~ and the order is 0 or 3 through 9; ~CPMDC_WFN_EXTRAP_DECK~ for any other token; -1 when the token is ~XLBOMD~ and the order is not one of those values |
+| ~int cpmdc_xlbomd_coefficients(int order, double *kappa, double *alpha, double *c, int c_len)~ | write kappa, alpha when the pointer is set, and c_0 through c_K when ~c~ is set; order 0 is kappa 2 and alpha 0; orders 3 through 9 are the 2009 table; -1 for another order, a NULL kappa, or a short ~c~ buffer |
+| ~int cpmdc_xlbomd_propagate(int order, const double *density, int n, const double *history, int nhist, double *p_next)~ | one step; ~history~ is most recent first and holds two samples for order 0 or K + 1 samples otherwise; ~n == 0~ writes nothing and returns 0; -1 when the order or the history cannot be used |
+| ~int cpmdc_xlbomd_observe(CPMDCSession *session, int order, long long key, int has_key, const double *density, int n, double *p_next)~ | store one converged vector for that key of ~session~ and write the next guess; 1 when the guess was propagated, 0 when it is a startup copy, -1 on a NULL session, a bad order, or a missing buffer; ~has_key~ zero is the unkeyed trajectory; a new order or length on that key starts again |
+| ~void cpmdc_xlbomd_clear_key(CPMDCSession *session, long long key, int has_key)~ | drop that key's samples on ~session~; ~has_key~ zero drops the unkeyed trajectory |
+| ~int cpmdc_xlbomd_configured_order(void)~ | the order recorded by the last successful ~CPMDParams~ apply, or -1 when that apply did not select ~XLBOMD~ |
+| ~int cpmdc_session_xlbomd_last(const CPMDCSession *session, int *order, int *scf_steps, int *propagated)~ | copy the session order, the last surrogate step count, and whether that step propagated; a cached repeat leaves them; -1 for a NULL session |
+| ~int cpmdc_session_xlbomd_export(const CPMDCSession *session, void **bytes, size_t *nbytes)~ | copy this session's auxiliary history into a ~malloc~ buffer the caller releases with ~free~; an empty history sets ~*bytes~ to NULL |
+| ~int cpmdc_session_xlbomd_import(CPMDCSession *session, const void *bytes, size_t nbytes)~ | replace this session's auxiliary history; NULL and a length of 0 clear it; a bad buffer leaves the samples |
 
 ---
 Title: Conjugate gradient ionic step
@@ -16976,7 +17478,7 @@ and warm when the basis matches.
 | Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major (~x0 y0 z0 x1 ...~), C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~params_capnp~ is ~params_capnp_size_bytes~ bytes; ~grad_h_bohr~ is ~3 * n_atoms~ doubles laid out as the positions. |
 | Ownership | The caller owns every buffer and may reuse or free all of them on return; the library keeps nothing. |
 | Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls the collectives in ~rank_consensus~ when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
-| Returns and errors | ~ok~ is non-zero on success. Otherwise ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason; the same text is ~cpmdc_last_error()~ (a failed message parse, a missing pseudopotential directory, a failed SCF). An atomic number outside 1..118 fails with ~atomic numbers must be in 1..118~, before a session fixes its topology. A position that is not finite fails before evaluation with ~positions contain a non-finite component~ and ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0. A call rejected before ~cpmdc_set_params()~ does not install ~params_capnp~. The active session, the selected orbitals, and the previous result stay as they were. Once parameters are installed, a failed SCF or a ~stopgm~ clears the stored result, as a failed cold call does. |
+| Returns and errors | ~ok~ is non-zero on success. Otherwise ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason; the same text is ~cpmdc_last_error()~ (a failed message parse, a missing pseudopotential directory, a failed SCF). An atomic number outside 1..118 fails with ~atomic numbers must be in 1..118~, before a session fixes its topology. A position that is not finite fails before evaluation with ~positions contain a non-finite component~ and ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0. A call rejected before ~cpmdc_set_params()~ does not install ~params_capnp~. The active session, the selected orbitals, and the previous result stay as they were. Once parameters are installed, a failed SCF or a ~stopgm~ clears the stored result, as a failed cold call does. When the applied parameters select ~XLBOMD~, the call fails before the evaluator and ~cpmdc_last_error()~ says a session is required. |
 | Python | not wrapped. |
 | Defaults | none: the gradient is ~dE/dR~, the negative of the force |
 
@@ -17149,9 +17651,127 @@ A session is created by one of two functions and released by
 | Layout | none: ~from_key~ and ~to_key~ are ~long long~ keys chosen by the host. |
 | Ownership | ~session~ stays owned by the caller; the copy lives in the process store until a basis change clears it. |
 | Threads and MPI | Not thread-safe: one thread at a time, and never during an evaluation. MPI: local to the rank, no communication; every rank of a calculator makes the same call before the same evaluation. |
-| Returns and errors | Returns 0 on success and -1 for a NULL session, before any evaluation, when ~from_key~ has no converged orbitals, or when the backend copy fails; the text is ~cpmdc_last_error()~. The reference build has no orbital store: it returns 0 after any evaluation and copies nothing. |
+| Returns and errors | Returns 0 on success and -1 for a NULL session, before any evaluation, when ~from_key~ has no converged orbitals, or when the backend copy fails; the text is ~cpmdc_last_error()~. The reference build has no orbital store: it returns 0 after any evaluation and copies nothing. The destination key's extended Lagrangian samples on that session are dropped when the keys differ and kept when they are the same. |
 | Python | ~cpmdc.Session.copy_orbitals~ raises ~cpmdc.CPMDCError~, also for a library that lacks the symbol. |
 | Defaults | none |
+
+** Extended Lagrangian propagation
+
+The auxiliary vector is dimensionless.
+Order 0 is the reversible Verlet step.
+Orders 3 through 9 are the dissipative rows.
+Each session keeps its own samples.
+The samples of one key are not shared with another key, and the unkeyed
+trajectory is not key 0.
+The order recorded by the last successful parameter apply is process global.
+
+*** ~cpmdc_xlbomd_classify~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~text~ is the options bytes, length ~len~, and need not be NUL terminated. ~order_out~ may be NULL; otherwise it receives the accepted order. |
+| Ownership | The caller owns ~text~ and ~order_out~. The call does not retain them. |
+| Threads and MPI | Safe from any thread: it reads only its arguments. MPI: local to the rank, no communication. |
+| Returns and errors | Returns ~CPMDC_WFN_EXTRAP_XLBOMD~, ~CPMDC_WFN_EXTRAP_DECK~, or -1 when the token is exactly ~XLBOMD~ and the order is not 0 or 3 through 9. Does not write ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_xlbomd_coefficients~
+
+| Item | Description |
+|--------+--------|
+| Units | dimensionless: ~kappa~, ~alpha~, and ~c~ are the Table I numbers, with ~alpha~ unscaled. |
+| Layout | ~kappa~ is required. ~alpha~ may be NULL. ~c~ may be NULL; when it is set, ~c_len~ must hold c_0 through c_K. |
+| Ownership | The caller owns ~kappa~, ~alpha~, and ~c~. The call does not retain them. |
+| Threads and MPI | Safe from any thread: it reads only its arguments. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 0, or -1 for another order, a NULL ~kappa~, or a short ~c~ buffer. Does not write ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | order 0 writes kappa 2 and alpha 0 and ignores ~c~. |
+
+*** ~cpmdc_xlbomd_propagate~
+
+| Item | Description |
+|--------+--------|
+| Units | dimensionless auxiliary components. |
+| Layout | ~density~ and ~history~ hold ~n~ components per sample. ~history~ is most recent first: P_n, then P_{n-1}, and so on. Order 0 needs two samples. Order K needs K + 1. ~p_next~ receives ~n~ components. |
+| Ownership | The caller owns ~density~, ~history~, and ~p_next~. The call does not retain them. |
+| Threads and MPI | Safe from any thread: it reads only its arguments. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 0, including ~n == 0~, or -1 when the order, a pointer, or the history length cannot be used. Does not write ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_xlbomd_observe~
+
+| Item | Description |
+|--------+--------|
+| Units | dimensionless auxiliary components. |
+| Layout | ~density~ and ~p_next~ each hold ~n~ components. ~has_key~ zero selects the unkeyed trajectory, which is not key 0. |
+| Ownership | ~session~ stays owned by the caller. The caller owns ~density~ and ~p_next~. The session keeps its own copy of the samples. |
+| Threads and MPI | Not thread-safe: one session is used by one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 1 when ~p_next~ was propagated, 0 when it is a startup copy, and -1 for a NULL ~session~, a bad order, a negative ~n~, or a NULL buffer when ~n~ is positive. Does not write ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | the first sample is stored and copied; a dissipative order copies until K + 1 samples exist. |
+
+*** ~cpmdc_xlbomd_clear_key~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none: ~key~ and ~has_key~ select the store, and ~has_key~ zero is the unkeyed trajectory. |
+| Ownership | ~session~ stays owned by the caller. The call drops samples only in that session. |
+| Threads and MPI | Not thread-safe: one session is used by one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | none: the call cannot fail and does not write ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | a missing key is left absent. |
+
+*** ~cpmdc_xlbomd_configured_order~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none |
+| Ownership | none |
+| Threads and MPI | Not thread-safe: the recorded order is process global, so one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns the order of the last successful ~CPMDParams~ apply whose last ~&CPMD~ section selected ~XLBOMD~, or -1 when that apply did not. A failed apply leaves the value. Does not write ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | -1 before any successful apply. |
+
+*** ~cpmdc_session_xlbomd_last~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~order~, ~scf_steps~, and ~propagated~ are caller-owned ~int~ outputs. Any of them may be NULL. |
+| Ownership | ~session~ is borrowed. The caller owns ~order~, ~scf_steps~, and ~propagated~, which the call only writes. |
+| Threads and MPI | Not thread-safe: one session is used by one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 0 and clears ~cpmdc_last_error()~, or -1 for a NULL ~session~. A failure writes ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | ~propagated~ is -1 and ~scf_steps~ is 0 before a real evaluation. A cached repeat leaves them. |
+
+*** ~cpmdc_session_xlbomd_export~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~bytes~ receives one ~void *~. ~nbytes~ receives the length of that buffer. |
+| Ownership | ~session~ is borrowed. On success the caller owns ~*bytes~ and releases a non-NULL buffer with ~free~. The caller owns ~nbytes~. |
+| Threads and MPI | Not thread-safe: one session is used by one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 0 and clears ~cpmdc_last_error()~. An empty history sets ~*bytes~ to NULL and ~*nbytes~ to 0. Returns -1 for a NULL ~session~, ~bytes~, or ~nbytes~, and writes ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | an empty store exports no bytes. |
+
+*** ~cpmdc_session_xlbomd_import~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~bytes~ is ~nbytes~ bytes from ~cpmdc_session_xlbomd_export()~ or ~cpmdc_restart_xlbomd()~, or NULL when ~nbytes~ is 0. |
+| Ownership | ~session~ stays owned by the caller. The caller owns ~bytes~. The call copies them and does not retain the pointer. |
+| Threads and MPI | Not thread-safe: one session is used by one thread at a time. MPI: local to the rank, no communication. |
+| Returns and errors | Returns 0 and clears ~cpmdc_last_error()~. Returns -1 for a NULL ~session~ or an unusable buffer, and writes ~cpmdc_last_error()~. A bad buffer leaves the stored samples as they were. |
+| Python | not wrapped. |
+| Defaults | NULL and a length of 0 clear the samples. The session order is not changed. |
 
 ** Session evaluation
 
@@ -17166,6 +17786,8 @@ A position that is not finite fails that preflight first, with
 ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0.
 A session that already holds another system reports the topology change instead
 of the atom limit.
+An OpenCPMD build refuses a multiplicity that the electron count does not allow
+in every call below, with ~CPMDC_ERROR_INVALID_ARGUMENT~ and ~energy_h~ 0; see [[file:c-abi.org::*Multiplicity and the electron count][Multiplicity and the electron count]].
 
 *** ~cpmdc_session_energy_gradient~
 
@@ -17868,6 +18490,30 @@ state.
 | Python | not wrapped. |
 | Defaults | an output NULL skips that value |
 
+*** ~cpmdc_restart_set_xlbomd~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~bytes~ is ~nbytes~ opaque payload bytes, or NULL when ~nbytes~ is 0. |
+| Ownership | ~file~ stays owned by the caller. The caller owns ~bytes~. The image keeps its own copy. |
+| Threads and MPI | Thread-safe on distinct images; one image must not be used by two threads at once when either writes. MPI: none, the library never calls MPI. |
+| Returns and errors | Returns 0 on success and -1 when ~file~ is NULL or ~bytes~ is NULL and ~nbytes~ is not 0. |
+| Python | not wrapped. |
+| Defaults | NULL and a length of 0 remove the trailer. |
+
+*** ~cpmdc_restart_xlbomd~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | ~bytes~ receives one ~void *~. ~nbytes~ receives the payload length. |
+| Ownership | ~file~ is borrowed. The caller owns ~*bytes~ and releases a non-NULL buffer with ~free~. The caller owns ~nbytes~. |
+| Threads and MPI | Thread-safe on distinct images; one image must not be used by two threads at once when either writes. MPI: none, the library never calls MPI. |
+| Returns and errors | Returns 0 on success and -1 when ~file~, ~bytes~, or ~nbytes~ is NULL. An image with no trailer sets ~*bytes~ to NULL and ~*nbytes~ to 0. |
+| Python | not wrapped. |
+| Defaults | a classic image has no trailer. |
+
 *** ~cpmdc_restart_write_mem~
 
 | Item | Description |
@@ -18115,6 +18761,15 @@ Python.
 | Ownership | Scalar value returned by value; nothing to free. |
 | Python | Exposed as ~cpmdc.CPMDCError.code~ and mapped to ~CPMDCInvalidArgument~, ~CPMDCUnavailable~, ~CPMDCUnsupportedPeriodicEmbedding~, ~CPMDCEvaluationFailed~, ~CPMDCDeckExternalPotential~, and ~CPMDCUnsupportedResponse~. |
 
+** ~CPMDCWfnExtrap~
+
+| Item | Description |
+|--------+--------|
+| Layout | An ~enum~ returned by ~cpmdc_xlbomd_classify()~, with ~CPMDC_WFN_EXTRAP_DECK~ and ~CPMDC_WFN_EXTRAP_XLBOMD~. |
+| Units | none |
+| Ownership | Scalar value returned by value; nothing to free. |
+| Python | not wrapped. |
+
 ** ~CPMDCResult~
 
 | Item | Description |
@@ -18277,12 +18932,14 @@ Every macro and enum constant of the installed headers.
 | CPMDC_ABI_VERSION | 0 for every 0.x release | The ABI generation: the major number of ~version.txt~, written into the header by cog. Compare it with ~cpmdc_abi_version()~. | ~cpmdc.Session.abi_version~ returns the compiled value. |
 | CPMDC_API | the platform export attribute | Marks an exported function: default visibility on GCC and Clang, ~__declspec(dllexport)~ or ~dllimport~ on Windows, empty for a static build. | none |
 | CPMDC_ERROR_NONE | 0 | ~CPMDCErrorCode~: no failure recorded on the calling thread. | ~cpmdc.CPMDCError.code~ |
-| CPMDC_ERROR_INVALID_ARGUMENT | 1 | ~CPMDCErrorCode~: NULL handle, invalid geometry or charge input, or non-finite values. | ~cpmdc.CPMDCInvalidArgument~ |
+| CPMDC_ERROR_INVALID_ARGUMENT | 1 | ~CPMDCErrorCode~: NULL handle, invalid geometry or charge input, non-finite values, or a multiplicity the electron count does not allow. | ~cpmdc.CPMDCInvalidArgument~ |
 | CPMDC_ERROR_UNAVAILABLE | 2 | ~CPMDCErrorCode~: OpenCPMD embed not linked, finalized, or stub library. | ~cpmdc.CPMDCUnavailable~ |
 | CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING | 3 | ~CPMDCErrorCode~: external charges paired with a periodic cell or a periodic deck, unless ~CPMDC_PERIODIC_EMBEDDING~ is ~1~ on a reference build and the call passes a cell. A periodic deck with no cell still returns it. An OpenCPMD build always returns it. | ~cpmdc.CPMDCUnsupportedPeriodicEmbedding~ |
 | CPMDC_ERROR_EVALUATION_FAILED | 4 | ~CPMDCErrorCode~: SCF or backend evaluation did not produce a valid result. | ~cpmdc.CPMDCEvaluationFailed~ |
 | CPMDC_ERROR_DECK_EXTERNAL_POTENTIAL | 5 | ~CPMDCErrorCode~: session external charges paired with a deck ~EXTERNAL POTENTIAL~ block. | ~cpmdc.CPMDCDeckExternalPotential~ |
 | CPMDC_ERROR_UNSUPPORTED_RESPONSE | 6 | ~CPMDCErrorCode~: a Hessian or a polarizability of a deck whose linear response is not implemented. | ~cpmdc.CPMDCUnsupportedResponse~ |
+| CPMDC_WFN_EXTRAP_DECK | 0 | ~CPMDCWfnExtrap~: render the extrapolate token as written. | none |
+| CPMDC_WFN_EXTRAP_XLBOMD | 1 | ~CPMDCWfnExtrap~: the options are exactly XLBOMD and the order is 0 or 3 through 9. | none |
 | CPMDC_FEATURE_SECTION | 1 | ~CPMDCFeatureKind~: a CPMD input section, such as ~catalog.section.PIMD~. | none |
 | CPMDC_FEATURE_PARAMS | 2 | ~CPMDCFeatureKind~: a ~CPMDParams~ field. | none |
 | CPMDC_FEATURE_ABI | 3 | ~CPMDCFeatureKind~: an exported C function. | none |
@@ -19672,7 +20329,7 @@ Geometry is never part of ~CPMDParams~; it is always a ~ForceInput~ step message
 | ~params.cutOffRy~ | ~cutOffRy~ | Plane-wave cutoff in Rydberg |
 | ~params.charge~ | ~charge~ | System charge |
 | ~params.hasCharge~ | ~hasCharge~ | Mark ~CPMDParams.charge~ as explicit, including zero |
-| ~params.multiplicity~ | ~multiplicity~ | 2S+1; values ~> 1~ imply LSD defaults |
+| ~params.multiplicity~ | ~multiplicity~ | 2S+1; values ~> 1~ imply LSD defaults; must fit the electron count |
 | ~params.task~ | ~task~ | Frontend hint: ~energy~, ~gradient~, ~md~, ~optimize~ |
 | ~params.title~ | ~title~ | Optional comment header in rendered decks |
 | ~params.memoryMb~ | ~memoryMb~ | Frontend memory hint |
@@ -19872,6 +20529,8 @@ typed ~system~ section, and a ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or
 ~CHARGE~ is written only when it is not 0 and ~MULTIPLICITY~ only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A ~common~ overlay that sets ~spinMultiplicity~ to 1 for a deck with typed ~lsd~
+writes ~MULTIPLICITY~ 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.
@@ -20702,17 +21361,23 @@ The feature IDs are the stable discovery keys returned by
 | ~catalog.cpmd.DCACP~ | ~params.inputSections.cpmd.dcacp~ | ~dcacp~ | ~DCACP~ |
 
 ~EXTRAPOLATE WFN~ renders into every deck that sets ~extrapolateWfnOptions~ or
-~extrapolateWfnOrder~.
-~cpmd.x~ applies it in Born-Oppenheimer molecular dynamics only.
-On the in-process route it applies to every call that starts from stored
-orbitals, when the archive carries ~tools/opencpmd_embed_extrapolate.patch~.
-The [[file:../howto/extrapolate-orbitals.org][extrapolation how-to]] shows a
-message and the check.
+~extrapolateWfnOrder~, except options that are exactly ~XLBOMD~.
+That token selects extended Lagrangian propagation in cpmdc, and the deck omits
+the line.
+Order 0 or 3 through 9 is accepted.
+Any other order is refused.
+A build that links OpenCPMD refuses the option when the parameters are applied,
+because the embed API cannot carry the converged coefficients or the propagated
+guess.
+The reference evaluator runs the step inside each session evaluation.
+The [[file:../howto/extrapolate-orbitals.org][extrapolation how-to]] shows the
+call.
 
 | Part | In-process route |
 |------+------------------|
 | ~ASPC~, or no scheme token | ASPC coefficients. The renderer writes ~ASPC~ when the order is greater than 0 or the options are non-empty, and the options name none of ~ASPC~, ~POLY~, and ~POLYNOMIAL~. At order 0 with empty options nothing is written |
 | ~POLY~ or ~POLYNOMIAL~ | polynomial coefficients |
+| ~XLBOMD~ | extended Lagrangian samples on a reference session; an OpenCPMD build refuses the option; the deck omits the line; order 0 or 3 through 9 |
 | order | number of earlier calls in the prediction |
 | ~STORE~ | no effect, with no ~RESTART~ file from a library call |
 | ~CSTEPS~ | no effect, with converged orbitals on every call |
@@ -20857,7 +21522,7 @@ feature ID and deck spelling.
 | ~cutOffRy~ | ~Float64~, 70.0 | plane-wave cutoff in Rydberg when no ~system~ section sets one |
 | ~charge~ | ~Int32~, 0 | system charge when the ~system~ section does not set one |
 | ~hasCharge~ | ~Bool~, ~false~ | mark ~charge~ as explicit, including zero |
-| ~multiplicity~ | ~Int32~, 1 | 2S+1; above 1 selects spin-polarized defaults |
+| ~multiplicity~ | ~Int32~, 1 | 2S+1; above 1 selects spin-polarized defaults; OpenCPMD builds refuse a value the electron count does not allow |
 | ~task~ | ~Text~, ~"gradient"~ | host hint: ~energy~, ~gradient~, ~md~, ~optimize~ |
 | ~title~ | ~Text~ | comment header of the rendered deck |
 | ~memoryMb~ | ~UInt32~, 0 | host memory hint |
@@ -21015,6 +21680,8 @@ Without an overlay, the deck render rejects a ~CUTOFF~, ~CHARGE~, or
 ~CHARGE~ is written only when it is not 0 and ~MULTIPLICITY~ only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A ~common~ overlay that sets ~spinMultiplicity~ to 1 for a deck with typed ~lsd~
+writes ~MULTIPLICITY~ 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.

@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -480,7 +481,10 @@ public change:</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">scripts/ci/fetch_pseudopotentials.sh</span> <span class="pre">pp</span></code> writes the pseudopotentials that suite reads into <code class="docutils literal notranslate"><span class="pre">pp</span></code>, <code class="docutils literal notranslate"><span class="pre">Si_MT_BLYP.psp</span></code> from <code class="docutils literal notranslate"><span class="pre">PP_LIBRARY/pseudo</span></code>
 included; point <code class="docutils literal notranslate"><span class="pre">CPMDC_PSEUDO_DIR</span></code> there.
-On one core the OpenCPMD build runs <code class="docutils literal notranslate"><span class="pre">python-pytest</span></code> in about half an hour.</p>
+On one core the OpenCPMD build runs <code class="docutils literal notranslate"><span class="pre">python-pytest</span></code> in about half an hour.
+In CI, <code class="docutils literal notranslate"><span class="pre">opencpmd-embed</span></code> runs the OpenCPMD regressions, <code class="docutils literal notranslate"><span class="pre">opencpmd-suite</span></code> runs
+every other Meson test against the same OpenCPMD build, and <code class="docutils literal notranslate"><span class="pre">opencpmd-python</span></code>
+runs the pytest files that <code class="docutils literal notranslate"><span class="pre">opencpmd-embed</span></code> does not run.</p>
 <p>Params render coverage lives under <code class="docutils literal notranslate"><span class="pre">tests/cmocka/</span></code> and uses cmocka assertions on
 generated Cap’n Proto types (<code class="docutils literal notranslate"><span class="pre">read_CPMDParams</span></code>, deck substrings) only.
 Session tests use encoded <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> and <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> fixtures from

@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -410,7 +411,7 @@ feature ID and deck spelling.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">multiplicity</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Int32</span></code>, 1</p></td>
-<td><p>2S+1; above 1 selects spin-polarized defaults</p></td>
+<td><p>2S+1; above 1 selects spin-polarized defaults; OpenCPMD builds refuse a value the electron count does not allow</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">task</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Text</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;gradient&quot;</span></code></p></td>
@@ -795,6 +796,8 @@ Without an overlay, the deck render rejects a <code class="docutils literal notr
 <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> is written only when it is not 0 and <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A <code class="docutils literal notranslate"><span class="pre">common</span></code> overlay that sets <code class="docutils literal notranslate"><span class="pre">spinMultiplicity</span></code> to 1 for a deck with typed <code class="docutils literal notranslate"><span class="pre">lsd</span></code>
+writes <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.

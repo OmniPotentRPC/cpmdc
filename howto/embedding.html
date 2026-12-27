@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -900,10 +901,9 @@ The page also names the C ABI call that <code class="docutils literal notranslat
 <h2>Check forces from a live link<a class="headerlink" href="#check-forces-from-a-live-link" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="../explanation/opencpmd-patches.html"><span class="doc">Nuclear forces from repeated SCF calls</span></a>
 explains how a live OpenCPMD link exports forces and what makes a call warm.
-A call that does not restore stored orbitals runs <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, then restores
-the deck flags, unless the deck diagonalizes, as with <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code>.
-A later unconverged ODIIS pass continues once with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> from the
-previous converged copy.
+Every call runs the optimiser of the deck.
+An unconverged ODIIS pass continues once with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, from the previous
+converged copy when there is one.
 <a class="reference internal" href="check-forces.html"><span class="doc">Check forces and stress by finite differences</span></a>
 compares the forces of a session with central differences of its energy.</p>
 <p>Prefer an off-equilibrium water or similar system when checking forces.

@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -790,6 +791,9 @@ before a session opens.</p>
 A nonzero <code class="docutils literal notranslate"><span class="pre">Atoms</span></code> total raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, and the charge stays 0.
 A multiplicity of 1 has no such flag on <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>, so a nonzero moment
 replaces a multiplicity of 1.
+With OpenCPMD, a multiplicity that the electron count does not allow raises
+<code class="docutils literal notranslate"><span class="pre">CPMDCInvalidArgument</span></code>, so an atom or ion with an odd count needs its moment or
+its multiplicity set.
 A message whose typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section fixes the charge, including
 <code class="docutils literal notranslate"><span class="pre">system.hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">true</span></code> with charge 0, keeps that value.
 The calculator raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> before the step runs.

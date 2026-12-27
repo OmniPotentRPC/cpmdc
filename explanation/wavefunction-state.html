@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -447,7 +448,8 @@ The charge and the multiplicity belong to the same match.
 A failed warm call leaves the counter where it was, so the next call is warm
 again; a failed cold call clears the stored results.
 An SCF that does not converge does not replace the stored orbitals.
-When ODIIS exhausts <code class="docutils literal notranslate"><span class="pre">MAXITER</span></code>, the same call continues once with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>.
+When ODIIS exhausts <code class="docutils literal notranslate"><span class="pre">MAXITER</span></code>, the same call continues once with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>,
+or with <code class="docutils literal notranslate"><span class="pre">PCG</span></code> when the setup has k points.
 That pass restores the previous converged <code class="docutils literal notranslate"><span class="pre">c0</span></code> when a converged copy is already
 stored, and it still counts as warm.
 When the continuation runs out too, the call fails, and the message in
@@ -914,14 +916,13 @@ deleted.</p>
 </section>
 <section id="the-optimiser-on-a-warm-start">
 <h2>The optimiser on a warm start<a class="headerlink" href="#the-optimiser-on-a-warm-start" title="Link to this heading">#</a></h2>
-<p>A call that does not restore stored orbitals runs <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, whichever
-optimiser the deck names, and then restores the deck’s flags.
-A deck that diagonalizes the Hamiltonian keeps its own solver:
-<code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code>, <code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code>, <code class="docutils literal notranslate"><span class="pre">DAVIDSON</span> <span class="pre">DIAGONALIZATION</span></code>,
-and <code class="docutils literal notranslate"><span class="pre">FIXRHO</span> <span class="pre">UPWFN</span></code> mix densities, and the energy that <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> lowers is
-not theirs.
-A warm start uses the optimiser in the deck.
-That changes how far the SCF has to go, not the positions it starts from.
+<p>A warm start changes how far the SCF has to go, not the optimiser: the deck
+chooses that for every call.
+Only a deck that names both <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> and <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> tells the two starts
+apart, with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> from the guess and ODIIS from stored orbitals (see <a class="reference internal" href="../howto/wavefunction-optimiser.html"><span class="doc">choosing the optimiser</span></a>).
+A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
+These decks set <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code>, which Fermi <code class="docutils literal notranslate"><span class="pre">smearing</span></code> also sets,
+<code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code>, <code class="docutils literal notranslate"><span class="pre">DAVIDSON</span> <span class="pre">DIAGONALIZATION</span></code>, or <code class="docutils literal notranslate"><span class="pre">FIXRHO</span> <span class="pre">UPWFN</span></code>.
 CPMD’s optimiser choice then decides the cost: ODIIS reuses its history of
 residuals, while <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> runs a line minimisation per step.
 On the Si3N4 cluster of the <a class="reference internal" href="routes.html"><span class="doc">route comparison</span></a>, the same

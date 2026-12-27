@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -415,7 +416,7 @@ Geometry is never part of <code class="docutils literal notranslate"><span class
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">params.multiplicity</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">multiplicity</span></code></p></td>
-<td><p>2S+1; values <code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">1</span></code> imply LSD defaults</p></td>
+<td><p>2S+1; values <code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">1</span></code> imply LSD defaults; must fit the electron count</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">params.task</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">task</span></code></p></td>
@@ -810,6 +811,8 @@ typed <code class="docutils literal notranslate"><span class="pre">system</span>
 <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> is written only when it is not 0 and <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> only when it is
 greater than 1; an omitted line is the schema default the recorded configuration
 carries.
+A <code class="docutils literal notranslate"><span class="pre">common</span></code> overlay that sets <code class="docutils literal notranslate"><span class="pre">spinMultiplicity</span></code> to 1 for a deck with typed <code class="docutils literal notranslate"><span class="pre">lsd</span></code>
+writes <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> 1 too.
 Those directives are rejected for a default value and for any other value alike.
 A default leaves the directive as a value the recorded configuration does not
 carry, and any other value leaves two lines.
@@ -4332,12 +4335,17 @@ The feature IDs are the stable discovery keys returned by
 </table>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">EXTRAPOLATE</span> <span class="pre">WFN</span></code> renders into every deck that sets <code class="docutils literal notranslate"><span class="pre">extrapolateWfnOptions</span></code> or
-<code class="docutils literal notranslate"><span class="pre">extrapolateWfnOrder</span></code>.
-<code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> applies it in Born-Oppenheimer molecular dynamics only.
-On the in-process route it applies to every call that starts from stored
-orbitals, when the archive carries <code class="docutils literal notranslate"><span class="pre">tools/opencpmd_embed_extrapolate.patch</span></code>.
-The <a class="reference internal" href="../howto/extrapolate-orbitals.html"><span class="doc">extrapolation how-to</span></a> shows a
-message and the check.</p>
+<code class="docutils literal notranslate"><span class="pre">extrapolateWfnOrder</span></code>, except options that are exactly <code class="docutils literal notranslate"><span class="pre">XLBOMD</span></code>.
+That token selects extended Lagrangian propagation in cpmdc, and the deck omits
+the line.
+Order 0 or 3 through 9 is accepted.
+Any other order is refused.
+A build that links OpenCPMD refuses the option when the parameters are applied,
+because the embed API cannot carry the converged coefficients or the propagated
+guess.
+The reference evaluator runs the step inside each session evaluation.
+The <a class="reference internal" href="../howto/extrapolate-orbitals.html"><span class="doc">extrapolation how-to</span></a> shows the
+call.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -4352,13 +4360,16 @@ message and the check.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">POLY</span></code> or <code class="docutils literal notranslate"><span class="pre">POLYNOMIAL</span></code></p></td>
 <td><p>polynomial coefficients</p></td>
 </tr>
-<tr class="row-even"><td><p>order</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">XLBOMD</span></code></p></td>
+<td><p>extended Lagrangian samples on a reference session; an OpenCPMD build refuses the option; the deck omits the line; order 0 or 3 through 9</p></td>
+</tr>
+<tr class="row-odd"><td><p>order</p></td>
 <td><p>number of earlier calls in the prediction</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">STORE</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">STORE</span></code></p></td>
 <td><p>no effect, with no <code class="docutils literal notranslate"><span class="pre">RESTART</span></code> file from a library call</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CSTEPS</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CSTEPS</span></code></p></td>
 <td><p>no effect, with converged orbitals on every call</p></td>
 </tr>
 </tbody>

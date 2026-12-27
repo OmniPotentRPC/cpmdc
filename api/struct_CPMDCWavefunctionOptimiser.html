@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 current"><a class="reference internal" href="global.html">Global Namespace</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -392,7 +393,7 @@ struct CPMDCWavefunctionOptimiser {
 <span id="details-struct-c-p-m-d-c-wavefunction-optimiser"></span><h2>Detailed Documentation<a class="headerlink" href="#detailed-documentation" title="Link to this heading">#</a></h2>
 <p>Wavefunction optimiser that produced the last SCF.</p>
 <p><code class="docutils literal notranslate"><span class="pre">name</span></code> is NUL-terminated. Spellings are the deck keywords the pass actually ran: “PCG MINIMIZE”, “PCG”, “ODIIS”, “DIIS”, “STEEPEST DESCENT”, “LANCZOS DIAGONALIZATION”, “DAVIDSON
-DIAGONALIZATION”, or “DEFAULT”. A call that does not restore stored orbitals reports “PCG MINIMIZE”, unless the deck diagonalizes. A warm call reports the deck optimiser. An ODIIS pass that continues with PCG MINIMIZE reports “PCG MINIMIZE”. <code class="docutils literal notranslate"><span class="pre">valid</span></code> is set only after that pass runs.</p>
+DIAGONALIZATION”, or “DEFAULT”. The deck chooses the optimiser of every call. A deck with both ODIIS and PCG MINIMIZE reports “PCG MINIMIZE” for a pass that starts from the guess and “ODIIS” for a pass that starts from stored orbitals. An ODIIS or DIIS pass that continues with PCG MINIMIZE reports “PCG MINIMIZE”, and with k points, for which OpenCPMD has no line search, it continues with and reports “PCG”. <code class="docutils literal notranslate"><span class="pre">valid</span></code> is set only after that pass runs.</p>
 </section>
 </section>
 

@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -405,10 +406,11 @@ subprojects), or use the checked-in Pixi environment:</p>
 inventory, session lifecycle, result sizing, unit conversion, and the
 reference-evaluator E2E tests.
 OpenCPMD-only Meson tests (<code class="docutils literal notranslate"><span class="pre">water-capnp-cli-parity</span></code>, <code class="docutils literal notranslate"><span class="pre">box-cell-energy</span></code>,
-<code class="docutils literal notranslate"><span class="pre">embed-teardown</span></code>, and <code class="docutils literal notranslate"><span class="pre">scf-unconverged</span></code>) are registered only when OpenCPMD is
-linked; in the default build <code class="docutils literal notranslate"><span class="pre">extrapolate-wfn</span></code> reports <code class="docutils literal notranslate"><span class="pre">SKIP</span></code>
-(<code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span> <span class="pre">==</span> <span class="pre">0</span></code>), OpenCPMD sub-cases inside the cmocka executables
-skip internally, and <code class="docutils literal notranslate"><span class="pre">python-mypy-strict</span></code> reports <code class="docutils literal notranslate"><span class="pre">SKIP</span></code> when <code class="docutils literal notranslate"><span class="pre">mypy</span></code> is absent.</p>
+<code class="docutils literal notranslate"><span class="pre">embed-teardown</span></code>, <code class="docutils literal notranslate"><span class="pre">scf-unconverged</span></code>, <code class="docutils literal notranslate"><span class="pre">first-pass-optimiser</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">kpoint-setups</span></code>) are registered only when OpenCPMD is linked; in the default
+build <code class="docutils literal notranslate"><span class="pre">extrapolate-wfn</span></code> reports <code class="docutils literal notranslate"><span class="pre">SKIP</span></code> (<code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span> <span class="pre">==</span> <span class="pre">0</span></code>), OpenCPMD
+sub-cases inside the cmocka executables skip internally, and
+<code class="docutils literal notranslate"><span class="pre">python-mypy-strict</span></code> reports <code class="docutils literal notranslate"><span class="pre">SKIP</span></code> when <code class="docutils literal notranslate"><span class="pre">mypy</span></code> is absent.</p>
 </section>
 <section id="work-loop">
 <h2>Work Loop<a class="headerlink" href="#work-loop" title="Link to this heading">#</a></h2>
@@ -508,9 +510,9 @@ Build the archive as the <a class="reference internal" href="opencpmd-archive.ht
 describes, then follow <a class="reference internal" href="install.html"><span class="doc">the install how-to</span></a> to configure
 <code class="docutils literal notranslate"><span class="pre">build-cpmd</span></code> with <code class="docutils literal notranslate"><span class="pre">-Dwith_cpmd=true</span> <span class="pre">-Dcpmd_root=/path/to/opencpmd-build</span></code>.
 Both options are required before <code class="docutils literal notranslate"><span class="pre">meson.build</span></code> links the archive: that build
-adds <code class="docutils literal notranslate"><span class="pre">water-capnp-cli-parity</span></code>, <code class="docutils literal notranslate"><span class="pre">box-cell-energy</span></code>, <code class="docutils literal notranslate"><span class="pre">embed-teardown</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">scf-unconverged</span></code>, and runs <code class="docutils literal notranslate"><span class="pre">extrapolate-wfn</span></code> plus the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> and <code class="docutils literal notranslate"><span class="pre">mpi</span></code> suites
-against the linked archive.
+adds <code class="docutils literal notranslate"><span class="pre">water-capnp-cli-parity</span></code>, <code class="docutils literal notranslate"><span class="pre">box-cell-energy</span></code>, <code class="docutils literal notranslate"><span class="pre">embed-teardown</span></code>,
+<code class="docutils literal notranslate"><span class="pre">scf-unconverged</span></code>, <code class="docutils literal notranslate"><span class="pre">first-pass-optimiser</span></code>, and <code class="docutils literal notranslate"><span class="pre">kpoint-setups</span></code>, and runs
+<code class="docutils literal notranslate"><span class="pre">extrapolate-wfn</span></code> plus the <code class="docutils literal notranslate"><span class="pre">e2e</span></code> and <code class="docutils literal notranslate"><span class="pre">mpi</span></code> suites against the linked archive.
 When a build or a call fails, see <a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a>.</p>
 </section>
 <section id="read-next">

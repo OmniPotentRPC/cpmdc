@@ -214,6 +214,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../api/global.html">Global Namespace</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCErrorCode.html">enum CPMDCErrorCode</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCFeatureKind.html">enum CPMDCFeatureKind</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/enum_CPMDCWfnExtrap.html">enum CPMDCWfnExtrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/struct_CPMDCChargeIntegrals.html">struct CPMDCChargeIntegrals</a><ul class="simple">
 </ul>
 </li>
@@ -314,7 +315,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#goal">Goal</a></li>
 <li><a class="reference internal" href="#measured-on-the-si3n4-cluster">Measured on the Si3N4 cluster</a></li>
 <li><a class="reference internal" href="#set-odiis-in-the-message">Set ODIIS in the message</a></li>
-<li><a class="reference internal" href="#cold-start-odiis-continuation-and-when-to-keep-pcg">Cold start, ODIIS continuation, and when to keep PCG</a></li>
+<li><a class="reference internal" href="#use-pcg-minimize-from-the-guess-and-odiis-from-stored-orbitals">Use PCG MINIMIZE from the guess and ODIIS from stored orbitals</a></li>
+<li><a class="reference internal" href="#odiis-continuation-and-when-to-keep-pcg">ODIIS continuation, and when to keep PCG</a></li>
 <li><a class="reference internal" href="#always-set-maxiter">Always set MAXITER</a></li>
 <li><a class="reference internal" href="#strict-pcg-line-minimization">Strict PCG line minimization</a></li>
 </ul>
@@ -445,22 +447,39 @@ To keep the deck’s PCG line instead, use a directive:</p>
 </span><span data-line="4"><span class="l">           directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) </span>)
 </span></pre></div>
 </div>
-<p>Set only one optimiser in a message.
-Check the rendered <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> section with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> (see <a class="reference internal" href="debug-deck.html"><span class="doc">debugging a deck</span></a>).</p>
+<p>Check the rendered <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> section with <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code> (see <a class="reference internal" href="debug-deck.html"><span class="doc">debugging a deck</span></a>).</p>
 </section>
-<section id="cold-start-odiis-continuation-and-when-to-keep-pcg">
-<h2>Cold start, ODIIS continuation, and when to keep PCG<a class="headerlink" href="#cold-start-odiis-continuation-and-when-to-keep-pcg" title="Link to this heading">#</a></h2>
-<p>A call that does not restore stored orbitals (<code class="docutils literal notranslate"><span class="pre">cfg_warm_steps</span> <span class="pre">&lt;=</span> <span class="pre">0</span></code>) runs
-<code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, whichever optimiser the deck names, then restores the deck
-flags.
-A deck that diagonalizes the Hamiltonian is the exception.
-<code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code>, which Fermi <code class="docutils literal notranslate"><span class="pre">smearing</span></code> also sets,
-<code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code>, <code class="docutils literal notranslate"><span class="pre">DAVIDSON</span> <span class="pre">DIAGONALIZATION</span></code>, and <code class="docutils literal notranslate"><span class="pre">FIXRHO</span> <span class="pre">UPWFN</span></code> keep
-their own solver on every call and have no <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> continuation.
-ODIIS from an atomic guess can converge to a higher electronic state than
-<code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> on the same geometry.
-The next call on the same basis uses the optimiser in the deck.</p>
-<p>On a warm call the first pass is one <code class="docutils literal notranslate"><span class="pre">wfopts</span></code> with the deck’s optimiser.
+<section id="use-pcg-minimize-from-the-guess-and-odiis-from-stored-orbitals">
+<h2>Use PCG MINIMIZE from the guess and ODIIS from stored orbitals<a class="headerlink" href="#use-pcg-minimize-from-the-guess-and-odiis-from-stored-orbitals" title="Link to this heading">#</a></h2>
+<p>The deck chooses the optimiser of every call, the first one included.
+A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
+These decks set <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code>, which Fermi <code class="docutils literal notranslate"><span class="pre">smearing</span></code> also sets,
+<code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code>, <code class="docutils literal notranslate"><span class="pre">DAVIDSON</span> <span class="pre">DIAGONALIZATION</span></code>, or <code class="docutils literal notranslate"><span class="pre">FIXRHO</span> <span class="pre">UPWFN</span></code>.
+Name both optimisers to give the two kinds of start one each:</p>
+<div class="highlight-capnp notranslate"><div class="highlight"><pre><span></span><span data-line="1">(<span class="w"> </span><span class="n">cpmd</span><span class="w"> </span><span class="l">= ( optimizeWavefunction = true,</span>
+</span><span data-line="2"><span class="l">           convergenceOrbitals = 1.0e-5,</span>
+</span><span data-line="3"><span class="l">           maxIter = 400,</span>
+</span><span data-line="4"><span class="l">           odiisVectors = 10,</span>
+</span><span data-line="5"><span class="l">           directives = [ ( keyword = "PCG MINIMIZE", args = [] ) ] ) </span>)
+</span></pre></div>
+</div>
+<p>A pass that starts from the deck’s guess then runs <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, and a pass
+that starts from stored orbitals runs ODIIS.
+The guess is the start of the first call of a setup, and of a call whose
+geometry is farther than <code class="docutils literal notranslate"><span class="pre">CPMDC_WARM_RMSD</span></code> from every stored one (see <a class="reference internal" href="../reference/environment.html"><span class="doc">environment variables</span></a>).
+<code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> reads the same deck as an ODIIS deck.</p>
+<p>The CPMD manual, in its section on wavefunction convergence, calls the conjugate
+gradient minimizer with line search much more robust and recommends it from the
+start for spin-polarised and larger systems: where the energy has negative
+curvature, as it can near a guess, DIIS moves in the wrong direction.
+ODIIS alone is the cheaper choice where it converges.
+For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
+13 steps with DIIS and 14 with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>, and each of the latter costs
+about two energy evaluations.</p>
+</section>
+<section id="odiis-continuation-and-when-to-keep-pcg">
+<h2>ODIIS continuation, and when to keep PCG<a class="headerlink" href="#odiis-continuation-and-when-to-keep-pcg" title="Link to this heading">#</a></h2>
+<p>The first pass of a call is one <code class="docutils literal notranslate"><span class="pre">wfopts</span></code> with the optimiser chosen above.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> turns DIIS off and continues once with preconditioned <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code>
 when that pass leaves the orbitals unconverged, DIIS is selected, and <code class="docutils literal notranslate"><span class="pre">stopgm</span></code>
 has not fired.
@@ -470,6 +489,8 @@ OpenCPMD then uses preconditioned DIIS with 10 vectors.
 A <code class="docutils literal notranslate"><span class="pre">PCG</span></code> line, or electronic steepest descent (<code class="docutils literal notranslate"><span class="pre">TSDE</span></code> or
 <code class="docutils literal notranslate"><span class="pre">STEEPEST</span> <span class="pre">DESCENT</span> <span class="pre">ELECTRONS</span></code>), with no <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> line, leaves DIIS unselected, so
 that pass does not continue.
+OpenCPMD has no line search for k points, so there the continuation is
+preconditioned <code class="docutils literal notranslate"><span class="pre">PCG</span></code> without <code class="docutils literal notranslate"><span class="pre">MINIMIZE</span></code>.
 The continuation restores the previous converged orbitals when a converged copy
 is already stored.
 With no converged copy yet, it starts from the orbitals of the pass that just
@@ -481,7 +502,8 @@ the call (<code class="docutils literal notranslate"><span class="pre">PCG</span
 <code class="docutils literal notranslate"><span class="pre">LANCZOS</span> <span class="pre">DIAGONALIZATION</span></code>, <code class="docutils literal notranslate"><span class="pre">DAVIDSON</span> <span class="pre">DIAGONALIZATION</span></code>, or <code class="docutils literal notranslate"><span class="pre">DEFAULT</span></code>).</p>
 <p>Keep <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> in the deck when that single continuation still fails, or
 when the first pass hits <code class="docutils literal notranslate"><span class="pre">stopgm</span></code> and the continuation is not attempted (see <a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a>).
-The optimiser choice does not change the converged state, only the path to it.</p>
+Two optimisers that reach the same electronic state agree within the orbital
+convergence, as in the table above.</p>
 </section>
 <section id="always-set-maxiter">
 <h2>Always set MAXITER<a class="headerlink" href="#always-set-maxiter" title="Link to this heading">#</a></h2>

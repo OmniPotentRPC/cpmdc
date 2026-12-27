@@ -87,6 +87,9 @@ public change:
 ``scripts/ci/fetch_pseudopotentials.sh pp`` writes the pseudopotentials that suite reads into ``pp``, ``Si_MT_BLYP.psp`` from ``PP_LIBRARY/pseudo``
 included; point ``CPMDC_PSEUDO_DIR`` there.
 On one core the OpenCPMD build runs ``python-pytest`` in about half an hour.
+In CI, ``opencpmd-embed`` runs the OpenCPMD regressions, ``opencpmd-suite`` runs
+every other Meson test against the same OpenCPMD build, and ``opencpmd-python``
+runs the pytest files that ``opencpmd-embed`` does not run.
 
 Params render coverage lives under ``tests/cmocka/`` and uses cmocka assertions on
 generated Cap'n Proto types (``read_CPMDParams``, deck substrings) only.
