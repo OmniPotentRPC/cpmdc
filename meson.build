@@ -3654,7 +3654,7 @@ if get_option('with_tests')
       water_xlbomd_bad_params_bin,
     ],
     suite: ['cmocka', 'e2e'],
-    timeout: 120,
+    timeout: has_cpmd ? 600 : 120,
   )
 
   test(
