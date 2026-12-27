@@ -366,6 +366,8 @@ static void test_copy_keeps_keys_apart(void **state) {
   assert_non_null(session);
   for (i = 0; i < 9; ++i)
     ang[i] = k_bohr0[i] * CPMDC_BOHR_TO_ANGSTROM;
+  /* OpenCPMD copies only from a key with converged orbitals. */
+  assert_int_equal(cpmdc_session_select_orbitals(session, 7), 0);
   result = cpmdc_session_energy_gradient(session, 3, ang, z, grad);
   assert_int_equal(result.ok, 1);
   cpmdc_xlbomd_clear_key(session, 7, 1);
