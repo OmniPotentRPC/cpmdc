@@ -314,6 +314,9 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#package-registries-releases">Package Registries &amp; Releases</a></li>
 <li><a class="reference internal" href="#scholarly-impact-reproducibility-archives">Scholarly Impact &amp; Reproducibility Archives</a></li>
+<li><a class="reference internal" href="#codebase-composition-tokei">Codebase Composition (tokei)</a></li>
+<li><a class="reference internal" href="#chaoss-sustainability-security">CHAOSS Sustainability &amp; Security</a></li>
+<li><a class="reference internal" href="#fair4rs-readiness-8-8">FAIR4RS Readiness (8/8)</a></li>
 <li><a class="reference internal" href="#documentation-traffic">Documentation Traffic</a></li>
 <li><a class="reference internal" href="#updating-these-statistics">Updating These Statistics</a></li>
 </ul>
@@ -372,7 +375,7 @@ data-aria-dark="Switch to auto color mode">
           <section id="usage-adoption-statistics">
 <h1>Usage &amp; Adoption Statistics<a class="headerlink" href="#usage-adoption-statistics" title="Link to this heading">#</a></h1>
 <p>Public, aggregate adoption and distribution metrics for <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> are refreshed automatically each week from public registry and scholarly APIs.
-Machine-readable snapshot (including longitudinal history): <a class="reference external" href="https://cpmdc.rgoswami.me/_static/stats.json">stats.json</a>.</p>
+Machine-readable snapshot (including longitudinal history): <a class="reference external" href="https://cpmdc.rgoswami.me/_static/stats.json">stats.json</a> / <a class="reference external" href="https://cpmdc.rgoswami.me/_static/stats.capnp.bin">stats.capnp.bin</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><strong>Privacy guarantee</strong>: <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> contains <strong>zero</strong> runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI), GitHub, and cookieless Antics documentation aggregates.</p>
@@ -399,9 +402,9 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 <td><p><strong>0</strong></p></td>
 <td><p>1 tracked DOI(s)</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Docs Traffic (30d)</strong></p></td>
-<td><p><strong>536 views</strong></p></td>
-<td><p>189 visitor-days (Antics)</p></td>
+<tr class="row-odd"><td><p><strong>Codebase (tokei)</strong></p></td>
+<td><p><strong>172,413 SLOC</strong></p></td>
+<td><p>663 files across 19 languages</p></td>
 </tr>
 </tbody>
 </table>
@@ -410,11 +413,12 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 <a class="reference internal image-reference" href="_images/adoption_summary.svg"><img alt="Bar chart of cpmdc cumulative downloads by distribution channel" src="_images/adoption_summary.svg" style="width: 100%;" />
 </a>
 <figcaption>
-<p><span class="caption-text">Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+<p><span class="caption-text">Cumulative tracked downloads as of 2026-12-28 UTC (updated weekly via GitHub Actions).</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
 </figcaption>
 </figure>
 <section id="package-registries-releases">
 <h2>Package Registries &amp; Releases<a class="headerlink" href="#package-registries-releases" title="Link to this heading">#</a></h2>
+<p>Not every source answered on 2026-12-28 UTC. Without complete figures so far, so the totals are too low: PyPI cpmdc.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -429,8 +433,8 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 <tr class="row-even"><td><p><a class="reference external" href="https://pypi.org/project/cpmdc/">PyPI</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">n/a</span></code></p></td>
-<td><p>0</p></td>
-<td><p>0 (30d), 0 releases</p></td>
+<td><p>n/a</p></td>
+<td><p>no answer so far</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference external" href="https://github.com/OmniPotentRPC/cpmdc/releases">GitHub Releases</a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">Release</span> <span class="pre">assets</span> <span class="pre">&amp;</span> <span class="pre">installers</span></code></p></td>
@@ -463,9 +467,174 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 </table>
 </div>
 </section>
+<section id="codebase-composition-tokei">
+<h2>Codebase Composition (tokei)<a class="headerlink" href="#codebase-composition-tokei" title="Link to this heading">#</a></h2>
+<p>Measured natively with <code class="docutils literal notranslate"><span class="pre">tokei</span></code>: <strong>172,413</strong> source lines of code across <strong>663</strong> files (10,262 comments, 13,231 blanks).</p>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Language</p></th>
+<th class="head"><p>Files</p></th>
+<th class="head"><p>Code</p></th>
+<th class="head"><p>Comments</p></th>
+<th class="head"><p>Blanks</p></th>
+<th class="head"><p>Share</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>C</p></td>
+<td><p>164</p></td>
+<td><p>64,827</p></td>
+<td><p>2,421</p></td>
+<td><p>4,018</p></td>
+<td><p>37.6%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Python</p></td>
+<td><p>161</p></td>
+<td><p>37,654</p></td>
+<td><p>555</p></td>
+<td><p>5,301</p></td>
+<td><p>21.8%</p></td>
+</tr>
+<tr class="row-even"><td><p>Org</p></td>
+<td><p>100</p></td>
+<td><p>31,517</p></td>
+<td><p>104</p></td>
+<td><p>2,627</p></td>
+<td><p>18.3%</p></td>
+</tr>
+<tr class="row-odd"><td><p>JSON</p></td>
+<td><p>7</p></td>
+<td><p>23,538</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>13.7%</p></td>
+</tr>
+<tr class="row-even"><td><p>FORTRAN Modern</p></td>
+<td><p>8</p></td>
+<td><p>5,967</p></td>
+<td><p>20</p></td>
+<td><p>187</p></td>
+<td><p>3.5%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Meson</p></td>
+<td><p>7</p></td>
+<td><p>4,337</p></td>
+<td><p>142</p></td>
+<td><p>85</p></td>
+<td><p>2.5%</p></td>
+</tr>
+<tr class="row-even"><td><p>C Header</p></td>
+<td><p>48</p></td>
+<td><p>2,021</p></td>
+<td><p>2,690</p></td>
+<td><p>496</p></td>
+<td><p>1.2%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Shell</p></td>
+<td><p>22</p></td>
+<td><p>889</p></td>
+<td><p>223</p></td>
+<td><p>74</p></td>
+<td><p>0.5%</p></td>
+</tr>
+<tr class="row-even"><td><p>TOML</p></td>
+<td><p>10</p></td>
+<td><p>484</p></td>
+<td><p>59</p></td>
+<td><p>83</p></td>
+<td><p>0.3%</p></td>
+</tr>
+<tr class="row-odd"><td><p>C++</p></td>
+<td><p>3</p></td>
+<td><p>471</p></td>
+<td><p>54</p></td>
+<td><p>31</p></td>
+<td><p>0.3%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Repository health: <strong>1,826</strong> commits (1,394 in the last 90d, 1,826 in 365d), <strong>4</strong> authors, <strong>11</strong> tags (latest <code class="docutils literal notranslate"><span class="pre">v0.10.1</span></code>), <strong>7</strong> CI workflow(s), license <code class="docutils literal notranslate"><span class="pre">MIT</span></code>.</p>
+</section>
+<section id="chaoss-sustainability-security">
+<h2>CHAOSS Sustainability &amp; Security<a class="headerlink" href="#chaoss-sustainability-security" title="Link to this heading">#</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Metric</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Source</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>CHAOSS Bus Factor (50% commit share)</p></td>
+<td><p>1</p></td>
+<td><p>Local git log</p></td>
+</tr>
+<tr class="row-odd"><td><p>New Contributors (90d / 365d)</p></td>
+<td><p>1 / 4</p></td>
+<td><p>Local git log</p></td>
+</tr>
+<tr class="row-even"><td><p>Software Heritage Archive</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">swh:1:snp:c2d7c1f9c50836f73b5c02ce4513cfe46915a92b</span></code></p></td>
+<td><p>archive.softwareheritage.org</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="fair4rs-readiness-8-8">
+<h2>FAIR4RS Readiness (8/8)<a class="headerlink" href="#fair4rs-readiness-8-8" title="Link to this heading">#</a></h2>
+<div class="table-wrapper docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Check</p></th>
+<th class="head"><p>Status</p></th>
+<th class="head"><p>Detail</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>FRSM-01 (Persistent Identifier (DOI / SWHID))</p></td>
+<td><p>PASS</p></td>
+<td><p>DOI + Software Heritage SWHID present</p></td>
+</tr>
+<tr class="row-odd"><td><p>FRSM-02 (Citation Metadata (CITATION.cff / citations.toml))</p></td>
+<td><p>PASS</p></td>
+<td><p>Both CITATION.cff and citations.toml present</p></td>
+</tr>
+<tr class="row-even"><td><p>FRSM-03 (Software Metadata (codemeta.json / package manifest))</p></td>
+<td><p>PASS</p></td>
+<td><p>codemeta.json present</p></td>
+</tr>
+<tr class="row-odd"><td><p>FRSM-04 (Open-Source License (SPDX))</p></td>
+<td><p>PASS</p></td>
+<td><p>Detected license: MIT</p></td>
+</tr>
+<tr class="row-even"><td><p>FRSM-05 (Documentation (README &amp; docs/))</p></td>
+<td><p>PASS</p></td>
+<td><p>README and docs/ directory present</p></td>
+</tr>
+<tr class="row-odd"><td><p>FRSM-06 (Versioned Releases (Git tags))</p></td>
+<td><p>PASS</p></td>
+<td><p>11 version tag(s) detected</p></td>
+</tr>
+<tr class="row-even"><td><p>FRSM-07 (Automated Testing / CI)</p></td>
+<td><p>PASS</p></td>
+<td><p>7 GitHub Actions workflow(s)</p></td>
+</tr>
+<tr class="row-odd"><td><p>FRSM-08 (Reproducible Lockfile / SBOM Readiness)</p></td>
+<td><p>PASS</p></td>
+<td><p>Present: pixi.lock</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
 <section id="documentation-traffic">
 <h2>Documentation Traffic<a class="headerlink" href="#documentation-traffic" title="Link to this heading">#</a></h2>
-<p>Documentation pages on <code class="docutils literal notranslate"><span class="pre">cpmdc.rgoswami.me</span></code> use cookieless, privacy-respecting <a class="reference external" href="https://antics.turtletech.us/">Antics</a> analytics. View the live read-only public dashboard: <a class="reference external" href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a">Antics public dashboard</a>.</p>
+<p>Documentation pages on <code class="docutils literal notranslate"><span class="pre">cpmdc.rgoswami.me</span></code> use cookieless, privacy-respecting <a class="reference external" href="https://antics.turtletech.us/">Antics</a> analytics.
+View the live read-only public dashboard: <a class="reference external" href="https://antics.turtletech.us/share/600ad67a-7787-487a-aa8d-24b0606ef04a">Antics public dashboard</a>.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -475,10 +644,10 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Visitor-days</p></td>
-<td><p>189</p></td>
+<td><p>252</p></td>
 </tr>
 <tr class="row-odd"><td><p>Pageviews</p></td>
-<td><p>536</p></td>
+<td><p>792</p></td>
 </tr>
 </tbody>
 </table>
@@ -493,24 +662,24 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Crawler</span></code></p></td>
-<td><p>128</p></td>
-<td><p>396</p></td>
+<td><p>169</p></td>
+<td><p>585</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/contributing/index.html</span></code></p></td>
+<td><p>11</p></td>
+<td><p>20</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/</span></code></p></td>
+<td><p>11</p></td>
+<td><p>16</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/changelog.html</span></code></p></td>
 <td><p>9</p></td>
-<td><p>18</p></td>
+<td><p>15</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/changelog.html</span></code></p></td>
-<td><p>5</p></td>
-<td><p>10</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/</span></code></p></td>
-<td><p>6</p></td>
-<td><p>10</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/contributing/developer</span></code></p></td>
-<td><p>4</p></td>
-<td><p>6</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">/api/_private</span></code></p></td>
+<td><p>3</p></td>
+<td><p>11</p></td>
 </tr>
 </tbody>
 </table>
@@ -519,7 +688,7 @@ Machine-readable snapshot (including longitudinal history): <a class="reference 
 <section id="updating-these-statistics">
 <h2>Updating These Statistics<a class="headerlink" href="#updating-these-statistics" title="Link to this heading">#</a></h2>
 <p>This page and <code class="docutils literal notranslate"><span class="pre">docs/source/_static/stats.json</span></code> are regenerated automatically each week by <code class="docutils literal notranslate"><span class="pre">.github/workflows/update_stats.yml</span></code> using <code class="docutils literal notranslate"><span class="pre">TurtleTech-ehf/meerkat</span></code>.
-Last updated: <strong>2026-12-21T14:09:49Z</strong>.</p>
+Last updated: <strong>2026-12-28T15:31:13Z</strong>.</p>
 </section>
 </section>
 
