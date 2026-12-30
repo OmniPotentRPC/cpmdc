@@ -142,9 +142,13 @@ and the ~neb~ suite.
 A session does not link those libraries, so default energies and forces stay the
 same.
 
-In the ~e2e~ suite, ~e2e-single-point~ runs ~cpmdc_calculate_result~ and a
-session force call on one ~ForceInput~, then ~cpmdc_energy_forces~ on bare
-positions.
+In the ~e2e~ suite, ~e2e-unit-conversion~ runs on both the default reference
+build and the OpenCPMD build, checking that a ~ForceInput~ with
+~energyUnit = "eV"~ and ~lengthUnit = "angstrom"~ scales
+~PotentialResult.energy~ by ~27.211386245988~ eV per Hartree and
+~PotentialResult.forces~ to eV per Angstrom.
+~e2e-single-point~ runs ~cpmdc_calculate_result~ and a session force call on one
+~ForceInput~, then ~cpmdc_energy_forces~ on bare positions.
 ~e2e-optimizer-session~ runs three geometry steps on one ~CPMDCSession~, the
 topology rejection, and a second session for a change of species.
 Both skip when ~cpmdc_available()~ is ~0~, which is every build without

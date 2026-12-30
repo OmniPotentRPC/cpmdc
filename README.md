@@ -100,6 +100,9 @@ An existing `cpmd.x` is not `cpmd_root`.
 
 A healthy default run passes the parser, ABI, feature inventory, session,
 result-buffer, unit-conversion, and reference evaluator tests.
+The OpenCPMD water parity test (`water-capnp-cli-parity`) is outside this
+default suite; it is registered only when OpenCPMD is linked with
+`-Dwith_cpmd=true` (see [OpenCPMD Archive Build](#opencpmd-archive-build)).
 
 ## Repository Map
 
