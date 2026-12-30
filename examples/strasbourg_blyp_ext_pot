@@ -13,7 +13,7 @@ Forces are the printed fion block, times that constant over 0.529177210903.
 The sign is left as printed. CPMD lists atoms by species, and the rows are
 put back into the order eOn sent.
 
-CPMD_BIN, CPMD_PP, and CPMD_MPIRUN must be set. CPMD_RANKS defaults to 8.
+CPMD_BIN, CPMDC_PSEUDO_DIR, and CPMD_MPIRUN must be set. CPMD_RANKS defaults to 8.
 """
 
 import os
@@ -37,6 +37,14 @@ def need(name):
     if not value:
         sys.exit(f"{name} is not set")
     return value
+
+
+def pseudo_dir():
+    for name in ("CPMDC_PSEUDO_DIR", "CPMD_PP", "CPMD_PP_LIBRARY_PATH", "PP_LIBRARY_PATH"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value.rstrip("/") + "/"
+    sys.exit("CPMDC_PSEUDO_DIR is not set")
 
 
 def read_request(path):
@@ -149,7 +157,7 @@ def main():
         os.environ.get("CPMD_RANKS", "8"),
         need("CPMD_BIN"),
         "input",
-        need("CPMD_PP"),
+        pseudo_dir(),
     ]
     env = os.environ.copy()
     env.setdefault("OMP_NUM_THREADS", "2")

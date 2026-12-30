@@ -86,14 +86,20 @@ static int file_exists(const char *dir, const char *name) {
 static void test_missing_pseudopotential_directory_message(void **state) {
   struct saved_env pseudo;
   struct saved_env library;
+  struct saved_env cpmd_pp;
+  struct saved_env pp_library;
   char buf[512];
   char *dir;
   (void)state;
   save_env("CPMDC_PSEUDO_DIR", &pseudo);
   save_env("CPMD_PP_LIBRARY_PATH", &library);
+  save_env("CPMD_PP", &cpmd_pp);
+  save_env("PP_LIBRARY_PATH", &pp_library);
 
   unsetenv("CPMDC_PSEUDO_DIR");
   unsetenv("CPMD_PP_LIBRARY_PATH");
+  unsetenv("CPMD_PP");
+  unsetenv("PP_LIBRARY_PATH");
   assert_int_equal(cpmdc_pseudopotential_directory(buf, sizeof(buf)), -1);
   assert_non_null(strstr(buf, "CPMDC_PSEUDO_DIR"));
   assert_non_null(strstr(buf, "CPMD_PP_LIBRARY_PATH"));
@@ -107,6 +113,14 @@ static void test_missing_pseudopotential_directory_message(void **state) {
 
   dir = make_temp_dir();
   assert_non_null(dir);
+  /* CPMDC_PSEUDO_DIR alone resolves with all legacy names unset. */
+  setenv("CPMDC_PSEUDO_DIR", dir, 1);
+  unsetenv("CPMD_PP_LIBRARY_PATH");
+  unsetenv("CPMD_PP");
+  unsetenv("PP_LIBRARY_PATH");
+  assert_int_equal(cpmdc_pseudopotential_directory(buf, sizeof(buf)), 0);
+  assert_string_equal(buf, dir);
+
   unsetenv("CPMDC_PSEUDO_DIR");
   setenv("CPMD_PP_LIBRARY_PATH", dir, 1);
   assert_int_equal(cpmdc_pseudopotential_directory(buf, sizeof(buf)), 0);
@@ -121,6 +135,8 @@ static void test_missing_pseudopotential_directory_message(void **state) {
   free(dir);
   restore_env("CPMDC_PSEUDO_DIR", &pseudo);
   restore_env("CPMD_PP_LIBRARY_PATH", &library);
+  restore_env("CPMD_PP", &cpmd_pp);
+  restore_env("PP_LIBRARY_PATH", &pp_library);
 }
 
 static void test_species_order_scatters_forces(void **state) {

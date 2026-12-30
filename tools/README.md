@@ -129,13 +129,12 @@ Cold embed path also requires at runtime:
 
 ```bash
 export CPMDC_PSEUDO_DIR=/path/to/pseudopotentials   # relative *PP basenames
-# optional synonym used by OpenCPMD recpnew (trailing slash required):
-export CPMD_PP_LIBRARY_PATH=$CPMDC_PSEUDO_DIR/
 ```
 
 `libcpmdc` cold start calls
-`cpmdc_prepare_pp_cwd` (chdir into the library) before OpenCPMD `ratom`/`recpnew`, then `cpmdc_restore_host_cwd`
-after the first force.
+`cpmdc_prepare_pp_cwd` (chdir into the library and export `CPMD_PP_LIBRARY_PATH`
+and `PP_LIBRARY_PATH` internally with a trailing slash) before OpenCPMD
+`ratom`/`recpnew`, then `cpmdc_restore_host_cwd` after the first force.
 That is required when the host process has `argc>1` (Catch2 filters, eOn CLI
 args): stock OpenCPMD
 `get_pplib` then treats `argv[2]` as the PP library path and ignores `CPMD_PP_LIBRARY_PATH`,

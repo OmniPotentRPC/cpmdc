@@ -2970,6 +2970,15 @@ if get_option('with_tests')
     suite: ['docs', 'examples'],
   )
   test(
+    'strasbourg-ext-pot-env',
+    python,
+    args: [
+      meson.current_source_dir() / 'tests/test_strasbourg_ext_pot_env.py',
+      meson.current_source_dir(),
+    ],
+    suite: ['examples'],
+  )
+  test(
     'no-host-paths',
     python,
     args: [
