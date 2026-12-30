@@ -15,7 +15,6 @@ from ase.calculators.emt import EMT
 
 pytest.importorskip("ase.md.langevinbaoab")
 from ase.md.langevinbaoab import LangevinBAOAB  # noqa: E402
-from ase.md.velocitydistribution import thermalize_momenta  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("constant_cutoff_npt", ROOT / "bench" / "constant_cutoff_npt.py")
@@ -28,7 +27,7 @@ SETUP = argparse.Namespace(dt=2.0, temperature=300.0, pressure=1.0, t_tau=20.0, 
 def copper() -> Atoms:
     atoms = bulk("Cu", cubic=True).repeat(2)
     atoms.calc = EMT()
-    thermalize_momenta(atoms, 300.0, rng=np.random.default_rng(1))
+    npt.thermalize_momenta(atoms, 300.0, rng=np.random.default_rng(1))
     return atoms
 
 
@@ -164,3 +163,20 @@ def test_scaling_keeps_each_molecule_rigid_across_the_cell_face():
     assert np.isclose(atoms.get_volume(), (1.1 * side) ** 3)
     assert np.allclose(bonds(atoms), shape, rtol=0.0, atol=1e-12)
     assert np.allclose(centres(atoms), 1.1 * middle, rtol=0.0, atol=1e-12)
+
+
+def test_thermalize_momenta_falls_back_without_ase_329(monkeypatch):
+    import ase.md.velocitydistribution as vd
+
+    calls = []
+
+    def fake_mbd(atoms, temperature_K, rng):
+        calls.append((len(atoms), temperature_K, rng))
+        atoms.set_momenta(np.ones((len(atoms), 3)))
+
+    monkeypatch.delattr(vd, "thermalize_momenta", raising=False)
+    monkeypatch.setattr(vd, "MaxwellBoltzmannDistribution", fake_mbd)
+    atoms = bulk("Cu", cubic=True)
+    rng = np.random.default_rng(7)
+    npt.thermalize_momenta(atoms, 300.0, rng=rng)
+    assert calls == [(len(atoms), 300.0, rng)]
