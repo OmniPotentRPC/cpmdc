@@ -176,7 +176,7 @@ def layouts(work: Path) -> list[tuple[str, list[str], str | None, str]]:
         ),
         (
             "nested-libdir",
-            ["-Dlibdir=lib/x86_64-linux-gnu"],
+            ["-Dbindir=bin", "-Dlibdir=lib/x86_64-linux-gnu"],
             "lib/x86_64-linux-gnu",
             "bin",
         ),
