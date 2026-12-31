@@ -4,6 +4,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,10 +104,12 @@ static double cell_det(const double *cell) {
 static double face_norm(const double *cell, int axis) {
     const double *a = cell + 3 * ((axis + 1) % 3);
     const double *b = cell + 3 * ((axis + 2) % 3);
-    const double cx = a[1] * b[2] - a[2] * b[1];
-    const double cy = a[2] * b[0] - a[0] * b[2];
-    const double cz = a[0] * b[1] - a[1] * b[0];
-    return sqrt(cx * cx + cy * cy + cz * cz);
+    const double cross_vec[3] = {
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    };
+    return rgsafemath_blue_norm2(cross_vec, 3u);
 }
 
 static int build_images(const double *cell, double cutoff, struct d3_buf *buf, int *nimg) {
@@ -210,7 +213,7 @@ static int coordination(struct d3_work *work) {
                     continue;
                 }
                 const double r = sqrt(r2);
-                const double cf = 1.0 / (1.0 + exp(-k_cn * (rcsum / r - 1.0)));
+                const double cf = rgsafemath_sigmoid_certified(k_cn * (rcsum / r - 1.0));
                 work->buf.cn[i] += cf;
                 if (i != j) {
                     work->buf.cn[j] += cf;
@@ -237,7 +240,7 @@ static int coordination(struct d3_work *work) {
         double sum = 0.0;
         double u[k_ref_stride];
         for (int ref = 0; ref < nref; ++ref) {
-            u[ref] = exp(-4.0 * (dcn[ref] * dcn[ref] - dmin));
+            u[ref] = rgsafemath_exp_certified(-4.0 * (dcn[ref] * dcn[ref] - dmin));
             sum += u[ref];
         }
         if (!(sum > 0.0) || !isfinite(sum)) {
@@ -366,7 +369,7 @@ static int cn_forces(struct d3_work *work) {
                     continue;
                 }
                 const double r = sqrt(r2);
-                const double cf = 1.0 / (1.0 + exp(-k_cn * (rcsum / r - 1.0)));
+                const double cf = rgsafemath_sigmoid_certified(k_cn * (rcsum / r - 1.0));
                 const double dcf = -cf * (1.0 - cf) * k_cn * rcsum / r2;
                 double countd[3];
                 for (int axis = 0; axis < 3; ++axis) {

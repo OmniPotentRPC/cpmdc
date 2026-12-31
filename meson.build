@@ -197,6 +197,36 @@ linkcell_dep = dependency(
     'use_openmp=false',
   ],
 )
+rgsafemath_dep = dependency(
+  'rgsafemath',
+  version: '>=0.25.0',
+  fallback: ['rgsafemath', 'rgsafemath_dep'],
+  default_options: [
+    'build_tests=false',
+    'build_fortran=false',
+    'with_highway=disabled',
+    'with_par=false',
+    'localize_static=true',
+  ],
+)
+if rgsafemath_dep.type_name() == 'internal'
+  rgsafemath_static_name = host_machine.system() == 'windows' ? 'rgsafemath.lib' : 'librgsafemath.a'
+  custom_target(
+    'install-rgsafemath-static',
+    input: subproject('rgsafemath').get_variable('rgsafemath_lib'),
+    output: rgsafemath_static_name,
+    command: [
+      python,
+      '-c',
+      'import shutil, sys; shutil.copyfile(sys.argv[1], sys.argv[2])',
+      '@INPUT@',
+      '@OUTPUT@',
+    ],
+    install: true,
+    install_dir: get_option('libdir'),
+    install_tag: 'devel',
+  )
+endif
 
 cpmdc_params_sources = []
 cpmdc_params_deps = []
@@ -234,7 +264,7 @@ if need_capnp_c
     'src/cpmdc_cell_rank.c',
     potentials_capnp_c_src,
   ]
-  cpmdc_params_deps = [capnp_c_dep, potentials_capnp_c_dep]
+  cpmdc_params_deps = [capnp_c_dep, potentials_capnp_c_dep, rgsafemath_dep]
   cpmdc_params_includes = [include_directories('schema')]
 
   # Public capnp-fortran: decode CPMDParams in Fortran (retire exploded setters).
@@ -449,7 +479,12 @@ cpmdc_embed_shell = static_library(
   'cpmdc_embed_shell',
   cpmd_embed_sources,
   include_directories: cpmd_embed_inc + cpmdc_params_includes,
-  dependencies: cpmdc_params_deps + [math_dep, minimage_dep, cpmdc_apply_f_dep] + cpmd_mpi_dep,
+  dependencies: cpmdc_params_deps + [
+    math_dep,
+    minimage_dep,
+    rgsafemath_dep,
+    cpmdc_apply_f_dep,
+  ] + cpmd_mpi_dep,
   c_args: cpmd_embed_shell_c_args,
   fortran_args: cpmd_embed_f_args,
   link_args: has_cpmd ? [] : [],
@@ -565,7 +600,12 @@ cpmdc_shared = shared_library(
   'cpmdc',
   cpmd_embed_sources,
   include_directories: cpmd_embed_inc + cpmdc_params_includes,
-  dependencies: cpmdc_params_deps + [math_dep, minimage_dep, cpmdc_apply_f_dep] + cpmd_mpi_dep,
+  dependencies: cpmdc_params_deps + [
+    math_dep,
+    minimage_dep,
+    rgsafemath_dep,
+    cpmdc_apply_f_dep,
+  ] + cpmd_mpi_dep,
   c_args: cpmd_embed_c_args + ['-DCPMDC_BUILDING_LIBRARY'],
   fortran_args: cpmd_embed_f_args,
   gnu_symbol_visibility: 'hidden',
@@ -656,7 +696,7 @@ cpmdc_csvr_static = static_library(
   'src/cpmdc_csvr.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 if get_option('with_python')
@@ -669,7 +709,7 @@ cpmdc_csvr_shared = shared_library(
   'src/cpmdc_csvr.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
   install_rpath: '',
   kwargs: cpmdc_csvr_shared_install,
@@ -693,13 +733,13 @@ cpmdc_rattle_lib = static_library(
   'src/cpmdc_rattle.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: [math_dep],
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_rattle_dep = declare_dependency(
   link_with: cpmdc_rattle_lib,
   include_directories: inc,
-  dependencies: [math_dep],
+  dependencies: [math_dep, rgsafemath_dep],
 )
 damp_bench = executable(
   'cpmdc-damp-bench',
@@ -723,13 +763,13 @@ cpmdc_gle_lib = static_library(
   'src/cpmdc_gle.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: [math_dep],
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_gle_dep = declare_dependency(
   link_with: cpmdc_gle_lib,
   include_directories: inc,
-  dependencies: [math_dep],
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # The default prefix product stays the static archive. This copy exists
 # so Python tests can load the same propagator. A wheel stores no
@@ -746,7 +786,7 @@ cpmdc_gle_shared = shared_library(
   'src/cpmdc_gle.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: [math_dep],
+  dependencies: [math_dep, rgsafemath_dep],
   install: get_option('with_python'),
   install_rpath: '',
   kwargs: cpmdc_gle_shared_install,
@@ -785,13 +825,13 @@ cpmdc_fire_lib = static_library(
   'src/cpmdc_fire.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_fire_dep = declare_dependency(
   link_with: cpmdc_fire_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in L-BFGS ionic step. A session does not call it.
 cpmdc_lbfgs_lib = static_library(
@@ -799,13 +839,13 @@ cpmdc_lbfgs_lib = static_library(
   'src/cpmdc_lbfgs.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_lbfgs_dep = declare_dependency(
   link_with: cpmdc_lbfgs_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in full-matrix BFGS ionic step. A session does not call it.
 cpmdc_bfgs_lib = static_library(
@@ -813,13 +853,13 @@ cpmdc_bfgs_lib = static_library(
   'src/cpmdc_bfgs.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_bfgs_dep = declare_dependency(
   link_with: cpmdc_bfgs_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in Polak-Ribiere+ ionic step. A session does not call it.
 cpmdc_cg_lib = static_library(
@@ -827,13 +867,13 @@ cpmdc_cg_lib = static_library(
   'src/cpmdc_cg.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_cg_dep = declare_dependency(
   link_with: cpmdc_cg_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in steepest-descent ionic step. A session does not call it.
 cpmdc_steep_lib = static_library(
@@ -841,13 +881,13 @@ cpmdc_steep_lib = static_library(
   'src/cpmdc_steep.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_steep_dep = declare_dependency(
   link_with: cpmdc_steep_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in fixed-cell BAOAB ionic step. A session does not call it.
 cpmdc_baoab_lib = static_library(
@@ -855,13 +895,13 @@ cpmdc_baoab_lib = static_library(
   'src/cpmdc_baoab.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_baoab_dep = declare_dependency(
   link_with: cpmdc_baoab_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in two-body DFT-D3 correction. A session does not call it.
 cpmdc_d3_lib = static_library(
@@ -869,13 +909,13 @@ cpmdc_d3_lib = static_library(
   'src/cpmdc_d3.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_d3_dep = declare_dependency(
   link_with: cpmdc_d3_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in pair-distance histogram. A session does not call it.
 cpmdc_rdf_lib = static_library(
@@ -883,13 +923,13 @@ cpmdc_rdf_lib = static_library(
   'src/cpmdc_rdf.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_rdf_dep = declare_dependency(
   link_with: cpmdc_rdf_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in climbing-image band force. A session does not call it.
 cpmdc_neb_lib = static_library(
@@ -897,13 +937,13 @@ cpmdc_neb_lib = static_library(
   'src/cpmdc_neb.c',
   include_directories: inc,
   c_args: common_c_args,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
   install: true,
 )
 cpmdc_neb_dep = declare_dependency(
   link_with: cpmdc_neb_lib,
   include_directories: inc,
-  dependencies: math_dep,
+  dependencies: [math_dep, rgsafemath_dep],
 )
 # Opt-in cutoff pair list. libcpmdc does not link it.
 # linkcell is C++. Darwin looks up libc++; other systems look up libstdc++.
@@ -1241,16 +1281,18 @@ foreach pc_spec : [
   pc_conf.set('LIB', pc_spec[1])
   pc_conf.set('DESCRIPTION', pc_spec[2])
   pc_conf.set('VERSION', meson.project_version())
-  # libcpmdc_fire.a, libcpmdc_lbfgs.a, libcpmdc_bfgs.a,
-  # libcpmdc_cg.a, libcpmdc_steep.a, libcpmdc_baoab.a,
-  # libcpmdc_d3.a, libcpmdc_rdf.a, and libcpmdc_neb.a are static
-  # archives.
+  # libcpmdc_rattle.a, libcpmdc_gle.a, libcpmdc_fire.a, libcpmdc_lbfgs.a,
+  # libcpmdc_bfgs.a, libcpmdc_cg.a, libcpmdc_steep.a, libcpmdc_baoab.a,
+  # libcpmdc_d3.a, libcpmdc_rdf.a, and libcpmdc_neb.a are static archives
+  # that link librgsafemath.a.
   # `pkg-config --libs` prints Libs and omits Libs.private, so
-  # -lm is on Libs for them. MSVC has no libm. The CMake targets skip m
-  # on the same compilers.
+  # -lrgsafemath and its system libraries are on Libs for them. MSVC has no
+  # libm. The CMake targets skip m on the same compilers.
   fire_math = ''
   if (
-    pc_spec[0] == 'cpmdc-fire'
+    pc_spec[0] == 'cpmdc-rattle'
+    or pc_spec[0] == 'cpmdc-gle'
+    or pc_spec[0] == 'cpmdc-fire'
     or pc_spec[0] == 'cpmdc-lbfgs'
     or pc_spec[0] == 'cpmdc-bfgs'
     or pc_spec[0] == 'cpmdc-cg'
@@ -1259,8 +1301,14 @@ foreach pc_spec : [
     or pc_spec[0] == 'cpmdc-d3'
     or pc_spec[0] == 'cpmdc-rdf'
     or pc_spec[0] == 'cpmdc-neb'
-  ) and cc.get_argument_syntax() != 'msvc'
-    fire_math = ' -lm'
+  )
+    if cc.get_argument_syntax() == 'msvc'
+      fire_math = ' -lrgsafemath'
+    elif host_machine.system() == 'linux'
+      fire_math = ' -lrgsafemath -lpthread -ldl -lm'
+    else
+      fire_math = ' -lrgsafemath -lpthread -lm'
+    endif
   endif
   pc_conf.set('LIBS_EXTRA', fire_math)
   configure_file(
@@ -1290,7 +1338,11 @@ cmake.write_basic_package_version_file(
 cpmdc_embed_shell_dep = declare_dependency(
   link_with: cpmdc_embed_shell,
   include_directories: inc,
-  dependencies: cpmdc_params_deps + [cpmdc_apply_f_dep, quadmath_dep] + cpmd_mpi_dep,
+  dependencies: cpmdc_params_deps + [
+    rgsafemath_dep,
+    cpmdc_apply_f_dep,
+    quadmath_dep,
+  ] + cpmd_mpi_dep,
   link_args: has_cpmd ? (
     cpmd_extra_objects + cpmd_link_multi + [
         '-Wl,--start-group',
@@ -1313,7 +1365,7 @@ if get_option('with_tests')
     'tests/test_csvr.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     link_with: cpmdc_csvr_static,
   )
   test('csvr', csvr_test, suite: 'csvr')
@@ -1493,7 +1545,7 @@ if get_option('with_tests')
     'src/cpmdc_baoab.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     override_options: ['optimization=2'],
   )
   baoab_bench = executable(
@@ -1501,7 +1553,7 @@ if get_option('with_tests')
     'bench/baoab_ions.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     link_with: baoab_bench_lib,
     override_options: ['optimization=2'],
     install: false,
@@ -1511,7 +1563,7 @@ if get_option('with_tests')
     'src/cpmdc_d3.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     override_options: ['optimization=2'],
   )
   d3_bench = executable(
@@ -1519,7 +1571,7 @@ if get_option('with_tests')
     'bench/d3_dispersion.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     link_with: d3_bench_lib,
     override_options: ['optimization=2'],
     install: false,
@@ -1529,7 +1581,7 @@ if get_option('with_tests')
     'src/cpmdc_rdf.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     override_options: ['optimization=2'],
   )
   rdf_bench = executable(
@@ -1537,7 +1589,7 @@ if get_option('with_tests')
     'bench/rdf_pairs.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     link_with: rdf_bench_lib,
     override_options: ['optimization=2'],
     install: false,
@@ -1547,7 +1599,7 @@ if get_option('with_tests')
     'src/cpmdc_neb.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     override_options: ['optimization=2'],
   )
   neb_bench = executable(
@@ -1555,7 +1607,7 @@ if get_option('with_tests')
     'bench/neb_force.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     link_with: neb_bench_lib,
     override_options: ['optimization=2'],
     install: false,
@@ -1565,7 +1617,7 @@ if get_option('with_tests')
     'src/cpmdc_csvr.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     override_options: ['optimization=2'],
   )
   csvr_bench = executable(
@@ -1573,7 +1625,7 @@ if get_option('with_tests')
     'bench/csvr_scale.c',
     include_directories: inc,
     c_args: common_c_args,
-    dependencies: math_dep,
+    dependencies: [math_dep, rgsafemath_dep],
     link_with: csvr_bench_lib,
     override_options: ['optimization=2'],
     install: false,
@@ -1599,7 +1651,7 @@ if get_option('with_tests')
     'test_cp_rattle',
     ['tests/test_cp_rattle.c', 'src/cpmdc_cp.c'],
     include_directories: inc,
-    dependencies: [math_dep] + linalg_deps,
+    dependencies: [math_dep, rgsafemath_dep] + linalg_deps,
     c_args: common_c_args,
   )
   test(
@@ -1611,7 +1663,7 @@ if get_option('with_tests')
     'cp-rattle',
     ['bench/cp_rattle.c', 'src/cpmdc_cp.c'],
     include_directories: inc,
-    dependencies: [math_dep],
+    dependencies: [math_dep, rgsafemath_dep],
     c_args: common_c_args,
     override_options: ['optimization=2'],
   )
@@ -4053,7 +4105,7 @@ endif
 if get_option('with_pwscale')
   pwscale_omp = dependency('openmp', language: 'c', required: true)
   pwscale_c_args = ['-D_POSIX_C_SOURCE=200809L']
-  pwscale_deps = [math_dep, pwscale_omp]
+  pwscale_deps = [math_dep, rgsafemath_dep, pwscale_omp]
   pwscale_sources = ['src/cpmdc_pwscale.c']
   if mpi_c_dep.found()
     pwscale_c_args += ['-DCPMDC_PWSCALE_HAVE_MPI=1']

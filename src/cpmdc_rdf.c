@@ -2,6 +2,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -62,7 +63,7 @@ static void cross(const double *u, const double *v, double *out) {
 }
 
 static double dot3(const double *u, const double *v) {
-    return u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    return rgsafemath_dot2(u, v, 3u);
 }
 
 static int cell_setup(const double *cell, struct cell_geom *geom) {
@@ -79,9 +80,12 @@ static int cell_setup(const double *cell, struct cell_geom *geom) {
         return -1;
     }
     geom->volume = fabs(geom->det);
-    const double area_a = hypot(geom->bxc[0], hypot(geom->bxc[1], geom->bxc[2]));
-    const double area_b = hypot(geom->cxa[0], hypot(geom->cxa[1], geom->cxa[2]));
-    const double area_c = hypot(geom->axb[0], hypot(geom->axb[1], geom->axb[2]));
+    const double area_a =
+        rgsafemath_hypot_certified(geom->bxc[0], rgsafemath_hypot_certified(geom->bxc[1], geom->bxc[2]));
+    const double area_b =
+        rgsafemath_hypot_certified(geom->cxa[0], rgsafemath_hypot_certified(geom->cxa[1], geom->cxa[2]));
+    const double area_c =
+        rgsafemath_hypot_certified(geom->axb[0], rgsafemath_hypot_certified(geom->axb[1], geom->axb[2]));
     if (!(area_a > 0.0) || !(area_b > 0.0) || !(area_c > 0.0)) {
         return -1;
     }
@@ -289,7 +293,8 @@ int cpmdc_rdf(int n_pos, const double *positions, int n_center, const int *cente
                 delta[1] = image[1] - origin[1];
                 delta[2] = image[2] - origin[2];
             }
-            const double distance = hypot(delta[0], hypot(delta[1], delta[2]));
+            const double distance =
+                rgsafemath_hypot_certified(delta[0], rgsafemath_hypot_certified(delta[1], delta[2]));
             if (!isfinite(distance)) {
                 free(hist);
                 free(out_radius);
@@ -308,7 +313,7 @@ int cpmdc_rdf(int n_pos, const double *positions, int n_center, const int *cente
         }
     }
 
-    const double pi = acos(-1.0);
+    const double pi = rgsafemath_acos_certified(-1.0);
     const double n_center_real = (double)n_center;
     const double normfac = (double)n_other_use - (double)duplicates / n_center_real;
     int finite = isfinite(pi) && isfinite(volume_use) && isfinite(normfac) && normfac >= 0.0;

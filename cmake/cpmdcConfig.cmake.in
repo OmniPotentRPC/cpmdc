@@ -53,6 +53,10 @@ find_library(CPMDC_NEB_LIBRARY
   PATHS "${CPMDC_LIBDIR}"
   NO_DEFAULT_PATH
 )
+find_library(CPMDC_RGSAFEMATH_LIBRARY
+  NAMES rgsafemath
+  HINTS "${CPMDC_LIBDIR}"
+)
 if(NOT CPMDC_LIBRARY)
   set(cpmdc_FOUND FALSE)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc not found under ${CPMDC_LIBDIR}")
@@ -103,6 +107,11 @@ if(NOT CPMDC_NEB_LIBRARY)
   set(cpmdc_NOT_FOUND_MESSAGE "libcpmdc_neb not found under ${CPMDC_LIBDIR}")
   return()
 endif()
+if(NOT CPMDC_RGSAFEMATH_LIBRARY)
+  set(cpmdc_FOUND FALSE)
+  set(cpmdc_NOT_FOUND_MESSAGE "librgsafemath not found under ${CPMDC_LIBDIR}")
+  return()
+endif()
 
 if(NOT TARGET cpmdc::cpmdc)
   add_library(cpmdc::cpmdc SHARED IMPORTED)
@@ -112,15 +121,21 @@ if(NOT TARGET cpmdc::cpmdc)
   )
 endif()
 
+if(MSVC)
+  set(_cpmdc_static_deps "${CPMDC_RGSAFEMATH_LIBRARY}")
+elseif(APPLE)
+  set(_cpmdc_static_deps "${CPMDC_RGSAFEMATH_LIBRARY};pthread;m")
+else()
+  set(_cpmdc_static_deps "${CPMDC_RGSAFEMATH_LIBRARY};pthread;dl;m")
+endif()
+
 if(NOT TARGET cpmdc::fire)
   add_library(cpmdc::fire STATIC IMPORTED)
   set_target_properties(cpmdc::fire PROPERTIES
     IMPORTED_LOCATION "${CPMDC_FIRE_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::fire PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::fire PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::lbfgs)
@@ -129,9 +144,7 @@ if(NOT TARGET cpmdc::lbfgs)
     IMPORTED_LOCATION "${CPMDC_LBFGS_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::lbfgs PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::lbfgs PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::bfgs)
@@ -140,9 +153,7 @@ if(NOT TARGET cpmdc::bfgs)
     IMPORTED_LOCATION "${CPMDC_BFGS_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::bfgs PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::bfgs PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::cg)
@@ -151,9 +162,7 @@ if(NOT TARGET cpmdc::cg)
     IMPORTED_LOCATION "${CPMDC_CG_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::cg PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::cg PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::steep)
@@ -162,9 +171,7 @@ if(NOT TARGET cpmdc::steep)
     IMPORTED_LOCATION "${CPMDC_STEEP_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::steep PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::steep PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::baoab)
@@ -173,9 +180,7 @@ if(NOT TARGET cpmdc::baoab)
     IMPORTED_LOCATION "${CPMDC_BAOAB_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::baoab PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::baoab PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::d3)
@@ -184,9 +189,7 @@ if(NOT TARGET cpmdc::d3)
     IMPORTED_LOCATION "${CPMDC_D3_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::d3 PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::d3 PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::rdf)
@@ -195,9 +198,7 @@ if(NOT TARGET cpmdc::rdf)
     IMPORTED_LOCATION "${CPMDC_RDF_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::rdf PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::rdf PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
 
 if(NOT TARGET cpmdc::neb)
@@ -206,9 +207,9 @@ if(NOT TARGET cpmdc::neb)
     IMPORTED_LOCATION "${CPMDC_NEB_LIBRARY}"
     INTERFACE_INCLUDE_DIRECTORIES "${CPMDC_INCLUDE_DIR};${CPMDC_INCLUDE_DIR}/cpmdc"
   )
-  if(NOT MSVC)
-    set_property(TARGET cpmdc::neb PROPERTY INTERFACE_LINK_LIBRARIES m)
-  endif()
+  set_property(TARGET cpmdc::neb PROPERTY INTERFACE_LINK_LIBRARIES "${_cpmdc_static_deps}")
 endif()
+
+unset(_cpmdc_static_deps)
 
 set(cpmdc_FOUND TRUE)

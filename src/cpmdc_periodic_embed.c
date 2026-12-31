@@ -7,6 +7,7 @@
 #include "cpmdc_params.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 
 /* Keep a reciprocal vector when sigma^2 |G|^2 / 2 is at most this. */
 #define CPMDC_EWALD_HALF_DECAY 36.0
@@ -14,7 +15,7 @@
 #define CPMDC_EWALD_INDEX_CAP 48
 
 static double dot3(const double a[3], const double b[3]) {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return rgsafemath_dot2(a, b, 3u);
 }
 
 static void cross3(const double a[3], const double b[3], double out[3]) {
@@ -44,7 +45,7 @@ static int miller_bound(double ratio) {
  * subtracts two terms of size O(1/r^2). */
 static void split_lambda(double u, double alpha, double beta, double *lambda,
                          double *lambda_over_u) {
-  const double inv_sqrt_pi = 1.0 / sqrt(acos(-1.0));
+  const double inv_sqrt_pi = 1.0 / sqrt(rgsafemath_acos_certified(-1.0));
   double big = alpha > beta ? alpha : beta;
   if (!(u > 0.0) || u * big <= 0.125) {
     double u2 = u * u;
@@ -74,19 +75,18 @@ static void split_lambda(double u, double alpha, double beta, double *lambda,
   {
     double au = alpha * u;
     double bu = beta * u;
-    double erf_diff = erf(au) - erf(bu);
-    double exp_a = au > 20.0 ? 0.0 : exp(-au * au);
-    double exp_b = bu > 20.0 ? 0.0 : exp(-bu * bu);
+    double erf_over_u = rgsafemath_ewald_split_lambda_certified(alpha, beta, u);
+    double exp_a = au > 20.0 ? 0.0 : rgsafemath_exp_certified(-au * au);
+    double exp_b = bu > 20.0 ? 0.0 : rgsafemath_exp_certified(-bu * bu);
     double two = 2.0 * inv_sqrt_pi;
     double a_coef = two * (alpha * exp_a - beta * exp_b);
     double c_coef =
         two * (alpha * alpha * alpha * exp_a - beta * beta * beta * exp_b);
     double u2 = u * u;
-    double u3 = u2 * u;
     double u4 = u2 * u2;
-    *lambda = erf_diff / u3 - a_coef / u2;
+    *lambda = erf_over_u / u2 - a_coef / u2;
     *lambda_over_u =
-        3.0 * a_coef / u4 - 3.0 * erf_diff / (u4 * u) + 2.0 * c_coef / u2;
+        3.0 * a_coef / u4 - 3.0 * erf_over_u / u4 + 2.0 * c_coef / u2;
   }
 }
 
@@ -94,9 +94,9 @@ static void split_lambda(double u, double alpha, double beta, double *lambda,
  * not fit in the cap, so the caller can fail instead of dropping images. */
 static int real_window(const double recip[3][3], const double delta[3],
                        double rcut, int lo[3], int hi[3]) {
-  double pi = acos(-1.0);
+  double pi = rgsafemath_acos_certified(-1.0);
   for (int axis = 0; axis < 3; ++axis) {
-    double blen = sqrt(dot3(recip[axis], recip[axis]));
+    double blen = rgsafemath_blue_norm2(recip[axis], 3u);
     double center = dot3(recip[axis], delta) / (2.0 * pi);
     double span = blen * rcut / (2.0 * pi);
     if (!isfinite(center) || !isfinite(span) || fabs(center) > 2.0e9 ||
@@ -112,7 +112,7 @@ static void add_split_reciprocal(const double recip[3][3], const int nbound[3],
                                  double volume, double beta, double q,
                                  const double delta[3], int deriv,
                                  double field[3], double dfield[3][3]) {
-  double four_pi = 4.0 * acos(-1.0);
+  double four_pi = 4.0 * rgsafemath_acos_certified(-1.0);
   for (int h = -nbound[0]; h <= nbound[0]; ++h) {
     for (int k = -nbound[1]; k <= nbound[1]; ++k) {
       for (int l = -nbound[2]; l <= nbound[2]; ++l) {
@@ -133,13 +133,13 @@ static void add_split_reciprocal(const double recip[3][3], const int nbound[3],
         if (decay > CPMDC_EWALD_HALF_DECAY)
           continue;
         phase = dot3(gvec, delta);
-        pref = (four_pi * q / volume) * exp(-decay) / g2;
+        pref = (four_pi * q / volume) * rgsafemath_exp_certified(-decay) / g2;
         if (!deriv) {
-          double s = sin(phase);
+          double s = rgsafemath_sin_certified(phase);
           for (int c = 0; c < 3; ++c)
             field[c] += pref * gvec[c] * s;
         } else {
-          double cosph = cos(phase);
+          double cosph = rgsafemath_cos_certified(phase);
           for (int b = 0; b < 3; ++b)
             for (int a = 0; a < 3; ++a)
               dfield[b][a] += pref * gvec[b] * cosph * gvec[a];
@@ -176,7 +176,7 @@ static int add_split_real(const double rows[3][3], const double recip[3][3],
                      (double)n3 * rows[2][c];
         for (int c = 0; c < 3; ++c)
           disp[c] = delta[c] - image[c];
-        radius = sqrt(dot3(disp, disp));
+        radius = rgsafemath_blue_norm2(disp, 3u);
         if (radius > rcut)
           continue;
         split_lambda(radius, alpha, beta, &lambda, &lambda_over_u);
@@ -265,7 +265,7 @@ int cpmdc_reference_periodic_induction(int n_atoms, const double *pos,
 
   {
     double bc[3], ca[3], ab[3];
-    const double scale = 2.0 * acos(-1.0) / det;
+    const double scale = 2.0 * rgsafemath_acos_certified(-1.0) / det;
     cross3(rows[1], rows[2], bc);
     cross3(rows[2], rows[0], ca);
     cross3(rows[0], rows[1], ab);
@@ -288,13 +288,13 @@ int cpmdc_reference_periodic_induction(int n_atoms, const double *pos,
       sigma_min = sigma;
   }
 
-  pi = acos(-1.0);
+  pi = rgsafemath_acos_certified(-1.0);
   a_max = 0.0;
   for (int r = 0; r < 3; ++r) {
-    double len = sqrt(dot3(recip[r], recip[r]));
+    double len = rgsafemath_blue_norm2(recip[r], 3u);
     if (!(len > 0.0) || !isfinite(len))
       return -1;
-    a_len[r] = sqrt(dot3(rows[r], rows[r]));
+    a_len[r] = rgsafemath_blue_norm2(rows[r], 3u);
     if (!(a_len[r] > 0.0) || !isfinite(a_len[r]))
       return -1;
     if (a_len[r] > a_max)
@@ -348,7 +348,7 @@ int cpmdc_reference_periodic_induction(int n_atoms, const double *pos,
     }
   }
 
-  four_pi = 4.0 * acos(-1.0);
+  four_pi = 4.0 * rgsafemath_acos_certified(-1.0);
 
   for (atom = 0; atom < n_atoms; ++atom) {
     double centre[3];
@@ -395,8 +395,9 @@ int cpmdc_reference_periodic_induction(int n_atoms, const double *pos,
             if (0.5 * sigma_min * sigma_min * g2 > CPMDC_EWALD_HALF_DECAY)
               continue;
             phase = dot3(gvec, delta);
-            pref = (four_pi * q / volume) * exp(-0.5 * sigma * sigma * g2) / g2;
-            s = sin(phase);
+            pref = (four_pi * q / volume) *
+                   rgsafemath_exp_certified(-0.5 * sigma * sigma * g2) / g2;
+            s = rgsafemath_sin_certified(phase);
             for (int c = 0; c < 3; ++c)
               field[c] += pref * gvec[c] * s;
           }
@@ -438,8 +439,9 @@ int cpmdc_reference_periodic_induction(int n_atoms, const double *pos,
               if (0.5 * sigma_min * sigma_min * g2 > CPMDC_EWALD_HALF_DECAY)
                 continue;
               phase = dot3(gvec, delta);
-              pref = (four_pi * q / volume) * exp(-0.5 * sigma * sigma * g2) / g2;
-              cosph = cos(phase);
+              pref = (four_pi * q / volume) *
+                     rgsafemath_exp_certified(-0.5 * sigma * sigma * g2) / g2;
+              cosph = rgsafemath_cos_certified(phase);
               for (int b = 0; b < 3; ++b)
                 for (int a = 0; a < 3; ++a)
                   dfield[b][a] += pref * gvec[b] * cosph * gvec[a];

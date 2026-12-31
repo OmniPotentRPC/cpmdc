@@ -2,6 +2,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -50,10 +51,10 @@ static int ranges_overlap(const void *left, size_t left_count, const void *right
 
 static int coeff_eval(double dt, double kT, double friction, double mass, double *decay,
                       double *noise) {
-    const double decay_value = exp(-friction * dt);
+    const double decay_value = rgsafemath_exp_certified(-friction * dt);
     double noise_value = 0.0;
     if (friction != 0.0 && kT != 0.0) {
-        const double var = -expm1(-2.0 * friction * dt);
+        const double var = -rgsafemath_expm1_certified(-2.0 * friction * dt);
         if (!isfinite(var) || var < 0.0) {
             return -1;
         }

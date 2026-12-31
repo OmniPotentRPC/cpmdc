@@ -14,6 +14,7 @@ _Static_assert(offsetof(CPMDCChargeIntegrals, csumsabs) -
 #include <ctype.h>
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -618,14 +619,13 @@ static int append_cpmd_cell(char *dst, size_t dst_size, size_t *used,
     double bc = cell[5];
     if (!absolute && !degree &&
         (fabs(ab) > 1.0 || fabs(ac) > 1.0 || fabs(bc) > 1.0)) {
-      const double deg = 3.14159265358979323846 / 180.0;
       if (a != 0.0) {
         b /= a;
         c /= a;
       }
-      ab = cos(ab * deg);
-      ac = cos(ac * deg);
-      bc = cos(bc * deg);
+      ab = rgsafemath_cos_deg_certified(ab);
+      ac = rgsafemath_cos_deg_certified(ac);
+      bc = rgsafemath_cos_deg_certified(bc);
     }
     return append_fmt(dst, dst_size, used, " %.17g %.17g %.17g %.17g %.17g %.17g\n",
                       a, b, c, ab, ac, bc);

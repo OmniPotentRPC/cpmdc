@@ -2,6 +2,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -64,30 +65,21 @@ int cpmdc_steep_displace(int n, const double *x, const double *force, double max
         return -1;
     }
 
-    double fmax2 = 0.0;
+    double fmax = 0.0;
     for (int atom = 0; atom < n; ++atom) {
-        double sum = 0.0;
-        for (int axis = 0; axis < 3; ++axis) {
-            const double component = force[(size_t)atom * 3u + (size_t)axis];
-            const double square = component * component;
-            if (!isfinite(square)) {
-                return -1;
-            }
-            sum += square;
-        }
-        if (!isfinite(sum)) {
+        const double norm = rgsafemath_blue_norm2(force + (size_t)atom * 3u, 3u);
+        if (!isfinite(norm)) {
             return -1;
         }
-        if (sum > fmax2) {
-            fmax2 = sum;
+        if (norm > fmax) {
+            fmax = norm;
         }
     }
-    if (!(fmax2 > 0.0) || !isfinite(fmax2)) {
+    if (!(fmax > 0.0) || !isfinite(fmax)) {
         return -1;
     }
-    const double fmax = sqrt(fmax2);
     const double scale = max_step / fmax;
-    if (!isfinite(fmax) || !positive_finite(scale)) {
+    if (!positive_finite(scale)) {
         return -1;
     }
 

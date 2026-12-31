@@ -2,6 +2,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -135,14 +136,13 @@ int cpmdc_fire_control(int n, const double *force, double *x, double *v, double 
         *refresh = 0;
         return 0;
     }
-    double dot = 0.0;
     for (int i = 0; i < n3; ++i) {
         const double term = force[i] * v[i];
         if (!isfinite(term)) {
             return -1;
         }
-        dot += term;
     }
+    const double dot = rgsafemath_dot2(force, v, (size_t)n3);
     if (!isfinite(dot)) {
         return -1;
     }

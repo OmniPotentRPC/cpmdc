@@ -4,6 +4,7 @@
 #include "cpmdc_pwscale.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -15,8 +16,6 @@
 #if defined(CPMDC_PWSCALE_HAVE_MPI)
 #include <mpi.h>
 #endif
-
-static const double PW_PI = 3.14159265358979323846;
 
 static double pw_now(void) {
   struct timespec ts;
@@ -76,42 +75,43 @@ static void accum_range(const cpmdc_pwscale_problem *prob, const double *pos,
                         const int *atomic_numbers, int k0, int k1, int a0,
                         int a1, double *energy, double *forces,
                         long long *g_visited, long long *atom_visits) {
-  const double scale = (2.0 * PW_PI) / prob->cell_bohr;
+  const double pi = rgsafemath_acos_certified(-1.0);
+  const double scale = (2.0 * pi) / prob->cell_bohr;
   const int n = grid_n(prob->npw);
   const double alpha = prob->alpha;
   const double sigma = prob->sigma;
-  double e = 0.0;
+  rgsafemath_repro_acc_t e_acc = rgsafemath_repro_acc_init();
   long long gv = 0;
   long long av = 0;
   int k;
 
   for (k = k0; k < k1; ++k) {
     int ix, iy, iz, a;
-    double gx, gy, gz, g2, weight;
+    double gvec[3], g2, weight;
     miller_at(k, n, &ix, &iy, &iz);
-    gx = scale * (double)ix;
-    gy = scale * (double)iy;
-    gz = scale * (double)iz;
-    g2 = (gx * gx + gy * gy) + gz * gz;
+    gvec[0] = scale * (double)ix;
+    gvec[1] = scale * (double)iy;
+    gvec[2] = scale * (double)iz;
+    g2 = rgsafemath_dot2(gvec, gvec, 3u);
     gv += 1;
     if (g2 == 0.0)
       continue;
-    weight = ((4.0 * PW_PI) / g2) * exp(-g2 / (4.0 * alpha)) *
-              exp(-g2 / (2.0 * sigma * sigma));
+    weight = ((4.0 * pi) / g2) * rgsafemath_exp_certified(-g2 / (4.0 * alpha)) *
+             rgsafemath_exp_certified(-g2 / (2.0 * sigma * sigma));
     for (a = a0; a < a1; ++a) {
-      double phase =
-          (gx * pos[3 * a] + gy * pos[3 * a + 1]) + gz * pos[3 * a + 2];
-      double c = cos(phase);
-      double s = sin(phase);
+      double phase = rgsafemath_dot2(gvec, pos + (size_t)a * 3u, 3u);
+      double s = 0.0;
+      double c = 0.0;
       double wz = weight * (double)atomic_numbers[a];
-      e += wz * c;
-      forces[3 * a] += wz * s * gx;
-      forces[3 * a + 1] += wz * s * gy;
-      forces[3 * a + 2] += wz * s * gz;
+      rgsafemath_sincos(phase, &s, &c);
+      rgsafemath_repro_acc_add_prod(&e_acc, wz, c);
+      forces[3 * a] += wz * s * gvec[0];
+      forces[3 * a + 1] += wz * s * gvec[1];
+      forces[3 * a + 2] += wz * s * gvec[2];
       av += 1;
     }
   }
-  *energy += e;
+  *energy += rgsafemath_repro_acc_finalize(&e_acc);
   *g_visited += gv;
   *atom_visits += av;
 }
@@ -211,13 +211,16 @@ static int team_box(const cpmdc_pwscale_problem *prob, const double *pos,
   used = 1;
 #endif
 
-  for (t = 0; t < nt; ++t)
-    *energy += partial_e[t];
+  *energy = rgsafemath_repro_sum(partial_e, (size_t)nt);
   if (split_pw) {
+    int i;
+    for (i = 0; i < n3; ++i) {
+      rgsafemath_sum2_t f_acc = rgsafemath_sum2_init();
+      for (t = 0; t < nt; ++t)
+        rgsafemath_sum2_add(&f_acc, partial_f[t][i]);
+      forces[i] = rgsafemath_sum2_value(f_acc);
+    }
     for (t = 0; t < nt; ++t) {
-      int i;
-      for (i = 0; i < n3; ++i)
-        forces[i] += partial_f[t][i];
       *g_visited += partial_g[t];
       *atom_visits += partial_a[t];
       free(partial_f[t]);
@@ -485,14 +488,23 @@ int cpmdc_pwscale_eval_mpi_bound(cpmdc_pwscale_mpi_bind *bind,
   if (rc_all != CPMDC_PWSCALE_OK)
     return rc_all;
 
-  memset(forces_h_bohr, 0, (size_t)n3 * sizeof(double));
-  for (r = 0; r < size; ++r) {
-    const double *part = bind->gathered + (size_t)r * (size_t)slot;
-    energy += part[SLOT_E];
-    g_visited += (long long)part[SLOT_G];
-    atom_visits += (long long)part[SLOT_A];
-    for (i = 0; i < n3; ++i)
-      forces_h_bohr[i] += part[SLOT_F + i];
+  {
+    rgsafemath_repro_acc_t e_acc = rgsafemath_repro_acc_init();
+    for (r = 0; r < size; ++r) {
+      const double *part = bind->gathered + (size_t)r * (size_t)slot;
+      rgsafemath_repro_acc_add(&e_acc, part[SLOT_E]);
+      g_visited += (long long)part[SLOT_G];
+      atom_visits += (long long)part[SLOT_A];
+    }
+    energy = rgsafemath_repro_acc_finalize(&e_acc);
+    for (i = 0; i < n3; ++i) {
+      rgsafemath_repro_acc_t f_acc = rgsafemath_repro_acc_init();
+      for (r = 0; r < size; ++r) {
+        const double *part = bind->gathered + (size_t)r * (size_t)slot;
+        rgsafemath_repro_acc_add(&f_acc, part[SLOT_F + i]);
+      }
+      forces_h_bohr[i] = rgsafemath_repro_acc_finalize(&f_acc);
+    }
   }
   /* Every rank of an atom split walks the whole grid, so the count is one copy. */
   if (bind->dist == CPMDC_PWSCALE_DIST_ATOMS)

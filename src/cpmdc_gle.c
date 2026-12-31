@@ -2,6 +2,7 @@
 #include "cpmdc_gle.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -52,18 +53,7 @@ static void eye(int n, double *m) {
 }
 
 static void matmul(int n, const double *a, const double *b, double *c) {
-  int i;
-  int j;
-  int k;
-
-  for (i = 0; i < n; ++i) {
-    for (j = 0; j < n; ++j) {
-      double sum = 0.0;
-      for (k = 0; k < n; ++k)
-        sum += a[i * n + k] * b[k * n + j];
-      c[i * n + j] = sum;
-    }
-  }
+  (void)rgsafemath_gemm_dot2(a, b, (size_t)n, (size_t)n, (size_t)n, c);
 }
 
 static int mat_exp(int n, const double *m, double *out) {
@@ -78,7 +68,23 @@ static int mat_exp(int n, const double *m, double *out) {
   int j;
   int k;
   int s = 0;
+  int sym = 1;
   size_t bytes = (size_t)n2 * sizeof(double);
+
+  for (i = 0; i < n && sym; ++i) {
+    for (j = i + 1; j < n; ++j) {
+      if (m[i * n + j] != m[j * n + i]) {
+        sym = 0;
+        break;
+      }
+    }
+  }
+  if (sym &&
+      rgsafemath_sym_matrix_exp_certified(m, (size_t)n, out, NULL, NULL,
+                                          NULL) == RGSAFEMATH_OK &&
+      entries_finite(n, out)) {
+    return 0;
+  }
 
   for (i = 0; i < n; ++i) {
     double row = 0.0;
@@ -170,10 +176,10 @@ static int jacobi(int n, double *a, double *v) {
         }
         tau = (aqq - app) / (2.0 * apq);
         if (tau >= 0.0)
-          t = 1.0 / (tau + sqrt(1.0 + tau * tau));
+          t = 1.0 / (tau + rgsafemath_hypot_certified(1.0, tau));
         else
-          t = -1.0 / (-tau + sqrt(1.0 + tau * tau));
-        c = 1.0 / sqrt(1.0 + t * t);
+          t = -1.0 / (-tau + rgsafemath_hypot_certified(1.0, tau));
+        c = 1.0 / rgsafemath_hypot_certified(1.0, t);
         s = t * c;
         if (!isfinite(c) || !isfinite(s))
           return -1;
@@ -226,6 +232,18 @@ static int sym_sqrt(int n, const double *sym, double *out) {
   }
   if (all_zero) {
     memset(out, 0, (size_t)n * (size_t)n * sizeof(double));
+    return 0;
+  }
+  if (rgsafemath_sym_matrix_sqrt_certified(a, (size_t)n, out, NULL, NULL,
+                                           NULL) == RGSAFEMATH_OK &&
+      entries_finite(n, out)) {
+    for (i = 0; i < n; ++i) {
+      for (j = i + 1; j < n; ++j) {
+        double mean = 0.5 * (out[i * n + j] + out[j * n + i]);
+        out[i * n + j] = mean;
+        out[j * n + i] = mean;
+      }
+    }
     return 0;
   }
   if (jacobi(n, a, vectors) != 0)
@@ -348,12 +366,11 @@ int cpmdc_gle_apply(int n, const double *drift, const double *diffuse, int ndof,
   for (dof = 0; dof < ndof; ++dof) {
     size_t base = (size_t)dof * (size_t)n;
     for (i = 0; i < n; ++i) {
-      double sum = 0.0;
-      int k;
-      for (k = 0; k < n; ++k) {
-        sum += drift[i * n + k] * momentum[base + (size_t)k];
-        sum += diffuse[i * n + k] * noise[base + (size_t)k];
-      }
+      double sum =
+          rgsafemath_dot2(drift + (size_t)i * (size_t)n, momentum + base,
+                          (size_t)n) +
+          rgsafemath_dot2(diffuse + (size_t)i * (size_t)n, noise + base,
+                          (size_t)n);
       if (!isfinite(sum)) {
         free(out);
         return -1;
