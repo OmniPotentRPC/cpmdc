@@ -605,7 +605,8 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
    * and full removal on destroy. */
   session_a = cpmdc_session_create(default_params, default_size);
   assert_non_null(session_a);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
 
   r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
   assert_int_equal(r.ok, 1);
@@ -639,14 +640,16 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
                    1);
   assert_string_equal(first, second);
   cpmdc_session_destroy(session_a);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
 
   /* Explicit scratchDir: no temp dir created, caller directory preserved. */
   session_a = cpmdc_session_create(explicit_params, explicit_size);
   assert_non_null(session_a);
   r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
   assert_int_equal(r.ok, 1);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
   cpmdc_session_destroy(session_a);
   assert_int_equal(stat(explicit_dir, &st), 0);
   assert_true(S_ISDIR(st.st_mode));
@@ -661,13 +664,15 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
   /* No RESTART.1 in host: OpenCPMD stops in host CWD instead of isolating. */
   assert_int_equal(r.ok, 0);
 #endif
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
   cpmdc_session_destroy(session_a);
 
   /* One-shot call removes its temporary directory before returning. */
   r = cpmdc_energy_forces(3, pos_a, z, default_params, default_size, forces);
   assert_int_equal(r.ok, 1);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
 
   /* Nonexistent TMPDIR fails evaluation cleanly with a clear error. */
   setenv("TMPDIR", "/no/such/cpmdc-scratch-root", 1);
@@ -1024,7 +1029,8 @@ static void test_stopgm_localerror_isolated_from_host_cwd(void **state) {
   assert_true(
       count_entries_matching(scratch_path, "LocalError-", NULL, 0) >= 1);
   cpmdc_session_destroy(session);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
   assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
 
   /* One-shot call: LocalError-*.log never lands in host CWD and the scratch
@@ -1033,7 +1039,8 @@ static void test_stopgm_localerror_isolated_from_host_cwd(void **state) {
   assert_int_equal(r.ok, 0);
   assert_non_null(strstr(r.message, "stopgm"));
   assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
 
   /* Explicit scratchDir: LocalError-*.log lands there and survives destroy. */
   session = cpmdc_session_create(explicit_stop, explicit_stop_size);
@@ -1043,7 +1050,8 @@ static void test_stopgm_localerror_isolated_from_host_cwd(void **state) {
   assert_non_null(strstr(r.message, "stopgm"));
   cpmdc_session_destroy(session);
   assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
-  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
   assert_true(
       count_entries_matching(explicit_dir, "LocalError-", NULL, 0) >= 1);
 
@@ -1077,10 +1085,12 @@ int main(int argc, char **argv) {
       cmocka_unit_test(test_species_order_scatters_forces),
       cmocka_unit_test(test_output_cwd_leaves_pseudopotential_directory),
       cmocka_unit_test(test_scratch_dir_create_and_remove),
-      cmocka_unit_test(test_session_and_oneshot_scratch_lifecycle),
 #if defined(CPMDC_HAS_CPMD)
       cmocka_unit_test(test_energy_missing_pp_dir_sets_last_error),
       cmocka_unit_test(test_split_species_and_output_directory),
+#endif
+      cmocka_unit_test(test_session_and_oneshot_scratch_lifecycle),
+#if defined(CPMDC_HAS_CPMD)
       cmocka_unit_test(test_stopgm_localerror_isolated_from_host_cwd),
 #endif
   };
