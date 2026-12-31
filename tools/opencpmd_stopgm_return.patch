@@ -45,10 +45,11 @@ index b8482b4..6422197 100644
      INTEGER                                  :: i_level, i_thread, nc
  
  ! ==--------------------------------------------------------------==
-@@ -44,10 +68,18 @@ CONTAINS
+@@ -44,10 +68,19 @@ CONTAINS
      WRITE(file_unit,'(A,A)')&
           '               in procedure: ',TRIM(ADJUSTL(a))
      WRITE(file_unit,'(A,A)') ' error message: ',TRIM(ADJUSTL(b))
++    FLUSH(file_unit)
 +    nc=999
 +    IF (c_associated(stopgm_hook)) THEN
 +      CALL c_f_procpointer(stopgm_hook, hook)

@@ -3471,6 +3471,26 @@ CONTAINS
     image%wf_optimiser%valid = 1_c_int
   END SUBROUTINE
 
+#if defined(CPMDC_ENABLE_TEST_FAULTS)
+  SUBROUTINE maybe_poison_stored_orbitals()
+    USE kinds, ONLY: real_8
+    USE parac, ONLY: parai
+    USE rwfopt_utils, ONLY: embed_save_orbitals
+    CHARACTER(LEN=64) :: fault
+    INTEGER :: st
+    COMPLEX(real_8) :: bad_c0(1, 1, 1)
+    CALL GET_ENVIRONMENT_VARIABLE('CPMDC_TEST_FAULT', fault, STATUS=st)
+    IF (st /= 0) RETURN
+    bad_c0 = (0.0_real_8, 0.0_real_8)
+    IF (TRIM(fault) == 'restore-orbital-shape') THEN
+      CALL embed_save_orbitals(bad_c0)
+    ELSE IF (TRIM(fault) == 'restore-orbital-shape-rank1' .AND. &
+        parai%cp_me == 1) THEN
+      CALL embed_save_orbitals(bad_c0)
+    END IF
+  END SUBROUTINE maybe_poison_stored_orbitals
+#endif
+
   ! converged says that this call left converged orbitals in the store. ok is
   ! zero with it when only the requested linear response failed.
   SUBROUTINE embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
@@ -3533,6 +3553,11 @@ CONTAINS
         IMPORT :: c_int
         INTEGER(c_int) :: code
       END FUNCTION cpmdc_stop_code
+      FUNCTION cpmdc_agree_cold_stop() BIND(C, NAME='cpmdc_agree_cold_stop') &
+          RESULT(flag)
+        IMPORT :: c_int
+        INTEGER(c_int) :: flag
+      END FUNCTION cpmdc_agree_cold_stop
     END INTERFACE
     ok = 0_c_int
     converged = .FALSE.
@@ -3679,8 +3704,14 @@ CONTAINS
     embed_want_polarizability = want_polarizability
     embed_want_hessian = want_hessian
     CALL embed_set_warm_orbitals(.TRUE.)
+#if defined(CPMDC_ENABLE_TEST_FAULTS)
+    CALL maybe_poison_stored_orbitals()
+#endif
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
+    ! stopgm may have fired on only one rank during wfopts; agree before the
+    ! PCG continuation branch so every rank takes the same path.
+    IF (cpmdc_agree_cold_stop() /= 0_c_int) CONTINUE
     first_minimizer = 0_c_int
     first_steps = 0_c_int
     scf_minimizer = scf_minimizer_code()
@@ -4408,6 +4439,7 @@ CONTAINS
     USE gle_utils, ONLY: gle_alloc
     USE vdw_wf_alloc_utils, ONLY: vdw_wf_alloc
     USE embed_response, ONLY: embed_read_response
+    USE rwfopt_utils, ONLY: embed_save_orbitals_failed
     USE parac, ONLY: paral
     USE system, ONLY: cnts, cntl
     USE isos, ONLY: isos1
@@ -4497,12 +4529,17 @@ CONTAINS
            external_force, converged, ok)
       ierr = cpmdc_restore_host_cwd()
       ! A failed SCF leaves the counter and the previous converged c0.
-      ! The next call on this basis is still warm.
+      ! The next call on this basis is still warm unless saving the new
+      ! orbitals ran out of memory and dropped the warm store.
       IF (converged) THEN
-        image%cfg_warm_steps = image%cfg_warm_steps + 1
-        CALL latch_warm_cell(image, cell, has_cell)
-        CALL latch_embed_basis(n_atoms, z, knobs)
-        IF (.NOT. embed_basis_latched) image%cfg_warm_steps = 0
+        IF (embed_save_orbitals_failed()) THEN
+          CALL drop_stale_basis(image)
+        ELSE
+          image%cfg_warm_steps = image%cfg_warm_steps + 1
+          CALL latch_warm_cell(image, cell, has_cell)
+          CALL latch_embed_basis(n_atoms, z, knobs)
+          IF (.NOT. embed_basis_latched) image%cfg_warm_steps = 0
+        END IF
       END IF
       RETURN
     END IF
@@ -4689,12 +4726,18 @@ CONTAINS
          n_external, external_pos, external_q, external_width, &
          external_force, converged, ok)
     ! The stored orbitals belong to this basis even when the response that
-    ! followed them failed, so the next basis has to drop them.
+    ! followed them failed, so the next basis has to drop them. If saving
+    ! the orbitals ran out of memory, the warm store is already gone and
+    ! the next call starts cold.
     IF (converged) THEN
-      image%cfg_warm_steps = 1
-      CALL latch_warm_cell(image, cell, has_cell)
-      CALL latch_embed_basis(n_atoms, z, knobs)
-      IF (.NOT. embed_basis_latched) image%cfg_warm_steps = 0
+      IF (embed_save_orbitals_failed()) THEN
+        CALL drop_stale_basis(image)
+      ELSE
+        image%cfg_warm_steps = 1
+        CALL latch_warm_cell(image, cell, has_cell)
+        CALL latch_embed_basis(n_atoms, z, knobs)
+        IF (.NOT. embed_basis_latched) image%cfg_warm_steps = 0
+      END IF
     END IF
     IF (ok == 0_c_int) CALL clear_last_energy_components(image)
     ! The force call writes no RESTART, LATEST, or GEOMETRY.

@@ -53,7 +53,7 @@ def test_the_cold_start_fixture_starts_from_the_deck(cold_start, params, capfd):
 @pytest.mark.parametrize(
     ("path", "reason"),
     [
-        ("cold", r"^CPMD stopgm during embed SCF$"),
+        ("cold", r"^CPMD stopgm during embed SCF(: |$|\Z)"),
         ("warm", r"^an atom is \*+ Angstrom from a face of the isolated cell"),
     ],
 )

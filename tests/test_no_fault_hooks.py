@@ -23,6 +23,8 @@ def main() -> int:
         b"calculate-au-reserve",
         b"selector-allocation",
         b"embed-available",
+        b"restore-orbital-shape",
+        b"restore-orbital-shape-rank1",
     )
     found = [marker.decode() for marker in markers if marker in data]
     if found:

@@ -162,6 +162,8 @@ def assert_embed_rwfopt(patch: Path) -> None:
         "PUBLIC :: embed_set_need_forces",
         "PUBLIC :: embed_reset_warm_orbitals",
         "PUBLIC :: embed_set_write_files",
+        "PUBLIC :: embed_save_orbitals",
+        "PUBLIC :: embed_save_orbitals_failed",
         "PUBLIC :: embed_abort_orbital_slot",
         "CALL embed_reset_warm_orbitals",
         "IF (embed_warm_orbitals .AND. ropt_mod%convwf) THEN",
@@ -170,7 +172,8 @@ def assert_embed_rwfopt(patch: Path) -> None:
         "CALL rhoofr_c(c0,rhoe,psi(:,1),crge%n)",
         "IF (.NOT.embed_need_forces) THEN",
         "IF (ALLOCATED(fion)) DEALLOCATE(fion)",
-        "CALL stopgm('embed_save_orbitals', 'allocation problem'",
+        "embed_save_failed = .TRUE.",
+        "embed_restore_failed = .TRUE.",
         "CALL stopgm('embed_restore_orbitals'",
         "saved orbitals do not match c0; call embed_reset_warm_orbitals",
         "USE rinitwf_driver,                  ONLY: embed_have_orbitals",
@@ -188,6 +191,10 @@ def assert_embed_rwfopt(patch: Path) -> None:
     ):
         if needle not in text:
             raise AssertionError(f"{patch.name}: missing {needle}")
+    if "CALL stopgm('embed_save_orbitals'" in text:
+        raise AssertionError(
+            f"{patch.name}: embed_save_orbitals must drop warm state without calling stopgm"
+        )
     abort_begin = text.index("+  SUBROUTINE embed_abort_orbital_slot()")
     abort_end = text.index("+  END SUBROUTINE embed_abort_orbital_slot")
     abort = text[abort_begin:abort_end]

@@ -8,6 +8,7 @@
  * cpmdc_embed_catch and cpmdc_note_stop stay exported. */
 static int g_code = 0;
 static int g_catch = 0;
+static void (*g_on_catch)(void) = 0;
 
 typedef int (*cpmd_stopgm_hook_fn)(int code);
 #if defined(CPMDC_HAS_CPMD)
@@ -25,8 +26,12 @@ int cpmdc_embed_catch(void) { return g_catch; }
 
 void cpmdc_note_stop(int code) { g_code = code ? code : 1; }
 
+void cpmdc_stop_on_catch(void (*fn)(void)) { g_on_catch = fn; }
+
 static int cpmdc_stopgm_catch(int code) {
   cpmdc_note_stop(code);
+  if (g_catch && g_on_catch != 0)
+    g_on_catch();
   return g_catch ? 1 : 0;
 }
 

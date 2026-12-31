@@ -20,6 +20,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32)
+#include <dirent.h>
+#include <unistd.h>
+#endif
 
 /* LP64 layout callers already allocate. Charges are the next image field,
  * not bytes inside this struct. */
@@ -40,6 +44,7 @@ static void cpmdc_store_error_code(const char *msg, CPMDCErrorCode code);
 
 void cpmdc_stop_arm(void);
 void cpmdc_stop_disarm(void);
+void cpmdc_stop_on_catch(void (*fn)(void));
 int cpmdc_stop_code(void);
 void cpmdc_note_stop(int code);
 int cpmdc_agree_cold_stop(void);
@@ -116,9 +121,196 @@ static int g_has_overrides = 0;
 static _Thread_local CPMDCErrorCode g_last_error_code = CPMDC_ERROR_NONE;
 static _Thread_local char g_last_error[512];
 static _Thread_local char g_embed_detail[512];
+static _Thread_local char g_stop_detail[512];
+static _Thread_local char g_stop_dir[1024];
+static _Thread_local int g_stop_hook_fired = 0;
 /* The code that belongs to g_embed_detail. A note from the Fortran side
  * replaces it when the failure has a more specific reason. */
 static _Thread_local CPMDCErrorCode g_embed_code = CPMDC_ERROR_EVALUATION_FAILED;
+
+static void trim_ascii_ws(char *text) {
+  size_t start = 0;
+  size_t len;
+  if (!text)
+    return;
+  while (text[start] == ' ' || text[start] == '\t' || text[start] == '\r' ||
+         text[start] == '\n')
+    start++;
+  len = strlen(text + start);
+  if (start > 0)
+    memmove(text, text + start, len + 1u);
+  while (len > 0 && (text[len - 1u] == ' ' || text[len - 1u] == '\t' ||
+                     text[len - 1u] == '\r' || text[len - 1u] == '\n'))
+    text[--len] = '\0';
+}
+
+static int parse_local_error_file(const char *path, char *out, size_t out_cap) {
+  static const char k_proc_key[] = "in procedure:";
+  static const char k_msg_key[] = "error message:";
+  FILE *fp;
+  char line[512];
+  char proc[160] = "";
+  char msg[320] = "";
+  if (!path || !out || out_cap < 32u)
+    return 0;
+  fp = fopen(path, "r");
+  if (!fp)
+    return 0;
+  while (fgets(line, sizeof(line), fp) != NULL) {
+    char *hit = strstr(line, k_proc_key);
+    if (hit) {
+      snprintf(proc, sizeof(proc), "%s", hit + sizeof(k_proc_key) - 1u);
+      trim_ascii_ws(proc);
+      continue;
+    }
+    hit = strstr(line, k_msg_key);
+    if (hit) {
+      snprintf(msg, sizeof(msg), "%s", hit + sizeof(k_msg_key) - 1u);
+      trim_ascii_ws(msg);
+    }
+  }
+  fclose(fp);
+  if (proc[0] != '\0' && msg[0] != '\0') {
+    snprintf(out, out_cap, "CPMD stopgm during embed SCF: %.140s: %.300s", proc,
+             msg);
+    return 1;
+  }
+  if (msg[0] != '\0') {
+    snprintf(out, out_cap, "CPMD stopgm during embed SCF: %.440s", msg);
+    return 1;
+  }
+  if (proc[0] != '\0') {
+    snprintf(out, out_cap, "CPMD stopgm during embed SCF: %.440s", proc);
+    return 1;
+  }
+  return 0;
+}
+
+static int current_calc_rank(void) {
+#if defined(CPMDC_HAVE_MPI)
+  int inited = 0;
+  int finalized = 0;
+  int rank = 0;
+  MPI_Comm comm;
+  if (MPI_Initialized(&inited) == MPI_SUCCESS && inited &&
+      MPI_Finalized(&finalized) == MPI_SUCCESS && !finalized) {
+    if (cpmdc_adopted_comm(&comm, sizeof(comm)) != 0)
+      comm = MPI_COMM_WORLD;
+    if (MPI_Comm_rank(comm, &rank) == MPI_SUCCESS && rank >= 0)
+      return rank;
+  }
+#endif
+  return 0;
+}
+
+static int read_local_error_in_dir(const char *dir, char *out, size_t out_cap) {
+  const char *base = (dir && dir[0]) ? dir : ".";
+  int rank = current_calc_rank();
+  char path[1536];
+  int wrote = snprintf(path, sizeof(path), "%.1024s/LocalError-%d-0-0.log", base,
+                       rank);
+  if (wrote > 0 && (size_t)wrote < sizeof(path) &&
+      parse_local_error_file(path, out, out_cap))
+    return 1;
+#if !defined(_WIN32)
+  {
+    char prefix[64];
+    size_t prefix_len;
+    DIR *dp = opendir(base);
+    if (dp) {
+      struct dirent *ent;
+      snprintf(prefix, sizeof(prefix), "LocalError-%d-", rank);
+      prefix_len = strlen(prefix);
+      while ((ent = readdir(dp)) != NULL) {
+        size_t nlen = strlen(ent->d_name);
+        if (nlen <= prefix_len + 4u)
+          continue;
+        if (strncmp(ent->d_name, prefix, prefix_len) != 0)
+          continue;
+        if (strcmp(ent->d_name + nlen - 4u, ".log") != 0)
+          continue;
+        wrote = snprintf(path, sizeof(path), "%.1024s/%.256s", base, ent->d_name);
+        if (wrote > 0 && (size_t)wrote < sizeof(path) &&
+            parse_local_error_file(path, out, out_cap)) {
+          closedir(dp);
+          return 1;
+        }
+      }
+      closedir(dp);
+    }
+  }
+#endif
+  if (rank != 0) {
+    wrote = snprintf(path, sizeof(path), "%.1024s/LocalError-0-0-0.log", base);
+    if (wrote > 0 && (size_t)wrote < sizeof(path) &&
+        parse_local_error_file(path, out, out_cap))
+      return 1;
+  }
+  return 0;
+}
+
+static void on_stopgm_catch(void) {
+  g_stop_hook_fired = 1;
+  if (g_stop_detail[0] != '\0')
+    return;
+#if !defined(_WIN32)
+  if (g_stop_dir[0] == '\0') {
+    if (getcwd(g_stop_dir, sizeof(g_stop_dir)) == NULL)
+      snprintf(g_stop_dir, sizeof(g_stop_dir), ".");
+  }
+#else
+  if (g_stop_dir[0] == '\0')
+    snprintf(g_stop_dir, sizeof(g_stop_dir), ".");
+#endif
+  (void)read_local_error_in_dir(g_stop_dir, g_stop_detail,
+                                sizeof(g_stop_detail));
+}
+
+static int agree_stop_across_ranks(int *stop) {
+#if defined(CPMDC_HAVE_MPI)
+  int inited = 0;
+  int finalized = 0;
+  int any_stop = *stop != 0 ? 1 : 0;
+  MPI_Comm comm;
+  if (MPI_Initialized(&inited) != MPI_SUCCESS)
+    return -1;
+  if (!inited)
+    return 0;
+  if (MPI_Finalized(&finalized) != MPI_SUCCESS)
+    return -1;
+  if (finalized)
+    return 0;
+  if (cpmdc_adopted_comm(&comm, sizeof(comm)) != 0)
+    comm = MPI_COMM_WORLD;
+  if (MPI_Allreduce(MPI_IN_PLACE, &any_stop, 1, MPI_INT, MPI_MAX, comm) !=
+      MPI_SUCCESS)
+    return -1;
+  if (!any_stop)
+    return 0;
+  if (*stop == 0)
+    *stop = 1;
+  {
+    int rank = 0;
+    int owner;
+    if (MPI_Comm_rank(comm, &rank) != MPI_SUCCESS)
+      return -1;
+    owner = g_stop_detail[0] != '\0' ? rank : INT_MAX;
+    if (MPI_Allreduce(MPI_IN_PLACE, &owner, 1, MPI_INT, MPI_MIN, comm) !=
+        MPI_SUCCESS)
+      return -1;
+    if (owner != INT_MAX) {
+      if (MPI_Bcast(g_stop_detail, (int)sizeof(g_stop_detail), MPI_CHAR, owner,
+                    comm) != MPI_SUCCESS)
+        return -1;
+      g_stop_detail[sizeof(g_stop_detail) - 1] = '\0';
+    }
+  }
+  return 0;
+#else
+  (void)stop;
+  return 0;
+#endif
+}
 
 static int cpmdc_set_params_ov(const void *params_capnp,
                                size_t params_capnp_size_bytes,
@@ -2723,12 +2915,17 @@ energy_gradient_cell_with_params(const void *params_bytes, size_t params_size,
   (void)params_bytes;
   (void)params_size;
   (void)overrides;
+  g_stop_detail[0] = '\0';
+  g_stop_dir[0] = '\0';
+  g_stop_hook_fired = 0;
+  cpmdc_stop_on_catch(on_stopgm_catch);
   cpmdc_stop_arm();
 #if defined(CPMDC_ENABLE_TEST_FAULTS)
   if (cold_setup_fault(getenv("CPMDC_TEST_FAULT"))) {
     int drill = cpmdc_cold_setup_stop_drill();
     if (drill < 0) {
       cpmdc_stop_disarm();
+      cpmdc_stop_on_catch(NULL);
       return fail_image(image, "CPMDC_RANK_CONSENSUS: an MPI collective failed");
     }
     if (drill > 0) {
@@ -2736,6 +2933,7 @@ energy_gradient_cell_with_params(const void *params_bytes, size_t params_size,
       char detail[sizeof(g_embed_detail)];
       memcpy(detail, g_embed_detail, sizeof(detail));
       cpmdc_stop_disarm();
+      cpmdc_stop_on_catch(NULL);
       (void)cpmdc_embed_reset_state(image);
       image_invalidate_results(image);
       if (stop != 0 || detail[0] == '\0') {
@@ -2770,6 +2968,12 @@ energy_gradient_cell_with_params(const void *params_bytes, size_t params_size,
       external_widths, external_forces, image);
   int stop = cpmdc_stop_code();
   cpmdc_stop_disarm();
+  cpmdc_stop_on_catch(NULL);
+  if (g_stop_hook_fired && g_stop_detail[0] == '\0')
+    (void)read_local_error_in_dir(g_stop_dir[0] ? g_stop_dir : ".",
+                                  g_stop_detail, sizeof(g_stop_detail));
+  if (agree_stop_across_ranks(&stop) != 0)
+    return fail_image(image, "MPI collective failed");
   if (rank_consensus(&ok, &stop, (size_t)n_atoms * 3u, &energy, grad_h_bohr,
                      image) != 0)
     return fail_image(image, "CPMDC_RANK_CONSENSUS: an MPI collective failed");
@@ -2780,6 +2984,8 @@ energy_gradient_cell_with_params(const void *params_bytes, size_t params_size,
      * abort the process. */
     (void)cpmdc_embed_reset_state(image);
     image_invalidate_results(image);
+    if (g_stop_detail[0] != '\0')
+      return fail_msg(g_stop_detail);
     return fail_msg("CPMD stopgm during embed SCF");
   }
   if (!ok) {

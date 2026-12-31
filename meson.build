@@ -416,8 +416,10 @@ elif mpi_c_dep.found()
   cpmd_mpi_dep += [mpi_c_dep]
 endif
 cpmd_embed_shell_c_args = cpmd_embed_c_args
+cpmd_embed_shell_f_args = cpmd_embed_f_args
 if get_option('with_tests')
   cpmd_embed_shell_c_args += ['-DCPMDC_ENABLE_TEST_FAULTS=1']
+  cpmd_embed_shell_f_args += ['-DCPMDC_ENABLE_TEST_FAULTS=1']
 endif
 cpmd_link_multi = has_cpmd ? ['-Wl,--allow-multiple-definition'] : []
 cpmdc_shared_link_args = []
@@ -458,7 +460,7 @@ cpmdc_embed_shell = static_library(
   include_directories: cpmd_embed_inc + cpmdc_params_includes,
   dependencies: cpmdc_params_deps + [math_dep, minimage_dep, cpmdc_apply_f_dep] + cpmd_mpi_dep,
   c_args: cpmd_embed_shell_c_args,
-  fortran_args: cpmd_embed_f_args,
+  fortran_args: cpmd_embed_shell_f_args,
   link_args: has_cpmd ? [] : [],
   install: false,
 )
@@ -1796,6 +1798,12 @@ if get_option('with_tests')
     'water_params_bin',
     input: 'tests/water_blyp_params.capnp.txt',
     output: 'water_blyp_params.bin',
+    command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+  )
+  water_40ry_params_bin = custom_target(
+    'water_40ry_params_bin',
+    input: 'tests/water_blyp_40ry_params.capnp.txt',
+    output: 'water_blyp_40ry_params.bin',
     command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
   )
   water_embedding_params_bin = custom_target(
@@ -3502,6 +3510,48 @@ if get_option('with_tests')
       ],
       suite: ['e2e', 'cmocka'],
       timeout: 900,
+    )
+
+    embed_restore_orbitals = executable(
+      'test_embed_restore_orbitals',
+      'tests/test_embed_restore_orbitals.c',
+      dependencies: [cpmdc_embed_shell_dep, math_dep] + cpmd_mpi_dep,
+      include_directories: [inc],
+      c_args: common_c_args,
+    )
+    test(
+      'embed-restore-orbitals-1rank',
+      python,
+      args: [
+        run_mpi_test,
+        '--timeout',
+        '240',
+        '1',
+        embed_restore_orbitals.full_path(),
+        water_40ry_params_bin.full_path(),
+        water_params_bin.full_path(),
+      ],
+      depends: [embed_restore_orbitals, water_40ry_params_bin, water_params_bin],
+      suite: ['e2e', 'mpi', 'embed', 'opencpmd'],
+      timeout: 300,
+      is_parallel: false,
+    )
+    test(
+      'embed-restore-orbitals-2rank',
+      python,
+      args: [
+        run_mpi_test,
+        '--timeout',
+        '240',
+        '2',
+        embed_restore_orbitals.full_path(),
+        water_40ry_params_bin.full_path(),
+        water_params_bin.full_path(),
+      ],
+      depends: [embed_restore_orbitals, water_40ry_params_bin, water_params_bin],
+      suite: ['e2e', 'mpi', 'embed', 'opencpmd'],
+      timeout: 300,
+      is_parallel: false,
     )
 
     water_maxiter2_params_bin = custom_target(

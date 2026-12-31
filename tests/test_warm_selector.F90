@@ -277,6 +277,22 @@ PROGRAM test_warm_selector
   CALL embed_restore_orbitals(orbitals)
   IF (orbitals(1,1,1) /= CMPLX(61D0, 0D0, real_8)) ERROR STOP 58
   CALL slot_limit_unset()
+  ! A failed allocation in embed_save_orbitals drops the warm copy without
+  ! calling stopgm, records embed_save_orbitals_failed, and recovers cleanly
+  ! on the next save.
+  CALL embed_reset_warm_orbitals()
+  IF (embed_save_orbitals_failed()) ERROR STOP 68
+  orbitals = CMPLX(71D0, 0D0, real_8)
+  CALL embed_save_orbitals(orbitals)
+  IF (embed_save_orbitals_failed() .OR. .NOT. embed_have_orbitals) ERROR STOP 69
+  CALL embed_save_orbitals(orbitals, .TRUE.)
+  IF (.NOT. embed_save_orbitals_failed() .OR. embed_have_orbitals) ERROR STOP 70
+  orbitals = CMPLX(72D0, 0D0, real_8)
+  CALL embed_save_orbitals(orbitals)
+  IF (embed_save_orbitals_failed() .OR. .NOT. embed_have_orbitals) ERROR STOP 71
+  orbitals = CMPLX(0D0, 0D0, real_8)
+  CALL embed_restore_orbitals(orbitals)
+  IF (orbitals(1,1,1) /= CMPLX(72D0, 0D0, real_8)) ERROR STOP 72
 CONTAINS
   SUBROUTINE slot_limit(text)
     USE, INTRINSIC :: iso_c_binding, ONLY: c_char, c_int, c_null_char

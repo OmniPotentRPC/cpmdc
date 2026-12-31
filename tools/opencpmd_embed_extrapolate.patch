@@ -56,7 +56,7 @@ index f818516..9ba491e 100644
    USE norm
    USE parac,                           ONLY: parai,&
                                               paral
-@@ -140,10 +142,11 @@ MODULE rwfopt_utils
+@@ -142,10 +144,11 @@ MODULE rwfopt_utils
    !     has the shape of the stored c0: embed_reset_warm_orbitals frees
    !     them all, so a basis change cannot restore one of another shape.
    !     cpmd.x never calls it, and a caller that never selects a key keeps
@@ -72,7 +72,7 @@ index f818516..9ba491e 100644
    PUBLIC :: embed_select_orbital_slot
    PUBLIC :: embed_prepare_orbital_slot
    PUBLIC :: embed_abort_orbital_slot
-@@ -175,6 +178,16 @@ MODULE rwfopt_utils
+@@ -177,6 +180,16 @@ MODULE rwfopt_utils
    !     stored c0 lies beyond rmax, and -2 when nothing is stored; dist
    !     returns the smallest distance, HUGE when nothing is stored.
    PUBLIC :: embed_choose_warm_start_metric_v2
@@ -89,7 +89,7 @@ index f818516..9ba491e 100644
    INTEGER, PARAMETER :: embed_key_kind = SELECTED_INT_KIND(18)
    TYPE :: embed_orbital_slot
      INTEGER(embed_key_kind) :: key = 0
-@@ -182,11 +195,13 @@ MODULE rwfopt_utils
+@@ -184,11 +197,13 @@ MODULE rwfopt_utils
      LOGICAL :: converged = .FALSE.
      COMPLEX(real_8), ALLOCATABLE :: c0(:,:,:)
      REAL(real_8), ALLOCATABLE :: geo(:)
@@ -105,7 +105,7 @@ index f818516..9ba491e 100644
    INTEGER, PARAMETER :: embed_slot_limit_read_env = -2
    INTEGER, PARAMETER :: embed_slot_limit_unlimited = -1
    INTEGER, PARAMETER :: embed_slot_limit_ok = 0
-@@ -210,12 +225,25 @@ MODULE rwfopt_utils
+@@ -214,12 +229,25 @@ MODULE rwfopt_utils
    TYPE(embed_orbital_slot), ALLOCATABLE, SAVE :: embed_pending_slots(:)
    COMPLEX(real_8), ALLOCATABLE, SAVE :: embed_pending_c0(:,:,:)
    REAL(real_8), ALLOCATABLE, SAVE :: embed_pending_geo(:)
@@ -131,7 +131,7 @@ index f818516..9ba491e 100644
    !public :: lseprof
  
  CONTAINS
-@@ -256,6 +284,8 @@ CONTAINS
+@@ -262,6 +290,8 @@ CONTAINS
      embed_have_partial = .FALSE.
      embed_store_converged = .FALSE.
      embed_history_set = .FALSE.
@@ -140,7 +140,7 @@ index f818516..9ba491e 100644
      IF (ALLOCATED(embed_c0_store)) THEN
        DEALLOCATE(embed_c0_store,STAT=ierr)
        IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem',&
-@@ -276,11 +306,23 @@ CONTAINS
+@@ -282,11 +312,23 @@ CONTAINS
      IF (ALLOCATED(embed_pending_slots)) DEALLOCATE(embed_pending_slots)
      IF (ALLOCATED(embed_pending_c0)) DEALLOCATE(embed_pending_c0)
      IF (ALLOCATED(embed_pending_geo)) DEALLOCATE(embed_pending_geo)
@@ -164,7 +164,7 @@ index f818516..9ba491e 100644
    ! ==================================================================
    INTEGER FUNCTION embed_count_parked()
      ! ==--------------------------------------------------------------==
-@@ -293,6 +335,19 @@ CONTAINS
+@@ -299,6 +341,19 @@ CONTAINS
      ENDDO
    END FUNCTION embed_count_parked
  
@@ -184,7 +184,7 @@ index f818516..9ba491e 100644
    ! ==================================================================
    INTEGER FUNCTION embed_orbital_slot_count()
      ! ==--------------------------------------------------------------==
-@@ -421,7 +476,7 @@ CONTAINS
+@@ -427,7 +482,7 @@ CONTAINS
        embed_park_fits = .TRUE.
        RETURN
      ENDIF
@@ -193,7 +193,7 @@ index f818516..9ba491e 100644
      IF (parked > limit - extra) THEN
        embed_slot_limit_code = embed_slot_limit_exceeded
        RETURN
-@@ -468,6 +523,11 @@ CONTAINS
+@@ -474,6 +529,11 @@ CONTAINS
             CALL MOVE_ALLOC(embed_slots(i)%c0, grown(i)%c0)
        IF (ALLOCATED(embed_slots(i)%geo)) &
             CALL MOVE_ALLOC(embed_slots(i)%geo, grown(i)%geo)
@@ -205,7 +205,7 @@ index f818516..9ba491e 100644
      ENDDO
      CALL MOVE_ALLOC(grown, embed_slots)
      embed_slots(n+1)%used = .TRUE.
-@@ -508,6 +568,7 @@ CONTAINS
+@@ -514,6 +574,7 @@ CONTAINS
      embed_store_s3 = s3
      embed_c0_store = c0
      ! copied c0 replaces the selected key
@@ -213,7 +213,7 @@ index f818516..9ba491e 100644
      embed_store_key = key
      embed_have_orbitals = .TRUE.
      embed_have_partial = .FALSE.
-@@ -588,6 +649,10 @@ CONTAINS
+@@ -594,6 +655,10 @@ CONTAINS
                 __LINE__,__FILE__)
          ENDIF
          IF (ALLOCATED(embed_slots(dst)%geo)) DEALLOCATE(embed_slots(dst)%geo)
@@ -224,7 +224,7 @@ index f818516..9ba491e 100644
        ENDIF
      ELSE
        dst = embed_slot_index(to_key, .TRUE.)
-@@ -603,6 +668,10 @@ CONTAINS
+@@ -609,6 +674,10 @@ CONTAINS
        embed_slots(dst)%converged = .TRUE.
        IF (ALLOCATED(embed_slots(dst)%geo)) DEALLOCATE(embed_slots(dst)%geo)
        IF (ALLOCATED(tmp_geo)) embed_slots(dst)%geo = tmp_geo
@@ -235,7 +235,7 @@ index f818516..9ba491e 100644
      ENDIF
      embed_copy_orbital_slot = .TRUE.
    END FUNCTION embed_copy_orbital_slot
-@@ -626,10 +695,14 @@ CONTAINS
+@@ -632,10 +701,14 @@ CONTAINS
      ! agree this result across ranks before committing the prepared move.
      INTEGER(embed_key_kind), INTENT(IN) :: key
      LOGICAL, INTENT(IN) :: fail_allocation
@@ -251,7 +251,7 @@ index f818516..9ba491e 100644
      embed_pending_key = key
      embed_pending_index = 0
      embed_pending_grow = .FALSE.
-@@ -652,7 +725,19 @@ CONTAINS
+@@ -658,7 +731,19 @@ CONTAINS
          IF (ALLOCATED(embed_slots(held)%c0)) park_extra = 0
        ENDIF
      ENDIF
@@ -272,7 +272,7 @@ index f818516..9ba491e 100644
        embed_prepare_orbital_slot = embed_slot_limit_code
        RETURN
      ENDIF
-@@ -699,6 +784,20 @@ CONTAINS
+@@ -705,6 +790,20 @@ CONTAINS
          IF (ierr /= 0) GOTO 900
          embed_pending_geo = embed_store_geo
        ENDIF
@@ -293,7 +293,7 @@ index f818516..9ba491e 100644
      ENDIF
      RETURN
  
-@@ -708,6 +807,7 @@ CONTAINS
+@@ -714,6 +813,7 @@ CONTAINS
      IF (ALLOCATED(embed_pending_slots)) DEALLOCATE(embed_pending_slots)
      IF (ALLOCATED(embed_pending_c0)) DEALLOCATE(embed_pending_c0)
      IF (ALLOCATED(embed_pending_geo)) DEALLOCATE(embed_pending_geo)
@@ -301,7 +301,7 @@ index f818516..9ba491e 100644
    END FUNCTION embed_prepare_orbital_slot
  
    SUBROUTINE embed_abort_orbital_slot()
-@@ -715,6 +815,7 @@ CONTAINS
+@@ -721,6 +821,7 @@ CONTAINS
      IF (ALLOCATED(embed_pending_slots)) DEALLOCATE(embed_pending_slots)
      IF (ALLOCATED(embed_pending_c0)) DEALLOCATE(embed_pending_c0)
      IF (ALLOCATED(embed_pending_geo)) DEALLOCATE(embed_pending_geo)
@@ -309,7 +309,7 @@ index f818516..9ba491e 100644
      embed_pending_action = .FALSE.
      embed_pending_index = 0
      embed_pending_grow = .FALSE.
-@@ -724,6 +825,8 @@ CONTAINS
+@@ -730,6 +831,8 @@ CONTAINS
      ! ==--------------------------------------------------------------==
      INTEGER :: i, n
      IF (.NOT. embed_pending_action) RETURN
@@ -318,7 +318,7 @@ index f818516..9ba491e 100644
      IF (embed_pending_grow) THEN
        n = 0
        IF (ALLOCATED(embed_slots)) n = SIZE(embed_slots)
-@@ -735,6 +838,11 @@ CONTAINS
+@@ -741,6 +844,11 @@ CONTAINS
               CALL MOVE_ALLOC(embed_slots(i)%c0, embed_pending_slots(i)%c0)
          IF (ALLOCATED(embed_slots(i)%geo)) &
               CALL MOVE_ALLOC(embed_slots(i)%geo, embed_pending_slots(i)%geo)
@@ -330,7 +330,7 @@ index f818516..9ba491e 100644
        ENDDO
        CALL MOVE_ALLOC(embed_pending_slots, embed_slots)
      ENDIF
-@@ -745,6 +853,12 @@ CONTAINS
+@@ -751,6 +859,12 @@ CONTAINS
        IF (ALLOCATED(embed_slots(i)%geo)) DEALLOCATE(embed_slots(i)%geo)
        IF (ALLOCATED(embed_pending_geo)) &
             CALL MOVE_ALLOC(embed_pending_geo, embed_slots(i)%geo)
@@ -343,7 +343,7 @@ index f818516..9ba491e 100644
        embed_slots(i)%used = .TRUE.
        embed_slots(i)%key = embed_current_key
        embed_slots(i)%converged = embed_store_converged
-@@ -767,6 +881,14 @@ CONTAINS
+@@ -773,6 +887,14 @@ CONTAINS
          embed_have_orbitals = .TRUE.
          embed_have_partial = .FALSE.
          embed_store_converged = embed_slots(i)%converged
@@ -358,7 +358,7 @@ index f818516..9ba491e 100644
        ENDIF
      ENDIF
      embed_pending_action = .FALSE.
-@@ -893,6 +1015,7 @@ CONTAINS
+@@ -943,6 +1065,7 @@ CONTAINS
        RETURN
      ENDIF
      IF (dist > rmax) THEN
@@ -366,7 +366,7 @@ index f818516..9ba491e 100644
        embed_have_orbitals = .FALSE.
        embed_have_partial = .FALSE.
        embed_store_converged = .FALSE.
-@@ -907,6 +1030,7 @@ CONTAINS
+@@ -957,6 +1080,7 @@ CONTAINS
             __LINE__,__FILE__)
      ENDIF
      embed_c0_store = embed_slots(best)%c0
@@ -374,7 +374,7 @@ index f818516..9ba491e 100644
      embed_store_key = embed_slots(best)%key
      embed_store_s1 = SIZE(embed_c0_store, 1)
      embed_store_s2 = SIZE(embed_c0_store, 2)
-@@ -918,6 +1042,75 @@ CONTAINS
+@@ -968,6 +1092,75 @@ CONTAINS
      source = 1
    END SUBROUTINE embed_choose_warm_start_metric_v2
  
@@ -450,7 +450,7 @@ index f818516..9ba491e 100644
  
    ! ==================================================================
    SUBROUTINE rwfopt(c0,c2,sc0,pme,gde,vpp,eigv)
-@@ -931,7 +1124,7 @@ CONTAINS
+@@ -981,7 +1174,7 @@ CONTAINS
      CHARACTER(len=11), PARAMETER             :: filename = 'LOCPOT.cube'
  
      CHARACTER(len=30)                        :: filen, tag
@@ -459,15 +459,23 @@ index f818516..9ba491e 100644
                                                  rsave(:), rsave2(:),c2u(:,:)
  
  #if defined(_HAS_CUDA)
-@@ -1126,10 +1319,15 @@ CONTAINS
-     IF (embed_warm_orbitals .AND. (embed_have_orbitals .OR. &
-         (embed_have_partial .AND. (cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis))) &
-         CALL embed_restore_orbitals(c0)
+@@ -1187,18 +1380,23 @@ CONTAINS
+           GOTO 155
+        ENDIF
+     ENDIF
 +    CALL embed_extrapolate_orbitals(c0, cx)
      CALL initrun(irec,c0,c2,sc0,rhoe,psi,eigv)
-     IF (embed_warm_orbitals .AND. (embed_have_orbitals .OR. &
-         (embed_have_partial .AND. (cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis))) &
-         CALL embed_restore_orbitals(c0)
+     IF (embed_warm_orbitals) THEN
+        IF (embed_have_orbitals .OR. &
+            (embed_have_partial .AND. (cntl%pcgmin .OR. tkpts%tkpnt) .AND. .NOT. cntl%diis)) &
+            CALL embed_restore_orbitals(c0)
+        embed_restore_err = MERGE(1, 0, embed_restore_failed)
+        CALL mp_sum(embed_restore_err, parai%cp_grp)
+        IF (embed_restore_err /= 0) THEN
+           ropt_mod%convwf = .FALSE.
+           GOTO 155
+        ENDIF
+     ENDIF
 +    IF (ALLOCATED(cx)) THEN
 +      c0(:, 1:SIZE(cx,2), 1:SIZE(cx,3)) = cx
 +      DEALLOCATE(cx)
@@ -475,20 +483,27 @@ index f818516..9ba491e 100644
      ! With k points the first iteration reads the density initrun left in
      ! rin0. A start from the partial copy ran the guess in initrun, so that
      ! density is built again, from the restored orbitals.
-@@ -1756,13 +1954,16 @@ CONTAINS
-       CALL embed_save_orbitals(c0)
-       embed_have_partial = .FALSE.
-       embed_store_converged = .TRUE.
-+      embed_xstate = 1
+@@ -1831,20 +2029,23 @@ CONTAINS
+       ELSE
+         embed_have_partial = .FALSE.
+         embed_store_converged = .TRUE.
++        embed_xstate = 1
+       ENDIF
      ELSE IF (embed_warm_orbitals .AND. embed_have_orbitals) THEN
        embed_store_converged = .FALSE.
 +      CALL embed_break_history()
      ELSE IF (embed_warm_orbitals .AND. .NOT. embed_have_orbitals) THEN
        CALL embed_save_orbitals(c0)
-       embed_have_orbitals = .FALSE.
-       embed_have_partial = .TRUE.
-       embed_store_converged = .FALSE.
-+      CALL embed_break_history()
+       embed_save_err = MERGE(1, 0, embed_save_failed)
+       CALL mp_sum(embed_save_err, parai%cp_grp)
+       IF (embed_save_err /= 0) THEN
+         CALL embed_reset_warm_orbitals()
+         embed_save_failed = .TRUE.
+       ELSE
+         embed_have_orbitals = .FALSE.
+         embed_have_partial = .TRUE.
+         embed_store_converged = .FALSE.
++        CALL embed_break_history()
+       ENDIF
      ENDIF
-     ! CB: TAUP,FION handled by BS_WFO
-     IF (.NOT.cntl%bsymm) THEN
+ 155 CONTINUE
