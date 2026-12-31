@@ -2832,6 +2832,14 @@ if get_option('with_tests')
     ],
     suite: ['embed', 'inventory'],
   )
+  test(
+    'embed-call-timing',
+    python,
+    args: [
+      meson.current_source_dir() / 'tests/test_embed_call_timing.py',
+    ],
+    suite: ['embed', 'inventory'],
+  )
 
   test(
     'opencpmd-patch-integrity',

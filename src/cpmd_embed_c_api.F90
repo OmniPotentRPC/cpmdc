@@ -3475,7 +3475,7 @@ CONTAINS
   ! zero with it when only the requested linear response failed.
   SUBROUTINE embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
       n_external, external_pos, external_q, external_width, external_force, &
-      converged, ok)
+      setup_s, converged, ok)
     USE cpmdc_embed_host_iface, ONLY: cpmdc_scatter_species_gradient, &
         cpmdc_note_embed_failure, cpmdc_note_scf_unconverged, &
         cpmdc_note_deck_external_potential, &
@@ -3483,6 +3483,7 @@ CONTAINS
     USE embed_ctrl, ONLY: embed_response_error, embed_want_hessian, &
         embed_want_polarizability
     USE embed_response, ONLY: embed_response_refusal
+    USE machine, ONLY: m_walltime
     USE norm, ONLY: scf_gemax => gemax
     USE wfopts_utils, ONLY: wfopts, embed_set_dipole_snapshot, &
         embed_set_charges_snapshot
@@ -3510,6 +3511,7 @@ CONTAINS
     REAL(c_double), INTENT(OUT) :: energy_h
     REAL(c_double), INTENT(OUT) :: grad(*), external_force(*)
     INTEGER, INTENT(IN) :: n_external
+    REAL(real64), INTENT(IN) :: setup_s
     LOGICAL, INTENT(OUT) :: converged
     INTEGER(c_int), INTENT(OUT) :: ok
     INTEGER :: ierr, is, ia, k, idx, nmax, i, j, astat, slot
@@ -3518,6 +3520,8 @@ CONTAINS
     TYPE(embed_recentring) :: recentre
     REAL(real64) :: omega
     REAL(real64) :: external_ion_energy
+    REAL(real64) :: initrun_ms0, initrun_ms1, wfopts_t0, wfopts_t1, export_t0
+    REAL(real64) :: initrun_s, scf_s, export_s
     LOGICAL :: stress_computed, cold_start
     LOGICAL :: was_diis, was_pcg, was_pcgmin, was_prec, was_spcg
     LOGICAL :: want_polarizability, want_hessian
@@ -3678,6 +3682,8 @@ CONTAINS
     ! also holds for the continuation below.
     embed_want_polarizability = want_polarizability
     embed_want_hessian = want_hessian
+    initrun_ms0 = embed_initrun_wtime_ms()
+    wfopts_t0 = m_walltime()
     CALL embed_set_warm_orbitals(.TRUE.)
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
@@ -3727,6 +3733,11 @@ CONTAINS
       cntl%pcgmin = was_pcgmin
       cntl%prec = was_prec
     END IF
+    wfopts_t1 = m_walltime()
+    initrun_ms1 = embed_initrun_wtime_ms()
+    initrun_s = MAX(0.0_real64, (initrun_ms1 - initrun_ms0) * 1.0e-3_real64)
+    scf_s = MAX(0.0_real64, (wfopts_t1 - wfopts_t0) * 1.0e-3_real64 - initrun_s)
+    export_t0 = wfopts_t1
     embed_want_polarizability = .FALSE.
     embed_want_hessian = .FALSE.
     IF (cold_start) THEN
@@ -3842,6 +3853,8 @@ CONTAINS
           INT(cnti%nomore_iter, KIND=c_int), scf_gemax_final, &
           REAL(cntr%tolog, KIND=c_double), first_minimizer, first_steps)
     END IF
+    export_s = MAX(0.0_real64, (m_walltime() - export_t0) * 1.0e-3_real64)
+    CALL note_call_timing(setup_s, initrun_s, scf_s, export_s)
   END SUBROUTINE
 
   ! The minimizer the cntl flags select, in the codes of
@@ -3887,6 +3900,66 @@ CONTAINS
     WRITE(error_unit, '(A,I0)') 'cpmdc_scf_steps ', nfi
     FLUSH(error_unit)
   END SUBROUTINE
+
+  ! Inclusive wall time, milliseconds, accumulated by OpenCPMD's initrun
+  ! timer (initrun_driver.mod.F90). Zero until tistart and the first initrun.
+  REAL(real64) FUNCTION embed_initrun_wtime_ms() RESULT(ms)
+    USE time, ONLY: incl_wtime, ntimer, ntimx, tname
+    INTEGER :: i, n
+    ms = 0.0_real64
+    IF (.NOT. timer_started) RETURN
+    n = MIN(ntimer, ntimx)
+    DO i = 1, n
+      IF (TRIM(ADJUSTL(tname%tnam(i))) == 'initrun') THEN
+        ms = REAL(incl_wtime(i), KIND=real64)
+        RETURN
+      END IF
+    END DO
+  END FUNCTION embed_initrun_wtime_ms
+
+  SUBROUTINE format_seconds(val, out)
+    REAL(real64), INTENT(IN) :: val
+    CHARACTER(LEN=*), INTENT(OUT) :: out
+    REAL(real64) :: clamped
+    CHARACTER(LEN=32) :: buf
+    IF (val <= 0.0_real64) THEN
+      clamped = 0.0_real64
+    ELSE
+      clamped = val
+    END IF
+    WRITE(buf, '(F20.6)') clamped
+    buf = ADJUSTL(buf)
+    IF (buf(1:1) == '.') THEN
+      out = '0' // TRIM(buf)
+    ELSE
+      out = TRIM(buf)
+    END IF
+  END SUBROUTINE format_seconds
+
+  ! CPMDC_SCF_STEPS=1 reports per-call wall time in seconds split into
+  ! cold setup (or in-place cell update), OpenCPMD initrun, SCF outside
+  ! initrun, and post-wfopts energy, force, stress, and response export.
+  SUBROUTINE note_call_timing(setup_s, initrun_s, scf_s, export_s)
+    USE parac, ONLY: paral
+    REAL(real64), INTENT(IN) :: setup_s, initrun_s, scf_s, export_s
+    CHARACTER(LEN=8) :: v
+    CHARACTER(LEN=32) :: s_setup, s_initrun, s_scf, s_export
+    INTEGER :: st
+    CALL GET_ENVIRONMENT_VARIABLE('CPMDC_SCF_STEPS', v, STATUS=st)
+    IF (st /= 0) RETURN
+    IF (TRIM(v) /= '1') RETURN
+    IF (.NOT. paral%io_parent) RETURN
+    CALL format_seconds(setup_s, s_setup)
+    CALL format_seconds(initrun_s, s_initrun)
+    CALL format_seconds(scf_s, s_scf)
+    CALL format_seconds(export_s, s_export)
+    WRITE(error_unit, '(A,A,A,A,A,A,A,A)') &
+        'cpmdc_call_timing setup=', TRIM(s_setup), &
+        ' initrun=', TRIM(s_initrun), &
+        ' scf=', TRIM(s_scf), &
+        ' export=', TRIM(s_export)
+    FLUSH(error_unit)
+  END SUBROUTINE note_call_timing
 
   ! The largest root-mean-square distance per atom, in Angstrom, between
   ! the geometry stored orbitals converged at and the geometry of a call
@@ -4378,6 +4451,7 @@ CONTAINS
         cpmdc_note_deck_external_potential, &
         cpmdc_deck_defines_external_potential
     USE fileopen_utils, ONLY: init_fileopen
+    USE machine, ONLY: m_walltime
     USE timer, ONLY: tistart
     USE startpa_utils, ONLY: startpa
     USE envir_utils, ONLY: envir
@@ -4424,6 +4498,7 @@ CONTAINS
     REAL(c_double), INTENT(OUT) :: grad(*), external_force(*)
     INTEGER(c_int), INTENT(OUT) :: ok
     INTEGER :: ierr, idx, nmax, nlen, mfd
+    REAL(real64) :: setup_t0, setup_s
     TYPE(embed_knobs) :: knobs
     LOGICAL :: tinfo, warm, in_place, converged, deck_hessian
     CHARACTER(LEN=120) :: response_error
@@ -4488,13 +4563,16 @@ CONTAINS
       IF (ranks_agree_failure()) RETURN
       ! The latched cell is the one metr_com%ht holds, even when the SCF
       ! that follows fails.
+      setup_s = 0.0_real64
       IF (in_place) THEN
+        setup_t0 = m_walltime()
         CALL embed_move_cell(cell)
         CALL latch_warm_cell(image, cell, has_cell)
+        setup_s = MAX(0.0_real64, (m_walltime() - setup_t0) * 1.0e-3_real64)
       END IF
       CALL embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
            n_external, external_pos, external_q, external_width, &
-           external_force, converged, ok)
+           external_force, setup_s, converged, ok)
       ierr = cpmdc_restore_host_cwd()
       ! A failed SCF leaves the counter and the previous converged c0.
       ! The next call on this basis is still warm.
@@ -4506,6 +4584,7 @@ CONTAINS
       END IF
       RETURN
     END IF
+    setup_t0 = m_walltime()
     IF (embed_basis_latched) CALL drop_stale_basis(image)
     ! Cold: honor the rendered method deck.
     ! 1) &ATOMS that already has coordinates is kept.
@@ -4684,10 +4763,11 @@ CONTAINS
     cpmd_setup_started = .FALSE.
     embed_setup_ht = metr_com%ht
     embed_setup_ht_set = .TRUE.
+    setup_s = MAX(0.0_real64, (m_walltime() - setup_t0) * 1.0e-3_real64)
     ! First and later forces: positions only from C arrays (nwchemc geom pattern).
     CALL embed_eval_energy_grad(image, n_atoms, pos, z, energy_h, grad, &
          n_external, external_pos, external_q, external_width, &
-         external_force, converged, ok)
+         external_force, setup_s, converged, ok)
     ! The stored orbitals belong to this basis even when the response that
     ! followed them failed, so the next basis has to drop them.
     IF (converged) THEN

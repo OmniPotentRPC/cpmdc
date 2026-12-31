@@ -55,7 +55,12 @@ DEFERRED_PAGES = {
     "include/cpmdc_nlist.h",
 }
 # Written to stderr under CPMDC_SCF_STEPS=1; see reference/environment.org.
-LOG_TOKENS = {"cpmdc_scf_steps", "cpmdc_warm_start", "cpmdc_wfn_extrapolated"}
+LOG_TOKENS = {
+    "cpmdc_scf_steps",
+    "cpmdc_warm_start",
+    "cpmdc_wfn_extrapolated",
+    "cpmdc_call_timing",
+}
 
 
 def strip_comments(text: str) -> str:
