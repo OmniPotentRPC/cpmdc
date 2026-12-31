@@ -80,7 +80,7 @@ static unsigned char *serialize_params(struct capn *arena,
 struct ChildEvalResult {
   int ok;
   double energy_h;
-  char message[256];
+  char message[512];
 };
 
 static char *run_params_in_child(const unsigned char *params_buf,
@@ -174,7 +174,7 @@ static char *run_params_in_child(const unsigned char *params_buf,
     fprintf(stderr, "child failed (status=%d got=%zu/%zu). log:\n%s\n", status,
             got, sizeof(*out), (const char *)log_bytes);
     free(log_bytes);
-    fail_msg("OpenCPMD child aborted during cold parse");
+    fail_msg("%s", "OpenCPMD child aborted during cold parse");
   }
   return (char *)log_bytes;
 }
