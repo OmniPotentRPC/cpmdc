@@ -3383,18 +3383,15 @@ if get_option('with_tests')
     depends: [params_scalar_blyp_bin],
     suite: ['params'],
   )
-  pp_dir_test_args = []
-  pp_dir_test_deps = []
-  if has_cpmd
-    pp_dir_test_args = [
-      water_params_bin.full_path(),
-      meson.current_source_dir() / 'tests/encode_capnp.py',
-      capnp.full_path(),
-      meson.current_source_dir() / 'schema/Potentials.capnp',
-      meson.current_source_dir() / 'tests/water_blyp_params.capnp.txt',
-    ]
-    pp_dir_test_deps = [water_params_bin]
-  endif
+  pp_dir_test_args = [
+    water_params_bin.full_path(),
+    meson.current_source_dir() / 'tests/encode_capnp.py',
+    capnp.full_path(),
+    meson.current_source_dir() / 'schema/Potentials.capnp',
+    meson.current_source_dir() / 'tests/water_blyp_params.capnp.txt',
+    meson.current_source_dir() / 'tests/water_pbe0_hockney_params.capnp.txt',
+  ]
+  pp_dir_test_deps = [water_params_bin]
   test(
     'pp-dir-and-species',
     executable(

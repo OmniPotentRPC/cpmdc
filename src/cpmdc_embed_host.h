@@ -44,3 +44,13 @@ int cpmdc_prepare_pp_cwd(const char *pseudo_dir);
 int cpmdc_enter_output_cwd(const char *output_dir);
 
 int cpmdc_restore_host_cwd(void);
+
+/* Create a private temporary scratch directory (mode 0700) under TMPDIR,
+ * or the C library temporary directory when TMPDIR is unset or empty, and
+ * write its canonical absolute path into out. 0 on success, -1 on failure. */
+int cpmdc_create_scratch_dir(char *out, size_t cap);
+
+/* Recursively remove a scratch directory created by cpmdc_create_scratch_dir.
+ * Symlinks are unlinked rather than followed. Missing paths succeed.
+ * 0 on success, -1 on failure or unsafe path. */
+int cpmdc_remove_scratch_dir(const char *path);

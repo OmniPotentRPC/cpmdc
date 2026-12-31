@@ -56,9 +56,11 @@ When it differs from a set value, ``ValueError`` names both values and
 both sources and the set value is kept. A change of
 ``initial_charges`` or ``initial_magmoms`` evaluates the structure again,
 and opens a new session when the effective charge or multiplicity
-changes. Each step runs with ``directory`` as the working directory, so CPMD
-reads and writes there when the message sets neither ``permanentDir``
-nor ``scratchDir``.
+changes. Each step runs with ``directory`` as the working directory, so
+relative pseudopotential paths and ``RESTART`` files resolve against it when
+the message sets neither ``permanentDir`` nor ``scratchDir``; other sessions
+isolate CPMD's working directory in a private temporary directory removed on
+close.
 
 One session serves a run of steps with the same atom count and elemental
 composition; a reordering stays on it. A step with another composition

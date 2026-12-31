@@ -24,6 +24,7 @@ static const char *g_encode_py = NULL;
 static const char *g_capnp = NULL;
 static const char *g_schema = NULL;
 static const char *g_params_text = NULL;
+static const char *g_stop_params_text = NULL;
 
 struct saved_env {
   int set;
@@ -270,6 +271,421 @@ static unsigned char *read_file(const char *path, size_t *size) {
   fclose(fp);
   *size = (size_t)n;
   return buf;
+}
+
+static int count_entries_matching(const char *dir, const char *prefix,
+                                  char *first_out, size_t first_cap) {
+  DIR *handle = opendir(dir);
+  struct dirent *ent;
+  size_t prefix_len = prefix ? strlen(prefix) : 0u;
+  int count = 0;
+  if (first_out && first_cap > 0)
+    first_out[0] = '\0';
+  if (!handle)
+    return -1;
+  while ((ent = readdir(handle)) != NULL) {
+    if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+      continue;
+    if (prefix_len > 0 && strncmp(ent->d_name, prefix, prefix_len) != 0)
+      continue;
+    if (count == 0 && first_out && first_cap > 0) {
+      size_t dir_len = strlen(dir);
+      size_t name_len = strlen(ent->d_name);
+      if (dir_len + 1u + name_len + 1u <= first_cap) {
+        memcpy(first_out, dir, dir_len);
+        first_out[dir_len] = '/';
+        memcpy(first_out + dir_len + 1u, ent->d_name, name_len + 1u);
+      }
+    }
+    count++;
+  }
+  closedir(handle);
+  return count;
+}
+
+static unsigned char *encode_params_variant(const char *src_path,
+                                            const char *scratch_dir,
+                                            const char *extra_cpmd_directive,
+                                            size_t *out_size) {
+  char *work = NULL;
+  char text_path[PATH_MAX];
+  char bin_path[PATH_MAX];
+  int fd;
+  FILE *in;
+  FILE *out;
+  char *body = NULL;
+  long n;
+  const char *nl;
+  char cmd[PATH_MAX * 2 + 1024];
+  int rc;
+  unsigned char *bytes = NULL;
+
+  *out_size = 0;
+  if (!src_path || !g_encode_py || !g_capnp || !g_schema)
+    return NULL;
+  work = make_temp_dir();
+  if (!work)
+    return NULL;
+  if (snprintf(text_path, sizeof(text_path), "%s/params-XXXXXX", work) >=
+      (int)sizeof(text_path)) {
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  fd = mkstemp(text_path);
+  if (fd < 0) {
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  close(fd);
+  in = fopen(src_path, "rb");
+  if (!in) {
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  if (fseek(in, 0, SEEK_END) != 0 || (n = ftell(in)) <= 0) {
+    fclose(in);
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  rewind(in);
+  body = (char *)malloc((size_t)n + 1u);
+  if (!body || fread(body, 1, (size_t)n, in) != (size_t)n) {
+    free(body);
+    fclose(in);
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  fclose(in);
+  body[n] = '\0';
+  nl = strchr(body, '\n');
+  if (!nl) {
+    free(body);
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  out = fopen(text_path, "w");
+  if (!out) {
+    free(body);
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  if (scratch_dir && scratch_dir[0])
+    fprintf(out, "(\n  scratchDir = \"%s\",\n", scratch_dir);
+  else
+    fputs("(\n", out);
+  if (extra_cpmd_directive && extra_cpmd_directive[0]) {
+    const char *marker = "directives = [ ";
+    const char *pos = strstr(nl + 1, marker);
+    if (!pos) {
+      fclose(out);
+      free(body);
+      unlink(text_path);
+      remove_tree(work);
+      free(work);
+      return NULL;
+    }
+    fwrite(nl + 1, 1, (size_t)(pos - (nl + 1)) + strlen(marker), out);
+    fprintf(out, "( keyword = \"%s\", args = [] ), ", extra_cpmd_directive);
+    fputs(pos + strlen(marker), out);
+  } else {
+    fputs(nl + 1, out);
+  }
+  fclose(out);
+  free(body);
+  if (snprintf(bin_path, sizeof(bin_path), "%s/params-bin-XXXXXX", work) >=
+      (int)sizeof(bin_path)) {
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  fd = mkstemp(bin_path);
+  if (fd < 0) {
+    unlink(text_path);
+    remove_tree(work);
+    free(work);
+    return NULL;
+  }
+  close(fd);
+  if (snprintf(cmd, sizeof(cmd), "python3 '%s' '%s' '%s' CPMDParams '%s' '%s'",
+               g_encode_py, g_capnp, g_schema, text_path, bin_path) <
+      (int)sizeof(cmd)) {
+    rc = system(cmd);
+    if (rc == 0)
+      bytes = read_file(bin_path, out_size);
+  }
+  unlink(text_path);
+  unlink(bin_path);
+  remove_tree(work);
+  free(work);
+  return bytes;
+}
+
+static void test_scratch_dir_create_and_remove(void **state) {
+  struct saved_env tmpdir_env;
+  char original[PATH_MAX];
+  char *tmp_root = NULL;
+  char *outside = NULL;
+  char resolved_root[PATH_MAX];
+  char scratch[1024];
+  char path[PATH_MAX];
+  char small[8];
+  struct stat st;
+  FILE *fp;
+  (void)state;
+
+  assert_non_null(getcwd(original, sizeof(original)));
+  save_env("TMPDIR", &tmpdir_env);
+
+  tmp_root = make_temp_dir();
+  outside = make_temp_dir();
+  assert_non_null(tmp_root);
+  assert_non_null(outside);
+  assert_non_null(realpath(tmp_root, resolved_root));
+
+  snprintf(path, sizeof(path), "%s/keep.txt", outside);
+  fp = fopen(path, "w");
+  assert_non_null(fp);
+  fputs("outside\n", fp);
+  fclose(fp);
+
+  setenv("TMPDIR", tmp_root, 1);
+  assert_int_equal(cpmdc_create_scratch_dir(scratch, sizeof(scratch)), 0);
+  assert_true(strncmp(scratch, resolved_root, strlen(resolved_root)) == 0);
+  assert_non_null(strstr(scratch, "/cpmdc-session-"));
+  assert_int_equal(lstat(scratch, &st), 0);
+  assert_true(S_ISDIR(st.st_mode));
+  assert_int_equal((int)(st.st_mode & 0777), 0700);
+
+  snprintf(path, sizeof(path), "%s/LocalError-0.log", scratch);
+  fp = fopen(path, "w");
+  assert_non_null(fp);
+  fputs("err\n", fp);
+  fclose(fp);
+  snprintf(path, sizeof(path), "%s/sub", scratch);
+  assert_int_equal(mkdir(path, 0700), 0);
+  snprintf(path, sizeof(path), "%s/sub/fort.5", scratch);
+  fp = fopen(path, "w");
+  assert_non_null(fp);
+  fputs("unit\n", fp);
+  fclose(fp);
+  snprintf(path, sizeof(path), "%s/link_dir", scratch);
+  assert_int_equal(symlink(outside, path), 0);
+  snprintf(path, sizeof(path), "%s/link_file", scratch);
+  {
+    char target[PATH_MAX];
+    snprintf(target, sizeof(target), "%s/keep.txt", outside);
+    assert_int_equal(symlink(target, path), 0);
+  }
+
+  assert_int_equal(cpmdc_remove_scratch_dir(scratch), 0);
+  assert_int_not_equal(lstat(scratch, &st), 0);
+  assert_int_equal(errno, ENOENT);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_true(file_exists(outside, "keep.txt"));
+  /* Idempotent on already-removed directory. */
+  assert_int_equal(cpmdc_remove_scratch_dir(scratch), 0);
+
+  /* Top-level symlink is refused and its target is untouched. */
+  snprintf(path, sizeof(path), "%s/top-link", tmp_root);
+  assert_int_equal(symlink(outside, path), 0);
+  assert_int_equal(cpmdc_remove_scratch_dir(path), -1);
+  assert_true(file_exists(outside, "keep.txt"));
+  assert_int_equal(unlink(path), 0);
+
+  /* Unsafe and empty paths. */
+  assert_int_equal(cpmdc_remove_scratch_dir(NULL), 0);
+  assert_int_equal(cpmdc_remove_scratch_dir(""), 0);
+  assert_int_equal(cpmdc_remove_scratch_dir("/"), -1);
+  assert_int_equal(cpmdc_remove_scratch_dir("."), -1);
+  assert_int_equal(cpmdc_remove_scratch_dir(".."), -1);
+  assert_int_equal(cpmdc_remove_scratch_dir("/tmp/."), -1);
+  assert_int_equal(cpmdc_remove_scratch_dir("/tmp/.."), -1);
+
+  /* Relative TMPDIR resolves to a canonical absolute path. */
+  snprintf(path, sizeof(path), "%s/rel", tmp_root);
+  assert_int_equal(mkdir(path, 0700), 0);
+  assert_int_equal(chdir(tmp_root), 0);
+  setenv("TMPDIR", "rel", 1);
+  assert_int_equal(cpmdc_create_scratch_dir(scratch, sizeof(scratch)), 0);
+  assert_int_equal(scratch[0], '/');
+  assert_int_equal(chdir(original), 0);
+  assert_int_equal(cpmdc_remove_scratch_dir(scratch), 0);
+  assert_int_equal(rmdir(path), 0);
+
+  /* Too-small output buffer and nonexistent TMPDIR fail cleanly. */
+  setenv("TMPDIR", tmp_root, 1);
+  assert_int_equal(cpmdc_create_scratch_dir(small, sizeof(small)), -1);
+  assert_int_equal(small[0], '\0');
+  setenv("TMPDIR", "/no/such/cpmdc-scratch-root", 1);
+  assert_int_equal(cpmdc_create_scratch_dir(scratch, sizeof(scratch)), -1);
+  assert_int_equal(scratch[0], '\0');
+
+  remove_tree(tmp_root);
+  remove_tree(outside);
+  free(tmp_root);
+  free(outside);
+  restore_env("TMPDIR", &tmpdir_env);
+}
+
+static void test_session_and_oneshot_scratch_lifecycle(void **state) {
+  struct saved_env tmpdir_env;
+  char original[PATH_MAX];
+  char *tmp_root = NULL;
+  char *host = NULL;
+  char *explicit_dir = NULL;
+  unsigned char *default_params = NULL;
+  size_t default_size = 0;
+  unsigned char *explicit_params = NULL;
+  size_t explicit_size = 0;
+  unsigned char *restart_params = NULL;
+  size_t restart_size = 0;
+  CPMDCSession *session_a = NULL;
+  CPMDCSession *session_b = NULL;
+  double pos_a[9] = {0.0, 0.0, 0.1173, 0.0, 0.7572, -0.4692,
+                     0.0, -0.7572, -0.4692};
+  double pos_b[9] = {0.0, 0.0, 0.1273, 0.0, 0.7572, -0.4692,
+                     0.0, -0.7572, -0.4692};
+  int z[3] = {8, 1, 1};
+  double forces[9];
+  char first[PATH_MAX];
+  char second[PATH_MAX];
+  CPMDCResult r;
+  struct stat st;
+  (void)state;
+
+  if (!g_params || !g_params_text || !g_encode_py || !g_capnp || !g_schema)
+    skip();
+#if defined(CPMDC_HAS_CPMD)
+  {
+    const char *pseudo = getenv("CPMDC_PSEUDO_DIR");
+    if (!pseudo || !pseudo[0])
+      skip();
+  }
+#endif
+
+  assert_non_null(getcwd(original, sizeof(original)));
+  save_env("TMPDIR", &tmpdir_env);
+
+  tmp_root = make_temp_dir();
+  host = make_temp_dir();
+  explicit_dir = make_temp_dir();
+  assert_non_null(tmp_root);
+  assert_non_null(host);
+  assert_non_null(explicit_dir);
+
+  default_params = read_file(g_params, &default_size);
+  explicit_params =
+      encode_params_variant(g_params_text, explicit_dir, NULL, &explicit_size);
+  restart_params = encode_params_variant(
+      g_params_text, NULL, "RESTART WAVEFUNCTION", &restart_size);
+  assert_non_null(default_params);
+  assert_non_null(explicit_params);
+  assert_non_null(restart_params);
+
+  setenv("TMPDIR", tmp_root, 1);
+  assert_int_equal(chdir(host), 0);
+
+  /* Default session: lazy creation, reuse across steps and session switches,
+   * and full removal on destroy. */
+  session_a = cpmdc_session_create(default_params, default_size);
+  assert_non_null(session_a);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+
+  r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(
+      count_entries_matching(tmp_root, "cpmdc-session-", first, sizeof(first)),
+      1);
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
+
+  r = cpmdc_session_energy_forces(session_a, 3, pos_b, z, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", second,
+                                          sizeof(second)),
+                   1);
+  assert_string_equal(first, second);
+
+  session_b = cpmdc_session_create(default_params, default_size);
+  assert_non_null(session_b);
+  r = cpmdc_session_energy_forces(session_b, 3, pos_a, z, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   2);
+  /* Switching back reuses session_a's scratch directory. */
+  r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   2);
+
+  cpmdc_session_destroy(session_b);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", second,
+                                          sizeof(second)),
+                   1);
+  assert_string_equal(first, second);
+  cpmdc_session_destroy(session_a);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+
+  /* Explicit scratchDir: no temp dir created, caller directory preserved. */
+  session_a = cpmdc_session_create(explicit_params, explicit_size);
+  assert_non_null(session_a);
+  r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  cpmdc_session_destroy(session_a);
+  assert_int_equal(stat(explicit_dir, &st), 0);
+  assert_true(S_ISDIR(st.st_mode));
+
+  /* RESTART WAVEFUNCTION without permanentDir/scratchDir stays in host CWD. */
+  session_a = cpmdc_session_create(restart_params, restart_size);
+  assert_non_null(session_a);
+  r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
+#if !defined(CPMDC_HAS_CPMD)
+  assert_int_equal(r.ok, 1);
+#else
+  /* No RESTART.1 in host: OpenCPMD stops in host CWD instead of isolating. */
+  assert_int_equal(r.ok, 0);
+#endif
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  cpmdc_session_destroy(session_a);
+
+  /* One-shot call removes its temporary directory before returning. */
+  r = cpmdc_energy_forces(3, pos_a, z, default_params, default_size, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+
+  /* Nonexistent TMPDIR fails evaluation cleanly with a clear error. */
+  setenv("TMPDIR", "/no/such/cpmdc-scratch-root", 1);
+  session_a = cpmdc_session_create(default_params, default_size);
+  assert_non_null(session_a);
+  r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
+  assert_int_equal(r.ok, 0);
+  assert_non_null(strstr(r.message, "scratch directory"));
+  cpmdc_session_destroy(session_a);
+
+  assert_int_equal(chdir(original), 0);
+  free(default_params);
+  free(explicit_params);
+  free(restart_params);
+  remove_tree(tmp_root);
+  remove_tree(host);
+  remove_tree(explicit_dir);
+  free(tmp_root);
+  free(host);
+  free(explicit_dir);
+  restore_env("TMPDIR", &tmpdir_env);
 }
 
 #if defined(CPMDC_HAS_CPMD)
@@ -546,6 +962,99 @@ static void test_split_species_and_output_directory(void **state) {
   remove_tree(scratch);
   free(scratch);
 }
+
+static void test_stopgm_localerror_isolated_from_host_cwd(void **state) {
+  struct saved_env tmpdir_env;
+  const char *pseudo;
+  char original[PATH_MAX];
+  char *tmp_root = NULL;
+  char *host = NULL;
+  char *explicit_dir = NULL;
+  unsigned char *default_stop = NULL;
+  size_t default_stop_size = 0;
+  unsigned char *explicit_stop = NULL;
+  size_t explicit_stop_size = 0;
+  CPMDCSession *session = NULL;
+  double pos[9] = {0.0, 0.0, 0.1173, 0.0, 0.7572, -0.4692,
+                   0.0, -0.7572, -0.4692};
+  int z[3] = {8, 1, 1};
+  double forces[9];
+  char scratch_path[PATH_MAX];
+  CPMDCResult r;
+  (void)state;
+
+  pseudo = getenv("CPMDC_PSEUDO_DIR");
+  if (!pseudo || !pseudo[0] || !g_stop_params_text || !g_encode_py ||
+      !g_capnp || !g_schema)
+    skip();
+  assert_non_null(getcwd(original, sizeof(original)));
+  save_env("TMPDIR", &tmpdir_env);
+
+  tmp_root = make_temp_dir();
+  host = make_temp_dir();
+  explicit_dir = make_temp_dir();
+  assert_non_null(tmp_root);
+  assert_non_null(host);
+  assert_non_null(explicit_dir);
+
+  default_stop =
+      encode_params_variant(g_stop_params_text, NULL, NULL, &default_stop_size);
+  explicit_stop = encode_params_variant(g_stop_params_text, explicit_dir, NULL,
+                                        &explicit_stop_size);
+  assert_non_null(default_stop);
+  assert_non_null(explicit_stop);
+
+  setenv("TMPDIR", tmp_root, 1);
+  assert_int_equal(chdir(host), 0);
+
+  /* Default session: LocalError-*.log lands in the isolated scratch dir,
+   * never in host CWD, and is removed on cpmdc_session_destroy. */
+  session = cpmdc_session_create(default_stop, default_stop_size);
+  assert_non_null(session);
+  r = cpmdc_session_energy_forces(session, 3, pos, z, forces);
+  assert_int_equal(r.ok, 0);
+  assert_non_null(strstr(r.message, "stopgm"));
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-",
+                                          scratch_path, sizeof(scratch_path)),
+                   1);
+  assert_true(
+      count_entries_matching(scratch_path, "LocalError-", NULL, 0) >= 1);
+  cpmdc_session_destroy(session);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
+
+  /* One-shot call: LocalError-*.log never lands in host CWD and the scratch
+   * directory is removed before cpmdc_energy_forces returns. */
+  r = cpmdc_energy_forces(3, pos, z, default_stop, default_stop_size, forces);
+  assert_int_equal(r.ok, 0);
+  assert_non_null(strstr(r.message, "stopgm"));
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+
+  /* Explicit scratchDir: LocalError-*.log lands there and survives destroy. */
+  session = cpmdc_session_create(explicit_stop, explicit_stop_size);
+  assert_non_null(session);
+  r = cpmdc_session_energy_forces(session, 3, pos, z, forces);
+  assert_int_equal(r.ok, 0);
+  assert_non_null(strstr(r.message, "stopgm"));
+  cpmdc_session_destroy(session);
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
+  assert_int_equal(count_entries_matching(tmp_root, NULL, NULL, 0), 0);
+  assert_true(
+      count_entries_matching(explicit_dir, "LocalError-", NULL, 0) >= 1);
+
+  assert_int_equal(chdir(original), 0);
+  free(default_stop);
+  free(explicit_stop);
+  remove_tree(tmp_root);
+  remove_tree(host);
+  remove_tree(explicit_dir);
+  free(tmp_root);
+  free(host);
+  free(explicit_dir);
+  restore_env("TMPDIR", &tmpdir_env);
+}
 #endif
 
 int main(int argc, char **argv) {
@@ -558,13 +1067,18 @@ int main(int argc, char **argv) {
   }
   if (argc >= 6)
     g_params_text = argv[5];
+  if (argc >= 7)
+    g_stop_params_text = argv[6];
   const struct CMUnitTest tests[] = {
       cmocka_unit_test(test_missing_pseudopotential_directory_message),
       cmocka_unit_test(test_species_order_scatters_forces),
       cmocka_unit_test(test_output_cwd_leaves_pseudopotential_directory),
+      cmocka_unit_test(test_scratch_dir_create_and_remove),
+      cmocka_unit_test(test_session_and_oneshot_scratch_lifecycle),
 #if defined(CPMDC_HAS_CPMD)
       cmocka_unit_test(test_energy_missing_pp_dir_sets_last_error),
       cmocka_unit_test(test_split_species_and_output_directory),
+      cmocka_unit_test(test_stopgm_localerror_isolated_from_host_cwd),
 #endif
   };
   return cmocka_run_group_tests(tests, NULL, NULL);

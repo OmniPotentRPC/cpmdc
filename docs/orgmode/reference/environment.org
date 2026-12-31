@@ -31,8 +31,13 @@ The change of directory is needed because OpenCPMD's ~get_pplib~ takes ~argv[2]~
 as the library path whenever the process has more than one argument, which most
 hosts do.
 Once the pseudopotential files are read, the working directory becomes
-~permanentDir~ if that field is set, otherwise ~scratchDir~, otherwise the host
+~permanentDir~ if that field is set, otherwise ~scratchDir~.
+When neither field is set, a deck that reads from the host directory (~RESTART~,
+a relative ~FILEPATH~, or ~EXTERNAL POTENTIAL~) returns to the host working
 directory from before the call.
+Every other session runs in a private temporary directory under ~TMPDIR~ (or
+~/tmp~ when ~TMPDIR~ is unset) that is removed when the session is destroyed,
+and one-shot calls remove theirs before returning.
 A library force call writes no ~RESTART.1~, ~LATEST~, ~GEOMETRY~, or
 ~GEOMETRY.xyz~ there.
 ~cpmd.x~ writes those files in that directory.

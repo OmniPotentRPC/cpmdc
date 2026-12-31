@@ -34,4 +34,5 @@ subprojects/.wraplock
 /ENERGIES
 /DENSITY
 /CHOCKL
+/fort.[0-9]*
 LocalError-*.log

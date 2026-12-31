@@ -101,9 +101,12 @@ the host.
 CPMD writes its reason to a ~LocalError-*.log~ file in the working directory of
 that moment.
 That is ~permanentDir~, or ~scratchDir~ when no permanent directory is set, or
-the host working directory.
+the session's temporary scratch directory (which is removed when the session is
+destroyed; decks with ~RESTART~, a relative ~FILEPATH~, or ~EXTERNAL POTENTIAL~
+stay in the host working directory).
 
-*Fix:* read the ~LocalError~ file in that directory.
+*Fix:* read the ~LocalError~ file in ~permanentDir~ or ~scratchDir~, setting one
+of those fields when you need to keep the log after a session is destroyed.
 The wavefunction, forces, and module state of that call are undefined.
 ~cpmdc~ drops the stored orbitals and the warm cell, and the next call on the
 same session sets CPMD up again.

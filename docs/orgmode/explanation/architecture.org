@@ -79,6 +79,9 @@ No deck is written to disk unless ~CPMDC_DECK_OUT~ names a file.
 The only input file CPMD opens is the in-memory deck, and a library force call
 writes no ~RESTART.1~, ~LATEST~, ~GEOMETRY~, or ~GEOMETRY.xyz~; ~cpmd.x~ on the
 same deck writes them.
+When neither ~permanentDir~ nor ~scratchDir~ is set and the deck needs no
+host-directory file, each session isolates CPMD's working directory in a private
+temporary directory under ~TMPDIR~ and removes it on destroy.
 
 * Where the deck comes from
 The deck is rendered from ~CPMDParams~ for three reasons: CPMD's own parsers

@@ -158,6 +158,8 @@ struct CPMDCSession {
   double constant_cutoff_width_ry;
   /** OpenCPMD source or build tree hint. */
   char cpmd_root[1024];
+  /** Private temporary scratch directory owned by this session, or empty. */
+  char scratch_dir[1024];
   /** Non-zero once the session has accepted one topology. */
   int topology_fixed;
   /** Atom count accepted by the first successful topology check. */
@@ -2281,6 +2283,74 @@ static int line_starts_keyword_ci(const char *line, size_t len,
          line[key_len] == '!';
 }
 
+/* Return non-zero when the rendered deck expects CPMD to read files from the
+ * host working directory (RESTART, relative FILEPATH, or EXTERNAL POTENTIAL
+ * when no permanentDir/scratchDir is set). Otherwise each evaluation runs in
+ * an isolated temporary scratch directory. */
+static int deck_needs_host_cwd(const char *deck) {
+  const char *p;
+  size_t left;
+  int in_cpmd = 0;
+  int expect_filepath = 0;
+  if (!deck || !deck[0])
+    return 0;
+  left = strlen(deck);
+  if (cpmdc_deck_defines_external_potential(deck, left))
+    return 1;
+  p = deck;
+  while (left > 0) {
+    const char *nl = (const char *)memchr(p, '\n', left);
+    size_t raw_len = nl ? (size_t)(nl - p) : left;
+    const char *line = NULL;
+    size_t len = trim_line_bounds(p, raw_len, &line);
+    if (len > 0 && line[0] != '!') {
+      if (line[0] == '&') {
+        expect_filepath = 0;
+        if (line_starts_keyword_ci(line, len, "&CPMD"))
+          in_cpmd = 1;
+        else if (line_starts_keyword_ci(line, len, "&END"))
+          in_cpmd = 0;
+      } else if (in_cpmd) {
+        if (expect_filepath) {
+          expect_filepath = 0;
+          if (line[0] != '/')
+            return 1;
+        } else if (line_starts_keyword_ci(line, len, "RESTART")) {
+          return 1;
+        } else if (line_starts_keyword_ci(line, len, "FILEPATH")) {
+          expect_filepath = 1;
+        }
+      }
+    }
+    if (!nl)
+      break;
+    left -= raw_len + 1u;
+    p = nl + 1;
+  }
+  return 0;
+}
+
+/* Ensure session->image.output_dir points at the caller's explicit directory,
+ * the host working directory (for decks that read RESTART / relative FILEPATH
+ * / EXTERNAL POTENTIAL from it), or a private temporary directory owned by
+ * this session. */
+static int session_prepare_output_dir(CPMDCSession *session) {
+  if (!session)
+    return -1;
+  if (session->image.output_dir[0] != '\0')
+    return 0;
+  if (deck_needs_host_cwd(session->input_deck))
+    return 0;
+  if (session->scratch_dir[0] == '\0') {
+    if (cpmdc_create_scratch_dir(session->scratch_dir,
+                                 sizeof(session->scratch_dir)) != 0)
+      return -1;
+  }
+  memcpy(session->image.output_dir, session->scratch_dir,
+         sizeof(session->image.output_dir));
+  return 0;
+}
+
 static int token_is_isolated_symmetry_ci(const char *tok, size_t len) {
   static const char isolated[] = "ISOLATED";
   const size_t isolated_len = sizeof(isolated) - 1u;
@@ -2893,8 +2963,10 @@ CPMDCResult cpmdc_energy_gradient(int n_atoms, const double *positions_ang,
                                   const void *params_capnp,
                                   size_t params_capnp_size_bytes,
                                   double *grad_h_bohr) {
+  char oneshot_scratch[1024];
   const char *err = array_geometry_error(n_atoms, positions_ang, atomic_numbers,
                                          grad_h_bohr);
+  memset(oneshot_scratch, 0, sizeof(oneshot_scratch));
   /* Agree the geometry before installing parameters. A rank that rejects
    * the input must not leave the others inside cpmdc_set_params(), and a
    * refusal must not detach the session or drop a stored result. */
@@ -2906,13 +2978,34 @@ CPMDCResult cpmdc_energy_gradient(int n_atoms, const double *positions_ang,
     if (!err || err[0] == '\0')
       err = "embed config failed";
   }
+  if (!err && g_image.output_dir[0] == '\0' &&
+      !deck_needs_host_cwd(g_image.input_deck)) {
+    if (cpmdc_create_scratch_dir(oneshot_scratch, sizeof(oneshot_scratch)) !=
+        0) {
+      err = "cannot create session scratch directory";
+    } else {
+      memcpy(g_image.output_dir, oneshot_scratch, sizeof(g_image.output_dir));
+    }
+  }
   err = orbital_limit_gate(err);
-  if (err)
+  if (err) {
+    if (oneshot_scratch[0] != '\0') {
+      (void)cpmdc_remove_scratch_dir(oneshot_scratch);
+      g_image.output_dir[0] = '\0';
+    }
     return fail_msg(err);
-  return energy_gradient_cell_with_params(
-      g_params_bytes, g_params_size, g_has_overrides ? &g_overrides : NULL,
-      n_atoms, positions_ang, atomic_numbers, NULL, 0, grad_h_bohr, &g_image,
-      NULL);
+  }
+  {
+    CPMDCResult r = energy_gradient_cell_with_params(
+        g_params_bytes, g_params_size, g_has_overrides ? &g_overrides : NULL,
+        n_atoms, positions_ang, atomic_numbers, NULL, 0, grad_h_bohr, &g_image,
+        NULL);
+    if (oneshot_scratch[0] != '\0') {
+      (void)cpmdc_remove_scratch_dir(oneshot_scratch);
+      g_image.output_dir[0] = '\0';
+    }
+    return r;
+  }
 }
 
 CPMDCResult cpmdc_energy(int n_atoms, const double *positions_ang,
@@ -3397,6 +3490,12 @@ static int cpmdc_session_set_params_ov(CPMDCSession *session,
   }
   free(before.params_bytes);
   free(before.input_deck);
+  if (session->scratch_dir[0] != '\0' &&
+      (session->image.output_dir[0] != '\0' ||
+       deck_needs_host_cwd(session->input_deck))) {
+    (void)cpmdc_remove_scratch_dir(session->scratch_dir);
+    session->scratch_dir[0] = '\0';
+  }
   xlbomd_store_reset(session->xl);
   session->xl_order = xlbomd_configured();
   session->xl_scf_steps = 0;
@@ -3608,6 +3707,10 @@ void cpmdc_session_destroy(CPMDCSession *session) {
   session_drop_cache(session);
   xlbomd_store_free(session->xl);
   session->xl = NULL;
+  if (session->scratch_dir[0] != '\0') {
+    (void)cpmdc_remove_scratch_dir(session->scratch_dir);
+    session->scratch_dir[0] = '\0';
+  }
   free(session);
 }
 
@@ -3736,6 +3839,8 @@ static CPMDCResult session_energy_gradient_cell(
   if ((!session->embed_configured || g_active_session != session) &&
       configure_embed_from_session(session) != 0)
     err = "CPMD embed not available";
+  if (!err && session_prepare_output_dir(session) != 0)
+    err = "cannot create session scratch directory";
   err = collective_call_gate(err);
   if (err) {
     free(pending_topology);

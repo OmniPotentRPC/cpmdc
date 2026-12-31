@@ -426,6 +426,11 @@ Two relative paths resolve against ~directory~:
   unless the message sets ~permanentDir~ or ~scratchDir~, which CPMD then works
   in.
 
+When the message sets neither ~permanentDir~ nor ~scratchDir~ and the deck does
+not ask for a host-directory file (~RESTART~, a relative ~FILEPATH~, or
+~EXTERNAL POTENTIAL~), the session runs CPMD inside a private temporary
+directory under ~TMPDIR~ and removes it on close, so runtime files never land in
+~directory~.
 A library step writes no ~RESTART.1~, ~LATEST~, ~GEOMETRY~, or ~GEOMETRY.xyz~,
 and the orbitals for the next step stay in memory.
 ~params~ is read when it is set, relative to the directory of the process at
