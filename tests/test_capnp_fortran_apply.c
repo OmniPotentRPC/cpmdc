@@ -181,32 +181,101 @@ static void test_set_params_stores_typed_section_deck(void **state) {
   assert_non_null(strstr(deck, "HUBBARD U") || strstr(deck, "HUBBARD"));
   assert_non_null(strstr(deck, "&ATOMS") || strstr(deck, "&atoms"));
   assert_non_null(strstr(deck, "FUNCTIONAL"));
-  /* Real PP line present → cold compose uses deck as-is (not method merge). */
+  /* Message PP entry is present with count 0 (method deck until merged). */
   assert_non_null(strstr(deck, "O_MT_BLYP.psp") || strstr(deck, "*O"));
   /* The deck carries RAGGIO and NLCC on the *file line, ahead of LMAX. */
   assert_non_null(strstr(deck, "*O_MT_BLYP.psp KLEINMAN-BYLANDER RAGGIO=1.200000 NLCC\n"
                                " LMAX=D LOC=S SKIP=P\n"));
   /* 3ba9 long-tail tokens from shipped cpmdc_params.c render. */
+  assert_non_null(strstr(deck, "VDW CORRECTION"));
   assert_non_null(strstr(deck, "EMPIRICAL CORRECTION"));
-  assert_non_null(strstr(deck, "GRIMME"));
+  assert_non_null(strstr(deck, "ALL DFT-D3"));
+  assert_non_null(strstr(deck, "S6GRIMME"));
+  assert_non_null(strstr(deck, "END EMPIRICAL CORRECTION"));
+  assert_null(strstr(deck, " GRIMME "));
   assert_non_null(strstr(deck, "DIPOLE MOMENT"));
   assert_non_null(strstr(deck, "LOCALIZE"));
   assert_non_null(strstr(deck, "HTHRS"));
   assert_true(strstr(deck, "TROTTER DIMENSION") != NULL ||
               strstr(deck, "REPLICA NUMBER") != NULL);
+  assert_non_null(strstr(deck, "STATES SINGLET"));
   assert_non_null(strstr(deck, "TAMM-DANCOFF"));
-  /* 3ba9 RESP/EXTE/VECTORS (atoms_extras fixture, shipped render). */
+  /* RESP/EXTE/VECTORS: section headers render; non-OpenCPMD wire-compat
+   * fields (WEIGHT, HYPERBOLIC, EFIELD, NEWORTHO, OVERLAP) are omitted. */
   assert_non_null(strstr(deck, "&RESP") || strstr(deck, "&resp"));
-  assert_non_null(strstr(deck, "HYPERBOLIC"));
-  assert_non_null(strstr(deck, "WEIGHT"));
+  assert_null(strstr(deck, "HYPERBOLIC"));
+  assert_null(strstr(deck, " WEIGHT\n"));
   assert_non_null(strstr(deck, "&EXTE") || strstr(deck, "&exte"));
-  assert_non_null(strstr(deck, "EFIELD"));
+  assert_null(strstr(deck, "EFIELD"));
   assert_non_null(strstr(deck, "&VECTORS") || strstr(deck, "&vectors"));
-  assert_non_null(strstr(deck, "NEWORTHO"));
-  assert_non_null(strstr(deck, "OVERLAP"));
+  assert_null(strstr(deck, "NEWORTHO"));
+  assert_null(strstr(deck, "OVERLAP"));
 
-  /* wdwj: real-PP applied deck survives compose (geometry merge must not run). */
+  /* Zero-atom typed &ATOMS merges step geometry while keeping message PP
+   * options, long-tail sections, and non-host &ATOMS directives. */
   {
+    double pos[6] = {0.0, 0.0, 0.0, 1.21, 0.0, 0.0};
+    int z[2] = {8, 8};
+    double cell[9] = {0};
+    char cold[16384];
+    int cold_len = 0;
+    memset(cold, 0, sizeof(cold));
+    assert_int_equal(cpmdc_embed_compose_cold_deck(2, pos, z, cell, 0, cold,
+                                                   (int)sizeof(cold), &cold_len),
+                     1);
+    assert_true(cold_len > 0);
+    assert_non_null(strstr(cold, "*O_MT_BLYP.psp KLEINMAN-BYLANDER RAGGIO=1.200000 NLCC\n"
+                                 " LMAX=D LOC=S SKIP=P\n"));
+    assert_non_null(strstr(cold, "1.210000"));
+    assert_non_null(strstr(cold, "EMPIRICAL CORRECTION"));
+    assert_non_null(strstr(cold, "DIPOLE MOMENT"));
+    assert_non_null(strstr(cold, "CONSTRAINTS"));
+    assert_non_null(strstr(cold, "DIST 1 2 1.800000 GROWTH 0.050000"));
+    assert_non_null(strstr(cold, "ISOTOPE"));
+    assert_non_null(strstr(cold, "DUMMY ATOMS"));
+    assert_non_null(strstr(cold, "TYPE4 2 1 2 0.500000 0.500000"));
+    assert_non_null(strstr(cold, "CHANGE BONDS"));
+    assert_non_null(strstr(cold, "1 2 +1"));
+    assert_null(strstr(cold, "VELOCITIES"));
+    assert_null(strstr(cold, "GENERATE"));
+    assert_null(strstr(cold, "H_CVB_BLYP.psp"));
+  }
+
+  /* A deck with real coordinates under &ATOMS survives compose untouched. */
+  {
+    static const char k_real_coords_deck[] =
+        "&CPMD\n OPTIMIZE WAVEFUNCTION\n&END\n"
+        "&DFT\n FUNCTIONAL PBE\n&END\n"
+        "&VDW\n EMPIRICAL CORRECTION\n  ALL DFT-D3\n END EMPIRICAL CORRECTION\n&END\n"
+        "&PROP\n DIPOLE MOMENT\n&END\n"
+        "&ATOMS\n*O_MT_BLYP.psp KLEINMAN-BYLANDER\n LMAX=D\n   2\n"
+        "  0.000000  0.000000  0.000000\n"
+        "  1.210000  0.000000  0.000000\n&END\n";
+    struct capn arena;
+    capn_init_malloc(&arena);
+    capn_ptr root = capn_root(&arena);
+    assert_int_not_equal(root.type, CAPN_NULL);
+    CPMDParams_ptr params_ptr = new_CPMDParams(root.seg);
+    struct CPMDParams params;
+    memset(&params, 0, sizeof(params));
+    params.functional = (capn_text){3, "PBE", NULL};
+    params.cutOffRy = 70.0;
+    params.task = (capn_text){8, "gradient", NULL};
+    capn_ptr blocks = capn_new_ptr_list(root.seg, 1);
+    assert_int_equal(
+        capn_set_text(blocks, 0,
+                      (capn_text){(int)strlen(k_real_coords_deck),
+                                  k_real_coords_deck, NULL}),
+        0);
+    params.inputBlocks = blocks;
+    write_CPMDParams(&params, params_ptr);
+    assert_int_equal(capn_setp(root, 0, params_ptr.p), 0);
+    uint8_t buf[2048];
+    int written = capn_write_mem(&arena, buf, sizeof(buf), 0);
+    capn_free(&arena);
+    assert_true(written > 0);
+    assert_int_equal(cpmdc_set_params(buf, (size_t)written), 0);
+
     double pos[6] = {0.0, 0.0, 0.0, 0.74, 0.0, 0.0};
     int z[2] = {1, 1};
     double cell[9] = {0};
@@ -217,10 +286,10 @@ static void test_set_params_stores_typed_section_deck(void **state) {
                                                    (int)sizeof(cold), &cold_len),
                      1);
     assert_true(cold_len > 0);
-    assert_non_null(strstr(cold, "O_MT_BLYP.psp") || strstr(cold, "*O"));
+    assert_non_null(strstr(cold, "O_MT_BLYP.psp"));
+    assert_non_null(strstr(cold, "1.210000"));
     assert_non_null(strstr(cold, "EMPIRICAL CORRECTION"));
     assert_non_null(strstr(cold, "DIPOLE MOMENT"));
-    /* Must not replace real PP deck with H-only geometry merge. */
     assert_null(strstr(cold, "H_CVB_BLYP.psp"));
   }
   free(msg);

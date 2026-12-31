@@ -1863,17 +1863,19 @@ CONTAINS
     END SUBROUTINE
   END SUBROUTINE
 
-  ! True only when &ATOMS has a pseudopotential star and one coordinate triple
-  ! before its &END. A star with no coordinates is not a geometry.
+  ! True only when &ATOMS has a pseudopotential species block with a positive
+  ! atom count and at least one coordinate triple before its &END. Directives
+  ! such as CONSTRAINTS, VELOCITIES, DUMMY ATOMS, and CHANGE BONDS are not
+  ! species coordinates even when their payload lines hold three or more
+  ! numbers.
   LOGICAL FUNCTION deck_has_real_atoms(d)
     CHARACTER(LEN=*), INTENT(IN) :: d
-    INTEGER :: ia, star, n, iend, ls, le
+    INTEGER :: ia, n, iend, ls, le, state, nat
+    LOGICAL :: is_classic
     deck_has_real_atoms = .FALSE.
     ia = INDEX(d, '&ATOMS')
     IF (ia <= 0) ia = INDEX(d, '&atoms')
     IF (ia <= 0) RETURN
-    star = INDEX(d(ia:), '*')
-    IF (star <= 0) RETURN
     iend = INDEX(d(ia:), '&END')
     IF (iend <= 0) iend = INDEX(d(ia:), '&end')
     IF (iend > 0) THEN
@@ -1881,9 +1883,16 @@ CONTAINS
     ELSE
       n = LEN_TRIM(d)
     END IF
-    ! A coordinate line has three or more numeric tokens. '*file' lines
-    ! and option lines (LMAX=, LOC=, ...) never count.
-    ls = ia
+    ! Advance past the &ATOMS header line.
+    le = INDEX(d(ia:n), NEW_LINE('A'))
+    IF (le == 0) RETURN
+    ls = ia + le
+    ! state:
+    !   0 = idle (scanning for a '*' species header line)
+    !   1 = expect species option line (LMAX=..., consumed by ratom lread)
+    !   2 = expect lone integer species atom count
+    !   3 = expect first coordinate triple after a positive atom count
+    state = 0
     DO WHILE (ls <= n)
       le = INDEX(d(ls:n), NEW_LINE('A'))
       IF (le == 0) THEN
@@ -1891,13 +1900,115 @@ CONTAINS
       ELSE
         le = ls + le - 2
       END IF
-      IF (coord_line(d(ls:le))) THEN
-        deck_has_real_atoms = .TRUE.
-        RETURN
+      IF (le >= ls) THEN
+        IF (state == 1) THEN
+          state = 2
+        ELSE IF (state == 2) THEN
+          nat = lone_nonneg_int(d(ls:le))
+          IF (nat > 0) THEN
+            state = 3
+          ELSE IF (starts_star_line(d(ls:le), is_classic)) THEN
+            state = MERGE(2, 1, is_classic)
+          ELSE
+            state = 0
+          END IF
+        ELSE IF (state == 3) THEN
+          IF (coord_line(d(ls:le))) THEN
+            deck_has_real_atoms = .TRUE.
+            RETURN
+          ELSE IF (starts_star_line(d(ls:le), is_classic)) THEN
+            state = MERGE(2, 1, is_classic)
+          ELSE
+            state = 0
+          END IF
+        ELSE
+          IF (starts_star_line(d(ls:le), is_classic)) THEN
+            state = MERGE(2, 1, is_classic)
+          END IF
+        END IF
+      ELSE
+        IF (state == 1) THEN
+          state = 2
+        ELSE
+          state = 0
+        END IF
       END IF
       ls = le + 2
     END DO
   CONTAINS
+    LOGICAL FUNCTION starts_star_line(line, classic)
+      CHARACTER(LEN=*), INTENT(IN) :: line
+      LOGICAL, INTENT(OUT) :: classic
+      INTEGER :: j, m, p, q
+      CHARACTER(LEN=7), PARAMETER :: needle = 'CLASSIC'
+      CHARACTER(LEN=1) :: ch
+      starts_star_line = .FALSE.
+      classic = .FALSE.
+      m = LEN(line)
+      j = 1
+      DO WHILE (j <= m)
+        ch = line(j:j)
+        IF (ch /= ' ' .AND. ch /= CHAR(9) .AND. ch /= CHAR(13)) EXIT
+        j = j + 1
+      END DO
+      IF (j > m) RETURN
+      IF (line(j:j) /= '*') RETURN
+      starts_star_line = .TRUE.
+      ! Advance past *filename before checking CLASSIC, matching ratom.
+      DO WHILE (j <= m)
+        ch = line(j:j)
+        IF (ch == ' ' .OR. ch == CHAR(9) .OR. ch == CHAR(13)) EXIT
+        j = j + 1
+      END DO
+      DO p = j, m - 6
+        classic = .TRUE.
+        DO q = 0, 6
+          ch = line(p + q:p + q)
+          IF (ch >= 'a' .AND. ch <= 'z') ch = ACHAR(IACHAR(ch) - 32)
+          IF (ch /= needle(q + 1:q + 1)) THEN
+            classic = .FALSE.
+            EXIT
+          END IF
+        END DO
+        IF (classic) RETURN
+      END DO
+    END FUNCTION
+
+    INTEGER FUNCTION lone_nonneg_int(line)
+      CHARACTER(LEN=*), INTENT(IN) :: line
+      INTEGER :: j, m, val, dgt
+      CHARACTER(LEN=1) :: ch
+      lone_nonneg_int = -1
+      m = LEN(line)
+      j = 1
+      DO WHILE (j <= m)
+        ch = line(j:j)
+        IF (ch /= ' ' .AND. ch /= CHAR(9) .AND. ch /= CHAR(13)) EXIT
+        j = j + 1
+      END DO
+      IF (j > m) RETURN
+      val = 0
+      dgt = 0
+      DO WHILE (j <= m)
+        ch = line(j:j)
+        IF (ch >= '0' .AND. ch <= '9') THEN
+          dgt = dgt + 1
+          IF (dgt > 9) RETURN
+          val = val * 10 + (IACHAR(ch) - IACHAR('0'))
+          j = j + 1
+        ELSE
+          EXIT
+        END IF
+      END DO
+      IF (dgt == 0) RETURN
+      DO WHILE (j <= m)
+        ch = line(j:j)
+        IF (ch /= ' ' .AND. ch /= CHAR(9) .AND. ch /= CHAR(13)) RETURN
+        j = j + 1
+      END DO
+      lone_nonneg_int = val
+    END FUNCTION
+
     LOGICAL FUNCTION coord_line(line)
       CHARACTER(LEN=*), INTENT(IN) :: line
       INTEGER :: j, ntok
@@ -1915,7 +2026,8 @@ CONTAINS
         ELSE
           ch = ' '
         END IF
-        IF (ch == ' ' .OR. ch == CHAR(9) .OR. ch == ',') THEN
+        IF (ch == ' ' .OR. ch == CHAR(9) .OR. ch == ',' .OR. &
+            ch == CHAR(13)) THEN
           IF (in_tok .AND. tok_ok .AND. tok_digit) ntok = ntok + 1
           in_tok = .FALSE.
           tok_ok = .TRUE.

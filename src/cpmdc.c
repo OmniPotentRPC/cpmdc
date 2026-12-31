@@ -1590,7 +1590,8 @@ static int cpmd_arm_check_vdw_s6(struct CPMDParams *arm_view) {
       if (sec.which == CPMDInputSection_set) {
         struct CPMDSetDirective set_dir;
         read_CPMDSetDirective(&set_dir, sec.set);
-        if (cpmd_set_matches_kw(set_dir.key, "VDW", "S6")) {
+        if (cpmd_set_matches_kw(set_dir.key, "VDW", "S6") ||
+            cpmd_set_matches_kw(set_dir.key, "VDW", "S6GRIMME")) {
           cpmdc_store_error(
               "common overlay: vanDerWaalsS6 conflicts with VDW.S6 already "
               "set on the cpmd arm");
@@ -1603,7 +1604,10 @@ static int cpmd_arm_check_vdw_s6(struct CPMDParams *arm_view) {
         int has_s6 = cpmd_directives_have_kw(vdw_sec.directives, "S6");
         if (has_s6 < 0)
           return cpmd_reject_invalid_list("vanDerWaalsS6", "&VDW directives");
-        if (vdw_sec.s6 != 0.0 || has_s6) {
+        int has_s6g = cpmd_directives_have_kw(vdw_sec.directives, "S6GRIMME");
+        if (has_s6g < 0)
+          return cpmd_reject_invalid_list("vanDerWaalsS6", "&VDW directives");
+        if (vdw_sec.s6 != 0.0 || has_s6 || has_s6g) {
           cpmdc_store_error(
               "common overlay: vanDerWaalsS6 conflicts with s6 already set on "
               "the cpmd arm");

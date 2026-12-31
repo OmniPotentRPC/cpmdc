@@ -11,8 +11,8 @@ not need an OpenCPMD tree.
 ``OPENCPMD_READER_TREE`` (or ``--opencpmd-tree``) rebuilds the snapshot from
 that tree and fails if it differs from the committed file.
 
-Typed carriers the owning reader would not accept as a line are xfail with
-reason ``P03 typed-carrier-fidelity``. No other literal may fail.
+Every literal emitted by a typed ``render_*_section`` must be accepted by the
+owning OpenCPMD reader; ``XFAIL`` is empty.
 """
 from __future__ import annotations
 
@@ -33,15 +33,9 @@ from opencpmd_reader_tokens import (  # noqa: E402
 )
 
 XFAIL_REASON = "P03 typed-carrier-fidelity"
-# Phrases the typed renderer emits that the section reader does not test.
-XFAIL = {
-    "VDW": {"GRIMME", "S6", "RADIUS"},
-    "RESP": {"WEIGHT", "HYPERBOLIC", "BETA"},
-    "EXTE": {"EFIELD"},
-    "VECTORS": {"NEWORTHO", "OVERLAP"},
-    "PATH": {"SPRING"},
-    "CPMD": {"SHAKE"},
-}
+# Every typed section renderer must emit only keywords accepted by the owning
+# OpenCPMD reader; no expected failures remain.
+XFAIL: dict[str, set[str]] = {}
 
 # Typed section renderers. Helpers they call for fixed deck text are inlined.
 SECTION_RENDERERS = {

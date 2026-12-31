@@ -643,8 +643,8 @@ The feature IDs are the stable discovery keys returned by
 | ~catalog.cpmd.STRESS_TENSOR_VIRIAL~ | ~params.inputSections.cpmd.stressTensorVirial~ | ~stressTensorVirial~ | ~STRESS TENSOR VIRIAL~ |
 | ~catalog.cpmd.CLASSTRESS~ | ~params.inputSections.cpmd.classStressSample~ | ~classStressSample~ | ~CLASSTRESS~ |
 | ~catalog.cpmd.QUENCH~ | ~params.inputSections.cpmd.quench~ | ~quench~ | ~QUENCH~ |
-| ~catalog.cpmd.RATTLE~ | ~params.inputSections.cpmd.rattle~ | ~rattle~ | ~RATTLE~ |
-| ~catalog.cpmd.SHAKE~ | ~params.inputSections.cpmd.shake~ | ~shake~ | ~SHAKE~ |
+| ~catalog.cpmd.RATTLE~ | ~params.inputSections.cpmd.rattle~ | ~rattle~ | ~RATTLE~ (default ~30 1.0e-6~ when ~rattleParameters~ is unset) |
+| (omitted; wire-compat only) | ~params.inputSections.cpmd.shake~ | ~shake~ | not written (OpenCPMD ~062582b~ uses ~RATTLE~; no ~SHAKE~ keyword) |
 | ~catalog.cpmd.CONSTRAINT~ | ~params.inputSections.cpmd.constraint~ | ~constraint~ | ~CONSTRAINT~ |
 | ~catalog.cpmd.TROTTER~ | ~params.inputSections.cpmd.trotter~ | ~trotter~ | ~TROTTER~ |
 | ~catalog.cpmd.RESTART~ | ~params.inputSections.cpmd.restart~ | ~restart~ | ~RESTART~ |
@@ -1107,7 +1107,7 @@ the catalog ID without a dedicated scalar field.
 | ~catalog.dft.REFUNCT~ | ~params.inputSections.dft.refunct~ | ~refunct~ | ~REFUNCT~ |
 | ~catalog.dft.MTS_HIGH_FUNC~ | ~params.inputSections.dft.mtsHighFunc~ | ~mtsHighFunc~ | ~MTS_HIGH_FUNC~ |
 | ~catalog.dft.MTS_LOW_FUNC~ | ~params.inputSections.dft.mtsLowFunc~ | ~mtsLowFunc~ | ~MTS_LOW_FUNC~ |
-| ~catalog.dft.HFX~ | ~params.inputSections.dft.hfx~ | ~hfx~ | ~HFX~ |
+| ~catalog.dft.HFX~ | ~params.inputSections.dft.hfx~ | ~hfx~ | ~HARTREE-FOCK~ |
 | ~catalog.dft.HFX_BLOCK_SIZE~ | ~params.inputSections.dft.directives~ | ~directives~ | ~HFX_BLOCK_SIZE~ |
 | ~catalog.dft.SCALED_EXCHANGE~ | ~params.inputSections.dft.directives~ | ~directives~ | ~SCALED EXCHANGE~ |
 | ~catalog.dft.HFX_DISTRIBUTION~ | ~params.inputSections.dft.directives~ | ~directives~ | ~HFX_DISTRIBUTION~ |
@@ -1123,7 +1123,7 @@ the catalog ID without a dedicated scalar field.
 | ~catalog.dft.PCGC~ | ~params.inputSections.dft.directives~ | ~directives~ | ~PCGC~ |
 | ~catalog.dft.PXLDA~ | ~params.inputSections.dft.directives~ | ~directives~ | ~PXLDA~ |
 | ~catalog.dft.PCLDA~ | ~params.inputSections.dft.directives~ | ~directives~ | ~PCLDA~ |
-| ~catalog.dft.HFX_SCREENING~ | ~params.inputSections.dft.hfxScreening~ | ~hfxScreening~ | ~HFX-SCREENING~ |
+| ~catalog.dft.HFX_SCREENING~ | ~params.inputSections.dft.hfxScreening~ | ~hfxScreening~ | ~HFX-SCREENING RADIUS~ (numeric) or ~HFX-SCREENING <arg>~ |
 | ~catalog.dft.ACM0~ | ~params.inputSections.dft.directives~ | ~directives~ | ~ACM0~ |
 | ~catalog.dft.ACM1~ | ~params.inputSections.dft.directives~ | ~directives~ | ~ACM1~ |
 | ~catalog.dft.ACM3~ | ~params.inputSections.dft.directives~ | ~directives~ | ~ACM3~ |

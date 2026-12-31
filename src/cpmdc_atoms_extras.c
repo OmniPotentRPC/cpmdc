@@ -304,10 +304,14 @@ static int emit_raw(struct grow *g, const char *s, int n) {
   return grow_add(g, "\n", 1);
 }
 
-static int emit_remapped(struct grow *g, const char *s, int n, const int *map,
-                         int n_atoms, const char *directive, char *err,
-                         int err_cap) {
+static int emit_remapped_opts(struct grow *g, const char *s, int n,
+                              const int *map, int n_atoms,
+                              const char *directive, int skip_first_int,
+                              int limit_remap_by_first, char *err,
+                              int err_cap) {
   int i = 0;
+  int seen_first_int = 0;
+  int remap_left = -1;
   while (i < n) {
     int start;
     int value;
@@ -325,6 +329,21 @@ static int emit_remapped(struct grow *g, const char *s, int n, const int *map,
       i++;
     if (all_digits(s + start, i - start) &&
         parse_u32(s + start, i - start, &value)) {
+      if (skip_first_int && !seen_first_int) {
+        seen_first_int = 1;
+        if (limit_remap_by_first)
+          remap_left = value;
+        if (grow_add(g, s + start, i - start) != 0)
+          return set_err(err, err_cap, "out of memory");
+        continue;
+      }
+      if (remap_left == 0) {
+        if (grow_add(g, s + start, i - start) != 0)
+          return set_err(err, err_cap, "out of memory");
+        continue;
+      }
+      if (remap_left > 0)
+        remap_left--;
       if (value >= 1 && value <= n_atoms) {
         neu = map[value - 1];
         if (neu < 1) {
@@ -338,7 +357,7 @@ static int emit_remapped(struct grow *g, const char *s, int n, const int *map,
           return set_err(err, err_cap, "out of memory");
         continue;
       }
-        if (value == 0) {
+      if (value == 0) {
         if (grow_add(g, s + start, i - start) != 0)
           return set_err(err, err_cap, "out of memory");
         continue;
@@ -394,19 +413,42 @@ static int line_has_digit(const char *s, int n) {
 }
 
 /* The lone integer after a directive is a count. Later lone integers are
- * atom indices. Comments and blank lines do not change that state. */
+ * atom indices. FIX ATOM lines put the atom count first on the next line, and
+ * DUMMY ATOMS TYPE2/TYPE3/TYPE4 lines put the atom count right after TYPEn.
+ * Comments and blank lines do not change that state. */
 static int emit_indexed(struct grow *g, const char *s, int n, const int *map,
                         int n_atoms, const char *directive,
-                        int *next_lone_is_count, char *err, int err_cap) {
+                        int *next_lone_is_count, int *next_first_is_count,
+                        char *err, int err_cap) {
+  int skip_first = 0;
+  int limit_by_first = 0;
   if (is_comment_line(s, n) || line_empty(s, n))
     return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
   if (lone_integer_line(s, n) && *next_lone_is_count) {
     *next_lone_is_count = 0;
+    *next_first_is_count = 0;
     return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
   }
-  if (emit_remapped(g, s, n, map, n_atoms, directive, err, err_cap) != 0)
+  if (*next_first_is_count) {
+    skip_first = 1;
+    limit_by_first = 1;
+    *next_first_is_count = 0;
+  } else if (strcmp(directive, "DUMMY ATOMS") == 0 &&
+             (ci_contains(s, n, "TYPE2") || ci_contains(s, n, "TYPE3") ||
+              ci_contains(s, n, "TYPE4"))) {
+    skip_first = 1;
+    limit_by_first = 1;
+  }
+  if (emit_remapped_opts(g, s, n, map, n_atoms, directive, skip_first,
+                         limit_by_first, err, err_cap) != 0)
     return -1;
-  *next_lone_is_count = !line_has_digit(s, n);
+  if (strcmp(directive, "CONSTRAINTS") == 0 && ci_contains(s, n, "FIX") &&
+      ci_contains(s, n, "ATOM")) {
+    *next_first_is_count = 1;
+    *next_lone_is_count = 0;
+  } else {
+    *next_lone_is_count = !line_has_digit(s, n);
+  }
   return 0;
 }
 
@@ -416,6 +458,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
   int block = BLOCK_NONE;
   int remap = 0;
   int next_lone_is_count = 0;
+  int next_first_is_count = 0;
   int skip_left = 0;
   int expect_count = 0;
   const char *name = "";
@@ -469,7 +512,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         }
         if (remap) {
           if (emit_indexed(g, line, n, map, n_atoms, name, &next_lone_is_count,
-                           err, err_cap) != 0)
+                           &next_first_is_count, err, err_cap) != 0)
             return -1;
         } else if (emit_raw(g, line, n) != 0) {
           return set_err(err, err_cap, "out of memory");
@@ -484,7 +527,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         }
         if (remap) {
           if (emit_indexed(g, line, n, map, n_atoms, name, &next_lone_is_count,
-                           err, err_cap) != 0)
+                           &next_first_is_count, err, err_cap) != 0)
             return -1;
         } else if (emit_raw(g, line, n) != 0) {
           return set_err(err, err_cap, "out of memory");
@@ -498,6 +541,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         remap = 1;
         name = "CONSTRAINTS";
         next_lone_is_count = 1;
+        next_first_is_count = 0;
         expect_count = 0;
         break;
       }
@@ -521,6 +565,7 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         remap = 1;
         name = kind == LINE_DUMMY ? "DUMMY ATOMS" : "CHANGE BONDS";
         next_lone_is_count = 1;
+        next_first_is_count = 0;
         expect_count = 0;
         break;
       }

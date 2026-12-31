@@ -807,9 +807,42 @@ static void test_merge_vdw_s6(void **state) {
         serialize_config(&arena, make_cpmd_plus_common(&arena, &arm, &com, 1), &sz);
     capn_free(&arena);
     char *deck = render_deck_from_config(buf, sz);
-    assert_non_null(strstr(deck, " GRIMME D3\n"));
-    assert_non_null(strstr(deck, " S6\n  1.050000\n"));
+    assert_non_null(strstr(deck, " VDW CORRECTION\n"));
+    assert_non_null(strstr(deck, " EMPIRICAL CORRECTION\n"));
+    assert_non_null(strstr(deck, "  ALL DFT-D3\n"));
+    assert_non_null(strstr(deck, "  S6GRIMME\n   B3LYP\n"));
+    assert_non_null(strstr(deck, " END EMPIRICAL CORRECTION\n"));
     free(deck);
+    free(buf);
+  }
+  {
+    /* Unmappable vanDerWaalsS6 (outside OpenCPMD set_s6 table) -> rejected. */
+    struct capn arena;
+    capn_init_malloc(&arena);
+    capn_ptr root = capn_root(&arena);
+    struct CPMDParams arm;
+    init_default_arm(&arm);
+    CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 1);
+    struct CPMDVdwSection vdw;
+    memset(&vdw, 0, sizeof(vdw));
+    vdw.empiricalCorrection = 1;
+    vdw.grimme = capn_str("D2");
+    CPMDVdwSection_ptr vdw_ptr = new_CPMDVdwSection(root.seg);
+    write_CPMDVdwSection(&vdw, vdw_ptr);
+    struct CPMDInputSection sec;
+    memset(&sec, 0, sizeof(sec));
+    sec.which = CPMDInputSection_vdwParams;
+    sec.vdwParams = vdw_ptr;
+    set_CPMDInputSection(&sec, secs, 0);
+    arm.inputSections = secs;
+    struct CommonMethodSpec com;
+    memset(&com, 0, sizeof(com));
+    com.vanDerWaalsS6 = 0.88;
+    size_t sz = 0;
+    unsigned char *buf =
+        serialize_config(&arena, make_cpmd_plus_common(&arena, &arm, &com, 1), &sz);
+    capn_free(&arena);
+    expect_config_rejected(buf, sz, "S6GRIMME");
     free(buf);
   }
   {

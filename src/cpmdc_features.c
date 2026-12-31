@@ -91,7 +91,6 @@ static const CPMDCFeatureEntry g_features[] = {
     {"catalog.cpmd.DAMPING", CPMDC_FEATURE_KEYWORD, 1, 1},
     {"catalog.cpmd.QUENCH", CPMDC_FEATURE_KEYWORD, 1, 1},
     {"catalog.cpmd.RATTLE", CPMDC_FEATURE_KEYWORD, 1, 1},
-    {"catalog.cpmd.SHAKE", CPMDC_FEATURE_KEYWORD, 1, 1},
     {"catalog.cpmd.CONSTRAINT", CPMDC_FEATURE_KEYWORD, 1, 1},
     {"catalog.cpmd.TROTTER", CPMDC_FEATURE_KEYWORD, 1, 1},
     {"catalog.cpmd.RESTART", CPMDC_FEATURE_KEYWORD, 1, 1},

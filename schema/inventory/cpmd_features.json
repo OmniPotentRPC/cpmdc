@@ -416,7 +416,6 @@
     "DAMPING",
     "QUENCH",
     "RATTLE",
-    "SHAKE",
     "CONSTRAINT",
     "TROTTER",
     "RESTART",
@@ -1262,15 +1261,6 @@
       "feature_id": "catalog.cpmd.RATTLE",
       "kind": "cpmd_keyword",
       "name": "RATTLE",
-      "stub_applicable": true,
-      "embed_applicable": true,
-      "role": "&CPMD keyword (not a deck section unless also inscan)",
-      "section": "CPMD"
-    },
-    {
-      "feature_id": "catalog.cpmd.SHAKE",
-      "kind": "cpmd_keyword",
-      "name": "SHAKE",
       "stub_applicable": true,
       "embed_applicable": true,
       "role": "&CPMD keyword (not a deck section unless also inscan)",

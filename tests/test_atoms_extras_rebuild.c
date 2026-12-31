@@ -36,19 +36,21 @@ static const char k_deck[] =
     "   0\n"
     "  1.250000  2.250000  3.250000\n"
     " CONSTRAINTS\n"
-    "  FIX\n"
-    "  1 2\n"
-    "  1 2 1.800000 GROWTH 0.050000\n"
+    "  FIX ATOM\n"
+    "  2 1 2\n"
+    "  FIX STRUCTURE\n"
+    "  1\n"
+    "  DIST 1 2 1.800000 GROWTH 0.050000\n"
     " END CONSTRAINTS\n"
     " ISOTOPE\n"
     "  18\n"
     " VELOCITIES\n"
-    "  1\n"
-    "  1 0.100000 0.200000 0.300000\n"
+    "  1 1\n"
+    "  0.100000 0.200000 0.300000\n"
     " END VELOCITIES\n"
     " DUMMY ATOMS\n"
     "  2\n"
-    "  TYPE4 1 2 0.500000 0.500000\n"
+    "  TYPE4 2 1 2 0.500000 0.500000\n"
     " CHANGE BONDS\n"
     "  1\n"
     "  3 2 +1\n"
@@ -133,15 +135,18 @@ static void test_keep_remaps_and_drops(void **state) {
   assert_memory_equal(out, again, (size_t)out_len);
 
   assert_non_null(strstr(out, "CONSTRAINTS"));
-  assert_non_null(strstr(out, "  1 3\n"));
-  assert_non_null(strstr(out, "  1 3 1.800000 GROWTH 0.050000\n"));
-  assert_null(strstr(out, "  1 2\n"));
+  assert_non_null(strstr(out, "  FIX ATOM\n"));
+  assert_non_null(strstr(out, "  2 1 3\n"));
+  assert_non_null(strstr(out, "  FIX STRUCTURE\n"));
+  assert_non_null(strstr(out, "  1\n"));
+  assert_non_null(strstr(out, "  DIST 1 3 1.800000 GROWTH 0.050000\n"));
+  assert_null(strstr(out, "  2 1 2\n"));
   assert_non_null(strstr(out, "END CONSTRAINTS"));
   assert_non_null(strstr(out, "ISOTOPE"));
   assert_non_null(strstr(out, "  18\n"));
   assert_non_null(strstr(out, "DUMMY ATOMS"));
   assert_non_null(strstr(out, "  2\n"));
-  assert_non_null(strstr(out, "TYPE4 1 3 0.500000 0.500000"));
+  assert_non_null(strstr(out, "TYPE4 2 1 3 0.500000 0.500000"));
   assert_non_null(strstr(out, "CHANGE BONDS"));
   assert_non_null(strstr(out, "  2 3 +1\n"));
   assert_non_null(strstr(out, "CONFINEMENT POTENTIAL"));
@@ -281,12 +286,13 @@ static void test_compose_keeps_rendered_directives(void **state) {
   assert_memory_equal(cold, cold2, (size_t)cold_len);
 
   assert_non_null(strstr(cold, "CONSTRAINTS"));
-  assert_non_null(strstr(cold, "1 3"));
-  assert_null(strstr(cold, "1 2"));
+  assert_non_null(strstr(cold, "FIX ATOM"));
+  assert_non_null(strstr(cold, "  2 1 3\n"));
+  assert_null(strstr(cold, "  2 1 2\n"));
   assert_non_null(strstr(cold, "ISOTOPE"));
   assert_non_null(strstr(cold, "18.000000"));
   assert_non_null(strstr(cold, "DUMMY ATOMS"));
-  assert_non_null(strstr(cold, "TYPE4 1 1.000000"));
+  assert_non_null(strstr(cold, "TYPE4 1 1 1.000000"));
   assert_non_null(strstr(cold, "CHANGE BONDS"));
   assert_non_null(strstr(cold, "1 +1"));
   assert_non_null(strstr(cold, "CONFINEMENT POTENTIAL"));

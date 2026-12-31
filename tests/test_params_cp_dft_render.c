@@ -175,7 +175,6 @@ static const struct CatalogCoverage cpmd_coverage[] = {
     {"catalog.cpmd.ANNEALING", "annealing", " ANNEALING\n"},
     {"catalog.cpmd.QUENCH", "quench", " QUENCH\n"},
     {"catalog.cpmd.RATTLE", "rattle", " RATTLE\n"},
-    {"catalog.cpmd.SHAKE", "shake", " SHAKE\n"},
     {"catalog.cpmd.CONSTRAINT", "constraint", " CONSTRAINT\n"},
     {"catalog.cpmd.TROTTER", "trotter", " TROTTER\n"},
     {"catalog.cpmd.RESTART", "restart", " RESTART\n"},
@@ -900,7 +899,7 @@ static const struct CatalogCoverage dft_scalar_coverage[] = {
     {"catalog.dft.REFUNCT", "refunct", " REFUNCT\n"},
     {"catalog.dft.MTS_HIGH_FUNC", "mtsHighFunc", " MTS_HIGH_FUNC\n"},
     {"catalog.dft.MTS_LOW_FUNC", "mtsLowFunc", " MTS_LOW_FUNC\n"},
-    {"catalog.dft.HFX", "hfx", " HFX\n"},
+    {"catalog.dft.HFX", "hfx", " HARTREE-FOCK\n"},
     {"catalog.dft.HFX_BLOCK_SIZE", "directives", " HFX_BLOCK_SIZE\n"},
     {"catalog.dft.SCALED_EXCHANGE", "directives", " SCALED EXCHANGE\n"},
     {"catalog.dft.HFX_DISTRIBUTION", "directives",
@@ -920,7 +919,7 @@ static const struct CatalogCoverage dft_scalar_coverage[] = {
     {"catalog.dft.PCGC", "directives", " PCGC\n"},
     {"catalog.dft.PXLDA", "directives", " PXLDA\n"},
     {"catalog.dft.PCLDA", "directives", " PCLDA\n"},
-    {"catalog.dft.HFX_SCREENING", "hfxScreening", " HFX-SCREENING\n"},
+    {"catalog.dft.HFX_SCREENING", "hfxScreening", " HFX-SCREENING RADIUS\n"},
     {"catalog.dft.ACM0", "directives", " ACM0\n"},
     {"catalog.dft.ACM1", "directives", " ACM1\n"},
     {"catalog.dft.ACM3", "directives", " ACM3\n"},
@@ -1099,8 +1098,8 @@ int main(int argc, char **argv) {
   const char *dft_scalars_need[] = {
       "&DFT", "FUNCTIONAL PBE0", "LSD", "GC-CUTOFF", "1e-08",
       "XC_DRIVER", "LIBXC", "GGA_X_PBE GGA_C_PBE", "LR KERNEL", "REFUNCT",
-      "MTS_HIGH_FUNC", "PBE0", "MTS_LOW_FUNC", "PBE", "HFX",
-      "HFX-SCREENING", "0.2", "HUBBARD", "U 1 4.0", "ALPHA", "0.25",
+      "MTS_HIGH_FUNC", "PBE0", "MTS_LOW_FUNC", "PBE", "HARTREE-FOCK",
+      "HFX-SCREENING RADIUS", "0.2", "HUBBARD", "U 1 4.0", "ALPHA", "0.25",
       "BETA", "0.75", "OLDCODE", "NEWCODE", "CORRELATION", "LYP",
       "EXCHANGE", "B88", "BECKE88",
   };
@@ -1138,7 +1137,7 @@ int main(int argc, char **argv) {
       "DIPOLE DYNAMICS",
       "REAL SPACE WFN",
       "HESSIAN SCHLEGEL PARTIAL", "PROJECT FULL", "STRESS TENSOR VIRIAL",
-      "15", "CLASSTRESS", "20", "QUENCH", "RATTLE", "SHAKE",
+      "15", "CLASSTRESS", "20", "QUENCH", "RATTLE", "30 1.0e-6",
       "CONSTRAINT", "FIX COM", "TROTTER", "8", "RESTART",
   };
   const char *cpmd_misc_need[] = {
@@ -1402,33 +1401,52 @@ int main(int argc, char **argv) {
                        sizeof(system_cell_vectors_need[0]))) != 0)
     return 1;
   const char *atoms_extras_need[] = {
-      "CONSTRAINTS", "END CONSTRAINTS", "DIST", "GROWTH",
-      "ISOTOPE", "VELOCITIES", "END VELOCITIES", "DUMMY ATOMS", "TYPE4",
-      "CHANGE BONDS", "GENERATE COORDINATES",
+      "CONSTRAINTS", "FIX STRUCTURE", "END CONSTRAINTS",
+      "DIST 1 2 1.800000 GROWTH 0.050000",
+      "ISOTOPE", "VELOCITIES", "  1 1\n", "  0.100000 0.200000 0.300000\n",
+      "END VELOCITIES", "DUMMY ATOMS", "TYPE4 2 1 2 0.500000 0.500000",
+      "CHANGE BONDS", "GENERATE COORDINATES", "  1\n",
       "LOC=S", "SKIP=P", "KLEINMAN-BYLANDER", "RAGGIO", "NLCC",
       "HUBBARD NUATM=", "4.500000",
-      "HFX SCREENING", "HFX_BLOCK_SIZE", "HFX_DISTRIBUTION", "BLOCK-CYCLIC",
-      "&VDW", "EMPIRICAL CORRECTION", "GRIMME D3", "S6", "VDW-CUTOFF",
-      "VDW-CELL", "RADIUS",
-      "1 2 1.800000 GROWTH 0.050000",
+      "HFX SCREENING RADIUS", "HFX_BLOCK_SIZE",
+      "HFX_DISTRIBUTION BLOCK_CYCLIC",
+      "VDW CORRECTION",
+      "&VDW", "EMPIRICAL CORRECTION", "ALL DFT-D3",
+      "DFT-D3 FUNCTIONAL VERSION=3", "pbe", "S6GRIMME", "TPSS",
+      "VDW-CUTOFF", "VDW-CELL", "END EMPIRICAL CORRECTION",
       "18.000000",
-      "1 0.100000 0.200000 0.300000",
-      "TYPE4 1 2 0.500000 0.500000",
       "2 2 2",
       "&PROP", "DIPOLE MOMENT", "LOCALIZE", "CUBECENTER",
       "0.000000 0.000000 1.000000", "CUBEFILE ORBITALS", "5 6",
       "&LINRES", "CONVERGENCE", "MAXSTEP", "HTHRS",
       "&PIMD", "TROTTER DIMENSION", "FACMASS", "CENTROID DYNAMICS",
       "&PATH", "REPLICA NUMBER", "NLOOP",
-      "&TDDFT", "STATES", "TAMM-DANCOFF", "DIAGONALIZER DAVIDSON",
-      "&RESP", "WEIGHT", "HYPERBOLIC",
-      "&EXTE", "EFIELD", "0.000000 0.000000 0.001000",
-      "&VECTORS", "NEWORTHO", "OVERLAP",
+      "&TDDFT", "STATES SINGLET", "TAMM-DANCOFF", "DIAGONALIZER DAVIDSON",
+      "&RESP", "&EXTE", "&VECTORS",
   };
   if (check_deck(fixture[19], atoms_extras_need,
                  (int)(sizeof(atoms_extras_need) /
                        sizeof(atoms_extras_need[0]))) != 0)
     return 1;
+  {
+    /* Wire-compatibility-only fields whose tokens OpenCPMD 062582b does not
+     * accept in these sections must not be emitted. */
+    char extras_deck[CPMDC_BLOCKS];
+    if (render_deck_file(fixture[19], extras_deck, sizeof(extras_deck)) != 0)
+      return 1;
+    const char *forbidden[] = {
+        "\n GRIMME ", "\n S6\n", "\n RADIUS\n", "\n WEIGHT\n",
+        "\n HYPERBOLIC\n", "\n BETA\n", "\n EFIELD\n", "\n NEWORTHO\n",
+        "\n OVERLAP\n", "\n SPRING\n", "\n SHAKE\n",
+    };
+    for (size_t i = 0; i < sizeof(forbidden) / sizeof(forbidden[0]); ++i) {
+      if (strstr(extras_deck, forbidden[i]) != NULL) {
+        fprintf(stderr, "unexpected non-OpenCPMD token '%s' in %s\n",
+                forbidden[i], fixture[19]);
+        return 1;
+      }
+    }
+  }
   if (check_kb_on_star_line(fixture[19]) != 0)
     return 1;
   if (check_render_fails(fixture[18]) != 0)

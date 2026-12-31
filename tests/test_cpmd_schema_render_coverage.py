@@ -14,6 +14,9 @@ COVERAGE_FIELD = re.compile(r'"catalog\.cpmd\.[^"]+"\s*,\s*"(\w+)"')
 
 EXEMPT_FIELDS = {
     "directives",
+    # Wire-compatibility field only; OpenCPMD 062582b &CPMD uses RATTLE and has
+    # no SHAKE keyword, so render_cpmd_section does not write it.
+    "shake",
 }
 
 

@@ -320,10 +320,9 @@ The rebuild does not fall through to a deck that silently drops the block.
 ~ISOTOPE~, ~CONFINEMENT POTENTIAL~, ~ATOMIC CHARGES~, and ~MOVIE TYPE~ are one
 record per species in the order written.
 Their numbers are not atom indices, so the rebuild copies those lines unchanged.
-A ~TYPE2~, ~TYPE3~, or ~TYPE4~ dummy line stores its atom count in the first
-integer of that line.
-That integer is remapped when it lies in ~1..n_atoms~.
-Put a count that must stay literal on its own line.
+A ~FIX ATOM~ payload line and a ~TYPE2~, ~TYPE3~, or ~TYPE4~ dummy line put
+their atom count first; the rebuild keeps that count literal and remaps only
+the following atom indices.
 
 * Keep the wavefunction from a RESTART file
 The binary ~RESTART~ file is a separate object from the deck keyword.

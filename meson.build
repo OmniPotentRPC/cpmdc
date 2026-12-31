@@ -3534,6 +3534,21 @@ if get_option('with_tests')
       timeout: 600,
     )
 
+    test(
+      'typed-sections-cold-parse',
+      executable(
+        'test_typed_sections_cold_parse',
+        'tests/test_typed_sections_cold_parse.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc] + cpmdc_params_includes,
+        c_args: common_c_args + capnp_generated_c_args,
+      ),
+      args: [water_force_bin.full_path()],
+      depends: [water_force_bin],
+      suite: ['e2e', 'cmocka', 'opencpmd'],
+      timeout: 600,
+    )
+
     water_odiis_pcg_params_bin = custom_target(
       'water_odiis_pcg_params_bin',
       input: 'tests/water_blyp_odiis_pcg_params.capnp.txt',
