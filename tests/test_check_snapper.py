@@ -306,7 +306,7 @@ def test_ignores_non_prose_snapper_binaries(root: Path = ROOT) -> None:
         good_bin.write_text(FAKE_SNAPPER.format(python=sys.executable), encoding="utf-8")
         good_bin.chmod(0o755)
 
-        for tool in ("git", "dirname"):
+        for tool in ("bash", "git", "dirname"):
             found = shutil.which(tool)
             _expect(found is not None, f"{tool} not found on PATH")
             (sys_dir / tool).symlink_to(found)
