@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FAKE_SNAPPER = """#!{python}
 import json, sys
 args = sys.argv[1:]
+if "--help" in args:
+    print("Semantic line break formatter\\n  --native\\n  --stdin-filepath <PATH>")
+    sys.exit(0)
 if "--check" in args:
     files = args[args.index("--") + 1:]
     report = []
@@ -229,10 +232,119 @@ def test_check_fails_on_enforced_classes(root: Path = ROOT) -> None:
                 "step summary lacks the fused count", result)
 
 
+def _is_snapper_fmt(binary: str) -> bool:
+    try:
+        proc = subprocess.run(
+            [binary, "--help"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    output = proc.stdout + proc.stderr
+    return proc.returncode == 0 and "--native" in output and "--stdin-filepath" in output
+
+
+def _find_real_snapper(path: str | None = None) -> str | None:
+    search = os.environ.get("PATH", "") if path is None else path
+    seen: set[str] = set()
+    for name in ("snapper-fmt", "snapper"):
+        for directory in search.split(os.pathsep):
+            if not directory:
+                continue
+            candidate = shutil.which(name, path=directory)
+            if candidate is None or candidate in seen:
+                continue
+            seen.add(candidate)
+            if _is_snapper_fmt(candidate):
+                return candidate
+    return None
+
+
+def test_ignores_non_prose_snapper_binaries(root: Path = ROOT) -> None:
+    btrfs_stub = (
+        f"#!{sys.executable}\n"
+        "import sys\n"
+        'if "--help" in sys.argv[1:]:\n'
+        '    print("usage: snapper [--global-options] <command>")\n'
+        "    sys.exit(0)\n"
+        'sys.stderr.write("Unknown global option \\"--native\\".\\n")\n'
+        "sys.exit(1)\n"
+    )
+    old_fmt_stub = (
+        f"#!{sys.executable}\n"
+        "import sys\n"
+        'if "--help" in sys.argv[1:]:\n'
+        '    print("Semantic line break formatter\\n  --stdin-filepath <PATH>")\n'
+        "    sys.exit(0)\n"
+        'sys.stderr.write("error: unexpected argument \\"--native\\" found\\n")\n'
+        "sys.exit(2)\n"
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        tree, _ = _make_tree(root, base)
+
+        btrfs_dir = base / "btrfs-bin"
+        old_dir = base / "old-bin"
+        good_dir = base / "good-bin"
+        sys_dir = base / "sys-bin"
+        for d in (btrfs_dir, old_dir, good_dir, sys_dir):
+            d.mkdir()
+
+        btrfs_bin = btrfs_dir / "snapper"
+        btrfs_bin.write_text(btrfs_stub, encoding="utf-8")
+        btrfs_bin.chmod(0o755)
+
+        old_bin = old_dir / "snapper-fmt"
+        old_bin.write_text(old_fmt_stub, encoding="utf-8")
+        old_bin.chmod(0o755)
+
+        good_bin = good_dir / "snapper"
+        good_bin.write_text(FAKE_SNAPPER.format(python=sys.executable), encoding="utf-8")
+        good_bin.chmod(0o755)
+
+        for tool in ("git", "dirname"):
+            found = shutil.which(tool)
+            _expect(found is not None, f"{tool} not found on PATH")
+            (sys_dir / tool).symlink_to(found)
+
+        bad_path = os.pathsep.join((str(btrfs_dir), str(old_dir), str(sys_dir)))
+        _expect(
+            _find_real_snapper(bad_path) is None,
+            "btrfs or pre-0.11 snapper was accepted as snapper-fmt",
+        )
+        env_bad = dict(os.environ, PATH=bad_path, PYTHON=sys.executable)
+        result = _check(tree, env_bad, "docs/page.md")
+        _expect(result.returncode != 0, "check_snapper.sh succeeded without snapper-fmt", result)
+        _expect("not on PATH" in result.stderr, "missing-formatter error not reported", result)
+        _expect(
+            "Unknown global option" not in result.stderr,
+            "check_snapper.sh invoked btrfs snapper",
+            result,
+        )
+
+        mixed_path = os.pathsep.join((str(btrfs_dir), str(old_dir), str(good_dir), str(sys_dir)))
+        _expect(
+            _find_real_snapper(mixed_path) == str(good_bin),
+            "compatible snapper later on PATH was not selected",
+        )
+        env_mixed = dict(os.environ, PATH=mixed_path, PYTHON=sys.executable)
+        result = _write(tree, env_mixed, "docs/page.md")
+        _expect(result.returncode == 0, "--write failed when btrfs snapper preceded compatible snapper", result)
+        _expect(
+            (tree / "docs" / "page.md").read_text(encoding="utf-8") == WRAPPED,
+            "file was not rewrapped by compatible snapper",
+            result,
+        )
+
+
 def test_real_snapper_write_and_fused(root: Path = ROOT) -> None:
-    snapper = shutil.which("snapper-fmt") or shutil.which("snapper")
+    snapper = _find_real_snapper()
     if snapper is None:
-        print("snapper-fmt not on PATH; real snapper comparison not run")
+        print("snapper-fmt (--native) not on PATH; real snapper comparison not run")
         return
     text = (
         "One sentence here. Another sentence that runs long enough to need a "
@@ -283,6 +395,7 @@ TESTS = (
     test_write_rewraps_in_place,
     test_replace_refuses_swapped_path,
     test_check_fails_on_enforced_classes,
+    test_ignores_non_prose_snapper_binaries,
     test_real_snapper_write_and_fused,
 )
 

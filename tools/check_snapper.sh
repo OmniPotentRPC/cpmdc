@@ -12,12 +12,32 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 CONFIG="$ROOT/.snapperrc.toml"
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-if command -v snapper-fmt >/dev/null 2>&1; then
-  SNAPPER=snapper-fmt
-elif command -v snapper >/dev/null 2>&1; then
-  SNAPPER=snapper
-else
-  echo "snapper-fmt (or snapper) not on PATH; install snapper-fmt 0.11.10" >&2
+is_snapper_fmt() {
+  local candidate="$1"
+  local help
+  help=$("$candidate" --help </dev/null 2>&1) || return 1
+  case "$help" in
+    *--native*--stdin-filepath*|*--stdin-filepath*--native*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+find_snapper() {
+  local name candidate
+  for name in snapper-fmt snapper; do
+    while IFS= read -r candidate; do
+      [ -n "$candidate" ] || continue
+      if is_snapper_fmt "$candidate"; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done < <(type -aP "$name" 2>/dev/null || true)
+  done
+  return 1
+}
+
+if ! SNAPPER=$(find_snapper); then
+  echo "snapper-fmt (with --native and --stdin-filepath) not on PATH; install snapper-fmt 0.11.10" >&2
   exit 1
 fi
 
