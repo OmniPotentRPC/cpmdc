@@ -306,6 +306,7 @@ static int count_entries_matching(const char *dir, const char *prefix,
 static unsigned char *encode_params_variant(const char *src_path,
                                             const char *scratch_dir,
                                             const char *extra_cpmd_directive,
+                                            const char *extra_cpmd_arg,
                                             size_t *out_size) {
   char *work = NULL;
   char text_path[PATH_MAX];
@@ -397,7 +398,12 @@ static unsigned char *encode_params_variant(const char *src_path,
       return NULL;
     }
     fwrite(nl + 1, 1, (size_t)(pos - (nl + 1)) + strlen(marker), out);
-    fprintf(out, "( keyword = \"%s\", args = [] ), ", extra_cpmd_directive);
+    if (extra_cpmd_arg && extra_cpmd_arg[0]) {
+      fprintf(out, "( keyword = \"%s\", args = [ \"%s\" ] ), ",
+              extra_cpmd_directive, extra_cpmd_arg);
+    } else {
+      fprintf(out, "( keyword = \"%s\", args = [] ), ", extra_cpmd_directive);
+    }
     fputs(pos + strlen(marker), out);
   } else {
     fputs(nl + 1, out);
@@ -555,6 +561,8 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
   size_t explicit_size = 0;
   unsigned char *restart_params = NULL;
   size_t restart_size = 0;
+  unsigned char *rel_filepath_params = NULL;
+  size_t rel_filepath_size = 0;
   CPMDCSession *session_a = NULL;
   CPMDCSession *session_b = NULL;
   double pos_a[9] = {0.0, 0.0, 0.1173, 0.0, 0.7572, -0.4692,
@@ -590,13 +598,17 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
   assert_non_null(explicit_dir);
 
   default_params = read_file(g_params, &default_size);
-  explicit_params =
-      encode_params_variant(g_params_text, explicit_dir, NULL, &explicit_size);
-  restart_params = encode_params_variant(
-      g_params_text, NULL, "RESTART WAVEFUNCTION", &restart_size);
+  explicit_params = encode_params_variant(g_params_text, explicit_dir, NULL,
+                                          NULL, &explicit_size);
+  restart_params = encode_params_variant(g_params_text, NULL,
+                                         "RESTART NORESTART", NULL,
+                                         &restart_size);
+  rel_filepath_params = encode_params_variant(g_params_text, NULL, "FILEPATH",
+                                              "./", &rel_filepath_size);
   assert_non_null(default_params);
   assert_non_null(explicit_params);
   assert_non_null(restart_params);
+  assert_non_null(rel_filepath_params);
 
   setenv("TMPDIR", tmp_root, 1);
   assert_int_equal(chdir(host), 0);
@@ -654,18 +666,24 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
   assert_int_equal(stat(explicit_dir, &st), 0);
   assert_true(S_ISDIR(st.st_mode));
 
-  /* RESTART WAVEFUNCTION without permanentDir/scratchDir stays in host CWD. */
+  /* RESTART directive without permanentDir/scratchDir stays in host CWD. */
   session_a = cpmdc_session_create(restart_params, restart_size);
   assert_non_null(session_a);
   r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
-#if !defined(CPMDC_HAS_CPMD)
   assert_int_equal(r.ok, 1);
-#else
-  /* No RESTART.1 in host: OpenCPMD stops in host CWD instead of isolating. */
-  assert_int_equal(r.ok, 0);
-#endif
   assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
                    0);
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
+  cpmdc_session_destroy(session_a);
+
+  /* Relative FILEPATH without permanentDir/scratchDir stays in host CWD. */
+  session_a = cpmdc_session_create(rel_filepath_params, rel_filepath_size);
+  assert_non_null(session_a);
+  r = cpmdc_session_energy_forces(session_a, 3, pos_a, z, forces);
+  assert_int_equal(r.ok, 1);
+  assert_int_equal(count_entries_matching(tmp_root, "cpmdc-session-", NULL, 0),
+                   0);
+  assert_int_equal(count_entries_matching(host, NULL, NULL, 0), 0);
   cpmdc_session_destroy(session_a);
 
   /* One-shot call removes its temporary directory before returning. */
@@ -687,6 +705,7 @@ static void test_session_and_oneshot_scratch_lifecycle(void **state) {
   free(default_params);
   free(explicit_params);
   free(restart_params);
+  free(rel_filepath_params);
   remove_tree(tmp_root);
   remove_tree(host);
   remove_tree(explicit_dir);
@@ -1005,10 +1024,10 @@ static void test_stopgm_localerror_isolated_from_host_cwd(void **state) {
   assert_non_null(host);
   assert_non_null(explicit_dir);
 
-  default_stop =
-      encode_params_variant(g_stop_params_text, NULL, NULL, &default_stop_size);
+  default_stop = encode_params_variant(g_stop_params_text, NULL, NULL, NULL,
+                                       &default_stop_size);
   explicit_stop = encode_params_variant(g_stop_params_text, explicit_dir, NULL,
-                                        &explicit_stop_size);
+                                        NULL, &explicit_stop_size);
   assert_non_null(default_stop);
   assert_non_null(explicit_stop);
 
