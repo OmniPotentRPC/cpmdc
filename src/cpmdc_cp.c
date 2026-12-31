@@ -2,6 +2,7 @@
 #include "cpmdc_cp.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -86,21 +87,15 @@ void cpmdc_cp_work_free(cpmdc_cp_work *work) {
 }
 
 static void gemm(int m, int n, int k, const double *A, const double *B, double *C) {
-    for (int j = 0; j < n; ++j) {
-        for (int i = 0; i < m; ++i) {
-            double s = 0.0;
-            for (int p = 0; p < k; ++p) s += A[i + p * m] * B[p + j * k];
-            C[i + j * m] = s;
-        }
-    }
+    (void)rgsafemath_gemm_dot2_cm(A, B, (size_t)m, (size_t)k, (size_t)n, C);
 }
 
 static void gram(int n_basis, int n_state, const double *A, const double *B, double *G) {
+    const size_t nb = (size_t)n_basis;
     for (int j = 0; j < n_state; ++j) {
         for (int i = 0; i < n_state; ++i) {
-            double s = 0.0;
-            for (int p = 0; p < n_basis; ++p) s += A[p + i * n_basis] * B[p + j * n_basis];
-            G[i + j * n_state] = s;
+            G[i + j * n_state] =
+                rgsafemath_dot2(A + (size_t)i * nb, B + (size_t)j * nb, nb);
         }
     }
 }
@@ -134,8 +129,8 @@ static int jacobi(int n, double *A, double *eval, double *evec) {
                 double app = A[p + p * n];
                 double aqq = A[q + q * n];
                 double tau = (aqq - app) / (2.0 * apq);
-                double t = copysign(1.0 / (fabs(tau) + sqrt(1.0 + tau * tau)), tau);
-                double c = 1.0 / sqrt(1.0 + t * t);
+                double t = copysign(1.0 / (fabs(tau) + rgsafemath_hypot_certified(1.0, tau)), tau);
+                double c = 1.0 / rgsafemath_hypot_certified(1.0, t);
                 double s = t * c;
                 A[p + p * n] = app - t * apq;
                 A[q + q * n] = aqq + t * apq;
@@ -444,12 +439,12 @@ int cpmdc_cp_water_masses(double M[3]) {
 }
 
 static double pair_distance(const double *R, int i, int j) {
-    double s = 0.0;
-    for (int k = 0; k < 3; ++k) {
-        double d = R[3 * i + k] - R[3 * j + k];
-        s += d * d;
-    }
-    return sqrt(s);
+    const double d[3] = {
+        R[3 * i + 0] - R[3 * j + 0],
+        R[3 * i + 1] - R[3 * j + 1],
+        R[3 * i + 2] - R[3 * j + 2],
+    };
+    return rgsafemath_blue_norm2(d, 3u);
 }
 
 static double reference_bond(void) {
@@ -459,7 +454,7 @@ static double reference_bond(void) {
 }
 
 static double hopping(double r, double r0) {
-    return CPMDC_CP_WATER_T0 * exp(-CPMDC_CP_WATER_ALPHA * (r - r0));
+    return CPMDC_CP_WATER_T0 * rgsafemath_exp_certified(-CPMDC_CP_WATER_ALPHA * (r - r0));
 }
 
 int cpmdc_cp_water_hamiltonian(const double *R, double H[9]) {

@@ -3,6 +3,7 @@
 
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -64,7 +65,7 @@ static void delta(const double *a, const double *b, double out[3]) {
 }
 
 static double dot3(const double a[3], const double b[3]) {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return rgsafemath_dot2(a, b, 3u);
 }
 
 static const double *atom_xyz(const double *xyz, int32_t index) {

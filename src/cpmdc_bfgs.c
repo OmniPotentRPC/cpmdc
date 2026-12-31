@@ -2,6 +2,7 @@
 #include "cpmdc_span.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -42,14 +43,13 @@ static int buffers_overlap(int n3, double *x, const double *force, double *hessi
 }
 
 static int dot(int n, const double *left, const double *right, double *out) {
-    double sum = 0.0;
     for (int i = 0; i < n; ++i) {
         const double term = left[i] * right[i];
         if (!isfinite(term)) {
             return -1;
         }
-        sum += term;
     }
+    const double sum = rgsafemath_dot2(left, right, (size_t)n);
     if (!isfinite(sum)) {
         return -1;
     }
@@ -59,14 +59,14 @@ static int dot(int n, const double *left, const double *right, double *out) {
 
 static int matvec(int n, const double *matrix, const double *vector, double *out) {
     for (int row = 0; row < n; ++row) {
-        double sum = 0.0;
+        const double *row_ptr = matrix + (size_t)row * (size_t)n;
         for (int col = 0; col < n; ++col) {
-            const double term = matrix[at(n, row, col)] * vector[col];
+            const double term = row_ptr[col] * vector[col];
             if (!isfinite(term)) {
                 return -1;
             }
-            sum += term;
         }
+        const double sum = rgsafemath_dot2(row_ptr, vector, (size_t)n);
         if (!isfinite(sum)) {
             return -1;
         }
@@ -194,9 +194,9 @@ static int jacobi(int n, double *matrix, double *vectors, double *omega) {
                 if (!isfinite(tau)) {
                     return -1;
                 }
-                const double root = hypot(1.0, tau);
+                const double root = rgsafemath_hypot_certified(1.0, tau);
                 const double t = tau >= 0.0 ? 1.0 / (tau + root) : -1.0 / (-tau + root);
-                const double c = 1.0 / hypot(1.0, t);
+                const double c = 1.0 / rgsafemath_hypot_certified(1.0, t);
                 const double sine = t * c;
                 if (!isfinite(t) || !isfinite(c) || !isfinite(sine)) {
                     return -1;
@@ -218,26 +218,9 @@ static int jacobi(int n, double *matrix, double *vectors, double *omega) {
 static int atom_lengths(int n, const double *step, double *longest) {
     double peak = 0.0;
     for (int atom = 0; atom < n; ++atom) {
-        const double *part = step + (size_t)atom * 3u;
-        double local = 0.0;
-        for (int axis = 0; axis < 3; ++axis) {
-            const double mag = fabs(part[axis]);
-            if (mag > local) {
-                local = mag;
-            }
-        }
-        double norm = 0.0;
-        if (local > 0.0) {
-            double sum = 0.0;
-            for (int axis = 0; axis < 3; ++axis) {
-                const double scaled = part[axis] / local;
-                sum += scaled * scaled;
-            }
-            const double root = sqrt(sum);
-            norm = local * root;
-            if (!isfinite(root) || !isfinite(norm)) {
-                return -1;
-            }
+        const double norm = rgsafemath_blue_norm2(step + (size_t)atom * 3u, 3u);
+        if (!isfinite(norm)) {
+            return -1;
         }
         if (norm > peak) {
             peak = norm;
@@ -277,10 +260,7 @@ static int solve_step(int n3, const double *hessian, const double *force, double
         }
     }
     for (int row = 0; row < n3; ++row) {
-        double sum = 0.0;
-        for (int col = 0; col < n3; ++col) {
-            sum -= vectors[at(n3, row, col)] * omega[col];
-        }
+        const double sum = -rgsafemath_dot2(vectors + (size_t)row * (size_t)n3, omega, (size_t)n3);
         if (!isfinite(sum)) {
             return -1;
         }

@@ -1,6 +1,7 @@
 #include "cpmdc_neb.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -40,29 +41,7 @@ static int span_bytes(size_t count, size_t *bytes) {
 }
 
 static int euclidean_norm(const double *values, size_t count, double *norm) {
-    double max_abs = 0.0;
-    for (size_t i = 0; i < count; ++i) {
-        const double mag = fabs(values[i]);
-        if (!isfinite(mag)) {
-            return -1;
-        }
-        if (mag > max_abs) {
-            max_abs = mag;
-        }
-    }
-    if (max_abs == 0.0) {
-        *norm = 0.0;
-        return 0;
-    }
-    double sum = 0.0;
-    for (size_t i = 0; i < count; ++i) {
-        const double scaled = values[i] / max_abs;
-        sum += scaled * scaled;
-    }
-    if (!isfinite(sum)) {
-        return -1;
-    }
-    const double length = max_abs * sqrt(sum);
+    const double length = rgsafemath_blue_norm2(values, count);
     if (!isfinite(length)) {
         return -1;
     }
@@ -246,10 +225,7 @@ int cpmdc_neb_force(int n, const double *r_prev, const double *r, const double *
         free(out);
         return -1;
     }
-    double dot = 0.0;
-    for (size_t i = 0; i < count; ++i) {
-        dot += force[i] * unit[i];
-    }
+    const double dot = rgsafemath_dot2(force, unit, count);
     if (!isfinite(dot)) {
         free(unit);
         free(out);

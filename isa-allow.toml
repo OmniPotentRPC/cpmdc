@@ -48,3 +48,88 @@ reason = "Rust std memchr AVX2 searcher (avx2 implies avx), reached only when Fi
 symbol = '^core::core_arch::x86::xsave::_xgetbv$'
 features = ["xsave"]
 reason = "Rust std_detect calls this xsave function only after CPUID reports XSAVE and OSXSAVE"
+
+[[allow]]
+symbol = '^rgsafemath_core::eft::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core EFT kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::siam::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core SIAM reduction kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::lanes::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core SIMD lane kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::batchgeom::'
+features = ["avx", "avx2", "fma", "avx512f", "avx512dq"]
+reason = "rgsafemath_core batch geometry kernels, called only after is_x86_feature_detected! for avx, avx2, fma, avx512f, and avx512dq"
+
+[[allow]]
+symbol = '^rgsafemath_core::special::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core special-function kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::short_rows::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core short-row kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::repro::'
+features = ["avx", "avx2", "fma", "avx512f", "avx512dq"]
+reason = "rgsafemath_core reproducible reduction kernels, called only after is_x86_feature_detected! for avx, avx2, fma, avx512f, and avx512dq"
+
+[[allow]]
+symbol = '^rgsafemath_core::binary128::'
+features = ["bmi1", "bmi2", "lzcnt", "avx", "avx2", "fma", "avx512f", "avx512cd", "avx512bw", "avx512dq", "avx512ifma", "avx512vbmi2"]
+reason = "rgsafemath_core binary128 kernels, called only after is_x86_feature_detected! for bmi1, bmi2, lzcnt, avx, avx2, fma, avx512f, avx512cd, avx512bw, avx512dq, avx512ifma, and avx512vbmi2"
+
+[[allow]]
+symbol = '^rgsafemath_core::dense::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core dense linear-algebra kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::ozaki::'
+features = ["avx", "avx2", "avx512f", "avx512bw", "avx512vnni"]
+reason = "rgsafemath_core Ozaki GEMM kernels, called only after is_x86_feature_detected! for avx, avx2, avx512f, avx512bw, and avx512vnni"
+
+[[allow]]
+symbol = '^rgsafemath_core::half_gemm::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core half-precision GEMM kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::residue_u8::'
+features = ["avx", "avx2", "avx512f", "avx512bw", "avx512vnni"]
+reason = "rgsafemath_core u8 residue kernels, called only after is_x86_feature_detected! for avx, avx2, avx512f, avx512bw, and avx512vnni"
+
+[[allow]]
+symbol = '^rgsafemath_core::centered_crt::'
+features = ["xsave", "avx", "avx2", "fma", "avx512f", "avx512bw", "avx512vnni"]
+reason = "rgsafemath_core centered CRT kernels, called only after CPUID xsave check and is_x86_feature_detected! for avx, avx2, fma, avx512f, avx512bw, and avx512vnni"
+
+[[allow]]
+symbol = '^rgsafemath_core::goal_cert::'
+features = ["fma"]
+reason = "rgsafemath_core certified goal kernels, called only after is_x86_feature_detected! for fma"
+
+[[allow]]
+symbol = '^rgsafemath_core::exact::'
+features = ["fma"]
+reason = "rgsafemath_core exact arithmetic kernels, called only after is_x86_feature_detected! for fma"
+
+[[allow]]
+symbol = '^rgsafemath_core::opt::'
+features = ["avx", "avx2", "fma", "avx512f"]
+reason = "rgsafemath_core optimization kernels, called only after is_x86_feature_detected! for avx, avx2, fma, and avx512f"
+
+[[allow]]
+symbol = '^rgsafemath_core::scan::'
+features = ["avx", "avx2"]
+reason = "rgsafemath_core scan kernels, called only after is_x86_feature_detected! for avx and avx2"

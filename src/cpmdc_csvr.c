@@ -1,6 +1,7 @@
 #include "cpmdc_csvr.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -60,11 +61,14 @@ static int standard_normal(cpmdc_csvr_rng *rng, double *out) {
     if (unit_interval(rng, &u1) != 0 || unit_interval(rng, &u2) != 0) {
         return -1;
     }
-    const double mag = sqrt(-2.0 * log(u1));
-    const double ang = 2.0 * acos(-1.0) * u2;
-    rng->spare_normal = mag * sin(ang);
+    const double mag = sqrt(-2.0 * rgsafemath_ln_certified(u1));
+    const double ang = 2.0 * rgsafemath_acos_certified(-1.0) * u2;
+    double s = 0.0;
+    double c = 0.0;
+    rgsafemath_sincos(ang, &s, &c);
+    rng->spare_normal = mag * s;
     rng->spare_ready = 1;
-    *out = mag * cos(ang);
+    *out = mag * c;
     if (!isfinite(*out) || !isfinite(rng->spare_normal)) {
         return -1;
     }
@@ -82,7 +86,7 @@ static int gamma_unit(cpmdc_csvr_rng *rng, double shape, double *out) {
         if (gamma_unit(rng, shape + 1.0, &boosted) != 0 || unit_interval(rng, &u) != 0) {
             return -1;
         }
-        const double value = boosted * pow(u, 1.0 / shape);
+        const double value = boosted * rgsafemath_pow_certified(u, 1.0 / shape);
         if (!isfinite(value) || value < 0.0) {
             return -1;
         }
@@ -114,7 +118,8 @@ static int gamma_unit(cpmdc_csvr_rng *rng, double shape, double *out) {
             return -1;
         }
         const double x2 = x * x;
-        if (u < 1.0 - 0.0331 * x2 * x2 || log(u) < 0.5 * x2 + d * (1.0 - v + log(v))) {
+        if (u < 1.0 - 0.0331 * x2 * x2 ||
+            rgsafemath_ln_certified(u) < 0.5 * x2 + d * (1.0 - v + rgsafemath_ln_certified(v))) {
             const double value = d * v;
             if (!isfinite(value) || value < 0.0) {
                 return -1;
@@ -187,7 +192,7 @@ int cpmdc_csvr_scale(double kinetic, int ndof, double temperature, double time_s
         c = 1.0;
     } else {
         const double ratio = time_step / time_constant;
-        c = isfinite(ratio) ? exp(-ratio) : 0.0;
+        c = isfinite(ratio) ? rgsafemath_exp_certified(-ratio) : 0.0;
         if (!isfinite(c)) {
             return -1;
         }

@@ -3,6 +3,7 @@
 #include <float.h>
 #include <limits.h>
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -43,14 +44,13 @@ static int span_bytes(int count, size_t *bytes) {
 }
 
 static int dot_product(int count, const double *left, const double *right, double *out) {
-    double sum = 0.0;
     for (int i = 0; i < count; ++i) {
         const double term = left[i] * right[i];
         if (!isfinite(term)) {
             return -1;
         }
-        sum += term;
     }
+    const double sum = rgsafemath_dot2(left, right, (size_t)count);
     if (!isfinite(sum)) {
         return -1;
     }
@@ -58,399 +58,57 @@ static int dot_product(int count, const double *left, const double *right, doubl
     return 0;
 }
 
-/* Bit 0 has weight 2^ACC_LOW. That is the least significant bit of a product
- * of two smallest subnormals, so every finite product lands inside the
- * limbs. The top of the array has room for a sum of INT_MAX such products. */
-enum { ACC_LIMBS = 80, ACC_LOW = -2252, ACC_WIDE = 176 };
-
-static int highest_bit(const uint64_t *limb, int nlimbs) {
-    for (int i = nlimbs - 1; i >= 0; --i) {
-        uint64_t v = limb[i];
-        if (v == 0) {
-            continue;
-        }
-        int b = 0;
-        if (v > 0xffffffffULL) {
-            v >>= 32;
-            b += 32;
-        }
-        if (v > 0xffffULL) {
-            v >>= 16;
-            b += 16;
-        }
-        if (v > 0xffULL) {
-            v >>= 8;
-            b += 8;
-        }
-        if (v > 0xfULL) {
-            v >>= 4;
-            b += 4;
-        }
-        if (v > 0x3ULL) {
-            v >>= 2;
-            b += 2;
-        }
-        if (v > 0x1ULL) {
-            b += 1;
-        }
-        return i * 64 + b;
-    }
-    return -1;
-}
-
-static int bit_at(const uint64_t *limb, int nlimbs, int bit) {
-    if (bit < 0) {
-        return 0;
-    }
-    const int i = bit >> 6;
-    if (i >= nlimbs) {
-        return 0;
-    }
-    return (int)((limb[i] >> (bit & 63)) & 1ULL);
-}
-
-static void set_bit(uint64_t *limb, int bit) {
-    limb[bit >> 6] |= 1ULL << (bit & 63);
-}
-
-static int any_below(const uint64_t *limb, int nlimbs, int bit) {
-    if (bit <= 0) {
-        return 0;
-    }
-    int lim = bit >> 6;
-    const int rem = bit & 63;
-    if (lim > nlimbs) {
-        lim = nlimbs;
-    }
-    for (int i = 0; i < lim; ++i) {
-        if (limb[i] != 0) {
-            return 1;
-        }
-    }
-    if (lim < nlimbs && rem != 0 && (limb[lim] & ((1ULL << rem) - 1ULL)) != 0) {
-        return 1;
-    }
-    return 0;
-}
-
-static int cmp_limbs(const uint64_t *left, const uint64_t *right, int nlimbs) {
-    for (int i = nlimbs - 1; i >= 0; --i) {
-        if (left[i] != right[i]) {
-            return left[i] > right[i] ? 1 : -1;
-        }
-    }
-    return 0;
-}
-
-static void sub_limbs(uint64_t *left, const uint64_t *right, int nlimbs) {
-    uint64_t borrow = 0;
-    for (int i = 0; i < nlimbs; ++i) {
-        const uint64_t ai = left[i];
-        const uint64_t d = ai - right[i];
-        const uint64_t b1 = ai < right[i];
-        const uint64_t d2 = d - borrow;
-        const uint64_t b2 = d < borrow;
-        left[i] = d2;
-        borrow = b1 | b2;
-    }
-}
-
-static int add_mag_at(uint64_t *limb, uint64_t lo, uint64_t hi, int bit) {
-    if (bit < 0) {
-        return -1;
-    }
-    const int ls = bit >> 6;
-    const int bs = bit & 63;
-    uint64_t c0 = lo;
-    uint64_t c1 = hi;
-    uint64_t c2 = 0;
-    if (bs != 0) {
-        c2 = c1 >> (64 - bs);
-        c1 = (c1 << bs) | (c0 >> (64 - bs));
-        c0 <<= bs;
-    }
-    if (ls >= ACC_LIMBS) {
-        return -1;
-    }
-    uint64_t parts[3] = {c0, c1, c2};
-    uint64_t carry = 0;
-    for (int k = 0; k < 3; ++k) {
-        const int i = ls + k;
-        if (i >= ACC_LIMBS) {
-            if (parts[k] != 0 || carry != 0) {
-                return -1;
-            }
-            return 0;
-        }
-        const uint64_t sum = limb[i] + parts[k];
-        uint64_t next = sum < limb[i];
-        const uint64_t sum2 = sum + carry;
-        next += sum2 < sum;
-        limb[i] = sum2;
-        carry = next;
-    }
-    for (int i = ls + 3; carry != 0 && i < ACC_LIMBS; ++i) {
-        const uint64_t sum = limb[i] + carry;
-        carry = sum < limb[i];
-        limb[i] = sum;
-    }
-    return carry == 0 ? 0 : -1;
-}
-
-/* Exact product of two finite doubles, added into the positive or negative
- * limb array. The 53-bit significands multiply to at most 106 bits. */
-static int acc_add_product(uint64_t *pos, uint64_t *neg, double left, double right) {
-    if (left == 0.0 || right == 0.0) {
-        return 0;
-    }
-    int ea = 0;
-    int eb = 0;
-    const double ma = frexp(left, &ea);
-    const double mb = frexp(right, &eb);
-    const int64_t sa = (int64_t)ldexp(ma, 53);
-    const int64_t sb = (int64_t)ldexp(mb, 53);
-    const int neg_term = (sa < 0) ^ (sb < 0);
-    const uint64_t ua = (uint64_t)(sa < 0 ? -sa : sa);
-    const uint64_t ub = (uint64_t)(sb < 0 ? -sb : sb);
-    const uint64_t a0 = ua & 0xffffffffULL;
-    const uint64_t a1 = ua >> 32;
-    const uint64_t b0 = ub & 0xffffffffULL;
-    const uint64_t b1 = ub >> 32;
-    const uint64_t p00 = a0 * b0;
-    const uint64_t p01 = a0 * b1;
-    const uint64_t p10 = a1 * b0;
-    const uint64_t p11 = a1 * b1;
-    const uint64_t mid = (p00 >> 32) + (p01 & 0xffffffffULL) + (p10 & 0xffffffffULL);
-    const uint64_t lo = (p00 & 0xffffffffULL) | (mid << 32);
-    const uint64_t hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32);
-    const int bit = ea + eb - 106 - ACC_LOW;
-    if (neg_term) {
-        return add_mag_at(neg, lo, hi, bit);
-    }
-    return add_mag_at(pos, lo, hi, bit);
-}
-
-static void resolve_acc(const uint64_t *pos, const uint64_t *neg, uint64_t *mag, int *neg_out) {
-    const int order = cmp_limbs(pos, neg, ACC_LIMBS);
-    memset(mag, 0, ACC_LIMBS * sizeof(uint64_t));
-    if (order == 0) {
-        *neg_out = 0;
-        return;
-    }
-    if (order > 0) {
-        memcpy(mag, pos, ACC_LIMBS * sizeof(uint64_t));
-        sub_limbs(mag, neg, ACC_LIMBS);
-        *neg_out = 0;
-        return;
-    }
-    memcpy(mag, neg, ACC_LIMBS * sizeof(uint64_t));
-    sub_limbs(mag, pos, ACC_LIMBS);
-    *neg_out = 1;
-}
-
-static int limbs_to_double(const uint64_t *limb, int neg, double *out) {
-    const int lead = highest_bit(limb, ACC_LIMBS);
-    if (lead < 0) {
-        *out = 0.0;
-        return 0;
-    }
-    int lead_exp = ACC_LOW + lead;
-    if (lead_exp >= -1022) {
-        uint64_t mant = 0;
-        for (int i = 0; i < 53; ++i) {
-            mant = (mant << 1) | (uint64_t)bit_at(limb, ACC_LIMBS, lead - i);
-        }
-        const int round_bit = bit_at(limb, ACC_LIMBS, lead - 53);
-        const int sticky = any_below(limb, ACC_LIMBS, lead - 53);
-        if (round_bit && (sticky || (mant & 1ULL) != 0)) {
-            mant += 1ULL;
-            if (mant == (1ULL << 53)) {
-                mant = 1ULL << 52;
-                lead_exp += 1;
-            }
-        }
-        if (lead_exp > 1023) {
-            return -1;
-        }
-        const double value = ldexp((double)mant, lead_exp - 52);
-        if (!isfinite(value)) {
-            return -1;
-        }
-        *out = neg ? -value : value;
-        return 0;
-    }
-    const int unit = -1074 - ACC_LOW;
-    uint64_t m = 0;
-    if (lead >= unit) {
-        for (int b = lead; b >= unit; --b) {
-            m = (m << 1) | (uint64_t)bit_at(limb, ACC_LIMBS, b);
-        }
-    }
-    const int round_bit = bit_at(limb, ACC_LIMBS, unit - 1);
-    const int sticky = any_below(limb, ACC_LIMBS, unit - 1);
-    if (round_bit && (sticky || (m & 1ULL) != 0)) {
-        m += 1ULL;
-    }
-    if (m == 0) {
-        *out = 0.0;
-        return 0;
-    }
-    const double value = ldexp((double)m, -1074);
-    if (!isfinite(value)) {
-        return -1;
-    }
-    *out = neg ? -value : value;
-    return 0;
-}
-
-static int shl_into(uint64_t *dst, int dst_n, const uint64_t *src, int src_n, int shift) {
-    memset(dst, 0, (size_t)dst_n * sizeof(uint64_t));
-    if (shift < 0) {
-        return -1;
-    }
-    const int lead = highest_bit(src, src_n);
-    if (lead < 0) {
-        return 0;
-    }
-    if (shift > INT_MAX - lead || lead + shift >= dst_n * 64) {
-        return -1;
-    }
-    const int ls = shift >> 6;
-    const int bs = shift & 63;
-    for (int i = 0; i < src_n; ++i) {
-        if (src[i] == 0) {
-            continue;
-        }
-        const int d = i + ls;
-        if (d >= dst_n) {
-            return -1;
-        }
-        dst[d] |= src[i] << bs;
-        if (bs != 0) {
-            const uint64_t hi = src[i] >> (64 - bs);
-            if (hi != 0) {
-                if (d + 1 >= dst_n) {
-                    return -1;
-                }
-                dst[d + 1] |= hi;
-            }
-        }
-    }
-    return 0;
-}
-
-/* Correctly rounded num/den. Both limb arrays share ACC_LOW, so the ratio of
- * the integers is the real quotient. */
-static int quot_double(const uint64_t *num, const uint64_t *den, double *out) {
-    const int lead_n = highest_bit(num, ACC_LIMBS);
-    const int lead_d = highest_bit(den, ACC_LIMBS);
-    if (lead_d < 0) {
-        return -1;
-    }
-    if (lead_n < 0) {
-        *out = 0.0;
-        return 0;
-    }
-    const int shift_k = 60 + lead_d - lead_n;
-    uint64_t wide_n[ACC_WIDE];
-    uint64_t wide_d[ACC_WIDE];
-    uint64_t shifted[ACC_WIDE];
-    if (shift_k >= 0) {
-        if (shl_into(wide_n, ACC_WIDE, num, ACC_LIMBS, shift_k) != 0 ||
-            shl_into(wide_d, ACC_WIDE, den, ACC_LIMBS, 0) != 0) {
-            return -1;
-        }
-    } else if (shl_into(wide_n, ACC_WIDE, num, ACC_LIMBS, 0) != 0 ||
-               shl_into(wide_d, ACC_WIDE, den, ACC_LIMBS, -shift_k) != 0) {
-        return -1;
-    }
-    const int hw = highest_bit(wide_n, ACC_WIDE);
-    const int hd = highest_bit(wide_d, ACC_WIDE);
-    if (hd < 0 || hw < 0) {
-        return -1;
-    }
-    const int qbits = hw - hd;
-    if (qbits < 0 || qbits > 63) {
-        return -1;
-    }
-    uint64_t q = 0;
-    for (int b = qbits; b >= 0; --b) {
-        if (shl_into(shifted, ACC_WIDE, wide_d, ACC_WIDE, b) != 0) {
-            return -1;
-        }
-        if (cmp_limbs(wide_n, shifted, ACC_WIDE) >= 0) {
-            sub_limbs(wide_n, shifted, ACC_WIDE);
-            q |= 1ULL << b;
-        }
-    }
-    const int sticky = highest_bit(wide_n, ACC_WIDE) >= 0;
-    uint64_t placed[ACC_LIMBS];
-    memset(placed, 0, sizeof placed);
-    const int bit0 = -shift_k - ACC_LOW;
-    for (int t = 0; t <= qbits; ++t) {
-        if ((q & (1ULL << t)) == 0) {
-            continue;
-        }
-        const int idx = bit0 + t;
-        if (idx >= ACC_LIMBS * 64) {
-            return -1;
-        }
-        if (idx >= 0) {
-            set_bit(placed, idx);
-        }
-    }
-    if (sticky) {
-        const int idx = bit0 - 1;
-        if (idx >= 0 && idx < ACC_LIMBS * 64) {
-            set_bit(placed, idx);
-        }
-    }
-    return limbs_to_double(placed, 0, out);
+static int binary128_is_positive_finite(rgsafemath_binary128_t x) {
+    const uint64_t sign = x.hi >> 63;
+    const uint64_t exp = (x.hi >> 48) & 0x7fffULL;
+    const int nonzero = ((x.hi & 0x7fffffffffffffffULL) != 0ULL) || (x.lo != 0ULL);
+    return sign == 0ULL && exp != 0x7fffULL && nonzero;
 }
 
 static int exact_dot(int count, const double *left, const double *right, double *out) {
-    uint64_t pos[ACC_LIMBS];
-    uint64_t neg[ACC_LIMBS];
-    uint64_t mag[ACC_LIMBS];
-    memset(pos, 0, sizeof pos);
-    memset(neg, 0, sizeof neg);
-    for (int i = 0; i < count; ++i) {
-        if (acc_add_product(pos, neg, left[i], right[i]) != 0) {
-            return -1;
-        }
+    if (count < 0) {
+        return -1;
     }
-    int neg_flag = 0;
-    resolve_acc(pos, neg, mag, &neg_flag);
-    return limbs_to_double(mag, neg_flag, out);
+    const double v = rgsafemath_repro_dot(left, right, (size_t)count);
+    if (!isfinite(v)) {
+        return -1;
+    }
+    *out = v;
+    return 0;
 }
 
 static int exact_quotient(int count, const double *s_pair, const double *y_pair, double *scale) {
-    uint64_t sy_pos[ACC_LIMBS];
-    uint64_t sy_neg[ACC_LIMBS];
-    uint64_t yy_pos[ACC_LIMBS];
-    uint64_t yy_neg[ACC_LIMBS];
-    uint64_t sy_mag[ACC_LIMBS];
-    uint64_t yy_mag[ACC_LIMBS];
-    memset(sy_pos, 0, sizeof sy_pos);
-    memset(sy_neg, 0, sizeof sy_neg);
-    memset(yy_pos, 0, sizeof yy_pos);
-    memset(yy_neg, 0, sizeof yy_neg);
-    for (int i = 0; i < count; ++i) {
-        if (acc_add_product(sy_pos, sy_neg, s_pair[i], y_pair[i]) != 0 ||
-            acc_add_product(yy_pos, yy_neg, y_pair[i], y_pair[i]) != 0) {
+    if (count <= 0 || (size_t)count > SIZE_MAX / (2u * sizeof(rgsafemath_binary128_t))) {
+        return -1;
+    }
+    const size_t n = (size_t)count;
+    rgsafemath_binary128_t *buf = malloc(2u * n * sizeof(*buf));
+    if (buf == NULL) {
+        return -1;
+    }
+    rgsafemath_binary128_t *sb = buf;
+    rgsafemath_binary128_t *yb = buf + n;
+    for (size_t i = 0; i < n; ++i) {
+        if (rgsafemath_binary128_from_f64(s_pair[i], &sb[i]) != RGSAFEMATH_OK ||
+            rgsafemath_binary128_from_f64(y_pair[i], &yb[i]) != RGSAFEMATH_OK) {
+            free(buf);
             return -1;
         }
     }
-    int sy_sign = 0;
-    int yy_sign = 0;
-    resolve_acc(sy_pos, sy_neg, sy_mag, &sy_sign);
-    resolve_acc(yy_pos, yy_neg, yy_mag, &yy_sign);
-    if (yy_sign || highest_bit(yy_mag, ACC_LIMBS) < 0 || sy_sign ||
-        highest_bit(sy_mag, ACC_LIMBS) < 0) {
-        return -1;
-    }
+    const rgsafemath_binary128_opts_t repro_opts = {0u, 2u, 0u, 1u, 0u, 0u, 0u, 0u};
+    rgsafemath_binary128_t sy128;
+    rgsafemath_binary128_t yy128;
+    rgsafemath_binary128_t q128;
     double quot = 0.0;
-    if (quot_double(sy_mag, yy_mag, &quot) != 0 || !(quot > 0.0)) {
+    const int ok =
+        rgsafemath_binary128_dot(sb, yb, n, &repro_opts, &sy128) == RGSAFEMATH_OK &&
+        rgsafemath_binary128_dot(yb, yb, n, &repro_opts, &yy128) == RGSAFEMATH_OK &&
+        binary128_is_positive_finite(sy128) && binary128_is_positive_finite(yy128) &&
+        rgsafemath_binary128_div(&sy128, &yy128, &q128) == RGSAFEMATH_OK &&
+        rgsafemath_binary128_to_f64(&q128, &quot) == RGSAFEMATH_OK &&
+        isfinite(quot) && quot > 0.0;
+    free(buf);
+    if (!ok) {
         return -1;
     }
     *scale = quot;

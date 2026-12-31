@@ -2,6 +2,7 @@
 #include "cpmdc_span.h"
 
 #include <math.h>
+#include <rgsafemath.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,8 +30,7 @@ static int buffers_overlap(int n3, double *x, const double *force, double *direc
 /* beta = max(0, ((F - Fprev) dot F) / (Fprev dot Fprev)), which is
  * max(0, ((g - gprev) dot g) / (gprev dot gprev)) for g = -F. */
 static int polak_ribiere(int n3, const double *force, const double *force_prev, double *beta) {
-    double numer = 0.0;
-    double denom = 0.0;
+    rgsafemath_sum2_t numer_acc = rgsafemath_sum2_init();
     for (int i = 0; i < n3; ++i) {
         const double diff = force[i] - force_prev[i];
         const double nterm = diff * force[i];
@@ -38,9 +38,10 @@ static int polak_ribiere(int n3, const double *force, const double *force_prev, 
         if (!isfinite(diff) || !isfinite(nterm) || !isfinite(dterm)) {
             return -1;
         }
-        numer += nterm;
-        denom += dterm;
+        rgsafemath_sum2_add_prod(&numer_acc, diff, force[i]);
     }
+    const double numer = rgsafemath_sum2_value(numer_acc);
+    const double denom = rgsafemath_dot2(force_prev, force_prev, (size_t)n3);
     if (!isfinite(numer) || !isfinite(denom)) {
         return -1;
     }
@@ -59,26 +60,9 @@ static int polak_ribiere(int n3, const double *force, const double *force_prev, 
 static int atom_lengths(int n, const double *step, double *longest) {
     double peak = 0.0;
     for (int atom = 0; atom < n; ++atom) {
-        const double *part = step + (size_t)atom * 3u;
-        double local = 0.0;
-        for (int axis = 0; axis < 3; ++axis) {
-            const double mag = fabs(part[axis]);
-            if (mag > local) {
-                local = mag;
-            }
-        }
-        double norm = 0.0;
-        if (local > 0.0) {
-            double sum = 0.0;
-            for (int axis = 0; axis < 3; ++axis) {
-                const double scaled = part[axis] / local;
-                sum += scaled * scaled;
-            }
-            const double root = sqrt(sum);
-            norm = local * root;
-            if (!isfinite(root) || !isfinite(norm)) {
-                return -1;
-            }
+        const double norm = rgsafemath_blue_norm2(step + (size_t)atom * 3u, 3u);
+        if (!isfinite(norm)) {
+            return -1;
         }
         if (norm > peak) {
             peak = norm;
@@ -91,14 +75,13 @@ static int atom_lengths(int n, const double *step, double *longest) {
 /* g is the negative of force. A direction with g dot d >= 0 is replaced
  * by the force, which is -g. A non-finite dot writes nothing. */
 static int keep_descent(int n3, double *direction, const double *force) {
-    double sum = 0.0;
     for (int i = 0; i < n3; ++i) {
         const double term = direction[i] * force[i];
         if (!isfinite(term)) {
             return -1;
         }
-        sum += term;
     }
+    const double sum = rgsafemath_dot2(direction, force, (size_t)n3);
     if (!isfinite(sum)) {
         return -1;
     }
