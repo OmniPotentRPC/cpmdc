@@ -358,6 +358,19 @@ static unsigned char *build_vdw_params(const char *grimme, double s6,
   return buf;
 }
 
+static int parse_vdw_energy(const char *log, double *out_evdw) {
+  const char *p = strstr(log, "VDW ENERGY =");
+  if (!p)
+    return -1;
+  p += strlen("VDW ENERGY =");
+  char *end = NULL;
+  double val = strtod(p, &end);
+  if (end == p || !isfinite(val))
+    return -1;
+  *out_evdw = val;
+  return 0;
+}
+
 static void test_vdw_empirical_dispersion_cold_parse(void **state) {
   (void)state;
   size_t force_sz = 0;
@@ -371,31 +384,45 @@ static void test_vdw_empirical_dispersion_cold_parse(void **state) {
   unsigned char *p_d3bj = build_vdw_params("D3BJ", 0.0, &p_d3bj_sz);
 
   struct ChildEvalResult r_plain, r_d2, r_d3, r_d3bj;
+  double evdw_plain = 0.0, evdw_d2 = 0.0, evdw_d3 = 0.0, evdw_d3bj = 0.0;
+
   char *log_plain =
       run_params_in_child(p_plain, p_plain_sz, force_buf, force_sz, &r_plain);
   assert_clean_parse_log("plain BLYP", log_plain, &r_plain);
+  assert_int_not_equal(parse_vdw_energy(log_plain, &evdw_plain), 0);
 
   char *log_d2 =
       run_params_in_child(p_d2, p_d2_sz, force_buf, force_sz, &r_d2);
   assert_clean_parse_log("VDW DFT-D2", log_d2, &r_d2);
   assert_non_null(strstr(log_d2, "EMPIRICAL VAN DER WAALS CORRECTION"));
   assert_non_null(strstr(log_d2, "GLOBAL SCALING FACTOR S6 = 1.20"));
-  assert_true(r_d2.energy_h < r_plain.energy_h - 1.0e-5);
+  assert_int_equal(parse_vdw_energy(log_d2, &evdw_d2), 0);
+  assert_true(evdw_d2 < -1.0e-5);
+  assert_true(fabs((r_d2.energy_h - r_plain.energy_h) - evdw_d2) < 1.0e-6);
 
   char *log_d3 =
       run_params_in_child(p_d3, p_d3_sz, force_buf, force_sz, &r_d3);
   assert_clean_parse_log("VDW DFT-D3", log_d3, &r_d3);
   assert_non_null(strstr(log_d3, "EMPIRICAL VAN DER WAALS CORRECTION"));
+  assert_non_null(strstr(log_d3, "FUNCTIONAL= b-lyp"));
   assert_non_null(strstr(log_d3, "VERSION=  3"));
-  assert_true(r_d3.energy_h < r_plain.energy_h - 1.0e-5);
+  assert_non_null(strstr(log_d3, "s18=  1.6820"));
+  assert_int_equal(parse_vdw_energy(log_d3, &evdw_d3), 0);
+  /* Zero-damped BLYP-D3 on an isolated H2O monomer is -9.30e-6 Ha. */
+  assert_true(evdw_d3 < -5.0e-6);
+  assert_true(fabs((r_d3.energy_h - r_plain.energy_h) - evdw_d3) < 1.0e-6);
 
   char *log_d3bj =
       run_params_in_child(p_d3bj, p_d3bj_sz, force_buf, force_sz, &r_d3bj);
   assert_clean_parse_log("VDW DFT-D3BJ", log_d3bj, &r_d3bj);
   assert_non_null(strstr(log_d3bj, "EMPIRICAL VAN DER WAALS CORRECTION"));
+  assert_non_null(strstr(log_d3bj, "FUNCTIONAL= b-lyp"));
   assert_non_null(strstr(log_d3bj, "VERSION=  4"));
-  assert_true(r_d3bj.energy_h < r_plain.energy_h - 1.0e-5);
-  assert_true(fabs(r_d3bj.energy_h - r_d3.energy_h) > 1.0e-6);
+  assert_non_null(strstr(log_d3bj, "s18=  2.6996"));
+  assert_int_equal(parse_vdw_energy(log_d3bj, &evdw_d3bj), 0);
+  assert_true(evdw_d3bj < -1.0e-4);
+  assert_true(fabs((r_d3bj.energy_h - r_plain.energy_h) - evdw_d3bj) < 1.0e-6);
+  assert_true(evdw_d3bj < evdw_d3 - 1.0e-4);
 
   free(log_plain);
   free(log_d2);
