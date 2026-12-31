@@ -511,8 +511,11 @@ static void test_scratch_dir_create_and_remove(void **state) {
   assert_int_equal(cpmdc_remove_scratch_dir("/"), -1);
   assert_int_equal(cpmdc_remove_scratch_dir("."), -1);
   assert_int_equal(cpmdc_remove_scratch_dir(".."), -1);
-  assert_int_equal(cpmdc_remove_scratch_dir("/tmp/."), -1);
-  assert_int_equal(cpmdc_remove_scratch_dir("/tmp/.."), -1);
+  snprintf(path, sizeof(path), "%s/.", tmp_root);
+  assert_int_equal(cpmdc_remove_scratch_dir(path), -1);
+  snprintf(path, sizeof(path), "%s/..", tmp_root);
+  assert_int_equal(cpmdc_remove_scratch_dir(path), -1);
+  assert_true(file_exists(outside, "keep.txt"));
 
   /* Relative TMPDIR resolves to a canonical absolute path. */
   snprintf(path, sizeof(path), "%s/rel", tmp_root);
