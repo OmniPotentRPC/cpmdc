@@ -90,7 +90,7 @@ static void nocell_child(void *vctx, void *vout) {
   struct step_ctx *ctx = (struct step_ctx *)vctx;
   struct nocell_out *o = (struct nocell_out *)vout;
   double positions[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.7414};
-  int atmnrs[2] = {1, 8};
+  int atmnrs[2] = {1, 1};
   o->fnc = cpmdc_energy_forces(2, positions, atmnrs, ctx->params,
                                ctx->params_size, o->forces_nc);
 }

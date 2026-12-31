@@ -36,10 +36,11 @@ The run passes when every configured test passes: parser, ABI, feature
 inventory, session lifecycle, result sizing, unit conversion, and the
 reference-evaluator E2E tests.
 OpenCPMD-only Meson tests (~water-capnp-cli-parity~, ~box-cell-energy~,
-~embed-teardown~, and ~scf-unconverged~) are registered only when OpenCPMD is
-linked; in the default build ~extrapolate-wfn~ reports ~SKIP~
-(~cpmdc_available() == 0~), OpenCPMD sub-cases inside the cmocka executables
-skip internally, and ~python-mypy-strict~ reports ~SKIP~ when ~mypy~ is absent.
+~embed-teardown~, ~scf-unconverged~, ~first-pass-optimiser~, and
+~kpoint-setups~) are registered only when OpenCPMD is linked; in the default
+build ~extrapolate-wfn~ reports ~SKIP~ (~cpmdc_available() == 0~), OpenCPMD
+sub-cases inside the cmocka executables skip internally, and
+~python-mypy-strict~ reports ~SKIP~ when ~mypy~ is absent.
 
 * Work Loop
 Build once, then iterate with focused tests.
@@ -121,9 +122,9 @@ Build the archive as the [[file:opencpmd-archive.org][archive how-to]]
 describes, then follow [[file:install.org][the install how-to]] to configure
 ~build-cpmd~ with ~-Dwith_cpmd=true -Dcpmd_root=/path/to/opencpmd-build~.
 Both options are required before ~meson.build~ links the archive: that build
-adds ~water-capnp-cli-parity~, ~box-cell-energy~, ~embed-teardown~, and
-~scf-unconverged~, and runs ~extrapolate-wfn~ plus the ~e2e~ and ~mpi~ suites
-against the linked archive.
+adds ~water-capnp-cli-parity~, ~box-cell-energy~, ~embed-teardown~,
+~scf-unconverged~, ~first-pass-optimiser~, and ~kpoint-setups~, and runs
+~extrapolate-wfn~ plus the ~e2e~ and ~mpi~ suites against the linked archive.
 When a build or a call fails, see [[file:troubleshooting.org][troubleshooting]].
 
 * Read next

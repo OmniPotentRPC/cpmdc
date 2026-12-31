@@ -1,6 +1,7 @@
 #include "cpmdc_params.h"
 #include "cpmdc_cell_rank.h"
 #include "cpmdc_embed_image.h"
+#include "cpmdc_xlbomd.h"
 
 _Static_assert(offsetof(CPMDCEnergyComponents, eefield) -
                        offsetof(CPMDCEnergyComponents, etot) ==
@@ -865,6 +866,42 @@ static int resolve_scalars(struct CPMDParams *view,
   return 0;
 }
 
+static int typed_lsd(struct CPMDParams *view) {
+  int nsec = struct_list_len(&view->inputSections.p);
+  for (int i = 0; i < nsec; ++i) {
+    struct CPMDInputSection sec;
+    get_CPMDInputSection(&sec, view->inputSections, i);
+    if (sec.which == CPMDInputSection_dft) {
+      struct CPMDDftSection body;
+      read_CPMDDftSection(&body, sec.dft);
+      if (body.lsd)
+        return 1;
+    } else if (sec.which == CPMDInputSection_cpmd) {
+      struct CPMDCpmdSection body;
+      read_CPMDCpmdSection(&body, sec.cpmd);
+      if (body.lsd)
+        return 1;
+    }
+  }
+  return 0;
+}
+
+/* The value of the MULTIPLICITY line, or 0 for no line. Multiplicity 1 is the
+ * schema default of a typed field, so it reads as unset and has no line. An
+ * overlay can ask for a singlet. CPMD would run an LSD deck with an odd
+ * electron count and no line as a doublet, so that deck states the singlet
+ * and the count is checked against it. CPMD refuses the line without LSD. */
+static int multiplicity_line(struct CPMDParams *view,
+                             const CPMDCScalarOverrides *overrides,
+                             const struct ResolvedScalars *scalars) {
+  if (scalars->multiplicity > 1)
+    return scalars->multiplicity;
+  return !scalars->typed.multiplicity && overrides &&
+                 overrides->has_multiplicity && typed_lsd(view)
+             ? 1
+             : 0;
+}
+
 static int deck_needs_cluster_hfx(const char *functional) {
   return functional &&
          functional_needs_cluster_hfx(functional, strlen(functional));
@@ -900,7 +937,7 @@ static int render_system_section_with_cell(
   /* CUTOFF, CHARGE, and MULTIPLICITY below are the resolved scalars the
    * configuration records. CUTOFF is written on every deck, including the
    * default 70 Ry. CHARGE is written only when it is not 0, and MULTIPLICITY
-   * only when it is greater than 1. An omitted line is the schema default
+   * as multiplicity_line() says. An omitted line is the schema default
    * (charge 0, multiplicity 1). A directive for one of those keywords is
    * rejected in either case. When the line is written, the directive would
    * be a second value. When the line is omitted, the directive would put a
@@ -1132,7 +1169,7 @@ static int render_system_section_with_cell(
     if (append_fmt(dst, dst_size, used, " CHARGE\n  %d\n", charge) != 0)
       return -1;
   }
-  if (sys->multiplicity > 1) {
+  if (sys->multiplicity > 0) {
     if (append_fmt(dst, dst_size, used, " MULTIPLICITY\n  %d\n",
                    sys->multiplicity) != 0)
       return -1;
@@ -2268,26 +2305,35 @@ static int render_cpmd_section(char *dst, size_t dst_size, size_t *used,
   if ((sec->extrapolateWfnOptions.str &&
        sec->extrapolateWfnOptions.len > 0) ||
       sec->extrapolateWfnOrder > 0) {
-    if (append_text(dst, dst_size, used, " EXTRAPOLATE WFN") != 0)
+    int xl_kind = xlbomd_classify(sec->extrapolateWfnOptions.str,
+                                  sec->extrapolateWfnOptions.len,
+                                  sec->extrapolateWfnOrder, NULL);
+    if (xl_kind < 0) {
+      g_render_reason = "EXTRAPOLATE WFN XLBOMD order must be 0 or 3 through 9";
       return -1;
-    if (sec->extrapolateWfnOptions.str &&
-        sec->extrapolateWfnOptions.len > 0) {
-      if (append_text(dst, dst_size, used, " ") != 0)
+    }
+    if (xl_kind != CPMDC_WFN_EXTRAP_XLBOMD) {
+      if (append_text(dst, dst_size, used, " EXTRAPOLATE WFN") != 0)
         return -1;
-      if (append_capn_text(dst, dst_size, used,
-                           sec->extrapolateWfnOptions) != 0)
+      if (sec->extrapolateWfnOptions.str &&
+          sec->extrapolateWfnOptions.len > 0) {
+        if (append_text(dst, dst_size, used, " ") != 0)
+          return -1;
+        if (append_capn_text(dst, dst_size, used, sec->extrapolateWfnOptions) !=
+            0)
+          return -1;
+      }
+      if (!extrap_options_name_scheme(sec->extrapolateWfnOptions)) {
+        if (append_text(dst, dst_size, used, " ASPC") != 0)
+          return -1;
+      }
+      if (append_text(dst, dst_size, used, "\n") != 0)
+        return -1;
+      if (sec->extrapolateWfnOrder > 0 &&
+          append_fmt(dst, dst_size, used, "  %d\n", sec->extrapolateWfnOrder) !=
+              0)
         return -1;
     }
-    if (!extrap_options_name_scheme(sec->extrapolateWfnOptions)) {
-      if (append_text(dst, dst_size, used, " ASPC") != 0)
-        return -1;
-    }
-    if (append_text(dst, dst_size, used, "\n") != 0)
-      return -1;
-    if (sec->extrapolateWfnOrder > 0 &&
-        append_fmt(dst, dst_size, used, "  %d\n",
-                   sec->extrapolateWfnOrder) != 0)
-      return -1;
   }
   if (sec->extrapolateConstraintOrder > 0) {
     if (append_fmt(dst, dst_size, used,
@@ -4887,6 +4933,38 @@ int cpmdc_params_typed_scalars(CPMDParams_ptr params,
   return 0;
 }
 
+/* A default free-energy deck asks for every Lanczos root.
+ * OpenCPMD tightens the beta^2 bound as the density residual falls.
+ * The last line of that table is 1.0e-17 below a residual of 1.2e-3.
+ * One Friesner cycle in a Krylov space of 6 leaves the free-energy OH
+ * cell at DRHOMAX 6.234E-06 after 400 steps, with B2MAX 2.865E-11 and
+ * 6 of 8 states inside the bound, so CONVERGENCE ORBITALS 1.0e-6 is
+ * never met. Without tools/opencpmd_lanczos_gzero.patch, a Krylov space
+ * of 24 makes state 8 NaN on the first diagonalization of that cell. Six
+ * cycles in a Krylov space of 12, on the same table and with every root
+ * requested, reach DRHOMAX 9.694E-07 at step 129, with B2MAX 9.746E-18,
+ * 8 of 8 states, and an electronic gradient of 9.69383E-07. The lines
+ * below are that deck. */
+static void arm_default_free_energy_lanczos(struct CPMDCpmdSection *sec) {
+  static const char options[] = "ALL";
+  static const char table[] =
+      "6 12 -1 1.0e-7\n"
+      "  0.1 1.0e-8\n"
+      "  0.07 1.0e-10\n"
+      "  0.05 1.0e-11\n"
+      "  0.02 1.0e-12\n"
+      "  0.01 1.0e-13\n"
+      "  0.007 1.0e-14\n"
+      "  0.004 1.0e-15\n"
+      "  0.002 1.0e-16\n"
+      "  0.0012 1.0e-17";
+  sec->lanczosDiagonalizationOptions.str = options;
+  sec->lanczosDiagonalizationOptions.len = (int)(sizeof(options) - 1);
+  sec->lanczosParametersCount = 10;
+  sec->lanczosParametersPayload.str = table;
+  sec->lanczosParametersPayload.len = (int)(sizeof(table) - 1);
+}
+
 int cpmdc_params_effective_config_ov(CPMDParams_ptr params,
                                      const CPMDCScalarOverrides *overrides,
                                      char *functional, size_t functional_size,
@@ -5050,6 +5128,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
   double cutoff = scalars.cutoff_ry;
   int charge = scalars.charge;
   int mult = scalars.multiplicity;
+  int mult_line = multiplicity_line(&view, overrides, &scalars);
 
   int has_system = 0, has_cpmd = 0, has_dft = 0, has_atoms = 0;
   for (int i = 0; i < nblocks; ++i) {
@@ -5092,7 +5171,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       has_system = 1;
       body.cutOffRy = cutoff;
       body.charge = charge;
-      body.multiplicity = mult;
+      body.multiplicity = mult_line;
       if (render_system_section(dst, dst_size, &used, &body, cutoff, charge,
                                 cluster_hfx, &sets, &cc) != 0)
         return -1;
@@ -5244,6 +5323,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       def.freeEnergy = 1;
       if (overrides->temperature_electron > 0.0)
         def.temperatureElectron = overrides->temperature_electron;
+      arm_default_free_energy_lanczos(&def);
     }
     if (render_cpmd_section(dst, dst_size, &used, &def, task, file_path,
                             spin_polarized, &sets) != 0)
@@ -5257,7 +5337,7 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
     def.angstrom = 1;
     def.cutOffRy = cutoff;
     def.charge = charge;
-    def.multiplicity = mult;
+    def.multiplicity = mult_line;
     if (render_system_section_with_cell(dst, dst_size, &used, &def, cutoff,
                                         charge, NULL, 0, cluster_hfx, &sets, emit_symmetry,
                                         0, &cc) != 0)
@@ -5481,6 +5561,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
   double cutoff = scalars.cutoff_ry;
   int charge = scalars.charge;
   int mult = scalars.multiplicity;
+  int mult_line = multiplicity_line(&view, overrides, &scalars);
 
   int has_system = 0, has_cpmd = 0, has_dft = 0, has_atoms = 0;
   for (int i = 0; i < nblocks; ++i) {
@@ -5526,7 +5607,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
       has_system = 1;
       body.cutOffRy = cutoff;
       body.charge = charge;
-      body.multiplicity = mult;
+      body.multiplicity = mult_line;
       if (render_system_section_with_cell(
               dst, dst_size, &used, &body, cutoff, charge,
               has_cell ? cell_ang : NULL, has_cell ? 9 : 0, cluster_hfx, &sets, 1,
@@ -5680,6 +5761,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
       def.freeEnergy = 1;
       if (overrides->temperature_electron > 0.0)
         def.temperatureElectron = overrides->temperature_electron;
+      arm_default_free_energy_lanczos(&def);
     }
     if (render_cpmd_section(dst, dst_size, &used, &def, task, file_path,
                             spin_polarized, &sets) != 0)
@@ -5706,7 +5788,7 @@ int cpmdc_params_render_deck_with_geometry_ov(
     def.angstrom = 1;
     def.cutOffRy = cutoff;
     def.charge = charge;
-    def.multiplicity = mult;
+    def.multiplicity = mult_line;
     if (render_system_section_with_cell(dst, dst_size, &used, &def, cutoff,
                                         charge, box, nbox, cluster_hfx, &sets, emit_symmetry,
                                         force_vectors, &cc) != 0)
@@ -6162,4 +6244,43 @@ int cpmdc_hessian_result_write(double energy, const double *forces,
     return -1;
   *potential_result_size_bytes = (size_t)wrote;
   return 0;
+}
+
+int cpmdc_params_xlbomd_order(CPMDParams_ptr params, int *order) {
+  struct CPMDParams view;
+  int nsec;
+  int i;
+  int found = 0;
+  int chosen = -1;
+  if (order)
+    *order = -1;
+  read_CPMDParams(&view, params);
+  nsec = struct_list_len(&view.inputSections.p);
+  if (nsec < 0)
+    return -1;
+  for (i = 0; i < nsec; ++i) {
+    struct CPMDInputSection sec;
+    struct CPMDCpmdSection body;
+    int got = -1;
+    int kind;
+    get_CPMDInputSection(&sec, view.inputSections, i);
+    if (sec.which != CPMDInputSection_cpmd)
+      continue;
+    read_CPMDCpmdSection(&body, sec.cpmd);
+    kind = xlbomd_classify(body.extrapolateWfnOptions.str,
+                           body.extrapolateWfnOptions.len,
+                           body.extrapolateWfnOrder, &got);
+    if (kind < 0)
+      return -1;
+    if (kind == CPMDC_WFN_EXTRAP_XLBOMD) {
+      found = 1;
+      chosen = got;
+    } else {
+      found = 0;
+      chosen = -1;
+    }
+  }
+  if (order)
+    *order = chosen;
+  return found ? 1 : 0;
 }

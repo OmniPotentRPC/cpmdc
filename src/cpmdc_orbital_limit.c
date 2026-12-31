@@ -4,12 +4,16 @@
  * when this build links CPMD; that table counts parked c0 plus populated
  * extrapolation histories. This file agrees the cap across calculator ranks
  * and, on the reference evaluator, applies the same rule to keyed evaluations.
- * The reference evaluator has no orbital or extrapolation storage, so its
- * ledger counts parked keys only. Exceeding the cap reports an error and
+ * The reference evaluator has no OpenCPMD orbital or extrapolation-ring
+ * storage, so its ledger counts parked keys only. Extended Lagrangian
+ * auxiliary samples live in the evaluating session and are not part of
+ * this count.
+ * Exceeding the cap reports an error and
  * leaves the parked keys in place. The codes ok, invalid and exceeded match
  * the Fortran parameters embed_slot_limit_ok, embed_slot_limit_invalid and
  * embed_slot_limit_exceeded. The no memory code has no Fortran twin. */
 #include "cpmdc.h"
+#include "cpmdc_xlbomd.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -66,6 +70,12 @@ static int g_live_store = 0;
 static int g_agreed_limit = CPMDC_ORBITAL_SLOT_READ_ENV;
 static int g_limit_ready = 0;
 
+/* The key the OpenCPMD table holds selected. That table lives in Fortran.
+ * cpmdc_orbital_prepare commits a key there and cpmdc_orbital_clear_key
+ * drops it, so both record it here. */
+static int g_engine_has_key = 0;
+static long long g_engine_key = 0;
+
 void cpmdc_embed_set_orbital_slot_limit(int limit);
 void cpmdc_embed_set_cell_in_place(double limit);
 int cpmdc_embed_slot_limit_code(void);
@@ -83,6 +93,7 @@ const char *cpmdc_orbital_limit_message(int code) {
 }
 
 void cpmdc_orbital_ledger_reset(void) {
+  xlbomd_reset_bound();
   g_parked_n = 0;
   g_have_selected = 0;
   g_selected_key = 0;
@@ -93,17 +104,23 @@ void cpmdc_orbital_ledger_reset(void) {
 /* No key is selected afterwards, in the embed and in this ledger, so the
  * next keyed evaluation does not park the store under the cleared key. */
 void cpmdc_orbital_clear_key(int drop_history) {
+  xlbomd_clear_bound(g_have_selected, g_selected_key, drop_history);
   cpmdc_embed_clear_orbital_key(drop_history);
+  g_engine_has_key = 0;
+  g_engine_key = 0;
   g_have_selected = 0;
   g_selected_key = 0;
   g_selected_has_store = 0;
 }
 
 void cpmdc_orbital_ledger_finalize(void) {
+  xlbomd_reset_bound();
   free(g_parked);
   g_parked = NULL;
   g_parked_n = 0;
   g_parked_cap = 0;
+  g_engine_has_key = 0;
+  g_engine_key = 0;
   g_have_selected = 0;
   g_selected_key = 0;
   g_selected_has_store = 0;
@@ -123,6 +140,19 @@ int cpmdc_orbital_ledger_selected(long long *key) {
   if (key)
     *key = g_selected_key;
   return g_have_selected;
+}
+
+/* The key the next evaluation starts from, in the store this build uses:
+ * the OpenCPMD table on a CPMD build and the ledger otherwise. Returns 0
+ * when no key is selected. For tests. */
+int cpmdc_orbital_selected_key(long long *key) {
+#if defined(CPMDC_HAS_CPMD)
+  if (key)
+    *key = g_engine_key;
+  return g_engine_has_key;
+#else
+  return cpmdc_orbital_ledger_selected(key);
+#endif
 }
 
 #if !defined(CPMDC_HAS_CPMD)
@@ -490,6 +520,8 @@ int cpmdc_orbital_prepare(long long key, const char **err) {
     return -1;
   }
   cpmdc_embed_commit_orbitals();
+  g_engine_has_key = 1;
+  g_engine_key = key;
   *err = NULL;
   return 0;
 #else

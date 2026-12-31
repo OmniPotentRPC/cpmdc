@@ -536,6 +536,8 @@ static void order_checks(void *ctx_void, void *out_void) {
   struct order_result *out = out_void;
   static const int k_bad_z[3] = {8, 0, 1};
   static const int k_other_z[3] = {8, 8, 1};
+  static const int h2_z[2] = {1, 1};
+  static const double h2_pos[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.74};
   CPMDCSession *session;
   CPMDCSession *fresh;
   double pos[9];
@@ -575,7 +577,7 @@ static void order_checks(void *ctx_void, void *out_void) {
   r = cpmdc_session_energy_forces(session, 3, pos, k_other_z, forces);
   copy_text(out->topology, k_msg, r.message);
   unsetenv(k_limit_name);
-  r = cpmdc_session_energy_forces(fresh, 3, pos, k_other_z, forces);
+  r = cpmdc_session_energy_forces(fresh, 2, h2_pos, h2_z, forces);
   copy_text(out->after_rejected_gate, k_msg, r.message);
 
   setenv(k_limit_name, ctx->limit, 1);

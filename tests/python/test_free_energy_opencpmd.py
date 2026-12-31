@@ -4,8 +4,9 @@ At 1000 K neither H2 nor water has thermally excited electrons, so the free
 energy is the energy of the filled orbitals and a deck without ``FREE ENERGY
 FUNCTIONAL`` gives the reference. H2 has local pseudopotentials only, which
 divided by zero in ``calc_alm``. The H atom has a spin channel without
-electrons, where ``adjmu`` allowed no error at all. These cases need a library linked to OpenCPMD
-and ``CPMDC_PSEUDO_DIR``; they skip otherwise.
+electrons, where ``adjmu`` allowed no error at all. In a Krylov subspace of 16,
+``krylov_ref`` turned the energy into NaN and the process ended. These cases
+need a library linked to OpenCPMD and ``CPMDC_PSEUDO_DIR``; they skip otherwise.
 """
 
 from __future__ import annotations
@@ -83,6 +84,15 @@ def _energy(system: str, *directives: str, target: float = 1.0e-6) -> float:
 @pytest.mark.parametrize("system", ["H", "H2", "H2O"])
 def test_free_energy_functional_matches_the_filled_orbitals(system):
     assert abs(_energy(system, FREE_ENERGY) - _energy(system)) < 1.0e-4
+
+
+def test_a_long_krylov_subspace_keeps_the_energy_finite():
+    # Iterations, Krylov subspace, block size, and largest residual norm squared.
+    long_subspace = (
+        '( keyword = "LANCZOS PARAMETERS N=1", args = ["100 16 24 1.D-17"] )'
+    )
+    energy = _energy("H2O", FREE_ENERGY, long_subspace)
+    assert abs(energy - _energy("H2O")) < 1.0e-4
 
 
 def test_the_next_call_starts_from_the_stored_orbitals():

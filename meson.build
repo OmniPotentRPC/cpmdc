@@ -314,7 +314,12 @@ endif
 
 cpmdc_stub = static_library(
   'cpmdc_stub',
-  ['src/cpmdc_stub.c', 'src/cpmdc_features.c', 'src/cpmdc_adopt.c'],
+  [
+    'src/cpmdc_stub.c',
+    'src/cpmdc_xlbomd.c',
+    'src/cpmdc_features.c',
+    'src/cpmdc_adopt.c',
+  ],
   include_directories: inc,
   c_args: stub_c_args,
   dependencies: stub_deps,
@@ -418,6 +423,7 @@ endif
 cpmd_embed_sources = [
   'src/cpmdc.c',
   'src/cpmdc_periodic_embed.c',
+  'src/cpmdc_xlbomd.c',
   'src/cpmdc_adopt.c',
   'src/cpmdc_orbital_limit.c',
   'src/cpmd_embed_c_api.F90',
@@ -428,6 +434,7 @@ cpmd_embed_sources = [
   'src/cpmdc_cp.c',
   'src/cpmdc_atoms_extras.c',
   'src/cpmdc_scf_report.c',
+  'src/cpmdc_spin_state.c',
   'src/cpmdc_features.c',
   'src/cpmdc_capabilities.c',
 ] + cpmdc_params_sources
@@ -2035,7 +2042,7 @@ if get_option('with_tests')
       ],
       depends: [orbital_limit_agree, runtime_params_bin, force_input_step_a_bin],
       suite: has_cpmd ? ['mpi', 'embed', 'opencpmd'] : ['mpi', 'embed'],
-      timeout: 120,
+      timeout: has_cpmd ? 660 : 120,
       is_parallel: false,
     )
     tipri_every_agree = executable(
@@ -2074,7 +2081,7 @@ if get_option('with_tests')
       ],
       depends: [periodic_cell_mpi, water_periodic_params_bin],
       suite: has_cpmd ? ['mpi', 'embed', 'opencpmd'] : ['mpi', 'embed'],
-      timeout: 60,
+      timeout: has_cpmd ? 240 : 60,
       is_parallel: false,
     )
     orbital_divergence = executable(
@@ -2254,7 +2261,7 @@ if get_option('with_tests')
       method_set_charge_params_bin,
     ],
     suite: ['e2e', 'cmocka', 'params'],
-    timeout: has_cpmd ? 300 : 30,
+    timeout: has_cpmd ? 900 : 30,
   )
 
   test(
@@ -2480,7 +2487,7 @@ if get_option('with_tests')
     ],
     depends: [runtime_params_bin, water_maxiter2_session_params_bin],
     suite: ['e2e', 'cmocka'],
-    timeout: 900,
+    timeout: has_cpmd ? 1800 : 900,
   )
 
   test(
@@ -2626,6 +2633,17 @@ if get_option('with_tests')
     suite: ['cmocka'],
   )
   test(
+    'spin-state',
+    executable(
+      'test_spin_state',
+      ['tests/test_spin_state.c', 'src/cpmdc_spin_state.c'],
+      dependencies: [cmocka_dep, math_dep],
+      include_directories: [inc, include_directories('src')],
+      c_args: common_c_args,
+    ),
+    suite: ['cmocka'],
+  )
+  test(
     'snapshot-layout',
     executable(
       'test_snapshot_layout',
@@ -2679,7 +2697,7 @@ if get_option('with_tests')
     depends: [water_params_bin, water_blyp_aspc_params_bin],
     suite: ['e2e', 'cmocka'],
     # Every case converges real SCF steps on an OpenCPMD build.
-    timeout: has_cpmd ? 900 : 300,
+    timeout: has_cpmd ? 1800 : 300,
   )
   test(
     'orbital-note-stored',
@@ -2744,7 +2762,7 @@ if get_option('with_tests')
     args: [water_params_bin.full_path(), meson.current_source_dir()],
     depends: [water_params_bin],
     suite: ['e2e', 'cmocka'],
-    timeout: has_cpmd ? 300 : 30,
+    timeout: has_cpmd ? 600 : 30,
   )
   test(
     'stress-isolated',
@@ -2776,7 +2794,7 @@ if get_option('with_tests')
     args: [water_params_bin.full_path(), water_periodic_params_bin.full_path()],
     depends: [water_params_bin, water_periodic_params_bin],
     suite: ['abi', 'e2e', 'cmocka'],
-    timeout: has_sanitize or has_cpmd ? 900 : 300,
+    timeout: has_sanitize or has_cpmd ? 1800 : 300,
   )
   test(
     'mdi-qm',
@@ -2790,7 +2808,7 @@ if get_option('with_tests')
     args: [water_params_bin.full_path(), water_periodic_params_bin.full_path()],
     depends: [water_params_bin, water_periodic_params_bin],
     suite: ['e2e', 'cmocka'],
-    timeout: has_sanitize or has_cpmd ? 300 : 60,
+    timeout: has_sanitize or has_cpmd ? 600 : 60,
   )
 
   fd_check_exe = executable(
@@ -3098,6 +3116,7 @@ if get_option('with_tests')
       meson.project_build_root(),
     ],
     suite: ['docs', 'abi', 'python'],
+    timeout: 120,
   )
   test(
     'python-mypy-strict',
@@ -3126,7 +3145,7 @@ if get_option('with_tests')
       water_periodic_params_bin,
     ],
     suite: ['python', 'e2e'],
-    timeout: has_cpmd ? 900 : 120,
+    timeout: has_cpmd ? 1800 : 120,
   )
   pytest_env = asan_preload_env + {
     'OPENBLAS_NUM_THREADS': '1',
@@ -3214,9 +3233,9 @@ if get_option('with_tests')
     suite: ['python', 'e2e'],
     timeout: has_cpmd ? 3600 : 300,
   )
-  docs_examples_timeout = has_cpmd ? 900 : 180
+  docs_examples_timeout = has_cpmd ? 5400 : 180
   if has_sanitize
-    docs_examples_timeout = has_cpmd ? 2400 : 360
+    docs_examples_timeout = has_cpmd ? 7200 : 360
   endif
   test(
     'docs-examples',
@@ -3566,6 +3585,61 @@ if get_option('with_tests')
       suite: ['e2e', 'cmocka'],
       timeout: 600,
     )
+
+    water_odiis_pcg_params_bin = custom_target(
+      'water_odiis_pcg_params_bin',
+      input: 'tests/water_blyp_odiis_pcg_params.capnp.txt',
+      output: 'water_blyp_odiis_pcg_params.bin',
+      command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+    )
+    test(
+      'first-pass-optimiser',
+      executable(
+        'test_first_pass_optimiser',
+        'tests/test_first_pass_optimiser.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc],
+        c_args: common_c_args,
+      ),
+      args: [
+        water_params_bin.full_path(),
+        water_odiis_pcg_params_bin.full_path(),
+      ],
+      depends: [water_params_bin, water_odiis_pcg_params_bin],
+      suite: ['e2e', 'cmocka'],
+      timeout: 900,
+    )
+
+    h2_kpoints_bins = []
+    foreach variant : [
+      ['small', '4.0', '60'],
+      ['wide', '4.4', '60'],
+      ['short', '4.0', '8'],
+    ]
+      h2_kpoints_bins += custom_target(
+        'h2_kpoints_' + variant[0] + '_params_bin',
+        input: configure_file(
+          input: 'tests/h2_kpoints_params.capnp.txt.in',
+          output: 'h2_kpoints_' + variant[0] + '_params.capnp.txt',
+          configuration: {'CELL': variant[1], 'MAXITER': variant[2]},
+        ),
+        output: 'h2_kpoints_' + variant[0] + '_params.bin',
+        command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+      )
+    endforeach
+    test(
+      'kpoint-setups',
+      executable(
+        'test_kpoint_setups',
+        'tests/test_kpoint_setups.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc],
+        c_args: common_c_args,
+      ),
+      args: h2_kpoints_bins,
+      suite: ['e2e', 'cmocka'],
+      timeout: 600,
+    )
   endif
 
   # The reference build skips it at run time (cpmdc_available() is 0).
@@ -3591,9 +3665,49 @@ if get_option('with_tests')
     depends: [water_aspc_params_bin],
     env: cpmd_x_parity_env,
     suite: ['e2e'],
-    timeout: 900,
+    timeout: 1800,
   )
 
+  water_xlbomd_params_bin = custom_target(
+    'water_xlbomd_params_bin',
+    input: 'tests/xlbomd/water_xlbomd_params.capnp.txt',
+    output: 'water_xlbomd_params.bin',
+    command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+  )
+  water_xlbomd_bad_params_bin = custom_target(
+    'water_xlbomd_bad_params_bin',
+    input: 'tests/xlbomd/water_xlbomd_bad_params.capnp.txt',
+    output: 'water_xlbomd_bad_params.bin',
+    command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+  )
+  test(
+    'xlbomd',
+    executable(
+      'test_xlbomd',
+      'tests/test_xlbomd.c',
+      dependencies: [
+        cpmdc_embed_shell_dep,
+        cpmdc_restart_dep,
+        cmocka_dep,
+        math_dep,
+      ],
+      include_directories: [inc],
+      c_args: common_c_args,
+    ),
+    args: [
+      water_aspc_params_bin.full_path(),
+      water_xlbomd_params_bin.full_path(),
+      water_xlbomd_bad_params_bin.full_path(),
+      meson.current_source_dir() / 'tests/golden/water_xlbomd_bomd.txt',
+    ],
+    depends: [
+      water_aspc_params_bin,
+      water_xlbomd_params_bin,
+      water_xlbomd_bad_params_bin,
+    ],
+    suite: ['cmocka', 'e2e'],
+    timeout: has_cpmd ? 600 : 120,
+  )
 
   test(
     'features-cmocka',

@@ -1,0 +1,30 @@
+diff --git a/src/friesner_utils.mod.F90 b/src/friesner_utils.mod.F90
+--- a/src/friesner_utils.mod.F90
++++ b/src/friesner_utils.mod.F90
+@@ -4,6 +4,7 @@
+   USE error_handling,                  ONLY: stopgm
+   USE fint,                            ONLY: fint1
+   USE frsblk_utils,                    ONLY: reorder
++  USE geq0mod,                         ONLY: geq0
+   USE gsortho_utils,                   ONLY: gs_ortho
+   USE hfx_drivers,                     ONLY: hfxpsi
+   USE hpsi_utils,                      ONLY: give_scr_hpsi,&
+@@ -26,6 +27,7 @@
+                                              ncpw
+   USE timer,                           ONLY: tihalt,&
+                                              tiset
++  USE utils,                           ONLY: zclean
+   USE zeroing_utils,                   ONLY: zeroing
+ 
+   IMPLICIT NONE
+@@ -518,6 +520,10 @@
+              CALL mp_sum(alpha(nkry-1,ib),parai%allgrp)
+              CALL daxpy(ncpw%ngw*2,-alpha(nkry-1,ib),cscr(1,ibn1),1,&
+                   cscr(1,ibn0),1)
++             ! dotp ignores the imaginary part of G=0, and the operator
++             ! maps it to zero, so the recursion multiplies it by -1/beta
++             ! at each step until it swamps the vector.
++             IF (geq0) CALL zclean(cscr(1,ibn0),1,ncpw%ngw)
+              beta(nkry,ib)=dotp(ncpw%ngw,cscr(:,ibn0),cscr(:,ibn0))
+              CALL mp_sum(beta(nkry,ib),parai%allgrp)
+              beta(nkry,ib)=SQRT(beta(nkry,ib))
