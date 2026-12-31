@@ -11,7 +11,7 @@ EMBED = ROOT / "src" / "cpmd_embed_c_api.F90"
 
 def routine(text: str, name: str) -> str:
     m = re.search(
-        rf"^\s*(?:REAL\([^\)]+\)\s+FUNCTION|SUBROUTINE)\s+{name}\(.*?^\s*END\s+(?:SUBROUTINE|FUNCTION)",
+        rf"^([ \t]*)(?:REAL\([^\)]+\)\s+FUNCTION|SUBROUTINE)\s+{name}\(.*?^\1END\s+(?:SUBROUTINE|FUNCTION)",
         text,
         re.S | re.M,
     )
