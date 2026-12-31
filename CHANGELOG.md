@@ -2,6 +2,202 @@
 
 <!-- towncrier release notes start -->
 
+## [0.11.0](https://github.com/OmniPotentRPC/cpmdc/tree/v0.11.0) - 2026-12-31
+
+### Added
+
+- `bench/constant_cutoff_npt.py run` takes `--thermostat svr`, stochastic
+  velocity rescaling of the atoms under the MTK barostat, and `--barostat pr`,
+  ASE's `MelchionnaNPT` with the cell shape held, a Parrinello-Rahman piston and
+  a Nose-Hoover thermostat; its state files hold the strain rate, so a run
+  continues from the state of another integrator.
+  `--oxygen` and `--hydrogen` name other pseudopotential files for `run` and
+  `pressure`, `--rs-wfn-keep`, `--aspc-order`, `--odiis-vectors` and
+  `--hamiltonian-cutoff` set the SCF, and `--keep-every` keeps states along a
+  run.
+  `pressure --density` scales the molecules of a configuration rigidly to
+  another density, and `table` gives the compressibility from the volume
+  fluctuations, the blocking curve every `--curve-step` levels, and the
+  pseudopotentials and integrators of the runs.
+  `cost` gives the wall time and SCF iterations per step of runs that differ
+  only in their library or SCF options, and the largest difference of their
+  potential energies.
+  `tests/python/test_constant_cutoff_npt_integrators.py` checks the integrators
+  and their states on EMT copper.
+- `bench/npt_block_average.py` finds the first blocking level whose blocks
+  outlast the correlation, by the criterion of Lee et al. (Phys. Rev. E 83,
+  066706 (2011)), among the levels with at least `--min-blocks` blocks, and
+  `bench/constant_cutoff_npt.py table` gives that level, its error and the
+  error's uncertainty for each observable, or the coarsest level it tried.
+  `tests/python/test_npt_block_average.py` checks the level on series whose
+  correlation is known.
+- `bench/constant_cutoff_npt.py pressures` gathers the tables that `pressure`
+  writes for several configurations: the molecular pressure of each
+  configuration at each pair of pseudopotential files and basis, and the mean
+  and standard error of each over the configurations and of its difference from
+  one column, taken configuration by configuration.
+  `tests/python/test_constant_cutoff_npt_table.py` checks the paired differences
+  and their errors.
+- `scripts/ci/build_opencpmd.sh` builds OpenCPMD on FFTW 3 when
+  `CPMDC_OPENCPMD_FFT=fftw3`: it configures from a copy of the shipped
+  configuration that defines `__HAS_FFT_FFTW3` in place of `__HAS_FFT_DEFAULT`
+  and adds `-lfftw3` to `LIBS`, stops when the shipped file loses either line,
+  and rejects any other value before it clones.
+  `howto/opencpmd-archive.org` (section Build on FFTW) describes that build.
+  `tests/python/test_build_opencpmd_fft.py` checks the switch and the lines it
+  rewrites.
+- The new explanation page `explanation/pbe-water-density.org` compares 32 PBE
+  waters at 350 K and 1 bar with the PBE density of Miceli et al. (2015): the
+  time per step of each OpenCPMD build from `bench/results/pbe_water_cost.org`
+  and the time of its routines from `pbe_water_profile.org`, a longer NPT run at
+  a constant cutoff with its blocking curve and the plateau test of Lee et al.
+  from `bench/results/pbe_water_npt.org`, and the molecular pressures of two
+  Troullier-Martins pseudopotential pairs, and of the fixed basis of Miceli et
+  al., on rigid boxes and on states of that run from
+  `bench/results/pbe_water_pressure.org` and `pbe_water_states.org`.
+  `tests/python/test_constant_cutoff_npt_table.py` requires the page to carry
+  the generated tables.
+- `CPMDC_TIPRI_EVERY=N` prints CPMD's timing table after every N-th OpenCPMD
+  evaluation, with the evaluations after the first under `embed_scf`, and
+  `bench/cpmd_timing.py` turns the last two tables of each output into the calls
+  and seconds of each routine per evaluation; `tests/test_embed_tipri_every.py`
+  guards where the timer and the print sit.
+  Rank 0 reads the variable and broadcasts it before the collective print.
+  A value longer than 16 characters fails the call before the evaluation, stores
+  no energy, and leaves the warm basis as it was.
+- `extrapolateWfnOptions` set to `XLBOMD` propagates an auxiliary vector with
+  the extended Lagrangian of Niklasson, Phys. Rev. Lett. 100, 123004 (2008).
+  Orders 3 through 9 use the dissipative coefficients of Niklasson et al., J.
+  Chem. Phys. 130, 214109 (2009).
+  A reference session records each converged vector.
+  The extrapolated guess only seeds the reference evaluator's surrogate SCF mix.
+  Each session keeps its own samples, and a RESTART image can carry them.
+  An OpenCPMD build refuses the option when the parameters are applied.
+  ASPC and polynomial decks are unchanged.
+
+### Changed
+
+- C kernels call `rgsafemath` 0.25.0 for elementary functions, compensated dot
+  products, matrix multiplications, and Blue norms.
+  The L-BFGS curvature ratio uses `binary128` arithmetic, the generalized
+  Langevin thermostat uses certified symmetric matrix exponentials and square
+  roots, and periodic embedding uses certified Ewald split lambdas.
+
+### Fixed
+
+- Ranks of one evaluation take the same setup path.
+  A rank that still holds a basis used to enter the SCF while another rank was
+  agreeing the cold setup, and the job waited in those two collectives.
+  If any rank is cold, every rank rebuilds the setup.
+- With OpenCPMD, no descriptor of the input deck stays open after the setup.
+  CPMD opens the deck a second time and left that file open until the next cold
+  start.
+- The first call of a setup runs the optimiser of the deck, as every later call
+  does.
+  Since 0.9.0 a call without stored orbitals ran `PCG MINIMIZE`, whichever
+  optimiser the deck names.
+  That failed with k points, for which OpenCPMD has no line search, and it left
+  a larger error in the forces than the default optimiser: 2.1e-3 against 0.9e-3
+  eV/A for water at `CONVERGENCE ORBITALS` 1e-5.
+  A deck that names both `PCG MINIMIZE` and `ODIIS` runs `PCG MINIMIZE` from the
+  guess and `ODIIS` from stored orbitals.
+- A default deck with Fermi smearing diagonalizes every Lanczos root in a Krylov
+  space of 12.
+  The OpenCPMD table ends at a beta squared of 1.0e-17 once the density residual
+  is below 1.2e-3, and one cycle in a Krylov space of 6 does not reach that
+  line.
+  The free-energy OH cell then stays at a density residual of 6.234e-6 after 400
+  steps, above `CONVERGENCE ORBITALS` 1e-6.
+  Six cycles in a Krylov space of 12 reach 9.694e-7 at step 129.
+- A spin multiplicity that the electron count does not allow is refused before
+  the SCF, with `CPMDC_ERROR_INVALID_ARGUMENT` and a message that names the
+  count and the charge.
+  The count is what the pseudopotentials and the charge leave.
+  Before, an odd count with multiplicity 1 returned the energy of half-filled
+  orbitals, and more unpaired electrons than electrons corrupted memory.
+  A message that leaves the multiplicity unset reads as multiplicity 1, so an odd
+  count now needs multiplicity 2 or more, or `lsd`.
+- With k points an ODIIS pass that stops at `MAXITER` continues with `PCG` from
+  its own orbitals.
+  It continued with `PCG MINIMIZE`, for which OpenCPMD has no line search with k
+  points, and the call failed.
+  `cpmdc_session_last_wavefunction_optimiser` reports `PCG` for such a call.
+  `tools/opencpmd_embed_rwfopt.patch` changes for this, so the OpenCPMD tree has
+  to be rebuilt.
+- A process can set up a second cell with k points.
+  `bzdefi` returned after its first call, so the second setup reduced its mesh
+  with undefined Brillouin zone planes and stopped in `BZRDUC`.
+  `tools/opencpmd_bzdefi_planes.patch` is new, so the OpenCPMD tree has to be
+  rebuilt.
+- `FREE ENERGY FUNCTIONAL` and `LANCZOS DIAGONALIZATION` work with a long Krylov
+  subspace in `LANCZOS PARAMETERS`.
+  From a subspace of about 10 on, the energy could become NaN, and the call
+  could fail or end the process with a segmentation fault.
+  The new OpenCPMD patch `tools/opencpmd_lanczos_gzero.patch` corrects that, so
+  rebuild the OpenCPMD archive.
+- `ovlap_c` overlaps one spin block when the caller already split a
+  spin-polarised wavefunction.
+  A call that still holds both spins, `nstate` equal to `nsup+nsdown`, keeps the
+  two-spin overlap.
+- `CPMDAtomsPseudopotential.raggio` and `nonlinearCore` reach CPMD: cpmdc wrote
+  `RAGGIO=` and `NLCC` on the `LMAX` line, where CPMD reads neither, so the
+  ionic charge kept the default Gaussian width and the core charge was dropped.
+  They now follow the path on the `*file` line, as `KLEINMAN-BYLANDER` does, in
+  the deck cpmdc renders and in the `&ATOMS` block that the OpenCPMD path
+  rebuilds from each geometry, which also keeps the other options of a deck's
+  own `*file` line.
+  A path that ends in `.upf`, in any case, gains `UPF`, so that CPMD reads the
+  file as UPF; the rebuilt block used to drop that option, and OpenCPMD stopped
+  with `RECPNEW| &ATOM SECTION NOT FOUND` and a segmentation fault.
+  A deck line or `*file` option that does not fit its buffer fails the call
+  instead of dropping the tail of the line.
+
+### Developer
+
+- The stub and the library close the functions that the backlog merge left open,
+  and the `cpmdc_xlbomd_classify` declaration has its comment again.
+- The docs example list treats the dual-optimiser message as a section fragment
+  and the patch commands as the block that needs the OpenCPMD source.
+  A new source block on that page had no class, so the example run stopped
+  before any example.
+- The MDI composition change uses carbon instead of helium.
+  Helium is absent from the message and from the built-in table `H C N O Si Ge`,
+  so that evaluation stopped before the SCF.
+  Carbon is in the table, and the two energies differ.
+- The MDI wrap path evaluates the water geometry instead of a separated triple.
+  That triple left the DIIS gradient at 1.262e-3 after 40 steps, above
+  `CONVERGENCE ORBITALS` 1e-5.
+  The engines run before the direct calls, so each comparison starts from the
+  orbitals of one converged pass and stays equal to the bit.
+  At least one lattice image has to change the bits of a direct call.
+- Several Python tests asked OpenCPMD for what only the reference evaluator
+  gives, and failed there: energies and slopes to more digits than the SCF
+  converges, the scaling law of its embedding term, its energy of water, and a
+  cell of no volume.
+  They now keep those checks for the reference evaluator, and OpenCPMD has cases
+  of its own with a tight SCF.
+  QM water capped with a hydrogen is charged +1 in the GROMACS link tests, and
+  the ASE tests that change the composition use molecules with an even electron
+  count, because cpmdc refuses an odd one at multiplicity 1.
+  The ASE failure tests fill the session with H2, which has an even electron
+  count.
+  The cell relaxation that follows parked orbitals is checked by its final
+  energy and no longer by its number of steps.
+- Two new CI jobs run the tests that `opencpmd-embed` does not run against
+  OpenCPMD, and fail when a test skips for a reason that they do not list.
+  `opencpmd-suite` runs the Meson tests and `opencpmd-python` the pytest files.
+  Before, most of these tests met OpenCPMD only on the machines of contributors.
+  The time limits of the slowest ones are longer in that build.
+  Some limits stopped a run that was slow but correct.
+- The test of `tools/rebuild_opencpmd_embed.sh` expects the objects of the two
+  new OpenCPMD patches, `ovlap_utils` and `k290_2_utils`.
+- The reference-audit mutation test has 120 seconds.
+  It ran close to the default limit of 30 seconds and stopped under the GCC 13
+  sanitizers.
+- The `xlbomd` test computes under the key that it then copies orbitals from,
+  because OpenCPMD refuses a key without converged orbitals.
+
+
 ## [0.10.1](https://github.com/OmniPotentRPC/cpmdc/tree/v0.10.1) - 2026-12-25
 
 ### Fixed
