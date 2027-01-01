@@ -65,6 +65,7 @@ fi
 #                          opencpmd_pcg_step.patch; reads efld
 #   adjmu_utils.mod.o      opencpmd_free_energy.patch
 #   friesner_utils.mod.o   opencpmd_lanczos_gzero.patch
+#   cp_xc_driver.mod.o     opencpmd_cp_xc_lsd.patch
 #   k_forces_driver.mod.o  opencpmd_free_energy.patch, which also changes
 #                          calc_alm_utils below
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the modules
@@ -91,6 +92,7 @@ objects=(
   embed_ctrl.mod.o
   lxc_utils.mod.o
   cp_xc_utils.mod.o
+  cp_xc_driver.mod.o
   vdw_utils.mod.o
   wannier_center_utils.mod.o
   control_test_utils.mod.o

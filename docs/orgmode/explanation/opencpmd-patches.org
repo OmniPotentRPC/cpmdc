@@ -347,6 +347,19 @@ Trial vectors collapsed, the energy became NaN, and ~krylov_ref~ read outside an
 array.
 ~opencpmd_lanczos_gzero.patch~ clears that part at each step.
 
+Under ~USE_XC_DRIVER~ with spin polarization (~LSD~), ~cp_xc_compute_internal~
+in ~src/cp_xc_driver.mod.F90~ passed raw ~rhoe(ir, a:b)~ directly into
+~get_gga_spin_scratch~ and ~zeta_of~, checking only the sum ~rho(a) + rho(b)~.
+FFT ringing can make a minority spin density slightly negative while the total
+density stays above threshold, producing ~NaN~ from fractional powers and
+~|zeta| > 1~.
+~smoothing_unrestricted~ and ~smoothing_restricted~ also divided ~dsx_dg~ by
+~abs_g~ without checking for zero gradient.
+~opencpmd_cp_xc_lsd.patch~ clamps each spin density channel and squared
+gradient to non-negative values, zeroes channels below ~1e-10~ to match
+~cp_spin_gga_x_pbe~ and ~attenuate~, and guards zero ~abs_g~ divisions during
+smoothing.
+
 ~FIXRHO UPWFN~ optimizes the orbitals at a fixed density and then diagonalizes
 the Hamiltonian in them with ~DSYEV~.
 ~ev_ksener~ passed ~2N - 1~ words of workspace, enough for the complex ~ZHEEV~,

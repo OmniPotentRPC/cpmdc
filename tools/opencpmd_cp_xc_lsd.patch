@@ -1,0 +1,75 @@
+diff --git a/src/cp_xc_driver.mod.F90 b/src/cp_xc_driver.mod.F90
+--- a/src/cp_xc_driver.mod.F90
++++ b/src/cp_xc_driver.mod.F90
+@@ -127,21 +127,26 @@
+             ! Perform checks here already instead of overwriting the values with zeros
+             ! after computing them
+             !
+-            rho(a:b) = rhoe( ir,a:b )
+-            rho(ab)  = rho(a) + rho(b)
++            ! Clamp each spin channel before computing fractional powers
++            ! and zeta; FFT ringing can make a minority spin negative.
++            rho(a)  = MAX(rhoe( ir,a ), 0.0_real_8)
++            rho(b)  = MAX(rhoe( ir,b ), 0.0_real_8)
++            IF (rho(a) < 1.0e-10_real_8) rho(a) = 0.0_real_8
++            IF (rho(b) < 1.0e-10_real_8) rho(b) = 0.0_real_8
++            rho(ab) = rho(a) + rho(b)
+             !
+             IF (rho(ab)  < 1.0e-10_real_8 .OR. &
+                  rho(ab) <= 0.1_real_8*cntr%gceps ) THEN
+                sxs(ir) = 0.0_real_8
+                scs(ir) = 0.0_real_8
+                !
+                ! v1 and v2 are properly zeroed already, simply leave them alone
+                !
+                CYCLE
+             END IF
+             !
+-            g_2(a)  = grad(ir,1) 
+-            g_2(b)  = grad(ir,5) 
++            g_2(a)  = MAX(grad(ir,1), 0.0_real_8)
++            g_2(b)  = MAX(grad(ir,5), 0.0_real_8)
+             g_2(ab) = grad(ir,2)*grad(ir,6) + grad(ir,3)*grad(ir,7) + grad(ir,4)*grad(ir,8)
+             t(a:b)  = tau( ir,a:b )
+             !
+@@ -222,7 +227,7 @@
+             ! exchange and correlation; scratch holds powers of rho.
+             !
+             rho( s ) = rhoe( ir, s )
+-            g_2( s ) = grad( ir, s )
++            g_2( s ) = MAX(grad( ir, s ), 0.0_real_8)
+             t  ( s ) = tau ( ir, s )
+             CALL purge_K( K_sigma(s) )
+             CALL get_scratch%restricted( scratch(s), rho(s), g_2(s), t(s) )
+@@ -345,8 +350,16 @@
+       sc_tmp      = K_a%sc       + K_b%sc      + K_ab%sc
+       v1_tmp(a)   = K_a%dsx_dn   + K_a%v1c
+       v1_tmp(b)   = K_b%dsx_dn   + K_b%v1c
+-      v2_tmp(a)   = K_a%dsx_dg/scratch_a%abs_g + K_a%v2c
+-      v2_tmp(b)   = K_b%dsx_dg/scratch_b%abs_g + K_b%v2c
++      IF (scratch_a%abs_g > 0.0_real_8) THEN
++         v2_tmp(a) = K_a%dsx_dg/scratch_a%abs_g + K_a%v2c
++      ELSE
++         v2_tmp(a) = K_a%v2c
++      END IF
++      IF (scratch_b%abs_g > 0.0_real_8) THEN
++         v2_tmp(b) = K_b%dsx_dg/scratch_b%abs_g + K_b%v2c
++      ELSE
++         v2_tmp(b) = K_b%v2c
++      END IF
+       v2_tmp(ab)  = K_ab%v2c
+       vta         = K_a%dsx_dt   + K_a%vtc
+       vtb         = K_b%dsx_dt   + K_b%vtc
+@@ -405,7 +418,11 @@
+       sx_tmp   = 2.0_real_8*K_sigma%sx_sigma
+       sc_tmp   = K_sigma%sc
+       v1_tmp   = K_sigma%dsx_dn + K_sigma%v1c
+-      v2_tmp   = K_sigma%dsx_dg/abs_grad + K_sigma%v2c
++      IF (abs_grad > 0.0_real_8) THEN
++         v2_tmp = K_sigma%dsx_dg/abs_grad + K_sigma%v2c
++      ELSE
++         v2_tmp = K_sigma%v2c
++      END IF
+       vt       = K_sigma%dsx_dt + K_sigma%vtc
+       !
+       ! Smoothing
