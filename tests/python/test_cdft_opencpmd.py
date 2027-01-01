@@ -232,6 +232,7 @@ def test_cdft_dual_all_forces_match_finite_difference():
         cpmd_directives=(
             '( keyword = "CDFT ALL NEWTON", args = ["0.15 0.30 0.05 0.05 80"] )',
             '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-6"] )',
+            '( keyword = "VGFACTOR", args = ["1.0 0.2"] )',
         ),
         system_directives=(
             '( keyword = "ACCEPTOR 1", args = ["1"] )',
@@ -254,6 +255,7 @@ def test_cdft_diagonalization_updrho_forces_match_finite_difference():
     params = _cdft_charge_h2o_params(
         extra_cpmd=(
             '( keyword = "FREE ENERGY FUNCTIONAL" )',
+            '( keyword = "BOGOLIUBOV CORRECTION OFF" )',
             '( keyword = "TEMPERATURE ELECTRON", args = ["1000"] )',
         ),
         cutoff=30.0,
@@ -261,9 +263,7 @@ def test_cdft_diagonalization_updrho_forces_match_finite_difference():
     with Session(params) as session:
         res = session.energy_forces(pos, z)
         fd_h1_x = _fd_force_component(session, pos, z, 1, 0)
-        assert res.forces_h_bohr[1][0] == pytest.approx(
-            fd_h1_x, rel=2.0e-2, abs=1.5e-3
-        )
+        assert res.forces_h_bohr[1][0] == pytest.approx(fd_h1_x, rel=2.0e-2, abs=1.5e-3)
 
 
 def test_cdft_interleaved_species_remapping_matches_canonical_order():
@@ -319,11 +319,9 @@ def test_cdft_periodic_forces_match_fd_and_omit_stress():
     params = _cdft_charge_h2o_params(periodic=True, cutoff=35.0)
     with Session(params) as session:
         res = session.energy_forces(pos, z, cell=PERIODIC_CELL)
-        assert res.stress is None
+        assert res.stress_h_bohr3 is None
         fd_h1_x = _fd_force_component(session, pos, z, 1, 0, cell=PERIODIC_CELL)
-        assert res.forces_h_bohr[1][0] == pytest.approx(
-            fd_h1_x, rel=2.0e-2, abs=1.5e-3
-        )
+        assert res.forces_h_bohr[1][0] == pytest.approx(fd_h1_x, rel=2.0e-2, abs=1.5e-3)
 
 
 def test_cdft_wout_writes_no_restart_or_weight_files(tmp_path, monkeypatch):
@@ -341,7 +339,16 @@ def test_cdft_wout_writes_no_restart_or_weight_files(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("system", "positions", "numbers", "cpmd_dirs", "sys_dirs", "lsd", "mult", "pattern"),
+    (
+        "system",
+        "positions",
+        "numbers",
+        "cpmd_dirs",
+        "sys_dirs",
+        "lsd",
+        "mult",
+        "pattern",
+    ),
     [
         (
             "H2O",
@@ -470,17 +477,19 @@ def test_cdft_unsupported_configurations_refused_before_scf(
 def test_cdft_refuses_linear_response(call):
     pos, z = H2O_O_FIRST
     params = _cdft_charge_h2o_params(cutoff=25.0)
-    with Session(params) as session, pytest.raises(
-        CPMDCUnsupportedResponse, match="constrained DFT"
+    with (
+        Session(params) as session,
+        pytest.raises(CPMDCUnsupportedResponse, match="constrained DFT"),
     ):
         getattr(session, call)(pos, z)
 
 
-def test_cdft_matches_standalone_cpmd_binary(tmp_path):
+def test_cdft_matches_standalone_cpmd_binary(tmp_path, monkeypatch):
     cpmd_bin = os.environ.get("CPMDC_STANDALONE_CPMD")
     if not cpmd_bin or not Path(cpmd_bin).is_file():
         pytest.skip("CPMDC_STANDALONE_CPMD is not set")
     pp_dir = os.environ["CPMDC_PSEUDO_DIR"]
+    monkeypatch.setenv("CPMDC_RECENTER", "off")
     pos, z = H2O_O_FIRST
     params = _cdft_charge_h2o_params(cutoff=30.0)
     with Session(params) as session:

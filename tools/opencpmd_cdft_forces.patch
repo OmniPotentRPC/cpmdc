@@ -646,19 +646,114 @@ index 9ba491e..cf2b946 100644
               CALL write_w(wdiff,"HDA-STATE2")
            ENDIF
         ELSE
+diff --git a/src/ehpsi_utils.mod.F90 b/src/ehpsi_utils.mod.F90
+index a4a51ba..84277ce 100644
+--- a/src/ehpsi_utils.mod.F90
++++ b/src/ehpsi_utils.mod.F90
+@@ -1,4 +1,7 @@
+ MODULE ehpsi_utils
++  USE cdftmod,                         ONLY: cdftcom,&
++                                             cdftlog,&
++                                             wdiff
+   USE cppt,                            ONLY: hg,&
+                                              indzs,&
+                                              nzhs
+@@ -36,7 +39,7 @@ MODULE ehpsi_utils
+                                              sgpp2
+   USE spin,                            ONLY: clsd
+   USE system,                          ONLY: &
+-       cntr, fpar, group, ncpw, nhx, nkpbl, nkpt, parap, parm
++       cntl, cntr, fpar, group, ncpw, nhx, nkpbl, nkpt, parap, parm
+   USE timer,                           ONLY: tihalt,&
+                                              tiset
+   USE zeroing_utils,                   ONLY: zeroing
+@@ -225,13 +228,38 @@ CONTAINS
+     REAL(real_8)                             :: vpot(fpar%nnr1,clsd%nlsd)
+ 
+     INTEGER                                  :: ii, ir
++    REAL(real_8)                             :: csmult1, csmult2
+ 
+-    !$omp parallel do private(II,IR)
+-    DO ii = 1 , clsd%nlsd
++    IF (cntl%cdft) THEN
++       IF (.NOT.cdftlog%tcall) THEN
++          csmult1=cdftcom%cdft_v(1)
++          IF (cdftlog%tspinc) THEN
++             csmult2=-cdftcom%cdft_v(1)
++          ELSE
++             csmult2=cdftcom%cdft_v(1)
++          ENDIF
++       ELSE
++          csmult1=cdftcom%cdft_v(1)+cdftcom%cdft_v(2)
++          csmult2=cdftcom%cdft_v(1)-cdftcom%cdft_v(2)
++       ENDIF
++       !$omp parallel do private(IR)
+        DO ir = 1 , fpar%nnr1
+-          vpot(ir,ii)=EXP(-fint1%betap*vpot(ir,ii))
++          vpot(ir,1)=EXP(-fint1%betap*(vpot(ir,1)+csmult1*wdiff(ir)))
+        ENDDO
+-    ENDDO
++       IF (clsd%nlsd.EQ.2) THEN
++          !$omp parallel do private(IR)
++          DO ir = 1 , fpar%nnr1
++             vpot(ir,2)=EXP(-fint1%betap*(vpot(ir,2)+csmult2*wdiff(ir)))
++          ENDDO
++       ENDIF
++    ELSE
++       !$omp parallel do private(II,IR)
++       DO ii = 1 , clsd%nlsd
++          DO ir = 1 , fpar%nnr1
++             vpot(ir,ii)=EXP(-fint1%betap*vpot(ir,ii))
++          ENDDO
++       ENDDO
++    ENDIF
+     RETURN
+   END SUBROUTINE epot
+   ! ==================================================================
 diff --git a/src/updrho_utils.mod.F90 b/src/updrho_utils.mod.F90
-index 2a11469..edf5e32 100644
+index 2a11469..4af2ac4 100644
 --- a/src/updrho_utils.mod.F90
 +++ b/src/updrho_utils.mod.F90
-@@ -8,6 +8,7 @@ MODULE updrho_utils
+@@ -8,6 +8,10 @@ MODULE updrho_utils
    USE bogol_utils,                     ONLY: bogol,&
                                               give_scr_bogol
    USE broy,                            ONLY: broy1
 +  USE cdft_utils,                      ONLY: cdft_forces_rhoe
++  USE cdftmod,                         ONLY: cdftcom,&
++                                             cdftlog,&
++                                             wdiff
    USE conv,                            ONLY: nac,&
                                               nbc
    USE davidson_utils,                  ONLY: davidson,&
-@@ -243,6 +244,7 @@ CONTAINS
+@@ -87,7 +91,7 @@ MODULE updrho_utils
+   USE symtrz_utils,                    ONLY: give_scr_symvec,&
+                                              symvec
+   USE system,                          ONLY: &
+-       cnti, cntl, cntr, fpar, kpbeg, maxsys, ncpw, nkpbl, nkpt, parm
++       cnti, cntl, cntr, fpar, kpbeg, maxsys, ncpw, nkpbl, nkpt, parm, spar
+   USE tauf,                            ONLY: itaur
+   USE testex_utils,                    ONLY: testex
+   USE timer,                           ONLY: tihalt,&
+@@ -136,14 +140,14 @@ CONTAINS
+                                                 tollpar = 1.e-6_real_8
+ 
+     COMPLEX(real_8), ALLOCATABLE             :: cgs(:,:)
+-    INTEGER :: i, ib, idamax, ierr, ig, ik, ikind, ikk, ikpt, imax, isub, &
++    INTEGER :: i, ib, idamax, ierr, ig, ik, ikind, ikk, ikpt, imax, ir, isub, &
+       kbeg, kend, kinc, nconv, nkpoint, nnx, nnxs, noccup, nwfc
+     INTEGER, SAVE                            :: ifirst = 0, netot
+     INTEGER, SAVE                            :: embed_seen = 0
+     LOGICAL                                  :: tadjmu, trefine
+-    REAL(real_8)                             :: detot, eband1, eband2, eeig1, &
+-                                                eeig2, ehfx, entropy1, &
+-                                                entropy2, vhfx
++    REAL(real_8)                             :: c1, c2, detot, eband1, eband2, &
++                                                ebias, eeig1, eeig2, ehfx, &
++                                                entropy1, entropy2, vhfx
+     REAL(real_8), ALLOCATABLE                :: edav(:), focc(:,:), &
+                                                 rhot(:,:), we(:,:)
+     REAL(real_8), EXTERNAL                   :: dasum
+@@ -243,6 +247,7 @@ CONTAINS
      IF (tstress) CALL stress(c0,tau0,crge%f,psi(:,1),nstate)
      ! Calculate Potential
      IF (tfor) CALL eback(0)
@@ -666,3 +761,116 @@ index 2a11469..edf5e32 100644
      CALL vofrho(tau0,fion,rhoe,psi,tfor,tstress)
      IF (tfor) CALL eback(1)
      ! ==--------------------------------------------------------------==
+@@ -374,6 +379,21 @@ CONTAINS
+                 ENDIF
+                 ib = spin_mod%nsup+1
+                 itaur=2
++                IF (cntl%cdft.AND..NOT.fint1%ttrot) THEN
++                   IF (cdftlog%tcall) THEN
++                      c1=-2.0_real_8*cdftcom%cdft_v(2)
++                   ELSE IF (cdftlog%tspinc) THEN
++                      c1=-2.0_real_8*cdftcom%cdft_v(1)
++                   ELSE
++                      c1=0.0_real_8
++                   ENDIF
++                   IF (c1.NE.0.0_real_8) THEN
++                      !$omp parallel do private(ir)
++                      DO ir=1,fpar%nnr1
++                         rhoe(ir,2)=rhoe(ir,2)+c1*wdiff(ir)
++                      ENDDO
++                   ENDIF
++                ENDIF
+                 IF (cntl%tlanc) THEN
+                    IF (tkpts%tkpnt) THEN
+                       CALL friesner_c(spin_mod%nsdown,REAL(spin_mod%nsdown,kind=real_8),nconv,nhpsi,&
+@@ -662,6 +682,33 @@ CONTAINS
+     ! CALL RNLRH(ENL,NSTATE,NKPTS)
+     ener_com%etot=ener_com%eeig+(ener_com%exc-ener_com%vxc)+ener_com%eht&
+          +vdwr%evdw ! Empirical van der Waals correction
++    IF (cntl%cdft) THEN
++       ebias=0.0_real_8
++       IF (cdftlog%tcall) THEN
++          c1=cdftcom%cdft_v(1)+cdftcom%cdft_v(2)
++          c2=-2.0_real_8*cdftcom%cdft_v(2)
++          !$omp parallel do private(ir) reduction(+:ebias)
++          DO ir=1,fpar%nnr1
++             ebias=ebias+(c1*rhoe(ir,1)+c2*rhoe(ir,2))*wdiff(ir)
++          ENDDO
++       ELSE IF (cdftlog%tspinc) THEN
++          c1=cdftcom%cdft_v(1)
++          !$omp parallel do private(ir) reduction(+:ebias)
++          DO ir=1,fpar%nnr1
++             ebias=ebias+c1*(rhoe(ir,1)-2.0_real_8*rhoe(ir,2))*wdiff(ir)
++          ENDDO
++       ELSE
++          c1=cdftcom%cdft_v(1)
++          !$omp parallel do private(ir) reduction(+:ebias)
++          DO ir=1,fpar%nnr1
++             ebias=ebias+c1*rhoe(ir,1)*wdiff(ir)
++          ENDDO
++       ENDIF
++       CALL mp_sum(ebias,parai%allgrp)
++       ebias=ebias*parm%omega/(REAL(spar%nr1s,kind=real_8)*&
++            REAL(spar%nr2s,kind=real_8)*REAL(spar%nr3s,kind=real_8))
++       ener_com%etot=ener_com%etot-ebias
++    ENDIF
+     ! Check total energy difference 
+     detot=ener_com%etot-etot0
+     IF (ABS(detot).LT.cntr%toldetot) THEN
+diff --git a/src/vpsi_utils.mod.F90 b/src/vpsi_utils.mod.F90
+index 4730f0d..8e39fe9 100644
+--- a/src/vpsi_utils.mod.F90
++++ b/src/vpsi_utils.mod.F90
+@@ -152,8 +152,8 @@ CONTAINS
+     INTEGER, SAVE                            :: embed_seen = 0
+     LOGICAL :: copy_data_to_device, copy_data_to_device_inv, &
+       copy_data_to_host, lg_vpotx3a, lg_vpotx3b, ready, wfcopy
+-    REAL(real_8)                             :: chksum, csmult, fi, fip1, g2, &
+-                                                xskin
++    REAL(real_8)                             :: chksum, csmult, csmult2, fi, &
++                                                fip1, g2, xskin
+     REAL(real_8), ALLOCATABLE                :: vpotx3a(:,:,:), vpotx3b(:,:,:)
+     REAL(real_8), POINTER __CONTIGUOUS       :: VPOTX(:)
+     REAL(real_8), POINTER, SAVE __CONTIGUOUS :: vpotdg(:,:)
+@@ -262,17 +262,17 @@ CONTAINS
+        ENDDO
+        IF (.NOT.cdftlog%tcall)THEN
+           IF (cdftlog%tspinc) THEN
+-             csmult=-cdftcom%cdft_v(1)
++             csmult2=-cdftcom%cdft_v(1)
+           ELSE
+-             csmult=cdftcom%cdft_v(1)
++             csmult2=cdftcom%cdft_v(1)
+           ENDIF
+        ELSE
+-          csmult=cdftcom%cdft_v(1)-cdftcom%cdft_v(2)
++          csmult2=cdftcom%cdft_v(1)-cdftcom%cdft_v(2)
+        ENDIF
+        IF (cntl%tlsd.AND.ispin.EQ.2) THEN
+           !$omp parallel do private(IR)
+           DO ir=1,fpar%nnr1
+-             vpotdg(ir,2)=vpotdg(ir,2)+csmult*wdiff(ir)
++             vpotdg(ir,2)=vpotdg(ir,2)+csmult2*wdiff(ir)
+           ENDDO
+        ENDIF
+     ENDIF
+@@ -688,6 +688,19 @@ CONTAINS
+ 
+     !$omp end parallel
+ 
++    IF (cntl%cdft.AND..NOT.tdgcomm%tdg) THEN
++       !$omp parallel do private(IR)
++       DO ir=1,fpar%nnr1
++          vpotdg(ir,1)=vpotdg(ir,1)-csmult*wdiff(ir)
++       ENDDO
++       IF (cntl%tlsd.AND.ispin.EQ.2) THEN
++          !$omp parallel do private(IR)
++          DO ir=1,fpar%nnr1
++             vpotdg(ir,2)=vpotdg(ir,2)-csmult2*wdiff(ir)
++          ENDDO
++       ENDIF
++    ENDIF
++
+     __NVTX_TIMER_START ( procedureN//'_c' )
+ 
+     CALL thread_views_finalize ( thread_views )
