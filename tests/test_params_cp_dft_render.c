@@ -1529,14 +1529,14 @@ int main(int argc, char **argv) {
       struct CPMDDftSection dft;
       memset(&dft, 0, sizeof(dft));
       dft.functional = (capn_text){(int)strlen(hfx_cases[ci].functional),
-                                   hfx_cases[ci].functional, root.seg};
+                                   hfx_cases[ci].functional, NULL};
       if (hfx_cases[ci].xc_driver) {
         dft.xcDriver = (capn_text){(int)strlen(hfx_cases[ci].xc_driver),
-                                   hfx_cases[ci].xc_driver, root.seg};
+                                   hfx_cases[ci].xc_driver, NULL};
       }
       if (hfx_cases[ci].hfx_screening) {
         dft.hfxScreening = (capn_text){(int)strlen(hfx_cases[ci].hfx_screening),
-                                       hfx_cases[ci].hfx_screening, root.seg};
+                                       hfx_cases[ci].hfx_screening, NULL};
       }
       dft.hfxWfcCutoff = hfx_cases[ci].hfx_wfc_cutoff;
       dft.hfx = hfx_cases[ci].hfx_flag;
