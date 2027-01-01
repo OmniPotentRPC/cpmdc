@@ -3480,6 +3480,37 @@ if get_option('with_tests')
       timeout: 600,
     )
 
+    sin_periodic_params_bin = custom_target(
+      'sin_periodic_params_bin',
+      input: 'tests/sin_periodic_blyp_params.capnp.txt',
+      output: 'sin_periodic_blyp_params.bin',
+      command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+    )
+    sin_periodic_force_bin = custom_target(
+      'sin_periodic_force_bin',
+      input: 'tests/force_input_sin_periodic.capnp.txt',
+      output: 'force_input_sin_periodic.bin',
+      command: encode + ['ForceInput', '@INPUT@', '@OUTPUT@'],
+    )
+    test(
+      'sin-periodic-cli-parity',
+      executable(
+        'test_sin_periodic_cli_parity',
+        'tests/test_sin_periodic_cli_parity.c',
+        dependencies: [cpmdc_embed_shell_dep, math_dep],
+        include_directories: [inc] + cpmdc_params_includes,
+        c_args: common_c_args,
+      ),
+      args: [
+        sin_periodic_params_bin.full_path(),
+        sin_periodic_force_bin.full_path(),
+        meson.project_source_root() / 'tests/golden/sin_periodic_blyp.txt',
+      ],
+      depends: [sin_periodic_params_bin, sin_periodic_force_bin],
+      suite: ['e2e', 'opencpmd'],
+      timeout: 900,
+    )
+
     si3n4_box_params_bin = custom_target(
       'si3n4_box_params_bin',
       input: 'tests/si3n4_box_params.capnp.txt',

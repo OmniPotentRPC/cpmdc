@@ -151,14 +151,33 @@ static void test_single_point_calculate_result(void **state) {
   assert_int_equal(f.ok, 1);
   assert_true(isfinite(f.energy_h));
   assert_float_equal(f.energy_h, r.energy_h, 1e-9);
-  for (int i = 0; i < 6; ++i)
+  double max_view_f = 0.0;
+  double max_sess_f = 0.0;
+  for (int i = 0; i < 6; ++i) {
+    double vf = capn_to_f64(capn_get64(view.forces, i));
+    assert_true(isfinite(vf));
     assert_true(isfinite(so.forces[i]));
+    assert_float_equal(vf, so.forces[i], 1e-5);
+    if (fabs(vf) > max_view_f)
+      max_view_f = fabs(vf);
+    if (fabs(so.forces[i]) > max_sess_f)
+      max_sess_f = fabs(so.forces[i]);
+  }
+  assert_true(max_view_f > 1e-4);
+  assert_true(max_sess_f > 1e-4);
   /* C-array entry point has no cell; energy is slightly lower than ForceInput. */
   static struct nocell_out no;
   RUN_SETUP_CHILD(nocell_child, &ctx, &no);
   CPMDCResult fnc = no.fnc;
   assert_int_equal(fnc.ok, 1);
   assert_true(isfinite(fnc.energy_h));
+  double max_nc_f = 0.0;
+  for (int i = 0; i < 6; ++i) {
+    assert_true(isfinite(no.forces_nc[i]));
+    if (fabs(no.forces_nc[i]) > max_nc_f)
+      max_nc_f = fabs(no.forces_nc[i]);
+  }
+  assert_true(max_nc_f > 1e-4);
   cpmdc_session_destroy(session);
 
   cpmdc_params_release(&arena);

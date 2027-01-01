@@ -1,0 +1,1 @@
+Add periodic orthorhombic Si3N4 bar-cell energy and componentwise nuclear force parity tests (C ABI and Python) against standalone OpenCPMD with the Strasbourg BLYP 70 Ry pseudopotential deck, and tighten `test_e2e_single_point` to reject all-zero embed forces.
