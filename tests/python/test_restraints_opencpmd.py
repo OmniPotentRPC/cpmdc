@@ -331,7 +331,14 @@ def test_free_energy_tdiag_restraint_and_fix_atom():
             f" DIST 1 2 {r0_ang:.6f} {k_au:.6f}",
         ]
     )
-    with _session(cpmd_directives=(FREE_ENERGY,), atoms_extra=atoms_extra) as session:
+    # OpenCPMD's Bogoliubov correction adds ener_com%ebogo to etot without a
+    # nuclear gradient term in updrho. Disable it so the Trotter free energy is
+    # strictly variational for central finite-difference force verification.
+    variational_fe = (
+        FREE_ENERGY,
+        '( keyword = "BOGOLIUBOV CORRECTION OFF" )',
+    )
+    with _session(cpmd_directives=variational_fe, atoms_extra=atoms_extra) as session:
         res = session.energy_forces(H2O_POS, H2O_Z)
         ec = _energy_components(session)
         r_ang = math.dist(H2O_POS[0], H2O_POS[1])
@@ -351,7 +358,29 @@ def test_free_energy_tdiag_restraint_and_fix_atom():
                 e_plus = session.energy_forces(p_plus, H2O_Z).energy_h
                 e_minus = session.energy_forces(p_minus, H2O_Z).energy_h
                 fd = -(e_plus - e_minus) / (2.0 * step_bohr)
-                assert abs(forces[i, k] - fd) < 1.0e-4
+                assert abs(forces[i, k] - fd) < 5.0e-5
+
+    # Default FREE ENERGY FUNCTIONAL (with Bogoliubov correction enabled) also
+    # adds the exact analytic harmonic restraint force and masks atom 3.
+    with _session(cpmd_directives=(FREE_ENERGY,)) as ref_session:
+        ref = ref_session.energy_forces(H2O_POS, H2O_Z)
+        ref_forces = np.asarray(ref.forces_h_bohr, dtype=float)
+    with _session(cpmd_directives=(FREE_ENERGY,), atoms_extra=atoms_extra) as session:
+        res = session.energy_forces(H2O_POS, H2O_Z)
+        ec = _energy_components(session)
+        r_ang = math.dist(H2O_POS[0], H2O_POS[1])
+        expected_erestr = 0.5 * k_au * ((r_ang - r0_ang) * BOHR_PER_ANG) ** 2
+        assert abs(ec.erestr - expected_erestr) < 1.0e-9
+        assert abs((res.energy_h - ref.energy_h) - expected_erestr) < 1.0e-5
+        forces = np.asarray(res.forces_h_bohr, dtype=float)
+        assert np.all(forces[2] == 0.0)
+        d_bohr = (
+            np.asarray(H2O_POS[0], dtype=float) - np.asarray(H2O_POS[1], dtype=float)
+        ) * BOHR_PER_ANG
+        r_bohr = float(np.linalg.norm(d_bohr))
+        f_restr_0 = -k_au * (r_bohr - r0_ang * BOHR_PER_ANG) * (d_bohr / r_bohr)
+        assert np.max(np.abs((forces[0] - ref_forces[0]) - f_restr_0)) < 1.0e-5
+        assert np.max(np.abs((forces[1] - ref_forces[1]) + f_restr_0)) < 1.0e-5
 
 
 def test_warm_move_order_swap_and_teardown_reset():
