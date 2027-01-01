@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from cpmdc import (
     BOHR_TO_ANGSTROM,
     CPMDCInvalidArgument,
@@ -212,7 +211,10 @@ def test_validation_errors(params: Path) -> None:
 
 @pytest.mark.cpmd_backend(
     "reference",
-    reason="reference harmonic well has exact diagonal analytic Hessian matching finite differences",
+    reason=(
+        "reference harmonic well has exact diagonal analytic Hessian matching "
+        "finite differences"
+    ),
 )
 def test_reference_analytic_vs_numeric_hessian_and_vibrations(
     params: Path,

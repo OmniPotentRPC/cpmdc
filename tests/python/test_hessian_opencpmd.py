@@ -20,7 +20,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from cpmdc import CPMDCUnsupportedResponse, Session
 from cpmdc.vibrations import (
     numeric_hessian,
@@ -112,7 +111,9 @@ def test_opencpmd_h2_analytic_hessian_matches_numeric_and_frequencies(
 
 @pytest.mark.cpmd_backend(
     "opencpmd",
-    reason="live empty-orbital DFPT refusal and numeric fallback require linked OpenCPMD",
+    reason=(
+        "live empty-orbital DFPT refusal and numeric fallback require linked OpenCPMD"
+    ),
 )
 def test_opencpmd_free_energy_hessian_refuses_analytic_and_auto_falls_back(
     cpmd_backend: str,
