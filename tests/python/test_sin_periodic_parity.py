@@ -24,7 +24,6 @@ from pathlib import Path
 
 import pytest
 from conftest import ROOT
-
 from cpmdc import Session
 
 PARAMS_TXT = ROOT / "tests" / "sin_periodic_blyp_params.capnp.txt"
@@ -54,7 +53,9 @@ MIN_MAX_FORCE_HA_BOHR = 1.0e-3
 def _encode_sin_params() -> bytes:
     capnp = shutil.which("capnp")
     if capnp is None:
-        pytest.skip("put capnp on PATH to encode tests/sin_periodic_blyp_params.capnp.txt")
+        pytest.skip(
+            "put capnp on PATH to encode tests/sin_periodic_blyp_params.capnp.txt"
+        )
     return subprocess.run(
         [capnp, "encode", str(ROOT / "schema" / "Potentials.capnp"), "CPMDParams"],
         input=PARAMS_TXT.read_bytes(),
@@ -140,15 +141,16 @@ def _run_standalone_on_method_deck(
         [str(cpmd_bin), str(deck_path)],
         cwd=workdir,
         env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         text=True,
         check=True,
     )
     energy_matches = re.findall(
         r"TOTAL ENERGY\s*=\s*([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)", proc.stdout
     )
-    assert energy_matches, f"TOTAL ENERGY missing in cpmd.x output:\n{proc.stdout[-2000:]}"
+    assert energy_matches, (
+        f"TOTAL ENERGY missing in cpmd.x output:\n{proc.stdout[-2000:]}"
+    )
     energy = float(energy_matches[-1].replace("D", "E").replace("d", "e"))
 
     forces: list[list[float]] = []
@@ -158,7 +160,10 @@ def _run_standalone_on_method_deck(
             parts = raw.split()
             if len(parts) >= 6:
                 forces.append(
-                    [float(parts[j].replace("D", "E").replace("d", "e")) for j in (3, 4, 5)]
+                    [
+                        float(parts[j].replace("D", "E").replace("d", "e"))
+                        for j in (3, 4, 5)
+                    ]
                 )
     if len(forces) != len(SIN_Z):
         blocks: list[list[list[float]]] = []
@@ -194,7 +199,9 @@ def _run_standalone_on_method_deck(
         if current:
             blocks.append(current)
         forces = blocks[-1] if blocks else []
-    assert len(forces) == len(SIN_Z), f"parsed {len(forces)} forces:\n{proc.stdout[-2000:]}"
+    assert len(forces) == len(SIN_Z), (
+        f"parsed {len(forces)} forces:\n{proc.stdout[-2000:]}"
+    )
     return energy, forces
 
 
@@ -220,12 +227,18 @@ def test_sin_periodic_deck_renders_orthorhombic_strasbourg_pp(
         pass
     deck = deck_file.read_text(encoding="utf-8")
     _assert_periodic_sin_deck(deck)
-    assert re.search(r"CELL\s+4\.6\d*\s+1(?:\.0+)?\s+1\.5\d*", deck.upper())
+    m = re.search(r"CELL\s+([^\n]+)", deck.upper())
+    assert m is not None, f"CELL directive missing:\n{deck}"
+    cell_vals = [float(tok) for tok in m.group(1).split()]
+    assert cell_vals == pytest.approx([4.6, 1.0, 1.5, 0.0, 0.0, 0.0], abs=1.0e-12)
 
 
 @pytest.mark.cpmd_backend(
     "opencpmd",
-    reason="periodic SiN energy and force parity against standalone cpmd.x requires OpenCPMD",
+    reason=(
+        "periodic SiN energy and force parity against standalone cpmd.x "
+        "requires OpenCPMD"
+    ),
 )
 def test_sin_periodic_embed_matches_golden_and_standalone_cpmd(
     cpmd_backend: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
