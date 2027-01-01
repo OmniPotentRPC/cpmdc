@@ -1028,6 +1028,7 @@ A session force call does not use them.
 | ~int cpmdc_cp_water_band_energy(const double *R, double *energy)~ | occupied band energy |
 | ~int cpmdc_cp_water_force(void *ctx, const double *R, const double *C, double *energy, double *F_ion, double *f_elec)~ | force callback for that model |
 | ~int cpmdc_atoms_extras_keep(const char *deck, int deck_len, const int *z, int n_atoms, char *out, int out_cap, int *out_len, char *err, int err_cap)~ | copy non-coordinate ~&ATOMS~ directives and remap atom indices |
+| ~int cpmdc_hubbard_expand(const char *deck, int deck_len, const int *z, int n_atoms, char *out, int out_cap, int *out_len, char *err, int err_cap)~ | expand ~!HUBBARD_SPECIES~ markers in ~&DFT~ into per-atom OpenCPMD ~HUBBARD~ lines |
 
 * Discovery
 

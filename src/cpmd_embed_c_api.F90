@@ -1999,6 +1999,7 @@ CONTAINS
       RETURN
     END IF
     IF (h_len < 1_c_int) RETURN
+    IF (ALLOCATED(deck)) DEALLOCATE(deck)
     ALLOCATE(CHARACTER(LEN=INT(h_len)) :: deck, STAT=stat)
     IF (stat /= 0) THEN
       CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
