@@ -1517,12 +1517,12 @@ int main(int argc, char **argv) {
       struct capn arena;
       capn_init_malloc(&arena);
       capn_ptr root = capn_root(&arena);
-      struct CPMDDirectiveSection sub;
+      struct CPMDGenericSection sub;
       memset(&sub, 0, sizeof(sub));
       const char *sub_name = "WANNIER CORRECTION";
       sub.name = (capn_text){(int)strlen(sub_name), sub_name, root.seg};
-      CPMDDirectiveSection_list subs = new_CPMDDirectiveSection_list(root.seg, 1);
-      set_CPMDDirectiveSection(&sub, subs, 0);
+      CPMDGenericSection_list subs = new_CPMDGenericSection_list(root.seg, 1);
+      set_CPMDGenericSection(&sub, subs, 0);
       struct CPMDDirectiveSection vdw;
       memset(&vdw, 0, sizeof(vdw));
       vdw.subsections = subs;
