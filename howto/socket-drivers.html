@@ -402,8 +402,8 @@ cell, and passes a nonzero singular cell through so cpmdc rejects it.
 The audit exercised all four default and preserved cases.
 Left-handed full-rank cells still have positive absolute volume and follow the
 periodic path.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">CppCore/rgpot/IPIPot/IPIDriver.cc:347-351</span></code> marks a completed direct <code class="docutils literal notranslate"><span class="pre">POSDATA</span></code>
-as initialized.
+<li><p><code class="docutils literal notranslate"><span class="pre">CppCore/rgpot/IPIPot/IPIDriver.cc:347-351</span></code> treats a completed direct
+<code class="docutils literal notranslate"><span class="pre">POSDATA</span></code> as initialized.
 The audit sent <code class="docutils literal notranslate"><span class="pre">POSDATA</span></code> without <code class="docutils literal notranslate"><span class="pre">INIT</span></code> and the following <code class="docutils literal notranslate"><span class="pre">STATUS</span></code> returned
 <code class="docutils literal notranslate"><span class="pre">HAVEDATA</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">CppCore/rgpot/IPIPot/IPIDriver.cc:315-318</span></code> rejects an <code class="docutils literal notranslate"><span class="pre">INIT</span></code> request whose
@@ -469,14 +469,14 @@ singular cell.</p>
 <p>The first command uses the i-PI UNIX socket name <code class="docutils literal notranslate"><span class="pre">water</span></code>; the second uses TCP.
 The audit ran both potential spellings against the cpmdc stub library and
 completed a force request.
-The cpmdc documentation harness cannot run this block because rgpot is a
-separate checkout. rgpot’s <code class="docutils literal notranslate"><span class="pre">IPIDriverTest</span></code> and the audit socket probe cover the
-protocol behavior.</p>
+The cpmdc documentation check cannot run this block since rgpot is a separate
+checkout. rgpot’s <code class="docutils literal notranslate"><span class="pre">IPIDriverTest</span></code> and the audit socket probe cover the protocol
+behavior.</p>
 </section>
 <section id="cpmdc-driver-fallback">
 <h2>cpmdc driver fallback<a class="headerlink" href="#cpmdc-driver-fallback" title="Link to this heading">#</a></h2>
 <p>The cpmdc-specific drivers remain as compatibility fallbacks for installations
-that do not yet ship the generic rgpot i-PI driver.
+that do not yet include the generic rgpot i-PI driver.
 No audited protocol gap in the audited snapshot requires them.
 Do not copy them into a new engine frontend.</p>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> is a client for the i-PI wire protocol.
@@ -500,8 +500,8 @@ with the byte layout of i-PI’s <code class="docutils literal notranslate"><spa
 <p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cpmdc</span></code> installs the <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> command; <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">cpmdc.ipi</span></code> is
 the same program.
 It needs a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> file (see <a class="reference internal" href="python.html"><span class="doc">Call cpmdc from Python</span></a>)
-and the species in the order the server sends positions, because the protocol
-carries no species.
+and the species in the order the server sends positions; the protocol carries no
+species.
 For a UNIX socket, use
 <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span> <span class="pre">--unix</span> <span class="pre">water</span> <span class="pre">--params</span> <span class="pre">water.params.bin</span> <span class="pre">--species</span> <span class="pre">&quot;O</span> <span class="pre">H</span> <span class="pre">H&quot;</span></code>.
 For TCP, use
@@ -554,7 +554,7 @@ between messages, with status 1 and a message on standard error after an error,
 and with status 2 for a usage error.</p>
 <p>Each driver evaluates when the server’s <code class="docutils literal notranslate"><span class="pre">POSDATA</span></code> message arrives and sends the
 stored result when <code class="docutils literal notranslate"><span class="pre">GETFORCE</span></code> asks for it.
-<code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> holds one Python <code class="docutils literal notranslate"><span class="pre">Session</span></code> and evaluates through
+<code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> wraps one Python <code class="docutils literal notranslate"><span class="pre">Session</span></code> and evaluates through
 <code class="docutils literal notranslate"><span class="pre">Session.energy_forces()</span></code> in <code class="docutils literal notranslate"><span class="pre">python/cpmdc/ipi.py</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_forces()</span></code>
 without a cell, or <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_forces()</span></code> when the step sends a cell
 that is not all zero and <code class="docutils literal notranslate"><span class="pre">--cluster</span></code> is not set.</p>
@@ -628,7 +628,7 @@ For a periodic deck, drop both and the driver sends the virial, so i-PI can run
 constant-pressure ensembles.
 Leave <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> at 1: the driver refuses a batched <code class="docutils literal notranslate"><span class="pre">INIT</span></code>.
 Wavefunction extrapolation wants each driver to see one continuous trajectory;
-with several beads, start one driver per bead and set <code class="docutils literal notranslate"><span class="pre">matching=&quot;lock&quot;</span></code> on the
+with multiple beads, start one driver per bead and set <code class="docutils literal notranslate"><span class="pre">matching=&quot;lock&quot;</span></code> on the
 <code class="docutils literal notranslate"><span class="pre">ffsocket</span></code> so i-PI keeps each bead on its driver.
 The pytest suite runs a short NVE trajectory through i-PI 3.3.</p>
 </section>
@@ -676,11 +676,11 @@ must be in the same order: none of the three clients checks.</p>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code> speaks the same protocol from C, through
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> of the <a class="reference internal" href="../reference/c-abi.html"><span class="doc">C ABI</span></a>,
 with no Python interpreter.
-It holds one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span> <span class="pre">*</span></code> and calls
+It stores one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span> <span class="pre">*</span></code> and calls
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> in <code class="docutils literal notranslate"><span class="pre">tools/cpmdc_ipi.c</span></code> directly with Bohr arrays
 and the virial output.
 Meson builds it from <code class="docutils literal notranslate"><span class="pre">tools/cpmdc_ipi.c</span></code> on platforms with UNIX sockets and
-installs it in <code class="docutils literal notranslate"><span class="pre">bin</span></code> beside <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>; the wheel ships <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> instead.
+installs it in <code class="docutils literal notranslate"><span class="pre">bin</span></code> beside <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>; the wheel packages <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> instead.
 It links <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> and finds it through its run path, so no <code class="docutils literal notranslate"><span class="pre">--library</span></code> option
 exists.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">cpmdc-ipi-c<span class="w"> </span>--unix<span class="w"> </span>water<span class="w"> </span>--params<span class="w"> </span>water.params.bin<span class="w"> </span>--species<span class="w"> </span>OHH<span class="w"> </span>--cluster<span class="w"> </span>--wait<span class="w"> </span><span class="m">60</span>
@@ -691,15 +691,15 @@ exists.</p>
 <code class="docutils literal notranslate"><span class="pre">--unix</span></code> or <code class="docutils literal notranslate"><span class="pre">--host</span></code> and <code class="docutils literal notranslate"><span class="pre">--port</span></code>, <code class="docutils literal notranslate"><span class="pre">--params</span></code>, <code class="docutils literal notranslate"><span class="pre">--species</span></code> in the same
 spellings, <code class="docutils literal notranslate"><span class="pre">--cluster</span></code>, <code class="docutils literal notranslate"><span class="pre">--socket-prefix</span></code>, <code class="docutils literal notranslate"><span class="pre">--wait</span></code>, and <code class="docutils literal notranslate"><span class="pre">--verbose</span></code>.
 A bare <code class="docutils literal notranslate"><span class="pre">--unix</span></code> name gets the same default prefix as i-PI, ASE, and <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code>.
-The wire messages, units, and limits below are shared with <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code>.
+<code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> shares the wire messages, units, and limits that follow.
 For <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code>, status 0 follows <code class="docutils literal notranslate"><span class="pre">EXIT</span></code> or a close between messages, status 1
 reports a protocol or calculation error, and status 2 reports a command-line
 usage error.
 Energies and forces equal those of <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code> bit for bit, and both drivers
-take the virial volume from the same routine, LU with partial pivoting on the
-cell scaled by a power of two: the pytest suite checks both drivers to 1e-10
-through ASE’s <code class="docutils literal notranslate"><span class="pre">SocketIOCalculator</span></code> over UNIX and TCP sockets, through a minimal
-server, and through a short i-PI NVE run.</p>
+take the virial volume from the same routine, LU factorisation with row
+interchanges on the cell scaled by a power of two: the pytest suite checks both
+drivers to 1e-10 through ASE’s <code class="docutils literal notranslate"><span class="pre">SocketIOCalculator</span></code> over UNIX and TCP sockets,
+through a minimal server, and through a short i-PI NVE run.</p>
 </section>
 <section id="units">
 <h3>Units<a class="headerlink" href="#units" title="Link to this heading">#</a></h3>
@@ -763,7 +763,7 @@ composition at the same count cannot be seen on the wire, so restart the
 driver with the new <code class="docutils literal notranslate"><span class="pre">--species</span></code>.</p></li>
 <li><p>One structure per request: <code class="docutils literal notranslate"><span class="pre">INIT</span></code> must be UTF-8, and <code class="docutils literal notranslate"><span class="pre">batch_size</span></code>, when
 present, must appear once with the integer value 1.
-There is no shared-memory (<code class="docutils literal notranslate"><span class="pre">mode=&quot;shm&quot;</span></code>) transport.</p></li>
+Neither driver supports shared-memory (<code class="docutils literal notranslate"><span class="pre">mode=&quot;shm&quot;</span></code>) transport.</p></li>
 <li><p>The extra string after the virial is empty when the library did not recompute
 a molecular dipole.
 A missing dipole is not replaced with zeros.
@@ -811,7 +811,7 @@ virial component that is not finite stops it with “virial is not finite”.
 Neither driver sends a non-finite virial.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--wait</span></code> must be finite and zero or positive.</p></li>
 <li><p>The driver is one process with one session.
-It does not run under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>; start several drivers for several beads.</p></li>
+It does not run under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code>; start one driver per bead.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code> takes the species from <code class="docutils literal notranslate"><span class="pre">--species</span></code> only.</p></li>
 </ul>
 </section>

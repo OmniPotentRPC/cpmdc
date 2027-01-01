@@ -134,7 +134,7 @@ A non-zero ``ForceInput.box`` replaces every ``CELL`` line of ``&SYSTEM`` and it
 ``SYMMETRY``: a cubic deck and a cubic box keep ``SYMMETRY 1``, another orthorhombic
 box gets ``SYMMETRY 8`` and ``CELL a b/a c/a``, and a box with off-diagonal
 components gets ``CELL VECTORS`` without ``SYMMETRY``, which CPMD refuses beside it.
-An isolated deck (``SYMMETRY 0``, the default deck, or a ``&SYSTEM`` that names
+An isolated deck (``SYMMETRY 0``, the default deck, or a ``&SYSTEM`` containing
 ``CLUSTER``, ``POISSON SOLVER``, ``ISOLATED MOLECULE``, or ``MOLECULE ISOLATED``) gets
 ``SYMMETRY 0`` for an orthorhombic box.
 For another box it uses ``CLUSTER`` and ``CELL VECTORS``, the CPMD form for an
@@ -158,7 +158,7 @@ needs no OpenCPMD:
 ``step.bin`` is any encoded ``ForceInput``; the default build evaluates it with the
 reference evaluator after the deck is written.
 Compare ``cluster.inp`` line by line against the deck you started from.
-The file holds this method deck only.
+The file contains this method deck only.
 On the OpenCPMD path CPMD parses a second deck, with the geometry merged in,
 that is not written; the :doc:`deck debugging how-to <debug-deck>` lists
 what that path changes.

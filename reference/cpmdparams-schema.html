@@ -758,8 +758,8 @@ see <a class="reference internal" href="../howto/write-cpmdparams.html"><span cl
 <section id="potentialconfig">
 <h2><code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code><a class="headerlink" href="#potentialconfig" title="Link to this heading">#</a></h2>
 <p>A union of backend arms plus a <code class="docutils literal notranslate"><span class="pre">common</span></code> overlay (<code class="docutils literal notranslate"><span class="pre">CommonMethodSpec</span></code>).
-<code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> accepts the <code class="docutils literal notranslate"><span class="pre">cpmd</span></code> arm, which holds a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>, the overlay alone,
-or both together.
+<code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> accepts the <code class="docutils literal notranslate"><span class="pre">cpmd</span></code> arm, containing a <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>, the overlay alone, or
+both together.
 When both are set, a value the arm sets beats the overlay, and the overlay fills
 only what the arm leaves at the schema defaults and beats a schema default.
 The overlay fills <code class="docutils literal notranslate"><span class="pre">xcFunctionals</span></code>, <code class="docutils literal notranslate"><span class="pre">planewaveCutoffEv</span></code>, <code class="docutils literal notranslate"><span class="pre">charge</span></code>,
@@ -768,10 +768,10 @@ The overlay fills <code class="docutils literal notranslate"><span class="pre">x
 An arm field sets a value when it differs from the schema default (functional
 <code class="docutils literal notranslate"><span class="pre">BLYP</span></code>, cutoff 70 Ry, charge 0 with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">false</span></code>, multiplicity 1), and a
 typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> or <code class="docutils literal notranslate"><span class="pre">system</span></code> section beats the top-level field.
-A method field in a typed section that is omitted or holds its schema default is
-unset and does not replace the top-level arm or overlay value; a typed <code class="docutils literal notranslate"><span class="pre">system</span></code>
-charge of 0 with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">false</span></code> is unset, and a non-zero charge or zero
-<code class="docutils literal notranslate"><span class="pre">system.charge</span></code> with <code class="docutils literal notranslate"><span class="pre">system.hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">true</span></code> is explicit.
+A method field in a typed section that is omitted or equals its schema default
+is unset and does not replace the top-level arm or overlay value; a typed
+<code class="docutils literal notranslate"><span class="pre">system</span></code> charge of 0 with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">false</span></code> is unset, and a non-zero charge or
+zero <code class="docutils literal notranslate"><span class="pre">system.charge</span></code> with <code class="docutils literal notranslate"><span class="pre">system.hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">true</span></code> is explicit.
 <code class="docutils literal notranslate"><span class="pre">planewaveCutoffEv</span></code> is in eV and is converted to the Ry the deck carries.
 <code class="docutils literal notranslate"><span class="pre">spinMultiplicity</span></code> 0 is unset, so an explicit singlet of 1 is merged and checked
 like the other overlay scalars.
@@ -787,8 +787,8 @@ The overlay field is rejected when <code class="docutils literal notranslate"><s
 section opens <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> (<code class="docutils literal notranslate"><span class="pre">xcFunctionals</span></code>) or <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> (cutoff, charge,
 multiplicity), when a set directive names <code class="docutils literal notranslate"><span class="pre">DFT.FUNCTIONAL</span></code>, <code class="docutils literal notranslate"><span class="pre">SYSTEM.CUTOFF</span></code>,
 <code class="docutils literal notranslate"><span class="pre">SYSTEM.CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">SYSTEM.MULTIPLICITY</span></code>, or when the <code class="docutils literal notranslate"><span class="pre">directives</span></code> list of the
-typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> section holds <code class="docutils literal notranslate"><span class="pre">FUNCTIONAL</span></code> or that of the typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section
-holds <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code>.
+typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> section contains <code class="docutils literal notranslate"><span class="pre">FUNCTIONAL</span></code> or that of the typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section
+contains <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code>.
 Without an overlay, the deck render rejects a <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> directive in the typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section, and a <code class="docutils literal notranslate"><span class="pre">SYSTEM.CUTOFF</span></code>,
 <code class="docutils literal notranslate"><span class="pre">SYSTEM.CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">SYSTEM.MULTIPLICITY</span></code> set directive.

@@ -92,7 +92,7 @@ Benchmark
 ``build/cp-rattle 2000 40`` times forty repeats of one 2000-step trajectory and
 reports the maximum departure of the conserved energy from its initial value on
 that trajectory.
-Both columns below are from one run of that command.
+Both paths come from one run of that command.
 
 .. table::
 

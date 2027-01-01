@@ -70,7 +70,7 @@ at the origin and at ``(5.5, 0.2, 0.1)``, cutoff 2, and 4 bins has volume 120 an
 shortest height 4.
 The minimum-image distance is 0.5477225575051657 and g(r) of bin 1 is
 32.74044543604705.
-The same cell with cutoff 4 is rejected, because the height 4 is below 8.
+The same cell with cutoff 4 is rejected, since the height 4 is below 8.
 
 Call
 ----

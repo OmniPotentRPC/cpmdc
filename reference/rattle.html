@@ -396,7 +396,7 @@ Angle constraints, coupled matrix solves, and water-specific analytic solvers
 are not in this library.
 CP2K writes separate SHAKE and RATTLE multipliers for a velocity-Verlet step
 (see the CP2K constrained-dynamics page).
-LAMMPS <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">rattle</span></code> applies both halves.
+LAMMPS <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">rattle</span></code> applies the position and velocity stages.
 ASE <code class="docutils literal notranslate"><span class="pre">FixBondLengths</span></code> is the same coordinate correction, mass-weighted.
 GROMACS calls the velocity half RATTLE when the integrator is velocity Verlet,
 and uses LINCS or SHAKE for the coordinates.
@@ -523,9 +523,9 @@ The coordinate correction changes the half-step velocity by the displacement
 divided by <code class="docutils literal notranslate"><span class="pre">dt</span></code>, which is the <code class="docutils literal notranslate"><span class="pre">g</span></code> term of Appendix C.</p>
 <p>One bond in <code class="docutils literal notranslate"><span class="pre">cpmdc_rattle_velocities</span></code> uses the current separation as <code class="docutils literal notranslate"><span class="pre">rij</span></code>.
 Appendix C divides by the squared target distance.
-After the coordinate constraint holds, that target square equals
-<code class="docutils literal notranslate"><span class="pre">dot(rij,</span> <span class="pre">rij)</span></code>, and the divisor below is that square, so one isolated bond
-loses its radial relative velocity in a single pass.</p>
+Once the coordinate constraint is satisfied, that target square equals
+<code class="docutils literal notranslate"><span class="pre">dot(rij,</span> <span class="pre">rij)</span></code>, and the formula uses that square as divisor, so one isolated
+bond loses its radial relative velocity in a single pass.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">err</span> <span class="o">=</span> <span class="n">dot</span><span class="p">(</span><span class="n">rij</span><span class="p">,</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">v</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
 </span><span data-line="2"><span class="n">k</span> <span class="o">=</span> <span class="n">err</span> <span class="o">/</span> <span class="p">(</span><span class="n">mu</span> <span class="o">*</span> <span class="n">dot</span><span class="p">(</span><span class="n">rij</span><span class="p">,</span> <span class="n">rij</span><span class="p">))</span>
 </span><span data-line="3"><span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">-=</span> <span class="n">k</span> <span class="o">*</span> <span class="n">rij</span> <span class="o">/</span> <span class="n">mass</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>

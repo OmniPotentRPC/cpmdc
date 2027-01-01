@@ -102,7 +102,7 @@ parser section probe.
 ``schema/inventory/cpmd_cp_keywords.txt`` to resolve to a ``catalog.cpmd.*`` row.
 ``cpmd-params-field-inventory`` requires every top-level ``CPMDParams`` schema field
 to resolve to a ``params.*`` feature row and rejects duplicate inventory IDs or
-lists and C feature table duplicates before set comparisons can hide them.
+lists and C feature table duplicates before set comparisons can mask them.
 ``cpmd-public-abi-inventory`` requires every public
 ``cpmdc_*`` header function to resolve through ``abi_symbols`` and the feature
 table, then verifies the native
@@ -300,10 +300,10 @@ its tests skips:
     +---------------+-----------------------------------------------------------------------------------+----------------------------------------------------------------------+
 
 The reference evaluator of a build without OpenCPMD is a well about the origin.
-Two consequences show in the tests: the mdp sets ``comm-mode = None``, because
+Two consequences show in the tests: the mdp sets ``comm-mode = None`` since
 removing the centre-of-mass motion of a system with a net external force takes
 energy out of NVE, and the QM/MM NVE run gives the QM hydrogens a small
-Lennard-Jones repulsion, because the well does not bind them to their oxygen.
+Lennard-Jones repulsion since the well does not bind them to their oxygen.
 An OpenCPMD energy needs neither.
 
 LAMMPS tests
@@ -491,7 +491,7 @@ Check the links in the README, the Org sources, and the newsfragments:
 The task runs `lychee <https://lychee.cli.rs>`__ 0.24.2 from the ``docs`` Pixi
 environment with ``.lychee.toml``, which also checks the anchor of a link such as
 ``README.md#citation``.
-A link to a file on the ``main`` branch fails until that file lands there.
+A link to a file on the ``main`` branch fails until that file merges there.
 
 ``meerkat.sphinx_site`` injects ``antics-api.turtletech.us/antics.js`` from the
 ``[antics]`` table in ``meerkat.toml`` and renders the shared footer badges.

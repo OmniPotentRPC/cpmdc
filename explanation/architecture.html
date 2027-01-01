@@ -410,7 +410,7 @@ library.</p>
 </tr>
 <tr class="row-even"><td><p>Decode and render</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_params.c</span></code>, generated <code class="docutils literal notranslate"><span class="pre">capnp-c</span></code> readers</p></td>
-<td><p>reading messages, rendering the CPMD deck, unit factors</p></td>
+<td><p>message decoding, CPMD deck rendering, and unit factors</p></td>
 </tr>
 <tr class="row-odd"><td><p>Sessions</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc.c</span></code></p></td>
@@ -487,8 +487,8 @@ A deck that already defines an external potential is one of those failures.</p><
 <li><p>On a warm step, the bridge writes the new positions into <code class="docutils literal notranslate"><span class="pre">coor%tau0</span></code>
 (Angstrom to Bohr), recomputes the structure factors with <code class="docutils literal notranslate"><span class="pre">phfac</span></code>, restores
 the saved orbitals, and runs <code class="docutils literal notranslate"><span class="pre">wfopts</span></code> again.
-An output directory that is not a directory is agreed before that evaluation,
-and the setup stays in place.</p></li>
+A non-directory output path is agreed before that evaluation, and the setup
+stays in place.</p></li>
 <li><p>After the SCF, the bridge reads <code class="docutils literal notranslate"><span class="pre">ener_com%etot</span></code> and <code class="docutils literal notranslate"><span class="pre">coor%fion</span></code>, copies the
 energy components, charges, dipole, and stress into the session, and reports
 failure when the orbitals did not converge.</p></li>
@@ -515,8 +515,8 @@ step on a cold evaluation and moves atoms through <code class="docutils literal 
 <section id="sessions-topology-and-state">
 <h2>Sessions, topology, and state<a class="headerlink" href="#sessions-topology-and-state" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">session_accept_topology</span></code> fixes the topology after an evaluation call passes its
-argument checks and collective orbital preflight, because the species tables,
-the plane-wave setup, and the stored orbitals are sized for one composition.
+argument checks and collective orbital preflight; the species tables, the
+plane-wave setup, and the stored orbitals are sized for one composition.
 A rejected preflight leaves it configurable.
 A reordering of those elements stays on the session.
 Coordinates may change freely.

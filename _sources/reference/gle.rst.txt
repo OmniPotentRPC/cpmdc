@@ -50,9 +50,9 @@ When the integrated covariance is diagonal, a lower-triangular factor is the
 same diagonal matrix, so the same normal vector is unchanged.
 When the integrated covariance is not diagonal, a lower-triangular factor is a
 different matrix and the same normal vector draws a different sample.
-The one-dimensional example below is diagonal.
+The one-dimensional example in the final section is diagonal.
 i-PI takes the symmetric square root.
-CP2K takes the lower-triangular factor of the same product, and it builds the
+CP2K takes the lower-triangular factor of the same product and constructs the
 matrices with ``dt/2``.
 The library does not multiply by Boltzmann's constant.
 In atomic units that constant is 1, so a covariance stored as a temperature is

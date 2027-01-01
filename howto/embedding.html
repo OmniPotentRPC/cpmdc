@@ -457,7 +457,7 @@ converged orbitals of the step.
 The decks they refuse and the operator each cell uses are listed in the
 reference
 (<a class="reference internal" href="../reference/c-abi.html"><span class="doc">Hessian and polarizability</span></a>).</p>
-<p>Molecular dynamics engines with their own integrator and units usually want
+<p>Molecular dynamics engines with their own integrator and units call
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code>: one copy of the positions in, the forces and the
 virial out.
 <code class="docutils literal notranslate"><span class="pre">tools/lammps/pair_cpmdc.cpp</span></code>, the LAMMPS <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc</span></code>, is a complete host
@@ -538,7 +538,7 @@ allocating Cap’n Proto buffers:</p>
 </section>
 <section id="send-the-message">
 <h2>Send the message<a class="headerlink" href="#send-the-message" title="Link to this heading">#</a></h2>
-<p>There are two wire messages in a normal embedded driver:</p>
+<p>A normal embedded driver uses two wire messages:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -560,7 +560,7 @@ allocating Cap’n Proto buffers:</p>
 </table>
 </div>
 <p>Wire structs are generated from <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code>; the header does not
-redefine <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> fields as a second C struct language.
+duplicate <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> fields as a second C struct language.
 <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> owns method and backend setup.
 <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> owns coordinates, atomic numbers, unit strings, and the optional 3
 by 3 cell for a single evaluation.
@@ -642,7 +642,7 @@ composition, or the method once an evaluation has been accepted
 fixed).</p></li>
 </ul>
 <p>Read the energy terms of the last evaluation in Hartree with
-<code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components()</span></code> instead of parsing CLI <code class="docutils literal notranslate"><span class="pre">ENERGY</span></code> files; see <a class="reference internal" href="../reference/c-abi.html"><span class="doc">results of the last evaluation</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components()</span></code> instead of parsing CLI <code class="docutils literal notranslate"><span class="pre">ENERGY</span></code> files; see <a class="reference internal" href="../reference/c-abi.html"><span class="doc">snapshots of the last evaluation</span></a>.</p>
 <p>For a complete host-side skeleton, see <code class="docutils literal notranslate"><span class="pre">examples/host_step.c</span></code>.
 The checked <code class="docutils literal notranslate"><span class="pre">example-host-step</span></code> Meson test runs that program with generated
 fixture bytes and expects output shaped like:</p>
@@ -684,7 +684,7 @@ without a cold start.
 <a class="reference internal" href="../explanation/wavefunction-state.html"><span class="doc">Wavefunction state between calls</span></a>
 explains warm starts, extrapolation, and when a step restarts from atomic
 orbitals.</p>
-<p>To run several trajectories on one session, name an orbital store with
+<p>To run multiple trajectories on one session, name an orbital store with
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_select_orbitals()</span></code> and duplicate one with <code class="docutils literal notranslate"><span class="pre">cpmdc_session_copy_orbitals()</span></code>;
 see <a class="reference internal" href="extrapolate-orbitals.html"><span class="doc">extrapolate the orbitals</span></a> for the workflow
 and
@@ -767,9 +767,10 @@ Choose the least lossy structured carrier:</p>
 </tbody>
 </table>
 </div>
-<p>On a geometry render that is not the OpenCPMD merge, typed <code class="docutils literal notranslate"><span class="pre">atoms</span></code> sections must
-cover every element present in the step, and a missing <code class="docutils literal notranslate"><span class="pre">atoms</span></code> section covers H
-and O only (<a class="reference internal" href="../reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>).
+<p>On a standalone geometry render outside the OpenCPMD merge, typed <code class="docutils literal notranslate"><span class="pre">atoms</span></code>
+sections must cover every element present in the step, and a missing <code class="docutils literal notranslate"><span class="pre">atoms</span></code>
+section covers H and O only
+(<a class="reference internal" href="../reference/cpmd-options.html"><span class="doc">CPMD option mapping</span></a>).
 On the OpenCPMD path the <code class="docutils literal notranslate"><span class="pre">&amp;ATOMS</span></code> block is rebuilt from each step: elements in
 <code class="docutils literal notranslate"><span class="pre">atoms.pseudopotentials</span></code> supply the file, <code class="docutils literal notranslate"><span class="pre">LMAX</span></code>, <code class="docutils literal notranslate"><span class="pre">LOC</span></code>, <code class="docutils literal notranslate"><span class="pre">KLEINMAN-BYLANDER</span></code>,
 <code class="docutils literal notranslate"><span class="pre">RAGGIO</span></code>, <code class="docutils literal notranslate"><span class="pre">NLCC</span></code>, and <code class="docutils literal notranslate"><span class="pre">UPF</span></code>, a path ending in <code class="docutils literal notranslate"><span class="pre">.upf</span></code> gains <code class="docutils literal notranslate"><span class="pre">UPF</span></code> when that token
@@ -797,8 +798,8 @@ before the new <code class="docutils literal notranslate"><span class="pre">&amp
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">VELOCITIES</span></code> and <code class="docutils literal notranslate"><span class="pre">METADYNAMICS</span></code> stay on the host.
 The dropped-directive list is in <code class="docutils literal notranslate"><span class="pre">include/cpmdc_atoms_extras.h</span></code>.
-Coordinate lines and <code class="docutils literal notranslate"><span class="pre">GENERATE</span> <span class="pre">COORDINATES</span></code> are omitted, because the step owns
-the geometry.
+Coordinate lines and <code class="docutils literal notranslate"><span class="pre">GENERATE</span> <span class="pre">COORDINATES</span></code> are omitted; the step supplies the
+geometry.
 The same inputs produce the same bytes.
 Deck composition does not reduce across ranks.</p>
 <p>Bare integers on <code class="docutils literal notranslate"><span class="pre">CONSTRAINTS</span></code>, <code class="docutils literal notranslate"><span class="pre">DUMMY</span> <span class="pre">ATOMS</span></code>, and <code class="docutils literal notranslate"><span class="pre">CHANGE</span> <span class="pre">BONDS</span></code> lines are atom
@@ -809,7 +810,8 @@ A float, and a token that starts with <code class="docutils literal notranslate"
 <code class="docutils literal notranslate"><span class="pre">CHANGE</span> <span class="pre">BONDS</span></code> is a bond flag).
 An integer outside <code class="docutils literal notranslate"><span class="pre">1..n_atoms</span></code> on those lines is an error, and the message
 names the directive.
-The rebuild does not fall through to a deck that silently drops the block.</p>
+The rebuild does not fall through to a deck that drops the block without an
+error.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ISOTOPE</span></code>, <code class="docutils literal notranslate"><span class="pre">CONFINEMENT</span> <span class="pre">POTENTIAL</span></code>, <code class="docutils literal notranslate"><span class="pre">ATOMIC</span> <span class="pre">CHARGES</span></code>, and <code class="docutils literal notranslate"><span class="pre">MOVIE</span> <span class="pre">TYPE</span></code> are one
 record per species in the order written.
 Their numbers are not atom indices, so the rebuild copies those lines unchanged.
@@ -823,7 +825,7 @@ Put a count that must stay literal on its own line.</p>
 <p>The binary <code class="docutils literal notranslate"><span class="pre">RESTART</span></code> file is a separate object from the deck keyword.
 Read and rewrite it with <code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span></code> or
 <code class="docutils literal notranslate"><span class="pre">cpmdc_restart.h</span></code> (<code class="docutils literal notranslate"><span class="pre">libcpmdc_restart</span></code>).
-To keep orbitals while the host owns the next geometry:</p>
+To keep orbitals while the host updates the next geometry:</p>
 <ol class="arabic simple">
 <li><p>Read the file with <code class="docutils literal notranslate"><span class="pre">cpmdc_restart_read_path()</span></code> or <code class="docutils literal notranslate"><span class="pre">cpmdc_restart_read_mem()</span></code>.</p></li>
 <li><p>Replace the positions with <code class="docutils literal notranslate"><span class="pre">cpmdc_restart_set_coordinates()</span></code>.</p></li>
@@ -831,13 +833,13 @@ To keep orbitals while the host owns the next geometry:</p>
 <code class="docutils literal notranslate"><span class="pre">cpmdc_restart_write_path()</span></code> or <code class="docutils literal notranslate"><span class="pre">cpmdc_restart_write_mem()</span></code>.</p></li>
 </ol>
 <p>Coordinates in that file are Bohr in species order.
-A coordinate patch copies the wavefunction records unchanged, which is how a
-host keeps orbitals while it owns the next geometry.
+A coordinate patch copies the wavefunction records unchanged, letting a host
+keep orbitals while updating the next geometry.
 <a class="reference internal" href="../reference/c-abi.html"><span class="doc">The RESTART file library</span></a>
 section of the reference gives every call’s contract.</p>
 <p>Put <code class="docutils literal notranslate"><span class="pre">RESTART</span> <span class="pre">WAVEFUNCTION</span></code> in the deck to start a cold SCF from the patched
-file; the OpenCPMD path ignores restarted coordinates, velocities, and geometry,
-because each step supplies them.</p>
+file; the OpenCPMD path ignores restarted coordinates, velocities, and geometry;
+each step supplies them.</p>
 </section>
 <section id="adopt-an-mpi-communicator">
 <h2>Adopt an MPI communicator<a class="headerlink" href="#adopt-an-mpi-communicator" title="Link to this heading">#</a></h2>
@@ -890,7 +892,7 @@ species-block gradients back to atom order.
 path; see <a class="reference internal" href="../reference/environment.html"><span class="doc">environment variables</span></a> and <a class="reference internal" href="../tutorials/eon-rgpot.html"><span class="doc">eOn through rgpot</span></a>
 for a full minimisation.</p>
 <p><a class="reference internal" href="socket-drivers.html"><span class="doc">Drive cpmdc over the i-PI socket protocol</span></a> documents
-<code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code>, which holds one Python <code class="docutils literal notranslate"><span class="pre">Session</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code>, which holds
+<code class="docutils literal notranslate"><span class="pre">cpmdc-ipi</span></code>, which keeps one Python <code class="docutils literal notranslate"><span class="pre">Session</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code>, which keeps
 one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span> <span class="pre">*</span></code> and calls <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code> with Bohr arrays
 and the virial output.
 Each evaluates when the server’s <code class="docutils literal notranslate"><span class="pre">POSDATA</span></code> message arrives and sends the stored

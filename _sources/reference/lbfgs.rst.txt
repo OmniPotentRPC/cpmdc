@@ -9,7 +9,7 @@ This page is the contract for the opt-in limited-memory BFGS step.
 The header is not part of the session ABI.
 A session does not call it.
 Link ``libcpmdc_lbfgs.a`` and ``m`` when you call it.
-Installations also ship ``cpmdc-lbfgs.pc`` and the CMake target ``cpmdc::lbfgs``.
+Installations also provide ``cpmdc-lbfgs.pc`` and the CMake target ``cpmdc::lbfgs``.
 
 Source
 ------
@@ -66,7 +66,7 @@ call.
 ``h0`` is the initial inverse-Hessian scale used when no pair is stored.
 The call returns 0 when it accepts the step and -1 when it rejects it.
 A rejection writes nothing.
-The first accepted call stores no pair, because there is no previous gradient.
+The first accepted call stores no pair, since no previous gradient exists.
 A later call stores a pair only when both vectors are finite, their inner
 product is positive and finite, and the reciprocal of that product is positive
 and finite.
@@ -92,7 +92,8 @@ The call rejects the step when that quotient is not positive and finite.
 A positive finite quotient is accepted when either dot overflows or underflows,
 including when components span the exponent range or large products cancel.
 The displacement is shortened when its Euclidean norm is above ``max_step``.
-That limit is one norm of the whole step, not a separate cap on each ion.
+That limit bounds the norm of the whole step rather than capping each ion
+separately.
 An unclipped step keeps the plain double two-loop direction when the plain
 double division of the newest pair dots is positive and finite and every product
 in both loops is finite.
@@ -103,8 +104,8 @@ a dot product, a coefficient, the scaled gradient, or an update in either loop
 is not finite, the direction is formed with a wider exponent.
 When the true length of that direction is greater than the displacement limit,
 the step is scaled to that limit along the true direction.
-This holds when the direction does not fit in a finite double and when the limit
-is the largest finite double.
+That scaling still works when the direction overflows a finite double and when
+the limit is the largest finite double.
 The displacement stays finite when its norm would overflow.
 ``memory * 3 * n`` must fit in a signed int, or the call returns -1 before it
 reads the vectors.

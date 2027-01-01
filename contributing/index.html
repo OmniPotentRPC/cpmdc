@@ -496,7 +496,7 @@ parser section probe.
 <code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_cp_keywords.txt</span></code> to resolve to a <code class="docutils literal notranslate"><span class="pre">catalog.cpmd.*</span></code> row.
 <code class="docutils literal notranslate"><span class="pre">cpmd-params-field-inventory</span></code> requires every top-level <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> schema field
 to resolve to a <code class="docutils literal notranslate"><span class="pre">params.*</span></code> feature row and rejects duplicate inventory IDs or
-lists and C feature table duplicates before set comparisons can hide them.
+lists and C feature table duplicates before set comparisons can mask them.
 <code class="docutils literal notranslate"><span class="pre">cpmd-public-abi-inventory</span></code> requires every public
 <code class="docutils literal notranslate"><span class="pre">cpmdc_*</span></code> header function to resolve through <code class="docutils literal notranslate"><span class="pre">abi_symbols</span></code> and the feature
 table, then verifies the native
@@ -690,10 +690,10 @@ its tests skips:</p>
 </table>
 </div>
 <p>The reference evaluator of a build without OpenCPMD is a well about the origin.
-Two consequences show in the tests: the mdp sets <code class="docutils literal notranslate"><span class="pre">comm-mode</span> <span class="pre">=</span> <span class="pre">None</span></code>, because
+Two consequences show in the tests: the mdp sets <code class="docutils literal notranslate"><span class="pre">comm-mode</span> <span class="pre">=</span> <span class="pre">None</span></code> since
 removing the centre-of-mass motion of a system with a net external force takes
 energy out of NVE, and the QM/MM NVE run gives the QM hydrogens a small
-Lennard-Jones repulsion, because the well does not bind them to their oxygen.
+Lennard-Jones repulsion since the well does not bind them to their oxygen.
 An OpenCPMD energy needs neither.</p>
 </section>
 <section id="lammps-tests">
@@ -906,7 +906,7 @@ README to link that page.</p>
 <p>The task runs <a class="reference external" href="https://lychee.cli.rs">lychee</a> 0.24.2 from the <code class="docutils literal notranslate"><span class="pre">docs</span></code> Pixi
 environment with <code class="docutils literal notranslate"><span class="pre">.lychee.toml</span></code>, which also checks the anchor of a link such as
 <code class="docutils literal notranslate"><span class="pre">README.md#citation</span></code>.
-A link to a file on the <code class="docutils literal notranslate"><span class="pre">main</span></code> branch fails until that file lands there.</p>
+A link to a file on the <code class="docutils literal notranslate"><span class="pre">main</span></code> branch fails until that file merges there.</p>
 <p><code class="docutils literal notranslate"><span class="pre">meerkat.sphinx_site</span></code> injects <code class="docutils literal notranslate"><span class="pre">antics-api.turtletech.us/antics.js</span></code> from the
 <code class="docutils literal notranslate"><span class="pre">[antics]</span></code> table in <code class="docutils literal notranslate"><span class="pre">meerkat.toml</span></code> and renders the shared footer badges.</p>
 </section>

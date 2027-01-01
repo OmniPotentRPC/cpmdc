@@ -27,8 +27,8 @@ Set ``CPMDC_DECK_OUT`` to a file name before the process configures ``cpmdc``:
 ``cpmdc`` writes the file each time it renders a message: in
 ``cpmdc_session_create()``, ``cpmdc_session_set_params()``, ``cpmdc_set_params()``,
 the ``PotentialConfig`` entry points, and every one-shot call.
-Each write replaces the previous content, so the file holds the deck of the most
-recent configuration.
+Each write replaces the previous content, so the file contains the deck of the
+most recent configuration.
 The write happens in the default build too, so a message can be checked on a
 machine without OpenCPMD.
 An empty ``CPMDC_DECK_OUT``, or a path that cannot be opened for writing, skips
@@ -41,7 +41,7 @@ through a wrapper script that appends ``$OMPI_COMM_WORLD_RANK``.
 What the OpenCPMD path changes
 ------------------------------
 
-The file holds the method deck.
+The file contains the method deck.
 On each cold evaluation, the OpenCPMD path builds the deck that CPMD parses from
 it in three steps:
 

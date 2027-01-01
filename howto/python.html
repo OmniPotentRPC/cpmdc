@@ -444,7 +444,7 @@ sources.
 <code class="docutils literal notranslate"><span class="pre">dipole_to_e_angstrom</span></code> apply them.
 <code class="docutils literal notranslate"><span class="pre">Evaluation</span></code> is the native result:
 <code class="docutils literal notranslate"><span class="pre">energy_h</span></code>, <code class="docutils literal notranslate"><span class="pre">forces_h_bohr</span></code>, optional <code class="docutils literal notranslate"><span class="pre">stress_h_bohr3</span></code>, optional <code class="docutils literal notranslate"><span class="pre">dipole_e_bohr</span></code>, and optional <code class="docutils literal notranslate"><span class="pre">charges_e</span></code>.
-A session is not shared across threads, because the C library keeps the active
+A session is not shared across threads; the C library keeps the active
 calculator in process globals.
 The <code class="docutils literal notranslate"><span class="pre">schema</span></code> argument of <code class="docutils literal notranslate"><span class="pre">Session</span></code>, <code class="docutils literal notranslate"><span class="pre">Potential</span></code>, and <code class="docutils literal notranslate"><span class="pre">CPMDCCalculator</span></code> is
 deprecated and ignored, and passing it warns with <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>.</p>
@@ -468,7 +468,7 @@ stored Hirshfeld charges for that step.
 It returns <code class="docutils literal notranslate"><span class="pre">dipole=True</span></code> only when the evaluator can produce a dipole: never for
 the reference evaluator, never for a library without
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_dipole</span></code>, and for OpenCPMD until an evaluation comes back
-without one, because a deck without <code class="docutils literal notranslate"><span class="pre">DIPOLE</span> <span class="pre">DYNAMICS</span></code> or
+without one, since a deck without <code class="docutils literal notranslate"><span class="pre">DIPOLE</span> <span class="pre">DYNAMICS</span></code> or
 <code class="docutils literal notranslate"><span class="pre">PROP</span> <span class="pre">/</span> <span class="pre">DIPOLE</span> <span class="pre">MOMENT</span> <span class="pre">BERRY</span></code> produces none.
 It returns <code class="docutils literal notranslate"><span class="pre">charges=True</span></code> only when the evaluator can store charges: never for
 the reference evaluator, never for a library without
@@ -500,11 +500,11 @@ rules, working directory, and errors.</p>
 </section>
 <section id="measure-the-client-overhead">
 <h2>Measure the client overhead<a class="headerlink" href="#measure-the-client-overhead" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">bench/client_overhead.py</span></code> times what one call costs on the Python side, with
-the SCF out of the measurement, for N atoms in a cubic cell.
-It builds a mock <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> from <code class="docutils literal notranslate"><span class="pre">bench/client_overhead_mock.c</span></code> that does one
-pass over the positions and one over the forces, and, given a stub build, it
-also runs the reference evaluator.
+<p><code class="docutils literal notranslate"><span class="pre">bench/client_overhead.py</span></code> times what one call costs in Python, with the SCF out
+of the measurement, for N atoms in a cubic cell.
+The script compiles a mock <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> from <code class="docutils literal notranslate"><span class="pre">bench/client_overhead_mock.c</span></code> that
+does one pass over the positions and one over the forces, and, given a stub
+build, it also runs the reference evaluator.
 That evaluator takes at most 1365 atoms, so the 4096 atom rows are measured on
 the mock only.
 The <code class="docutils literal notranslate"><span class="pre">floor</span></code> row calls <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au</span></code> through bare <code class="docutils literal notranslate"><span class="pre">ctypes</span></code>, so a
@@ -526,8 +526,8 @@ call.
 A ring of four geometries is cycled, so the session never answers from its last
 geometry.
 The tables give the median over the runs, the quartiles, and the extremes.
-<code class="docutils literal notranslate"><span class="pre">bench/results/client_overhead.org</span></code> holds the base and tip tables of the change
-that packs inputs with <code class="docutils literal notranslate"><span class="pre">array</span></code> and <code class="docutils literal notranslate"><span class="pre">memoryview</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">bench/results/client_overhead.org</span></code> records the base and tip tables of the
+change that packs inputs with <code class="docutils literal notranslate"><span class="pre">array</span></code> and <code class="docutils literal notranslate"><span class="pre">memoryview</span></code>.</p>
 </section>
 </section>
 

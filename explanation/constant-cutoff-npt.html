@@ -385,10 +385,10 @@ the GROMACS NPT runs of a QM water in classical water are in <a class="reference
 <h2>Why a fixed cutoff compresses the liquid<a class="headerlink" href="#why-a-fixed-cutoff-compresses-the-liquid" title="Link to this heading">#</a></h2>
 <p>Without the functional, every new cell is a new setup of the deck at its cutoff,
 and the stress is the derivative of the energy at the plane waves of that setup.
-A larger cell holds more plane waves at the same cutoff, so the energy of the
+A larger cell contains more plane waves at the same cutoff, so the energy of the
 setups falls with the volume faster than that stress says.
 The difference is the Pulay stress.
-The barostat holds the stress at the target pressure, which holds
+The barostat keeps the stress at the target pressure, which keeps
 -dE/dV of the setups above the target by the Pulay stress, so the liquid settles denser than the volume where -dE/dV
 is the target.
 A basis that keeps its plane waves as the cell moves, as Parrinello-Rahman
@@ -500,7 +500,7 @@ kg/m^3 (1253.21 Angstrom^3), at six bases with orbital convergence 1e-6 and wrot
 The atomic pressure is the virial of the forces on the atoms; the molecular
 pressure is the virial of the forces on the molecular centres of mass, which
 leaves out the intramolecular forces.
-Neither holds the kinetic term, which is the same at every basis:</p>
+Neither includes the kinetic term, which is the same at every basis:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -580,8 +580,8 @@ kbar below the converged one at 100 Ry and 2.9 kbar below it at 120 Ry; that is
 the Pulay stress of a new setup at each cutoff, and the atomic pressures differ
 by about the same amounts.
 The atomic pressure at a constant cutoff converges more slowly, 6.2 kbar above
-the converged one at E0 = 85 Ry, because it holds the virial of the O-H bonds,
-whose force at a fixed length changes with the basis.
+the converged one at E0 = 85 Ry; it includes the virial of the O-H bonds, whose
+force at a fixed length changes with the basis.
 In the dynamics the bonds relax to the length of each basis within a vibration,
 and the time average of the virial of the forces within the molecules cancels
 the kinetic energy of the motion within them, so the mean atomic and molecular
@@ -763,9 +763,9 @@ kbar at E0 = 102 Ry, -25.7 kbar at a fixed 100 Ry, and -11.5 kbar at a fixed 120
 Ry.
 At the same deck cutoff, the barostat of the run without the functional pulls
 the cell in by the Pulay stress, on top of the swing that all four runs share:
-at 40 fs, near the top of that swing, off100 stands 289
+at 40 fs, near the top of that swing, off100 sits 289
 kg/m^3 (35%) above cc100b at 1117 kg/m^3, and the compression has heated it to
-507 K by 50 fs, while off120 stands 50 kg/m^3 (6%) above cc120.
+507 K by 50 fs, while off120 sits 50 kg/m^3 (6%) above cc120.
 The static compressibility of <code class="docutils literal notranslate"><span class="pre">cc100</span></code> turns the 2.9 kbar Pulay stress of 120 Ry
 into a density 7% higher; 50 fs show the start of that shift, not where a run
 settles.</p>
@@ -884,7 +884,7 @@ change.</p>
 </div>
 <p>At a constant cutoff a step takes 8.9 to 9.4 SCF iterations, and the in-place
 moves hold the new setups to 16 in the 700 steps of <code class="docutils literal notranslate"><span class="pre">cc100</span></code>.
-Without the functional every step is a new setup and takes 17 to 18 iterations:
+Without the functional every step is a new setup and takes 17 to 18 SCF steps:
 on the same 8 ranks, off100 costs 1.5 times the wall time per step of cc100b,
 and off120 twice that of cc120.
 The six single points took 6 minutes, and the runs 5.7 hours on the 8 cores of

@@ -389,7 +389,7 @@ units, array layout, ownership, and return codes of every call.</p>
 <code class="docutils literal notranslate"><span class="pre">mpirun</span> <span class="pre">--bind-to</span></code>.
 <code class="docutils literal notranslate"><span class="pre">BIND</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">none</span></code>, as before.
 With <code class="docutils literal notranslate"><span class="pre">none</span></code>, each rank’s OpenMP runtime pins its thread to the first place it
-sees, so every rank lands on CPU 0 and the ranks take turns.
+sees, so every rank runs on CPU 0 and the ranks take turns.
 Set <code class="docutils literal notranslate"><span class="pre">BIND=core</span></code> to give each rank one core:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nv">BIND</span><span class="o">=</span>core<span class="w"> </span><span class="nv">RUNS</span><span class="o">=</span><span class="m">9</span><span class="w"> </span>sh<span class="w"> </span>bench/run_pwscale.sh<span class="w"> </span>out
 </span></pre></div>
@@ -419,7 +419,7 @@ A caller that evaluates one problem many times binds it once:</p>
 outlive the binding.
 A failure on one rank, including a missing array, returns the same error on
 every rank.
-The harness takes <code class="docutils literal notranslate"><span class="pre">--bound</span></code> to time this path.</p>
+The benchmark binary takes <code class="docutils literal notranslate"><span class="pre">--bound</span></code> to time this path.</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -457,24 +457,24 @@ The shim also builds as
 <p>A bound call runs one <code class="docutils literal notranslate"><span class="pre">MPI_Allgather</span></code> of each rank’s energy, forces, visit
 counts, and return code.
 Every rank then sums the partials in rank order, the order rank 0 used before.
-So every rank holds the same energy and forces, the bytes repeat from run to run
-for a given rank count, and they match the gather and broadcast that the call
-used before.
+So every rank receives the same energy and forces, the bytes repeat from run to
+run for a given rank count, and they match the gather and broadcast that the
+call used before.
 They do not depend on how MPI moves the data.
 A different rank count sums different partials, so it agrees with the serial
 loop to <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_RTOL</span></code> and not bitwise.
-Each rank holds <code class="docutils literal notranslate"><span class="pre">(ranks</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">(3</span> <span class="pre">*</span> <span class="pre">natoms</span> <span class="pre">+</span> <span class="pre">4)</span></code> doubles for the sum.</p>
+Each rank allocates <code class="docutils literal notranslate"><span class="pre">(ranks</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">(3</span> <span class="pre">*</span> <span class="pre">natoms</span> <span class="pre">+</span> <span class="pre">4)</span></code> doubles for the sum.</p>
 <p>The library timer now runs from the entry of <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_mpi_bound</span></code> to
 the end of its rank-ordered sum, without the two barriers.
 For <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_mpi</span></code> it starts after the call has made its binding, so
 the binding is not timed.
 It covers the rank’s own partial, the gather, and the sum.
-The harness column <code class="docutils literal notranslate"><span class="pre">call_s</span></code> times the whole call on rank 0 after the ranks leave
-a barrier together, so it compares builds whose library timers differ.</p>
+The benchmark column <code class="docutils literal notranslate"><span class="pre">call_s</span></code> times the whole call on rank 0 after the ranks
+leave a barrier together, so it compares builds whose library timers differ.</p>
 </section>
 <section id="compare-two-builds">
 <h2>Compare two builds<a class="headerlink" href="#compare-two-builds" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">bench/run_pwscale_abba.sh</span> <span class="pre">A</span> <span class="pre">B</span> <span class="pre">OUT</span></code> runs the rank sweeps of two harness builds
+<p><code class="docutils literal notranslate"><span class="pre">bench/run_pwscale_abba.sh</span> <span class="pre">A</span> <span class="pre">B</span> <span class="pre">OUT</span></code> runs the rank sweeps of two benchmark builds
 in ABBA order, one pass after another, with <code class="docutils literal notranslate"><span class="pre">--bind-to</span> <span class="pre">core</span></code> and no
 oversubscription.
 <code class="docutils literal notranslate"><span class="pre">B_ARGS=--bound</span></code> times the bound path on the B side only.

@@ -539,7 +539,7 @@ A non-zero <code class="docutils literal notranslate"><span class="pre">ForceInp
 <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code>: a cubic deck and a cubic box keep <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">1</span></code>, another orthorhombic
 box gets <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">8</span></code> and <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">a</span> <span class="pre">b/a</span> <span class="pre">c/a</span></code>, and a box with off-diagonal
 components gets <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code> without <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code>, which CPMD refuses beside it.
-An isolated deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, the default deck, or a <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> that names
+An isolated deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, the default deck, or a <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> containing
 <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code>, <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span></code>, <code class="docutils literal notranslate"><span class="pre">ISOLATED</span> <span class="pre">MOLECULE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MOLECULE</span> <span class="pre">ISOLATED</span></code>) gets
 <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code> for an orthorhombic box.
 For another box it uses <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code> and <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code>, the CPMD form for an
@@ -560,7 +560,7 @@ needs no OpenCPMD:</p>
 <p><code class="docutils literal notranslate"><span class="pre">step.bin</span></code> is any encoded <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>; the default build evaluates it with the
 reference evaluator after the deck is written.
 Compare <code class="docutils literal notranslate"><span class="pre">cluster.inp</span></code> line by line against the deck you started from.
-The file holds this method deck only.
+The file contains this method deck only.
 On the OpenCPMD path CPMD parses a second deck, with the geometry merged in,
 that is not written; the <a class="reference internal" href="debug-deck.html"><span class="doc">deck debugging how-to</span></a> lists
 what that path changes.</p>

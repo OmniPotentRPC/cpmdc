@@ -318,7 +318,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#link-atoms">Link atoms</a></li>
 <li><a class="reference internal" href="#embedding">Embedding</a></li>
 <li><a class="reference internal" href="#qm-virial">QM virial</a></li>
-<li><a class="reference internal" href="#several-ranks">Several ranks</a></li>
+<li><a class="reference internal" href="#multiple-ranks">Multiple ranks</a></li>
 <li><a class="reference internal" href="#references">References</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
@@ -381,7 +381,7 @@ calls.</p>
 against it and sets up a run.</p>
 <section id="input-file">
 <h2>Input file<a class="headerlink" href="#input-file" title="Link to this heading">#</a></h2>
-<p>The file is CP2K input in form, because grompp checks it for <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>,
+<p>The file takes CP2K input form, since grompp checks it for <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>,
 <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code>, <code class="docutils literal notranslate"><span class="pre">RUN_TYPE</span> <span class="pre">ENERGY_FORCE</span></code>, <code class="docutils literal notranslate"><span class="pre">COORD_FILE_FORMAT</span> <span class="pre">PDB</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CHARGE_EXTENDED</span> <span class="pre">TRUE</span></code>, and <code class="docutils literal notranslate"><span class="pre">COORD_FILE_NAME</span></code> and refuses <code class="docutils literal notranslate"><span class="pre">&#64;INCLUDE</span></code>.
 GROMACS stores it in the <code class="docutils literal notranslate"><span class="pre">.tpr</span></code>, writes it out at <code class="docutils literal notranslate"><span class="pre">mdrun</span></code> as <code class="docutils literal notranslate"><span class="pre">md_cp2k.inp</span></code> with
@@ -420,7 +420,7 @@ The cell and embedding defaults are the same as below.</p>
 <td><p>send the GROMACS box as the cell; the default when every atom is QM</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">NONE</span></code></p></td>
-<td><p>send no cell, so the deck’s cell holds the QM region; the default with MM atoms</p></td>
+<td><p>send no cell, so the deck’s cell encloses the QM region; the default with MM atoms</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">EMBEDDING</span> <span class="pre">ELECTROSTATIC</span></code></p></td>
 <td><p>apply the PDB MM charges to the CPMD density as Gaussian-smeared external charges and return their forces</p></td>
@@ -463,11 +463,11 @@ double-quoted token.
 Inside the quotes a backslash escapes a backslash or a quote, and the library
 reads the token back as the path.
 Any other path is one bare token.
-A path that contains a newline is refused, because the input is one record per
+A path that contains a newline is refused, since the input uses one record per
 line.
 <code class="docutils literal notranslate"><span class="pre">COORD_FILE_NAME</span></code> is <code class="docutils literal notranslate"><span class="pre">gromacs.pdb</span></code> unless that whole word occurs in the written
 <code class="docutils literal notranslate"><span class="pre">PARAMS</span></code> token, in which case the name is <code class="docutils literal notranslate"><span class="pre">gromacs-1.pdb</span></code>, then <code class="docutils literal notranslate"><span class="pre">gromacs-2.pdb</span></code>,
-and so on.
+continuing sequentially.
 Word characters are letters, digits, <code class="docutils literal notranslate"><span class="pre">-</span></code> and <code class="docutils literal notranslate"><span class="pre">_</span></code>.</p>
 <p>On the explicit path the method is the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> deck, not CP2K’s <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>.
 Matching GROMACS’ own input reader (<code class="docutils literal notranslate"><span class="pre">qmmmoptions.cpp</span></code>), which scans the external
@@ -480,16 +480,16 @@ does not share would run another system than the one GROMACS set up.
 Later <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> lines do not override the first occurrence,
 whether inside or outside <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>, though every <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> line
 must carry a single value and a non-integer first value is refused.
-That includes a <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> line inside <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code>: it is not a
-<code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> key, but GROMACS reads it, and <code class="docutils literal notranslate"><span class="pre">qmi_input()</span></code> writes <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> before
-<code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>, so such a line comes first and is the value compared.
+That includes a <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> line inside <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code>: GROMACS still
+reads it even though <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> defines no such key, and <code class="docutils literal notranslate"><span class="pre">qmi_input()</span></code> writes
+<code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> before <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>, so such a line comes first and is the value compared.
 A disagreement names both values, for example
 <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span> <span class="pre">CHARGE</span> <span class="pre">1</span> <span class="pre">disagrees</span> <span class="pre">with</span> <span class="pre">&amp;CPMDC</span> <span class="pre">PARAMS</span> <span class="pre">charge</span> <span class="pre">0</span></code>.
 The disagreement message says <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> whichever section the line sat in; a
 non-integer value outside <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> is reported as <code class="docutils literal notranslate"><span class="pre">input</span> <span class="pre">CHARGE</span></code> or
 <code class="docutils literal notranslate"><span class="pre">input</span> <span class="pre">MULTIPLICITY</span></code>.
-The <code class="docutils literal notranslate"><span class="pre">&amp;XC_FUNCTIONAL</span></code> of the file is not compared, because CP2K writes a
-functional as nested sections as well as a name; the deck holds the functional.
+The <code class="docutils literal notranslate"><span class="pre">&amp;XC_FUNCTIONAL</span></code> of the file is not compared, since CP2K writes a functional
+as nested sections as well as a name; the deck sets the functional.
 A link hydrogen is not part of that comparison.
 The values are the effective charge and multiplicity of the deck, which
 describes the QM atoms, and not a recount of the capped region.
@@ -503,7 +503,7 @@ the number of ranks, QM ranks, and link atoms, the Ewald parameters in Bohr,
 and, for the first step, the backend (<code class="docutils literal notranslate"><span class="pre">opencpmd</span></code>, or <code class="docutils literal notranslate"><span class="pre">reference</span></code> for the
 evaluator of a build without OpenCPMD) and the QM and QM-MM energies.
 A refused input or a failed step prints <code class="docutils literal notranslate"><span class="pre">cpmdc-gromacs:</span></code> and the reason to
-stderr and to that log and stops <code class="docutils literal notranslate"><span class="pre">mdrun</span></code> with status 1, because the libcp2k API
+stderr and to that log and stops <code class="docutils literal notranslate"><span class="pre">mdrun</span></code> with status 1, since the libcp2k API
 returns no errors.</p>
 </section>
 <section id="units">
@@ -605,12 +605,13 @@ generated input and beside <code class="docutils literal notranslate"><span clas
 </tbody>
 </table>
 </div>
-<p>Any other key, a <code class="docutils literal notranslate"><span class="pre">QM_INDEX</span></code> that is not a QM atom of the PDB file, an <code class="docutils literal notranslate"><span class="pre">MM_INDEX</span></code>
-that is not an MM atom, an atom number outside the system, and a repeated pair
-stop <code class="docutils literal notranslate"><span class="pre">mdrun</span></code> with the reason.
+<p>Any other key, a <code class="docutils literal notranslate"><span class="pre">QM_INDEX</span></code> pointing outside the PDB QM set, an <code class="docutils literal notranslate"><span class="pre">MM_INDEX</span></code>
+pointing outside the MM set, an atom number outside the system, and a repeated
+pair stop <code class="docutils literal notranslate"><span class="pre">mdrun</span></code> with the reason.
 GROMACS writes no <code class="docutils literal notranslate"><span class="pre">ALPHA_IMOMM</span></code>, so a generated input uses 1.38; an input of
 <code class="docutils literal notranslate"><span class="pre">-qmi</span></code> may set it for each bond.
-One QM atom can have several links, and one MM atom can be the end of several.</p>
+One QM atom can carry multiple links, and one MM atom can terminate more than
+one.</p>
 <p>Each link adds a hydrogen to the atoms of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_au()</span></code>, after
 the QM atoms, at the IMOMM position of CP2K,</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">x_H</span> <span class="o">=</span> <span class="n">x_QM</span> <span class="o">+</span> <span class="p">(</span><span class="n">x_MM</span> <span class="o">-</span> <span class="n">x_QM</span><span class="p">)</span> <span class="o">/</span> <span class="n">alpha</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="n">x_QM</span> <span class="o">+</span> <span class="n">a</span> <span class="n">x_MM</span><span class="p">,</span>   <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">alpha</span>
@@ -639,7 +640,7 @@ describes.</p>
 </section>
 <section id="embedding">
 <h2>Embedding<a class="headerlink" href="#embedding" title="Link to this heading">#</a></h2>
-<p>GROMACS’ CP2K interface assumes electrostatic embedding: grompp zeroes the
+<p>GROMACS’ CP2K interface expects electrostatic embedding: grompp zeroes the
 charges of the QM atoms, removes the bonds, angles, and dihedrals within the QM
 group, excludes QM-QM Lennard-Jones, and keeps QM-MM Lennard-Jones and the
 bonded terms that cross the boundary.
@@ -653,9 +654,8 @@ Their CPMD kernel is rational rather than Gaussian; cpmdc uses the explicitly
 configurable Gaussian kernel above.
 The returned QM energy includes electron--MM and ion--MM terms, and the adapter
 returns forces on the QM atoms and every MM charge.</p>
-<p>Electrostatic embedding currently requires <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">NONE</span></code>; <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">PERIODIC</span></code> is
-refused, and a periodic deck is rejected with
-<code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING</span></code>.
+<p>Electrostatic embedding requires <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">NONE</span></code>; <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">PERIODIC</span></code> is refused, and a
+periodic deck is rejected with <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING</span></code>.
 The GROMACS shim places every MM charge at its nearest image relative to the
 first QM atom before passing the resulting isolated cluster to cpmdc.
 It applies no cutoff; one nearest image of every MM charge contributes.</p>
@@ -678,7 +678,7 @@ of that MM atom from the QM-MM interaction, the Z1 scheme of the QM/MM
 literature, and keep the charges of every other MM atom, including those two
 bonds away.
 The charge is removed from the QM-MM interaction of the library only; GROMACS
-still holds the MM atom’s own charge for its classical terms.</p>
+still retains the MM atom’s own charge for its classical terms.</p>
 <p>The returned energy is the QM energy plus that Coulomb energy; both appear in
 <code class="docutils literal notranslate"><span class="pre">Quantum</span> <span class="pre">En.</span></code>.
 An MD step adds <code class="docutils literal notranslate"><span class="pre">O(N_k</span> <span class="pre">(N_QM</span> <span class="pre">+</span> <span class="pre">N_MM))</span></code> work for the reciprocal sum.</p>
@@ -782,8 +782,8 @@ The patched GROMACS then writes once to <code class="docutils literal notranslat
 stress tensor, and the pressure lacks the QM terms; <code class="docutils literal notranslate"><span class="pre">md_cp2k.out</span></code> logs the
 outcome of the first request.</p>
 </section>
-<section id="several-ranks">
-<h2>Several ranks<a class="headerlink" href="#several-ranks" title="Link to this heading">#</a></h2>
+<section id="multiple-ranks">
+<h2>Multiple ranks<a class="headerlink" href="#multiple-ranks" title="Link to this heading">#</a></h2>
 <p>A GROMACS built with <code class="docutils literal notranslate"><span class="pre">-DGMX_MPI=ON</span></code> calls <code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env_comm</span></code> on every
 rank, with the Fortran handle of its simulation communicator, and then each step
 sends every rank the positions of all atoms and reads the forces of its home
@@ -809,10 +809,10 @@ from those positions, adds the embedding and the link force shares on rank 0,
 and broadcasts rank 0’s energy and forces.</p></li>
 </ul>
 <p>The forces GROMACS reads are therefore identical on every rank, and domain
-decomposition changes which rank applies a force, not its value, including for
-QM molecules whose atoms sit in different domains.
+decomposition changes only which rank applies a force while keeping its value
+fixed, including for QM molecules whose atoms sit in different domains.
 With <code class="docutils literal notranslate"><span class="pre">QM_RANKS</span> <span class="pre">1</span></code>, or the reference evaluator, the QM forces are those of a
-one-rank run; with OpenCPMD on several ranks they differ from them by the order
+one-rank run; with OpenCPMD on multiple ranks they differ from them by the order
 of its parallel sums (see <a class="reference internal" href="../explanation/md-engines.html"><span class="doc">the OpenCPMD runs</span></a>).
 GROMACS reads the energy on its main rank only, so <code class="docutils literal notranslate"><span class="pre">Quantum</span> <span class="pre">En.</span></code> counts it once.</p>
 <p>A library built without MPI stops a <code class="docutils literal notranslate"><span class="pre">cp2k_create_force_env_comm</span></code> call with the

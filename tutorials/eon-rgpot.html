@@ -328,7 +328,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li><a class="reference internal" href="#change-the-method">Change the method</a></li>
-<li><a class="reference internal" href="#run-on-several-ranks">Run on several ranks</a></li>
+<li><a class="reference internal" href="#run-on-multiple-ranks">Run on multiple ranks</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
   data-type="github" data-user="OmniPotentRPC" data-repo="cpmdc">
@@ -428,13 +428,13 @@ Install it as a separate Pixi environment:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>global<span class="w"> </span>install<span class="w"> </span><span class="s1">'eigen&gt;=3.4,&lt;3.5'</span>
 </span></pre></div>
 </div>
-<p>Work in the directory that holds the cpmdc checkout and <code class="docutils literal notranslate"><span class="pre">cpmdc-tutorial</span></code>:</p>
+<p>Work in the directory containing the cpmdc checkout and <code class="docutils literal notranslate"><span class="pre">cpmdc-tutorial</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="nv">$CPMDC</span><span class="s2">/.."</span>
 </span><span data-line="2"><span class="nb">export</span><span class="w"> </span><span class="nv">EON_PREFIX</span><span class="o">=</span><span class="nv">$PWD</span>/eon-prefix
 </span><span data-line="3"><span class="nb">export</span><span class="w"> </span><span class="nv">PKG_CONFIG_PATH</span><span class="o">=</span><span class="nv">$EON_PREFIX</span>/lib/pkgconfig:<span class="nv">$CONDA_PREFIX</span>/lib/pkgconfig:<span class="nv">$HOME</span>/.pixi/envs/eigen/share/pkgconfig
 </span></pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">$CONDA_PREFIX/lib/pkgconfig</span></code> is on the list because Meson can pick a system
+<p><code class="docutils literal notranslate"><span class="pre">$CONDA_PREFIX/lib/pkgconfig</span></code> is on the list since Meson can pick a system
 <code class="docutils literal notranslate"><span class="pre">pkg-config</span></code> that does not search the Pixi environment.
 Build rgpot with MPI and install it:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/OmniPotentRPC/rgpot.git
@@ -473,7 +473,7 @@ The same <code class="docutils literal notranslate"><span class="pre">eonclient<
 </section>
 <section id="prepare-the-run-directory">
 <h2>Prepare the run directory<a class="headerlink" href="#prepare-the-run-directory" title="Link to this heading">#</a></h2>
-<p>Start in the directory that holds <code class="docutils literal notranslate"><span class="pre">cpmdc-tutorial</span></code>, the one <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">&quot;$CPMDC/..&quot;</span></code>
+<p>Start in the directory containing <code class="docutils literal notranslate"><span class="pre">cpmdc-tutorial</span></code>, the one <code class="docutils literal notranslate"><span class="pre">cd</span> <span class="pre">&quot;$CPMDC/..&quot;</span></code>
 chose above:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">mkdir<span class="w"> </span>-p<span class="w"> </span>eon-water
 </span><span data-line="2"><span class="nb">cd</span><span class="w"> </span>eon-water
@@ -531,7 +531,7 @@ Configuring the client there does not use this wrapper.
 <code class="docutils literal notranslate"><span class="pre">--libdir=lib</span></code> puts <code class="docutils literal notranslate"><span class="pre">libeonclib.so</span></code> on the client’s run path.
 <code class="docutils literal notranslate"><span class="pre">-Drgpot:with_mpi=enabled</span></code> builds calculator groups.
 Leave eOn’s own <code class="docutils literal notranslate"><span class="pre">with_mpi</span></code> off.
-That switch is the client and server, not the calculator groups.
+That switch controls the client and server rather than the calculator groups.
 conda-forge eon 3.5.0 installs <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> without Open MPI.
 That package does not install <code class="docutils literal notranslate"><span class="pre">libcpmdc.so</span></code>.
 A value of <code class="docutils literal notranslate"><span class="pre">ranks_per_image</span></code> above 0 throws on that client.
@@ -589,8 +589,8 @@ only variable to set:</p>
 </span><span data-line="3">sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'/^RgpotPot:/,/^Final Energy:/p'</span><span class="w"> </span>run.log
 </span></pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">sed</span></code> command prints eOn’s own lines of the run, from the line that names
-the backend to the final energy.
+<p>The <code class="docutils literal notranslate"><span class="pre">sed</span></code> command prints eOn’s own lines of the run, from the backend header
+line to the final energy.
 The lines before it name the eOn version, the build time, the host, and the
 process; the lines after it are timings.
 The transcript is under Default build in the next section.</p>
@@ -606,7 +606,7 @@ The transcript is under Default build in the next section.</p>
 </span></pre></div>
 </div>
 <p>CPMD writes its output for each force call to the client’s standard output, so
-<code class="docutils literal notranslate"><span class="pre">run.log</span></code> holds it, and the <code class="docutils literal notranslate"><span class="pre">grep</span></code> keeps only the lines of eOn’s minimiser.
+<code class="docutils literal notranslate"><span class="pre">run.log</span></code> collects it, and the <code class="docutils literal notranslate"><span class="pre">grep</span></code> keeps only the lines of eOn’s minimiser.
 The first call starts from atomic orbitals; later calls start from the previous
 call’s orbitals and need fewer SCF iterations.
 This <code class="docutils literal notranslate"><span class="pre">awk</span></code> command prints the call number, the number of SCF iterations, and the
@@ -618,7 +618,7 @@ converged energy in Hartree of each force call:</p>
 </span></pre></div>
 </div>
 <p>The transcripts are under OpenCPMD build in the next section.</p>
-<p>When a run ends, the directory holds:</p>
+<p>When a run ends, the directory contains:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -690,10 +690,10 @@ in one step.
 Both runs made one force call before the first iteration and two per iteration.</p>
 <section id="default-build">
 <h3>Default build<a class="headerlink" href="#default-build" title="Link to this heading">#</a></h3>
-<p>This is the default build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>, so the energies come from the reference
-well and mean nothing physically, as in the <a class="reference internal" href="first-energy.html"><span class="doc">first tutorial</span></a>.
-The minimisation took 39 iterations and 79 force calls.
-The step stayed at the 0.2 Angstrom limit for the first 37 iterations.
+<p>The default build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> produces energies from the reference well with
+no physical meaning, as in the <a class="reference internal" href="first-energy.html"><span class="doc">first tutorial</span></a>.
+The minimisation converged in 39 CG steps and 79 force calls.
+The step stayed at the 0.2 Angstrom limit for the first 37 steps.
 The sed command printed:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">RgpotPot: in-process rgpot backend=cpmdc (dlopen: libnwchemc/libcpmdc/librgpot_metatomic_engine/librgpot_xtb_engine)
 </span><span data-line="2">
@@ -783,9 +783,8 @@ decimals.</p>
 </section>
 <section id="opencpmd-build">
 <h3>OpenCPMD build<a class="headerlink" href="#opencpmd-build" title="Link to this heading">#</a></h3>
-<p>This is the OpenCPMD build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> with the BLYP method of the first
-tutorial.
-The minimisation took 3 iterations and made 7 force calls.
+<p>The OpenCPMD build of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> uses the BLYP method of the first tutorial.
+The minimisation converged in 3 CG steps and made 7 force calls.
 The <code class="docutils literal notranslate"><span class="pre">grep</span></code> command printed:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">[Matter] Iter        Step size       ||Force||           Energy
 </span><span data-line="2">[Matter]          0     0.00000e+00         1.75603e+00     -464.11287
@@ -808,8 +807,8 @@ The awk command printed one row per force call:</p>
 </span><span data-line="7">7 9 -17.05647005
 </span></pre></div>
 </div>
-<p>The first call took 13 SCF iterations.
-The six later calls took 7 to 9 iterations each.
+<p>The first call took 13 SCF cycles.
+The six later calls took 7 to 9 SCF cycles each.
 <code class="docutils literal notranslate"><span class="pre">results.dat</span></code> held:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">0 termination_reason
 </span><span data-line="2">GOOD termination_reason_text
@@ -847,8 +846,8 @@ In <code class="docutils literal notranslate"><span class="pre">min.con</span></
 <h3>What to expect<a class="headerlink" href="#what-to-expect" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Default build: the run is deterministic arithmetic.
-Expect <code class="docutils literal notranslate"><span class="pre">GOOD</span></code>, 39 iterations, 79 force calls, and a final energy within 1e-6
-eV of 10.63288405405.</p></li>
+Expect <code class="docutils literal notranslate"><span class="pre">GOOD</span></code>, 39 CG steps, 79 force calls, and a final energy within 1e-6 eV
+of 10.63288405405.</p></li>
 <li><p>OpenCPMD build: expect <code class="docutils literal notranslate"><span class="pre">GOOD</span></code>, a final force norm below 0.01 eV/Angstrom, and
 a final energy within 1e-4 eV of -464.1301944953.
 The test below does not compare SCF iteration counts or timings.</p></li>
@@ -877,15 +876,15 @@ a deck</span></a>).
 For a periodic system or a larger cluster, write the message as the <a class="reference internal" href="../howto/write-cpmdparams.html"><span class="doc">CPMDParams how-to</span></a>
 shows, and choose the optimiser for warm starts with the <a class="reference internal" href="../howto/wavefunction-optimiser.html"><span class="doc">optimiser how-to</span></a>.</p>
 </section>
-<section id="run-on-several-ranks">
-<h2>Run on several ranks<a class="headerlink" href="#run-on-several-ranks" title="Link to this heading">#</a></h2>
+<section id="run-on-multiple-ranks">
+<h2>Run on multiple ranks<a class="headerlink" href="#run-on-multiple-ranks" title="Link to this heading">#</a></h2>
 <p>Start <code class="docutils literal notranslate"><span class="pre">eonclient</span></code> under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> to let CPMD spread each SCF over the ranks:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">mpirun<span class="w"> </span>-np<span class="w"> </span><span class="m">4</span><span class="w"> </span>eonclient
 </span></pre></div>
 </div>
 <p>Every rank runs the whole client. rgpot binds the four ranks into one calculator
 and hands its communicator to <code class="docutils literal notranslate"><span class="pre">cpmdc_adopt_calculator_comm()</span></code>.
-Only CPMD’s parent rank holds the calculator’s result.
+Only CPMD’s parent rank keeps the calculator’s result.
 eOn broadcasts that result to every rank, and rgpot finalizes MPI at exit.
 <a class="reference internal" href="../howto/mpi.html"><span class="doc">Running under mpirun</span></a> explains these rules.</p>
 <p>With the build above and the same files, CPMD split each SCF over four
@@ -895,7 +894,7 @@ Each call took as many SCF iterations as on one rank.
 <code class="docutils literal notranslate"><span class="pre">-4.641301944941e+02</span> <span class="pre">potential_energy</span></code>, 1.2e-9 eV from the one-rank energy.
 <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> returned 0.</p>
 <p>Before cpmdc accepted an adopt while a session had not evaluated yet, every rank
-stopped here, because rgpot creates its session before it binds the ranks:</p>
+stopped here, since rgpot creates its session before it binds the ranks:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">eonclient: fatal error: RGPOT(cpmdc): ranks_per_image=0 does not divide the MPI world into calculator groups
 </span></pre></div>
 </div>

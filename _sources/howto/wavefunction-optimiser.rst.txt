@@ -93,8 +93,8 @@ geometry is farther than ``CPMDC_WARM_RMSD`` from every stored one (see :doc:`en
 ``cpmd.x`` reads the same deck as an ODIIS deck.
 
 The CPMD manual, in its section on wavefunction convergence, calls the conjugate
-gradient minimizer with line search much more robust and recommends it from the
-start for spin-polarised and larger systems: where the energy has negative
+gradient minimizer with line search much more reliable and recommends it from
+the start for spin-polarised and larger systems: where the energy has negative
 curvature, as it can near a guess, DIIS moves in the wrong direction.
 ODIIS alone is the cheaper choice where it converges.
 For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
@@ -109,8 +109,8 @@ The first pass of a call is one ``wfopts`` with the optimiser chosen above.
 when that pass leaves the orbitals unconverged, DIIS is selected, and ``stopgm``
 has not fired.
 An ``ODIIS`` line selects DIIS.
-So does a wavefunction optimisation that names no wavefunction optimiser:
-OpenCPMD then uses preconditioned DIIS with 10 vectors.
+So does a wavefunction optimisation naming no wavefunction optimiser: OpenCPMD
+then uses preconditioned DIIS with 10 vectors.
 A ``PCG`` line, or electronic steepest descent (``TSDE`` or
 ``STEEPEST DESCENT ELECTRONS``), with no ``ODIIS`` line, leaves DIIS unselected, so
 that pass does not continue.

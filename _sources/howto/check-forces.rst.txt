@@ -88,5 +88,5 @@ With OpenCPMD
 -------------
 
 An SCF energy carries the error of its convergence.
-Converge the orbitals well below ``DX`` times the force you want to check, or the
+Converge the orbitals well below ``DX`` times the force being checked, or the
 differences measure the SCF threshold instead of the gradient.

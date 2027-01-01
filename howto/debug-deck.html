@@ -389,8 +389,8 @@ Dynamics) parses it.</p>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> writes the file each time it renders a message: in
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_create()</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_params()</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_set_params()</span></code>,
 the <code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code> entry points, and every one-shot call.
-Each write replaces the previous content, so the file holds the deck of the most
-recent configuration.
+Each write replaces the previous content, so the file contains the deck of the
+most recent configuration.
 The write happens in the default build too, so a message can be checked on a
 machine without OpenCPMD.
 An empty <code class="docutils literal notranslate"><span class="pre">CPMDC_DECK_OUT</span></code>, or a path that cannot be opened for writing, skips
@@ -401,7 +401,7 @@ through a wrapper script that appends <code class="docutils literal notranslate"
 </section>
 <section id="what-the-opencpmd-path-changes">
 <h2>What the OpenCPMD path changes<a class="headerlink" href="#what-the-opencpmd-path-changes" title="Link to this heading">#</a></h2>
-<p>The file holds the method deck.
+<p>The file contains the method deck.
 On each cold evaluation, the OpenCPMD path builds the deck that CPMD parses from
 it in three steps:</p>
 <ol class="arabic simple">

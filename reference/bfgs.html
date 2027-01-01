@@ -405,7 +405,7 @@ This call uses the same test.
 The step is <code class="docutils literal notranslate"><span class="pre">-V((V^T</span> <span class="pre">g)/abs(omega))</span></code>.
 Divide each component of the projected gradient by the absolute value of its
 eigenvalue.
-<code class="docutils literal notranslate"><span class="pre">V</span></code> holds the eigenvectors, <code class="docutils literal notranslate"><span class="pre">omega</span></code> the eigenvalues, and <code class="docutils literal notranslate"><span class="pre">g</span></code> the gradient.
+<code class="docutils literal notranslate"><span class="pre">V</span></code> contains the eigenvectors, <code class="docutils literal notranslate"><span class="pre">omega</span></code> the eigenvalues, and <code class="docutils literal notranslate"><span class="pre">g</span></code> the gradient.
 ASE takes the absolute value in <code class="docutils literal notranslate"><span class="pre">BFGSMethod.compute_step</span></code>.
 The whole step is then scaled when the largest per-atom Euclidean length is
 greater than or equal to <code class="docutils literal notranslate"><span class="pre">max_step</span></code>, so that length becomes <code class="docutils literal notranslate"><span class="pre">max_step</span></code>.

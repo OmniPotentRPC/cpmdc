@@ -465,8 +465,8 @@ can be tested anywhere.</p>
 <section id="e">
 <h2>E<a class="headerlink" href="#e" title="Link to this heading">#</a></h2>
 <dl class="simple">
-<dt><code class="docutils literal notranslate"><span class="pre">ener_com</span></code></dt><dd><p>The OpenCPMD module that holds the energy terms of the last SCF;
-<code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components()</span></code> copies it.</p>
+<dt><code class="docutils literal notranslate"><span class="pre">ener_com</span></code></dt><dd><p>The OpenCPMD module that stores the energy terms of the last
+SCF; <code class="docutils literal notranslate"><span class="pre">cpmdc_last_energy_components()</span></code> copies it.</p>
 </dd>
 </dl>
 </section>
@@ -542,7 +542,7 @@ A session does not call it.</p>
 <code class="docutils literal notranslate"><span class="pre">/proc/self/fd/N</span></code> path.</p>
 </dd>
 <dt>MPI</dt><dd><p>Message Passing Interface, the library CPMD uses to spread one SCF over
-several processes (ranks).</p>
+multiple processes (ranks).</p>
 </dd>
 </dl>
 </section>
@@ -570,7 +570,7 @@ preconditioned DIIS wavefunction optimiser and its default.</p>
 <h2>P<a class="headerlink" href="#p" title="Link to this heading">#</a></h2>
 <dl class="simple">
 <dt>Parent rank</dt><dd><p>Rank 0 of CPMD’s communicator; it writes CPMD’s output and
-holds the result the host should use.</p>
+keeps the result the host should use.</p>
 </dd>
 <dt>PCG</dt><dd><p>Preconditioned conjugate gradient wavefunction optimiser.
 <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> adds a line minimisation along each search direction.</p>

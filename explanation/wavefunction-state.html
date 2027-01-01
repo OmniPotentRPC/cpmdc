@@ -494,8 +494,7 @@ before <code class="docutils literal notranslate"><span class="pre">rwfopt</span
 A session that has already accepted a topology does not take this path for a new
 atom count or elemental composition: the call is refused first.
 The SCF then runs to the orbital convergence threshold with the full <code class="docutils literal notranslate"><span class="pre">MAXITER</span></code>
-budget of the deck; a warm call is a complete SCF from a better start, not a
-shortened one.</p>
+budget of the deck; a warm call is a complete SCF from a better start.</p>
 <p><code class="docutils literal notranslate"><span class="pre">opencpmd_converged_state.patch</span></code> makes the saved copy trustworthy.
 In stock OpenCPMD, <code class="docutils literal notranslate"><span class="pre">updwf</span></code> applies an optimiser step to <code class="docutils literal notranslate"><span class="pre">c0</span></code> before it checks
 convergence, so the orbitals left behind after the last iteration have moved one
@@ -507,7 +506,7 @@ check: those steps do not converge on <code class="docutils literal notranslate"
 </section>
 <section id="orbitals-per-key">
 <h2>Orbitals per key<a class="headerlink" href="#orbitals-per-key" title="Link to this heading">#</a></h2>
-<p>One calculator often evaluates several calculations in turn: the images of a
+<p>One calculator often evaluates multiple calculations in turn: the images of a
 band on fewer calculators than images, or the beads of a ring polymer.
 With one stored copy, each SCF starts from the orbitals of whichever calculation
 ran last on that calculator, which for a ring is a neighbouring bead rather than
@@ -551,7 +550,7 @@ names the variable through <code class="docutils literal notranslate"><span clas
 copies already stored stay unchanged.
 Lowering the limit does not drop a copy that is already parked.
 Unset, the table is unbounded.
-A value that is not a positive integer fails the call.
+A non-positive or non-integer value fails the call.
 A basis change frees the table with the store, since every copy in it has the
 shape of the old basis.
 It does so before the key of the new call is selected, so a limit that the old
@@ -566,7 +565,7 @@ Before each SCF, <code class="docutils literal notranslate"><span class="pre">em
 root-mean-square distance per atom from the new geometry to each of them,
 without alignment.
 The nearest one starts the SCF.
-It is either the store, which holds the selected key’s own copy or, when that
+It is either the store, which contains the selected key’s own copy or, when that
 key has none, the copy of the key last left, or another key’s parked copy, which
 is copied so the donor keeps its own.
 When that distance exceeds <code class="docutils literal notranslate"><span class="pre">CPMDC_WARM_RMSD</span></code> (default 0.15 Angstrom), the SCF
@@ -649,9 +648,9 @@ there gains at most 3 steps and loses from 0.12 Angstrom on.
 Mid-path images gain up to 27 steps at 0.05 Angstrom.
 The 0.46 row has three starting images; the last row covers the warm starts from
 images 0, 4 and 8 to every image that far away.
-The deck’s guess, not the simple guess (<code class="docutils literal notranslate"><span class="pre">inwfun</span> <span class="pre">3</span></code>) a process that holds
-orbitals otherwise takes, is the start past the limit: the simple guess took 65
-to 205 steps on the same images where the deck’s took 37 to 52.
+Past the limit the SCF starts from the deck’s guess rather than the simple guess
+(<code class="docutils literal notranslate"><span class="pre">inwfun</span> <span class="pre">3</span></code>) that a process with stored orbitals otherwise takes: the simple
+guess took 65 to 205 steps on the same images where the deck’s took 37 to 52.
 A band step capped at 0.1 Angstrom per atom stays inside the limit, so an image
 that returns to its own key is warm.
 <code class="docutils literal notranslate"><span class="pre">CPMDC_SCF_STEPS=1</span></code> prints the start of every call.</p>
@@ -750,9 +749,9 @@ lattice rows H, so the set of m inside the cutoff sphere, and with it the layout
 of <code class="docutils literal notranslate"><span class="pre">c0</span></code>, belongs to the cell of the setup.
 The penalty of <code class="docutils literal notranslate"><span class="pre">CONSTANT</span> <span class="pre">CUTOFF</span></code> leaves the components above E0 + 2 sigma empty
 in any cell.
-While the setup’s set of m holds every m whose G in the new cell lies below E0 +
-2 sigma, the setup’s plane waves span every occupied component of the new cell,
-and the stored orbitals still fit.
+While the setup’s set of m contains every m whose G in the new cell lies below
+E0 + 2 sigma, the setup’s plane waves span every occupied component of the new
+cell, and the stored orbitals still fit.
 With T = H_setup^-1 H_new, the squared length of G(m) in the setup cell is at
 most the largest eigenvalue of T T^T times its length in the new cell, so
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> asks that this eigenvalue times E0 + 2 sigma stay within the
@@ -856,7 +855,7 @@ A cold library call reads a <code class="docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">RESTART</span> <span class="pre">WAVEFUNCTION</span></code>.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> turns off CPMD’s restart of coordinates, velocities, and the stored
 geometry before every SCF.
-The host owns the geometry, and a <code class="docutils literal notranslate"><span class="pre">RESTART</span> <span class="pre">COORDINATES</span></code> in the deck would
+The host supplies the geometry, and a <code class="docutils literal notranslate"><span class="pre">RESTART</span> <span class="pre">COORDINATES</span></code> in the deck would
 otherwise overwrite the step’s positions.</p>
 <p>To seed a cold start from an earlier run with a new geometry, patch the
 positions of a <code class="docutils literal notranslate"><span class="pre">RESTART.1</span></code> with <code class="docutils literal notranslate"><span class="pre">cpmdc-restart</span> <span class="pre">patch-positions</span></code>.
@@ -873,9 +872,9 @@ On POSIX, when <code class="docutils literal notranslate"><span class="pre">REST
 convention, the target is replaced and the link survives.
 A dangling link, whose target is not there yet, is resolved hop by hop to the
 end of the chain, even past the first missing name, and the real end is created
-there: a relative target at each hop is taken from the directory that holds that
+there: a relative target at each hop is taken from the directory containing that
 hop’s link, and the new file takes mode 0666 under the umask, as <code class="docutils literal notranslate"><span class="pre">fopen</span></code> did.
-While it walks, the writer holds an <code class="docutils literal notranslate"><span class="pre">O_DIRECTORY</span></code> descriptor for the parent of
+While it walks, the writer keeps an <code class="docutils literal notranslate"><span class="pre">O_DIRECTORY</span></code> descriptor for the parent of
 the destination and one for the directory that contained each symlink it
 followed, and it records that symlink’s device, inode, and target text.
 Immediately before <code class="docutils literal notranslate"><span class="pre">renameat</span></code> it reads those descriptors again with <code class="docutils literal notranslate"><span class="pre">fstatat</span></code>
@@ -916,9 +915,9 @@ deleted.</p>
 </section>
 <section id="the-optimiser-on-a-warm-start">
 <h2>The optimiser on a warm start<a class="headerlink" href="#the-optimiser-on-a-warm-start" title="Link to this heading">#</a></h2>
-<p>A warm start changes how far the SCF has to go, not the optimiser: the deck
-chooses that for every call.
-Only a deck that names both <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> and <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> tells the two starts
+<p>A warm start changes how far the SCF has to go while keeping the deck’s chosen
+optimiser for every call.
+Only a deck specifying both <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> and <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> tells the two starts
 apart, with <code class="docutils literal notranslate"><span class="pre">PCG</span> <span class="pre">MINIMIZE</span></code> from the guess and ODIIS from stored orbitals (see <a class="reference internal" href="../howto/wavefunction-optimiser.html"><span class="doc">choosing the optimiser</span></a>).
 A deck that diagonalizes the Hamiltonian keeps its own solver on every call.
 These decks set <code class="docutils literal notranslate"><span class="pre">FREE</span> <span class="pre">ENERGY</span> <span class="pre">FUNCTIONAL</span></code>, which Fermi <code class="docutils literal notranslate"><span class="pre">smearing</span></code> also sets,

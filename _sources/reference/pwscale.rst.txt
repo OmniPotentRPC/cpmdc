@@ -22,7 +22,7 @@ Availability
 
 The scaffold is off in the default build.
 ``-Dwith_pwscale=true`` builds ``libcpmdc_pwscale.a``, a static library that is not
-installed, together with the ``cpmdc-pwscale`` harness and the ``pwscale`` test
+installed, together with the ``cpmdc-pwscale`` driver and the ``pwscale`` test
 suite; it needs OpenMP.
 Programs of the source tree include ``cpmdc_pwscale.h`` and link that archive.
 All functions have C linkage, and the header compiles as C and as C++.
@@ -87,7 +87,7 @@ Conventions
     +----------------+----------------------------------------------------------------------------------------------------------------------------------------+
     | scratch        | calls allocate their scratch and release it before they return; ``cpmdc_pwscale_mpi_bind_create`` is the one exception, see `Binding`_ |
     +----------------+----------------------------------------------------------------------------------------------------------------------------------------+
-    | ``stats``      | when not ``NULL``, a call zeroes it first, so it holds zeros after an error                                                            |
+    | ``stats``      | when not ``NULL``, a call zeroes it first, so it contains zeros after an error                                                         |
     +----------------+----------------------------------------------------------------------------------------------------------------------------------------+
     | ``forces``     | an evaluation overwrites the whole array; it does not add to it                                                                        |
     +----------------+----------------------------------------------------------------------------------------------------------------------------------------+
@@ -117,7 +117,7 @@ With ``G2 = |G|^2`` and the position ``r`` of an atom of atomic number ``Z``:
     force_a  = sum over G != 0:           Z_a * w(G) * sin(G . r_a) * G
 
 The term ``G = 0`` is visited and adds nothing.
-It is visited only when the box that ``npw`` cuts holds the origin.
+It is visited only when the box that ``npw`` cuts contains the origin.
 With ``G`` in inverse Bohr, ``alpha`` is in inverse Bohr squared and ``sigma`` in
 inverse Bohr; the code does not check units.
 
@@ -140,8 +140,8 @@ A parallel or MPI result agrees with the serial one when ``cpmdc_pwscale_within`
 accepts the energy and every force component, with the tolerance
 ``CPMDC_PWSCALE_RTOL``, and the visit counts are equal.
 Bitwise equality is claimed only in the case below.
-For a fixed rank count and thread count, every rank holds the same bytes and
-repeated runs give the same bytes, because the partial sums are added in rank
+For a fixed rank count and thread count, every rank gets the same bytes and
+repeated runs give the same bytes, since the partial sums are added in rank
 order and thread order.
 The CUDA path adds with ``atomicAdd`` on doubles, so its sum order is not fixed.
 
@@ -188,7 +188,7 @@ Types
 
 One problem.
 ``cpmdc_pwscale_eval`` and the MPI calls reject it with ``CPMDC_PWSCALE_ERR_ARG``
-unless every limit below holds; a ``NaN`` fails the three positive tests.
+unless every listed limit is met; a ``NaN`` fails the three positive tests.
 ``cpmdc_pwscale_eval_cuda`` applies the same tests except the upper limits.
 ``cpmdc_pwscale_mpi_bind_create`` copies it, so the caller's struct may go away
 after the call.
@@ -247,7 +247,7 @@ An opaque handle declared as
 ``typedef struct cpmdc_pwscale_mpi_bind cpmdc_pwscale_mpi_bind``.
 It exists only in a build with MPI; without MPI a pointer of this type is always
 ``NULL``.
-See `Binding`_ for what it holds.
+See `Binding`_ for what it stores.
 
 Functions
 ---------
@@ -303,7 +303,7 @@ The arrays depend only on ``natoms`` and ``cell_bohr`` of ``prob``.
     +--------------------+-----------+--------------------------------------------------------------------------------------+
 
 If any pointer is ``NULL``, or ``natoms`` is below 1, nothing is written.
-There is no return value.
+The function returns nothing.
 
 ``cpmdc_pwscale_within``
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -408,7 +408,7 @@ every rank ends with the same bytes.
 ``stats->seconds`` runs from the entry of the bound call to the end of the
 rank-ordered sum, the Allgather included; the binding step before it is not
 timed.
-``stats->alloc_bytes`` holds ``(ranks + 1) * (3 * natoms + 4)`` doubles of exchange
+``stats->alloc_bytes`` counts ``(ranks + 1) * (3 * natoms + 4)`` doubles of exchange
 buffers plus the scratch of this rank's team.
 
 Returns ``CPMDC_PWSCALE_OK``,
@@ -424,7 +424,7 @@ which reports such a failure on every rank.
 Binding
 ~~~~~~~
 
-A binding holds a copy of the problem, ``dist``, the rank and size of the
+A binding stores a copy of the problem, ``dist``, the rank and size of the
 communicator, the handle of the communicator, and the buffers of the exchange
 (``(ranks + 1) * (3 * natoms + 4)`` doubles).
 It saves the checks and allocation of ``cpmdc_pwscale_eval_mpi`` on every step.
@@ -454,7 +454,7 @@ Binds a problem to a communicator.
     +--------------------------+-----------+-----------------------------------------------------------------------------------+
 
 The call is collective: it runs one ``MPI_Allreduce`` that checks that every rank
-holds a valid problem and buffers, and that ``npw``, ``natoms``, and ``dist`` match
+passes a valid problem and buffers, and that ``npw``, ``natoms``, and ``dist`` match
 across ranks.
 ``cell_bohr``, ``alpha``, and ``sigma`` must match as well, but they are not compared.
 On failure after that collective every rank returns ``CPMDC_PWSCALE_ERR_ARG`` and
@@ -524,7 +524,7 @@ A build without CUDA always returns 0 and writes an empty string.
 
 Evaluates the sum on CUDA device 0, with one thread per plane wave.
 The arguments are those of ``cpmdc_pwscale_eval`` without ``nthreads`` and ``dist``,
-and the result is the same sum in the same units; ``forces_h_bohr`` holds
+and the result is the same sum in the same units; ``forces_h_bohr`` stores
 ``3 * natoms`` doubles.
 
 Returns:
@@ -575,7 +575,7 @@ Builds with ``-Dwith_pwscale=true`` run the ``pwscale`` suite:
     +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | ``pwscale-fft-fail``                                | that FFT allocation and planning failures return an error instead of using an incomplete plan                                                                                                         |
     +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``pwscale-cuda-include``                            | the ``nvcc`` target in ``meson.build``, read as text, holds the include directory and the CUDA source name                                                                                            |
+    | ``pwscale-cuda-include``                            | the ``nvcc`` target in ``meson.build``, read as text, contains the include directory and the CUDA source name                                                                                         |
     +-----------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 The ``reference-contract`` test fails when a function, type, constant, or struct

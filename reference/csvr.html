@@ -385,7 +385,7 @@ The rescaling factor <code class="docutils literal notranslate"><span class="pre
 (A7) in the arXiv PDF and the journal.</p>
 <section id="update">
 <h2>Update<a class="headerlink" href="#update" title="Link to this heading">#</a></h2>
-<p>The host supplies the kinetic energy of the degrees it wants to thermostat.
+<p>The host supplies the kinetic energy of the degrees under the thermostat.
 <code class="docutils literal notranslate"><span class="pre">temperature</span></code> is Boltzmann’s constant times the target temperature, in that same
 energy unit.
 <code class="docutils literal notranslate"><span class="pre">time_step</span></code> and <code class="docutils literal notranslate"><span class="pre">time_constant</span></code> share one time unit.
@@ -491,7 +491,7 @@ The binding raises <code class="docutils literal notranslate"><span class="pre">
 advance the generator when the C call returns -1.
 The loader tries four places, in order.
 <code class="docutils literal notranslate"><span class="pre">CPMDC_CSVR_LIBRARY</span></code> is used when it names a file.
-Next is the copy shipped next to the package, under <code class="docutils literal notranslate"><span class="pre">.cpmdc.mesonpy.libs</span></code> beside
+Next is the copy bundled next to the package, under <code class="docutils literal notranslate"><span class="pre">.cpmdc.mesonpy.libs</span></code> beside
 the package directory.
 Next, <code class="docutils literal notranslate"><span class="pre">ctypes.util.find_library</span></code> is given <code class="docutils literal notranslate"><span class="pre">libcpmdc_csvr</span></code> without the <code class="docutils literal notranslate"><span class="pre">lib</span></code>
 prefix, and the name it returns is passed to <code class="docutils literal notranslate"><span class="pre">ctypes.CDLL</span></code> even when that name

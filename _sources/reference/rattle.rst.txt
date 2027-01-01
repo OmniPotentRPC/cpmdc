@@ -33,7 +33,7 @@ Angle constraints, coupled matrix solves, and water-specific analytic solvers
 are not in this library.
 CP2K writes separate SHAKE and RATTLE multipliers for a velocity-Verlet step
 (see the CP2K constrained-dynamics page).
-LAMMPS ``fix rattle`` applies both halves.
+LAMMPS ``fix rattle`` applies the position and velocity stages.
 ASE ``FixBondLengths`` is the same coordinate correction, mass-weighted.
 GROMACS calls the velocity half RATTLE when the integrator is velocity Verlet,
 and uses LINCS or SHAKE for the coordinates.
@@ -132,9 +132,9 @@ divided by ``dt``, which is the ``g`` term of Appendix C.
 
 One bond in ``cpmdc_rattle_velocities`` uses the current separation as ``rij``.
 Appendix C divides by the squared target distance.
-After the coordinate constraint holds, that target square equals
-``dot(rij, rij)``, and the divisor below is that square, so one isolated bond
-loses its radial relative velocity in a single pass.
+Once the coordinate constraint is satisfied, that target square equals
+``dot(rij, rij)``, and the formula uses that square as divisor, so one isolated
+bond loses its radial relative velocity in a single pass.
 
 ::
 

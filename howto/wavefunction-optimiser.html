@@ -469,8 +469,8 @@ The guess is the start of the first call of a setup, and of a call whose
 geometry is farther than <code class="docutils literal notranslate"><span class="pre">CPMDC_WARM_RMSD</span></code> from every stored one (see <a class="reference internal" href="../reference/environment.html"><span class="doc">environment variables</span></a>).
 <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> reads the same deck as an ODIIS deck.</p>
 <p>The CPMD manual, in its section on wavefunction convergence, calls the conjugate
-gradient minimizer with line search much more robust and recommends it from the
-start for spin-polarised and larger systems: where the energy has negative
+gradient minimizer with line search much more reliable and recommends it from
+the start for spin-polarised and larger systems: where the energy has negative
 curvature, as it can near a guess, DIIS moves in the wrong direction.
 ODIIS alone is the cheaper choice where it converges.
 For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
@@ -484,8 +484,8 @@ about two energy evaluations.</p>
 when that pass leaves the orbitals unconverged, DIIS is selected, and <code class="docutils literal notranslate"><span class="pre">stopgm</span></code>
 has not fired.
 An <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> line selects DIIS.
-So does a wavefunction optimisation that names no wavefunction optimiser:
-OpenCPMD then uses preconditioned DIIS with 10 vectors.
+So does a wavefunction optimisation naming no wavefunction optimiser: OpenCPMD
+then uses preconditioned DIIS with 10 vectors.
 A <code class="docutils literal notranslate"><span class="pre">PCG</span></code> line, or electronic steepest descent (<code class="docutils literal notranslate"><span class="pre">TSDE</span></code> or
 <code class="docutils literal notranslate"><span class="pre">STEEPEST</span> <span class="pre">DESCENT</span> <span class="pre">ELECTRONS</span></code>), with no <code class="docutils literal notranslate"><span class="pre">ODIIS</span></code> line, leaves DIIS unselected, so
 that pass does not continue.

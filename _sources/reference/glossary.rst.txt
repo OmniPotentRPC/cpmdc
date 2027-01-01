@@ -93,8 +93,8 @@ E
 -
 
 ``ener_com``
-    The OpenCPMD module that holds the energy terms of the last SCF;
-    ``cpmdc_last_energy_components()`` copies it.
+    The OpenCPMD module that stores the energy terms of the last
+    SCF; ``cpmdc_last_energy_components()`` copies it.
 
 F
 -
@@ -169,7 +169,7 @@ M
 
 MPI
     Message Passing Interface, the library CPMD uses to spread one SCF over
-    several processes (ranks).
+    multiple processes (ranks).
 
 N
 -
@@ -195,7 +195,7 @@ P
 
 Parent rank
     Rank 0 of CPMD's communicator; it writes CPMD's output and
-    holds the result the host should use.
+    keeps the result the host should use.
 
 PCG
     Preconditioned conjugate gradient wavefunction optimiser.

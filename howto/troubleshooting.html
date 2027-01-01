@@ -585,7 +585,7 @@ atom to tell the two apart.</p>
 <h3>Forces on atoms with nonlocal projectors are wrong inside a host program<a class="headerlink" href="#forces-on-atoms-with-nonlocal-projectors-are-wrong-inside-a-host-program" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> the host exports its own BLAS or LAPACK.
 OpenCPMD’s calls to <code class="docutils literal notranslate"><span class="pre">dgemm_</span></code> and the rest bind to the first definition in the
-process, which is then the host’s, not the BLAS <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> links.
+process, which is then the host’s instead of the BLAS <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> links.
 A GROMACS built with its bundled BLAS and LAPACK (<code class="docutils literal notranslate"><span class="pre">-DGMX_EXTERNAL_BLAS=OFF</span></code>) is
 one: inside its <code class="docutils literal notranslate"><span class="pre">mdrun</span></code> the force on the oxygen of a BLYP water came out as
 -2.79 Hartree/Bohr along z instead of +0.0223, while the energy and the hydrogen
@@ -596,7 +596,7 @@ builds GROMACS against the BLAS of <code class="docutils literal notranslate"><s
 </section>
 <section id="ranks-disagree-about-forces-under-mpirun">
 <h3>Ranks disagree about forces under mpirun<a class="headerlink" href="#ranks-disagree-about-forces-under-mpirun" title="Link to this heading">#</a></h3>
-<p><strong>Cause:</strong> only CPMD’s parent rank holds the calculator’s forces.</p>
+<p><strong>Cause:</strong> only CPMD’s parent rank receives the calculator’s forces.</p>
 <p><strong>Fix:</strong> broadcast the parent rank’s result (see <a class="reference internal" href="mpi.html"><span class="doc">running under mpirun</span></a>).</p>
 </section>
 <section id="mpirun-reports-an-abnormal-termination-at-exit">
@@ -611,7 +611,7 @@ ranks still running when one exits without <code class="docutils literal notrans
 <section id="with-cpmd-requires-dir-lib-libcpmd-a">
 <h3><code class="docutils literal notranslate"><span class="pre">with_cpmd</span> <span class="pre">requires</span> <span class="pre">DIR/lib/libcpmd.a</span></code><a class="headerlink" href="#with-cpmd-requires-dir-lib-libcpmd-a" title="Link to this heading">#</a></h3>
 <p><strong>Cause:</strong> <code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> does not point at a completed OpenCPMD build tree.</p>
-<p><strong>Fix:</strong> pass the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory of the OpenCPMD build, which holds
+<p><strong>Fix:</strong> pass the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory of the OpenCPMD build, which contains
 <code class="docutils literal notranslate"><span class="pre">lib/</span></code>, <code class="docutils literal notranslate"><span class="pre">obj/</span></code>, and <code class="docutils literal notranslate"><span class="pre">src/</span></code>.</p>
 </section>
 <section id="link-fails-with-r-x86-64-pc32-against-libcpmd-a">
@@ -631,7 +631,7 @@ and <code class="docutils literal notranslate"><span class="pre">CFLAGS</span></
 <p><strong>Cause:</strong> the text names a field that is not in the schema, or it is encoded
 against the wrong root type.</p>
 <p><strong>Fix:</strong> encode against <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code> with the root type the text
-holds, <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> or <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>; the error names the field it could not
+declares, <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> or <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code>; the error names the field it could not
 find.</p>
 </section>
 <section id="cpmd-cannot-find-o-mt-blyp-psp">

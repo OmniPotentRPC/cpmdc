@@ -26,13 +26,13 @@
 </style>
     
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Run a host that embeds cpmdc on several MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation over" />
+<meta name="description" content="Run a host that embeds cpmdc on multiple MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation" />
 <link rel="canonical" href="https://cpmdc.rgoswami.me/howto/mpi.html" />
 <meta property="og:url" content="https://cpmdc.rgoswami.me/howto/mpi.html" />
 <meta property="og:title" content="Run under mpirun" />
 <meta name="twitter:title" content="Run under mpirun" />
-<meta property="og:description" content="Run a host that embeds cpmdc on several MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation over" />
-<meta name="twitter:description" content="Run a host that embeds cpmdc on several MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation over" />
+<meta property="og:description" content="Run a host that embeds cpmdc on multiple MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation" />
+<meta name="twitter:description" content="Run a host that embeds cpmdc on multiple MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="cpmdc" />
 <meta property="og:image" content="https://cpmdc.rgoswami.me/_static/og-card.png" />
@@ -42,7 +42,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta property="og:image:alt" content="cpmdc" />
 <meta name="twitter:image:alt" content="cpmdc" />
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://cpmdc.rgoswami.me/#software","name":"cpmdc","version":"0.11.0","description":"cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.","url":"https://cpmdc.rgoswami.me/","codeRepository":"https://github.com/OmniPotentRPC/cpmdc","license":"https://spdx.org/licenses/MIT","author":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]}],"sameAs":["https://pypi.org/project/cpmdc/","https://github.com/OmniPotentRPC/cpmdc"]},{"@type":"WebPage","@id":"https://cpmdc.rgoswami.me/howto/mpi.html#webpage","name":"Run under mpirun","description":"Run a host that embeds cpmdc on several MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation over","url":"https://cpmdc.rgoswami.me/howto/mpi.html","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://cpmdc.rgoswami.me/#website","name":"cpmdc","url":"https://cpmdc.rgoswami.me/"}},{"@type":"BreadcrumbList","@id":"https://cpmdc.rgoswami.me/howto/mpi.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cpmdc.rgoswami.me/"},{"@type":"ListItem","position":2,"name":"Howto","item":"https://cpmdc.rgoswami.me/howto.html"},{"@type":"ListItem","position":3,"name":"Run under mpirun","item":"https://cpmdc.rgoswami.me/howto/mpi.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","@id":"https://cpmdc.rgoswami.me/#software","name":"cpmdc","version":"0.11.0","description":"cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.","url":"https://cpmdc.rgoswami.me/","codeRepository":"https://github.com/OmniPotentRPC/cpmdc","license":"https://spdx.org/licenses/MIT","author":[{"@type":"Person","@id":"https://research.rgoswami.me/#person","name":"Rohit Goswami","url":"https://research.rgoswami.me/","identifier":"https://orcid.org/0000-0002-2393-8056","sameAs":["https://rgoswami.me/","https://research.rgoswami.me/","https://orcid.org/0000-0002-2393-8056","https://github.com/HaoZeke","https://scholar.google.com/citations?user=36gIdJMAAAAJ","https://bsky.app/profile/rgoswami.me"]}],"sameAs":["https://pypi.org/project/cpmdc/","https://github.com/OmniPotentRPC/cpmdc"]},{"@type":"WebPage","@id":"https://cpmdc.rgoswami.me/howto/mpi.html#webpage","name":"Run under mpirun","description":"Run a host that embeds cpmdc on multiple MPI (Message Passing Interface) ranks, so that CPMD parallelises each self-consistent field (SCF) calculation","url":"https://cpmdc.rgoswami.me/howto/mpi.html","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://cpmdc.rgoswami.me/#website","name":"cpmdc","url":"https://cpmdc.rgoswami.me/"}},{"@type":"BreadcrumbList","@id":"https://cpmdc.rgoswami.me/howto/mpi.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cpmdc.rgoswami.me/"},{"@type":"ListItem","position":2,"name":"Howto","item":"https://cpmdc.rgoswami.me/howto.html"},{"@type":"ListItem","position":3,"name":"Run under mpirun","item":"https://cpmdc.rgoswami.me/howto/mpi.html"}]}]}</script>
 <script defer src="https://antics-api.turtletech.us/antics.js" data-token="4004449732764607bb17d49ba00b8b2a" data-errors="true"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href});});</script>
 <script defer src="https://snapper.turtletech.us/sembr.js" data-sembr-engine="wasm"></script>
@@ -315,7 +315,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#goal">Goal</a></li>
 <li><a class="reference internal" href="#the-rules">The rules</a></li>
 <li><a class="reference internal" href="#one-calculator-over-all-ranks">One calculator over all ranks</a></li>
-<li><a class="reference internal" href="#several-calculators-in-one-job">Several calculators in one job</a><ul>
+<li><a class="reference internal" href="#multiple-calculators-in-one-job">Multiple calculators in one job</a><ul>
 <li><a class="reference internal" href="#how-the-ranks-are-divided">How the ranks are divided</a></li>
 <li><a class="reference internal" href="#calls-after-the-first">Calls after the first</a></li>
 <li><a class="reference internal" href="#mpi-start">MPI start</a></li>
@@ -383,9 +383,9 @@ data-aria-dark="Switch to auto color mode">
 <h1>Run under mpirun<a class="headerlink" href="#run-under-mpirun" title="Link to this heading">#</a></h1>
 <section id="goal">
 <h2>Goal<a class="headerlink" href="#goal" title="Link to this heading">#</a></h2>
-<p>Run a host that embeds <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> on several MPI (Message Passing Interface) ranks,
-so that CPMD parallelises each self-consistent field (SCF) calculation over the
-ranks, and keep every rank’s view of the result consistent.
+<p>Run a host that embeds <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> on multiple MPI (Message Passing Interface)
+ranks, so that CPMD parallelises each self-consistent field (SCF) calculation
+over the ranks, and keep every rank’s view of the result consistent.
 This page needs an OpenCPMD build of <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code>; the default build runs the
 reference evaluator on each rank independently.</p>
 </section>
@@ -421,8 +421,8 @@ calculator:</p>
 </div>
 <p>Rank 0 of <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code> is then CPMD’s parent rank.</p>
 </section>
-<section id="several-calculators-in-one-job">
-<h2>Several calculators in one job<a class="headerlink" href="#several-calculators-in-one-job" title="Link to this heading">#</a></h2>
+<section id="multiple-calculators-in-one-job">
+<h2>Multiple calculators in one job<a class="headerlink" href="#multiple-calculators-in-one-job" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator(ranks_per_calc)</span></code> splits <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code> into groups of
 <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> consecutive ranks.
 Each group becomes one CPMD calculator with its own communicator and its own
@@ -457,15 +457,15 @@ Call it on every rank, before the first evaluation:</p>
 The world size must be a multiple of it.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> makes no group of a different size: there is no remainder group and no
 smaller last group.
-A world size that is not a multiple, such as 6 ranks with <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> 4, or
+A world size other than a multiple, such as 6 ranks with <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> 4, or
 a <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> above the world size, is refused on every rank and nothing is
 split.</p>
 <p>The groups are consecutive blocks of world ranks.
-Group <code class="docutils literal notranslate"><span class="pre">g</span></code> holds world ranks <code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">*</span> <span class="pre">ranks_per_calc</span></code> to
+Group <code class="docutils literal notranslate"><span class="pre">g</span></code> covers world ranks <code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">*</span> <span class="pre">ranks_per_calc</span></code> to
 <code class="docutils literal notranslate"><span class="pre">(g</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">ranks_per_calc</span> <span class="pre">-</span> <span class="pre">1</span></code>, and there are <code class="docutils literal notranslate"><span class="pre">world_size</span> <span class="pre">/</span> <span class="pre">ranks_per_calc</span></code>
 groups.
 With 16 ranks and <code class="docutils literal notranslate"><span class="pre">ranks_per_calc</span></code> 4, group 0 is ranks 0 to 3, group 1 is ranks
-4 to 7, and so on.
+4 to 7, group 2 is ranks 8 to 11, and group 3 is ranks 12 to 15.
 A rank’s group index is
 <code class="docutils literal notranslate"><span class="pre">world_rank</span> <span class="pre">/</span> <span class="pre">ranks_per_calc</span></code>, with integer division, and its rank inside the group is <code class="docutils literal notranslate"><span class="pre">world_rank</span> <span class="pre">%</span> <span class="pre">ranks_per_calc</span></code>.
 The group’s first rank, world rank <code class="docutils literal notranslate"><span class="pre">group</span> <span class="pre">*</span> <span class="pre">ranks_per_calc</span></code>, is its parent rank.</p>
@@ -577,7 +577,7 @@ of 1.</p>
 </section>
 <section id="share-the-parent-s-result">
 <h2>Share the parent’s result<a class="headerlink" href="#share-the-parent-s-result" title="Link to this heading">#</a></h2>
-<p>The host owns the broadcast.
+<p>The host runs the broadcast.
 With one calculator over the whole world, broadcast from world rank 0:</p>
 <div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kt">double</span> <span class="n">buf</span><span class="p">[</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">N_ATOMS</span><span class="p">];</span>
 </span><span data-line="2"><span class="k">if</span> <span class="p">(</span><span class="n">world_rank</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="p">{</span>
@@ -587,8 +587,8 @@ With one calculator over the whole world, broadcast from world rank 0:</p>
 </span><span data-line="6"><span class="n">MPI_Bcast</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">N_ATOMS</span><span class="p">,</span> <span class="n">MPI_DOUBLE</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">MPI_COMM_WORLD</span><span class="p">);</span>
 </span></pre></div>
 </div>
-<p>With several calculators, each group’s parent broadcasts inside its group, and a
-host that needs every group’s result on every rank broadcasts once per group
+<p>With multiple calculators, each group’s parent broadcasts inside its group, and
+a host that needs every group’s result on every rank broadcasts once per group
 over <code class="docutils literal notranslate"><span class="pre">MPI_COMM_WORLD</span></code>.
 An optimizer that runs on every rank must step from the broadcast values; ranks
 that step from their own copies drift apart after the first step.</p>
@@ -635,8 +635,8 @@ that calls <code class="docutils literal notranslate"><span class="pre">MPI_Fina
 <h2>Threads<a class="headerlink" href="#threads" title="Link to this heading">#</a></h2>
 <p>CPMD also runs OpenMP threads inside each rank when OpenCPMD was built with
 <code class="docutils literal notranslate"><span class="pre">-omp</span></code>.
-Set <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS</span></code> per rank so that ranks times threads matches the cores the
-job holds.</p>
+Set <code class="docutils literal notranslate"><span class="pre">OMP_NUM_THREADS</span></code> per rank so that ranks times threads matches the cores
+allocated to the job.</p>
 </section>
 </section>
 

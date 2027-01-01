@@ -20,7 +20,7 @@ Why a fixed cutoff misleads a cell optimizer
 --------------------------------------------
 
 OpenCPMD's stress is the derivative of the energy at a fixed set of plane waves.
-A new cell is a new setup of the deck at the same cutoff, which holds a
+A new cell is a new setup of the deck at the same cutoff, which contains a
 different set, so the energy of the next cell is not the energy the stress
 predicted.
 The difference is the Pulay stress.
@@ -109,8 +109,8 @@ Choose E0, A, and sigma
 - Without A, ``cpmdc`` uses 50 times the deck cutoff; without sigma, E0 / 10.
   The penalty then rises from near 0 at E0 - 2 sigma to 2A at E0 + 2 sigma.
 
-- A larger A brings the stress closer to dE/dV, but a very large A reaches below
-  E0 through the tail of erf and moves the energy itself.
+- A larger A brings the stress closer to dE/dV, though an excessive A reaches
+  below E0 through the tail of erf and moves the energy itself.
 
 - Converge the physics in E0, not in the deck cutoff.
   The energy is that of a basis a little below E0, so it lies above the energy

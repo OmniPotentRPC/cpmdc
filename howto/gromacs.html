@@ -316,7 +316,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#set-up-a-run">Set up a run</a></li>
 <li><a class="reference internal" href="#cap-a-bond-across-the-qm-boundary">Cap a bond across the QM boundary</a></li>
 <li><a class="reference internal" href="#pressure-and-npt">Pressure and NPT</a></li>
-<li><a class="reference internal" href="#several-ranks">Several ranks</a></li>
+<li><a class="reference internal" href="#multiple-ranks">Multiple ranks</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
   data-type="github" data-user="OmniPotentRPC" data-repo="cpmdc">
@@ -421,7 +421,7 @@ to <code class="docutils literal notranslate"><span class="pre">PKG_CONFIG_PATH<
 <code class="docutils literal notranslate"><span class="pre">pkgconfig</span></code>.
 The <code class="docutils literal notranslate"><span class="pre">patch</span></code> line adds the QM virial; <code class="docutils literal notranslate"><span class="pre">qmmm-virial-2024.patch</span></code> is for 2024.6 and
 2025.5, <code class="docutils literal notranslate"><span class="pre">qmmm-virial-2026.patch</span></code> for 2026.4.
-Without it GROMACS builds and runs NVE and NVT as before:</p>
+Without it GROMACS compiles and runs NVE and NVT as before:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build
 </span><span data-line="2">patch<span class="w"> </span>-p1<span class="w"> </span>-d<span class="w"> </span>gromacs-2025.5<span class="w"> </span>&lt;<span class="w"> </span>tools/gromacs/patches/qmmm-virial-2024.patch
 </span><span data-line="3">cmake<span class="w"> </span>-S<span class="w"> </span>gromacs-2025.5<span class="w"> </span>-B<span class="w"> </span>build-gmx<span class="w"> </span>-G<span class="w"> </span>Ninja<span class="w"> </span>-DGMX_DOUBLE<span class="o">=</span>ON<span class="w"> </span>-DGMX_MPI<span class="o">=</span>OFF<span class="w"> </span><span class="se">\</span>
@@ -446,8 +446,8 @@ opens <code class="docutils literal notranslate"><span class="pre">libcpmdc</spa
 The installed library does not keep the build tree or the original prefix in
 <code class="docutils literal notranslate"><span class="pre">RPATH</span></code> or <code class="docutils literal notranslate"><span class="pre">RUNPATH</span></code>.
 GROMACS takes only the library names, directories, and include directories from
-it, not the <code class="docutils literal notranslate"><span class="pre">-Wl,-rpath</span></code>; it finds the library at run time because it records
-the directories it linked from as its run path
+it, not the <code class="docutils literal notranslate"><span class="pre">-Wl,-rpath</span></code>; it finds the library at run time by recording the
+directories it linked from as its run path
 (<code class="docutils literal notranslate"><span class="pre">CMAKE_INSTALL_RPATH_USE_LINK_PATH</span></code>).
 Either way <code class="docutils literal notranslate"><span class="pre">libgromacs</span></code> names the build tree or the prefix it was built against,
 and a GROMACS built against one does not follow the library to the other.</p>
@@ -464,7 +464,7 @@ of <code class="docutils literal notranslate"><span class="pre">libcpmdc</span><
 OpenCPMD linked.</p>
 <p>Build GROMACS in double precision.
 Its QM/MM module stores cpmdc’s forces as <code class="docutils literal notranslate"><span class="pre">real</span></code>, which is <code class="docutils literal notranslate"><span class="pre">float</span></code> in a
-mixed-precision build, and the 1e-10 agreement below holds only for <code class="docutils literal notranslate"><span class="pre">gmx_d</span></code>.</p>
+mixed-precision build, so the 1e-10 agreement applies only to <code class="docutils literal notranslate"><span class="pre">gmx_d</span></code>.</p>
 </section>
 <section id="set-up-a-run">
 <h2>Set up a run<a class="headerlink" href="#set-up-a-run" title="Link to this heading">#</a></h2>
@@ -487,8 +487,8 @@ charge, and multiplicity as the <code class="docutils literal notranslate"><span
 <p><code class="docutils literal notranslate"><span class="pre">PBE</span></code> works in place of <code class="docutils literal notranslate"><span class="pre">BLYP</span></code> when the deck’s effective functional is <code class="docutils literal notranslate"><span class="pre">PBE</span></code>.
 The library refuses a disagreement in the functional, charge, or multiplicity
 instead of replacing the deck value.</p>
-<p>GROMACS writes zero, not the original topology charge, for every QM atom in its
-generated PDB.
+<p>GROMACS writes zero instead of the original topology charge for every QM atom in
+its generated PDB.
 A generated run with charged MM atoms therefore cannot obtain the <code class="docutils literal notranslate"><span class="pre">QM_CHARGES</span></code>
 needed for mechanical embedding and is refused.
 Use the explicit route below for that case.</p>
@@ -518,10 +518,10 @@ for a deck that is not neutral and singlet, and <code class="docutils literal no
 when they differ.
 A <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code> line added above <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>, even inside <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code>, is the one GROMACS and
 the library read.
-The file of <code class="docutils literal notranslate"><span class="pre">-qmi</span></code> holds a <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> section inside
+The file of <code class="docutils literal notranslate"><span class="pre">-qmi</span></code> contains a <code class="docutils literal notranslate"><span class="pre">&amp;CPMDC</span></code> section inside
 <code class="docutils literal notranslate"><span class="pre">&amp;FORCE_EVAL</span></code>: <code class="docutils literal notranslate"><span class="pre">PARAMS</span></code> names the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message, <code class="docutils literal notranslate"><span class="pre">CELL</span></code> and <code class="docutils literal notranslate"><span class="pre">EMBEDDING</span></code> choose the cell and the QM-MM Coulomb term, <code class="docutils literal notranslate"><span class="pre">QM_CHARGES</span></code>
 gives the QM atoms’ classical charges,
-<code class="docutils literal notranslate"><span class="pre">EPSILON_R</span></code> scales the QM-MM Coulomb term under <code class="docutils literal notranslate"><span class="pre">MECHANICAL</span></code> or <code class="docutils literal notranslate"><span class="pre">ELECTROSTATIC</span></code> embedding when <code class="docutils literal notranslate"><span class="pre">.mdp</span></code> sets <code class="docutils literal notranslate"><span class="pre">epsilon-r</span></code> other than 1 (because GROMACS’ CP2K module does not forward <code class="docutils literal notranslate"><span class="pre">epsilon-r</span></code> to <code class="docutils literal notranslate"><span class="pre">libcp2k</span></code>), and <code class="docutils literal notranslate"><span class="pre">QM_RANKS</span></code>
+<code class="docutils literal notranslate"><span class="pre">EPSILON_R</span></code> scales the QM-MM Coulomb term under <code class="docutils literal notranslate"><span class="pre">MECHANICAL</span></code> or <code class="docutils literal notranslate"><span class="pre">ELECTROSTATIC</span></code> embedding when <code class="docutils literal notranslate"><span class="pre">.mdp</span></code> sets <code class="docutils literal notranslate"><span class="pre">epsilon-r</span></code> other than 1 (since GROMACS’ CP2K module does not forward <code class="docutils literal notranslate"><span class="pre">epsilon-r</span></code> to <code class="docutils literal notranslate"><span class="pre">libcp2k</span></code>), and <code class="docutils literal notranslate"><span class="pre">QM_RANKS</span></code>
 sets the ranks of an MPI GROMACS.
 The <a class="reference internal" href="../reference/gromacs.html"><span class="doc">reference</span></a> lists every key and what the
 library writes to <code class="docutils literal notranslate"><span class="pre">md_cp2k.out</span></code>.
@@ -592,10 +592,10 @@ shows;</p></li>
 not the region’s path: cpmdc centres the region in it on each step.</p></li>
 </ul>
 </section>
-<section id="several-ranks">
-<h2>Several ranks<a class="headerlink" href="#several-ranks" title="Link to this heading">#</a></h2>
+<section id="multiple-ranks">
+<h2>Multiple ranks<a class="headerlink" href="#multiple-ranks" title="Link to this heading">#</a></h2>
 <p>A thread-MPI GROMACS runs
-QM/MM on one rank: pass <code class="docutils literal notranslate"><span class="pre">-ntmpi</span> <span class="pre">1</span></code>, because GROMACS refuses more thread-MPI ranks with QM/MM.</p>
+QM/MM on one rank: pass <code class="docutils literal notranslate"><span class="pre">-ntmpi</span> <span class="pre">1</span></code>; GROMACS refuses more thread-MPI ranks with QM/MM.</p>
 <p>For more ranks, build GROMACS with
 <code class="docutils literal notranslate"><span class="pre">-DGMX_MPI=ON</span></code> against the MPI that <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code> links
 (<code class="docutils literal notranslate"><span class="pre">scripts/ci/build_gromacs_cpmdc.sh</span></code> with <code class="docutils literal notranslate"><span class="pre">mpi</span></code>), and do not ask for separate

@@ -542,13 +542,13 @@ The tests use it to check the ABI without a working evaluator.</p>
 <p>The optional tools (<code class="docutils literal notranslate"><span class="pre">cpmdc-ipi-c</span></code>, the LAMMPS plugin, and <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code>)
 are listed with the options that build them in the <a class="reference internal" href="../reference/build-options.html"><span class="doc">build reference</span></a>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">MAJOR</span></code> is the soversion, the first field of <code class="docutils literal notranslate"><span class="pre">version.txt</span></code>.
-A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build sets no soversion, because a wheel stores no symlinks.
+A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build sets no soversion; a wheel stores no symlinks.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_csvr</span></code> keeps its own soversion, 0, so a later change of the generator
 layout can bump it without following that major.
-A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build leaves that library unversioned for the same reason.
+A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build leaves that library unversioned as well.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_langevin</span></code> keeps its own soversion, 0, so a later change of the step
 can bump it without following that major.
-A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build leaves that library unversioned for the same reason.
+A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build leaves that library unversioned as well.
 A <code class="docutils literal notranslate"><span class="pre">with_python</span></code> build also installs unversioned <code class="docutils literal notranslate"><span class="pre">libcpmdc_gle_load.so</span></code>.
 A default build does not install that shared library.</p>
 </section>
@@ -686,7 +686,7 @@ The <a class="reference internal" href="opencpmd-archive.html"><span class="doc"
 From a checkout of this repository, open the Pixi shell so <code class="docutils literal notranslate"><span class="pre">mpicc</span></code>, <code class="docutils literal notranslate"><span class="pre">mpif90</span></code>,
 and OpenBLAS are the ones that shell puts on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>.
 <code class="docutils literal notranslate"><span class="pre">CPMDC</span></code> is that checkout.
-<code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> is the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory, the one that holds <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">cpmd_root</span></code> is the <code class="docutils literal notranslate"><span class="pre">-DEST</span></code> directory containing <code class="docutils literal notranslate"><span class="pre">lib/libcpmd.a</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">pixi<span class="w"> </span>shell
 </span></pre></div>
 </div>
@@ -748,9 +748,9 @@ Hosts that load the library at run time, such as <code class="docutils literal n
 <p>Installed shared libraries and plugins that need another library from the prefix
 record a run path relative to their own file: <code class="docutils literal notranslate"><span class="pre">$ORIGIN</span></code> on Linux and
 <code class="docutils literal notranslate"><span class="pre">&#64;loader_path</span></code> on macOS.
-<code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> sets an empty install run path, because it does not load another
-library from the prefix; toolchain directories Meson already recorded, such as
-the one for <code class="docutils literal notranslate"><span class="pre">libgfortran</span></code>, stay.
+<code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> sets an empty install run path since it loads no other library from
+the prefix; toolchain directories Meson already recorded, such as the one for
+<code class="docutils literal notranslate"><span class="pre">libgfortran</span></code>, stay.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc_gromacs</span></code> records <code class="docutils literal notranslate"><span class="pre">$ORIGIN</span></code> (its own directory).
 The LAMMPS plugin is installed one directory deeper, in
 <code class="docutils literal notranslate"><span class="pre">lib/cpmdc</span></code>, and records <code class="docutils literal notranslate"><span class="pre">$ORIGIN/..</span></code>.

@@ -7,8 +7,8 @@ Langevin step reference
 
 The ionic Langevin step is declared in
 ``include/cpmdc_langevin.h`` and implemented in ``src/cpmdc_langevin.c``.
-It is a separate library, ``libcpmdc_langevin``, and it is not part of ``libcpmdc``.
-It is not the generalized Langevin propagator in ``libcpmdc_gle``.
+Meson compiles it as a standalone library,
+``libcpmdc_langevin``, separate from both ``libcpmdc`` and the generalized Langevin propagator in ``libcpmdc_gle``.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The step is the quasi-symplectic propagator that the ASE Langevin integrator
@@ -124,9 +124,9 @@ Whenever ``rnd_vel`` is supplied, including when ``friction`` is zero, the bindi
 checks that array before it writes.
 A list raises ``TypeError``.
 A non-finite value raises ``ValueError``.
-The C call does not apply that finite check to a ``rnd_vel`` it does not read.
-When ``friction`` is zero, a non-overlapping buffer that is not finite is accepted
-and the velocity Verlet step is written.
+The C call skips that finite check when it leaves ``rnd_vel`` unread.
+When ``friction`` is zero, a non-overlapping non-finite buffer is accepted and the
+velocity Verlet step is written.
 Python raises ``ValueError`` for that buffer and leaves the velocities unchanged.
 An overlapping ``rnd_vel`` is rejected by the C call and raises ``ValueError`` from
 Python, and both leave the velocities unchanged.
@@ -137,7 +137,7 @@ When ``friction`` is zero the supplied noise values are not added.
 The binding raises ``TypeError``, ``ValueError``, or ``CPMDCError``.
 The loader tries four places, in order.
 ``CPMDC_LANGEVIN_LIBRARY`` is used when it names a file.
-Next is the copy shipped next to the package, under ``.cpmdc.mesonpy.libs`` beside
+Next is the copy bundled next to the package, under ``.cpmdc.mesonpy.libs`` beside
 the package directory.
 Next, ``ctypes.util.find_library`` is given ``libcpmdc_langevin`` without the ``lib``
 prefix, and the name it returns is passed to ``ctypes.CDLL`` even when that name
@@ -151,7 +151,7 @@ Other codes
 
 ASE stores ``kB T`` as the temperature argument of this propagator and draws ``xi``
 and ``eta`` from a standard normal generator.
-Its deprecated center-of-mass correction is not applied here.
+This implementation omits its deprecated center-of-mass correction.
 LAMMPS ``fix langevin`` takes ``Tstart``, ``Tstop``, ``damp``, and ``seed``.
 Its frictional force is ``-(m/damp) v``, so ``damp`` is the reciprocal of
 ``friction``, in time units.

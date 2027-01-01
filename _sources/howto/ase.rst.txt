@@ -16,7 +16,7 @@ exposes ``cpmdc.ase`` in the ``ase.plugins`` entry-point group.
 The calculator's ``name`` is ``"cpmdc"``, the registered name, so the name that a
 trajectory or an ASE database row records is one that ``get_calculator_class``
 loads.
-ASE releases that ship
+ASE releases with
 ``ase._4.plugins`` (3.29 and later) list the calculator in ``ase._4.plugins.plugins.calculators``
 whichever of ``cpmdc.ase`` and ``ase._4.plugins`` is imported first; earlier
 releases have no plugin API and use only the registry.
@@ -93,11 +93,11 @@ so ``get_forces`` after ``get_potential_energy`` does not evaluate again:
     | ``energies``, ``magmom``, ``magmoms`` | ``get_property(name)``                          | \                                                 | raises ``PropertyNotImplementedError`` | raises ``PropertyNotImplementedError``                         |
     +---------------------------------------+-------------------------------------------------+---------------------------------------------------+----------------------------------------+----------------------------------------------------------------+
 
-``free_energy`` is the potential energy of the step, because the library does not
+``free_energy`` equals the potential energy of the step; the library does not
 separate an electronic entropy.
 The library returns no atomic energies or magnetic moments.
-``implemented_properties`` lists ``dipole`` and ``charges`` because linked OpenCPMD
-can deliver them.
+``implemented_properties`` lists ``dipole`` and ``charges``, which linked OpenCPMD can
+return.
 It raises ``PropertyNotImplementedError`` when the current step cannot.
 Hirshfeld charges are ``q = Z_v - n``, in the caller's atom order.
 OpenCPMD stores them after a converged Gamma-point SCF that is not broken
@@ -112,9 +112,9 @@ A valid dipole requires a periodic Gamma-point, non-broken-symmetry OpenCPMD
 deck with ``DIPOLE DYNAMICS`` or ``PROP / DIPOLE MOMENT BERRY``.
 The reference evaluator, isolated and k-point decks, and decks without either
 request do not return a dipole.
-A deck that combines ``DIPOLE DYNAMICS`` with ``KPOINTS`` is rejected when the
-calculator opens it, with an error that names both, because OpenCPMD stops in
-``localize2`` on that combination.
+A deck combining ``DIPOLE DYNAMICS`` with ``KPOINTS`` is rejected when the
+calculator opens it, with an error naming both; OpenCPMD stops in ``localize2`` on
+that combination.
 The calculator reports those cases as unavailable instead of returning zero or
 state left by an earlier step.
 
@@ -168,7 +168,7 @@ The ``pbc`` flags choose the boundaries:
     +------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+----------------------------------------+
     | all true, fewer than three independent cell vectors or a volume below the normal float64 range | raises ``UnsupportedAtoms``                                                                  | \                                      |
     +------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+----------------------------------------+
-    | a mix of true and false                                                                        | raises ``UnsupportedAtoms`` that names the open axes                                         | \                                      |
+    | a mix of true and false                                                                        | raises ``UnsupportedAtoms`` naming the open directions                                       | \                                      |
     +------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------+----------------------------------------+
 
 A periodic cell with an isolated deck, such as ``water.params.bin``, gives the
@@ -224,11 +224,11 @@ explains:
             opt.run(fmax=0.01, steps=80)
         print(opt.nsteps, atoms.get_volume(), atoms.cell.lengths())
 
-On the reference evaluator the minimum puts every atom at the origin, because
-the well is anchored there and has no repulsion.
-The reference energy is not translation invariant for the same reason.
-The cell filter then shrinks the cell along y and z, the axes along which the
-atoms sit off the origin.
+On the reference evaluator the minimum puts every atom at the origin: the well
+is anchored there and has no repulsion.
+The reference energy is not translation invariant.
+The cell filter then shrinks the cell along y and z, the directions along which
+the atoms sit off the origin.
 These runs check that forces and stress reach the optimizer; the reference well
 is not a chemical model.
 On OpenCPMD each new cell starts a cold SCF with the full CPMD setup, as
@@ -246,8 +246,8 @@ rises: without ``constant_cutoff`` the run above falls below 250 Angstrom^3 in 9
 steps, 0.8 eV above its start.
 ``constant_cutoff=30.0`` keeps the 40 Ry basis and evaluates the constant-cutoff
 functional at 30 Ry, whose stress follows the energy.
-The run then converges at 919 Angstrom^3 in 53 steps, 0.85 eV below its start,
-because one water has almost no intermolecular stress.
+The run then converges at 919 Angstrom^3 in 53 steps, 0.85 eV below its start;
+one water has almost no intermolecular stress.
 :doc:`Relax a cell at a constant cutoff <constant-cutoff>` explains the
 parameters and gives the measured stress and volumes against the cutoff.
 
@@ -305,10 +305,10 @@ free-boundary step sends no cell, so ``check_state`` does not list ``cell`` and 
 stored step stays valid.
 A change of ``pbc`` always evaluates again.
 A change of ``initial_charges`` or ``initial_magmoms`` evaluates the structure
-again, because the calculator reads both; the next section says how.
+again, as the calculator reads both; the next section explains how.
 A change of ``tags``, ``momenta``, ``info``, or a constraint reuses the step as well,
-because none of them is a system change: ASE applies a constraint to the forces
-after the calculator returns them.
+as none of them is a system change: ASE applies a constraint to the forces after
+the calculator returns them.
 An equal copy of the ``Atoms`` gets the stored step from ``get_property``.
 ``calc.reset()`` clears the stored step and keeps the session open.
 Calling ``calc.calculate(atoms)`` yourself evaluates the structure whatever is
@@ -341,7 +341,8 @@ An array of shape ``(N, 3)`` with a nonzero entry raises ``ValueError``.
 ``Q`` and ``M`` must be integers.
 A sum counts as an integer when it lies within ``n * eps * sum(|x|)`` of one, the
 bound on the rounding error of adding ``n`` float64 terms ``x``, where ``eps`` is the
-float64 unit roundoff; any other sum raises ``ValueError`` that names the sum.
+float64 unit roundoff; any other sum raises ``ValueError`` with the sum in the
+message.
 The multiplicity is ``|M| + 1``.
 
 ``cpmdc.params_method`` reports the effective charge and multiplicity of the
@@ -367,17 +368,17 @@ Each of the two settings follows these rules:
 
 .. table::
 
-    +-----------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | ``Atoms`` value | message value     | result                                                                                                                                                                                                     |
-    +=================+===================+============================================================================================================================================================================================================+
-    | zero            | any               | the message value; nothing changes for an existing script                                                                                                                                                  |
-    +-----------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | nonzero         | unset             | the ``Atoms`` value, written into the top-level ``charge`` or ``multiplicity`` field of the message the session opens with                                                                                 |
-    +-----------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | nonzero         | equal             | the shared value, silently                                                                                                                                                                                 |
-    +-----------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | nonzero         | set and different | ``ValueError`` that names both values and both sources, ``Atoms.initial_charges`` or ``Atoms.initial_magmoms`` and the ``CPMDParams`` message in ``params``; the set value is kept and the step is refused |
-    +-----------------+-------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    +-----------------+-------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | ``Atoms`` value | message value     | result                                                                                                                                                                                                 |
+    +=================+===================+========================================================================================================================================================================================================+
+    | zero            | any               | the message value; nothing changes for an existing script                                                                                                                                              |
+    +-----------------+-------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | nonzero         | unset             | the ``Atoms`` value, written into the top-level ``charge`` or ``multiplicity`` field of the message the session opens with                                                                             |
+    +-----------------+-------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | nonzero         | equal             | the shared value, with no warning                                                                                                                                                                      |
+    +-----------------+-------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+    | nonzero         | set and different | ``ValueError`` citing both values and both sources, ``Atoms.initial_charges`` or ``Atoms.initial_magmoms`` and the ``CPMDParams`` message in ``params``; the set value is kept and the step is refused |
+    +-----------------+-------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 An explicit charge of 0 (``hasCharge`` true) is a set value.
 A nonzero ``Atoms`` total raises ``ValueError``, and the charge stays 0.
@@ -389,8 +390,8 @@ its multiplicity set.
 A message whose typed ``system`` section fixes the charge, including
 ``system.hasCharge`` ``true`` with charge 0, keeps that value.
 The calculator raises ``ValueError`` before the step runs.
-A message that ``cpmdc_params_method()`` refuses as ambiguous, because a raw
-``&SYSTEM`` block or a ``SYSTEM.`` set directive holds the scalar, raises
+A message that ``cpmdc_params_method()`` refuses as ambiguous, when a raw
+``&SYSTEM`` block or a ``SYSTEM.`` set directive carries the scalar, raises
 ``CPMDCError`` the first time an ``Atoms`` value needs it.
 
 A change of ``initial_charges`` or ``initial_magmoms`` discards the stored results,
@@ -481,7 +482,7 @@ The ``restart`` argument is deprecated and ignored, and passing it warns with
 
 The working directory belongs to the process, so another thread that opens a
 relative path during a step opens it under ``directory``.
-Calls into the library must already come from one thread at a time, because it
+Calls into the library must already come from one thread at a time, since it
 keeps one CPMD state per process, as the :doc:`C ABI reference <../reference/c-abi>`
 says.
 
@@ -531,7 +532,7 @@ A reordering of the same atoms stays on the session.
 After a successful step, a structure with another composition closes the session
 and opens a new one from the same ``params``.
 
-``calc.parameters`` holds ``params``, ``library``, and ``constant_cutoff``, with
+``calc.parameters`` stores ``params``, ``library``, and ``constant_cutoff``, with
 absolute paths.
 ``calc.todict()`` returns them for a trajectory or a database row.
 A ``params`` buffer given as bytes is encoded as standard Base64 under
@@ -550,13 +551,13 @@ copy opens its own session on its first step.
 ``close()`` closes the session, and the next step opens a new one.
 The calculator is a context manager that closes on exit.
 
-``calc.read(label)`` always raises ASE's ``ReadError``, because a step stores no
-file that holds results, and ASE's default would only set the label and let the
+``calc.read(label)`` always raises ASE's ``ReadError``: a step stores no file
+containing results, and ASE's default would only set the label and let the
 caller think that results were restored.
 The ``restart`` keyword stays deprecated and ignored, as the reference page says.
 ``parameters=`` is the supported way to load a saved calculator.
 
-``ase.calculators.mixing.SumCalculator`` takes several ``CPMDCCalculator`` objects,
+``ase.calculators.mixing.SumCalculator`` takes multiple ``CPMDCCalculator`` objects,
 or one beside another ASE calculator, and evaluates each one once per structure.
 Its stress for a cluster raises ``PropertyNotImplementedError``, as the
 calculator's own does.
@@ -590,7 +591,7 @@ The file checks these points:
     +-------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------+
     | a run of steps keeps one session                                                                                                                            | a count of the ``Session`` objects opened                                                                     |
     +-------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------+
-    | a rejected step is ``ase.calculators.calculator.CalculationFailed`` with the library's message                                                              | a real library error, not a mock                                                                              |
+    | a rejected step is ``ase.calculators.calculator.CalculationFailed`` with the library's message                                                              | a real library error from ``libcpmdc``                                                                        |
     +-------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------+
     | a relaxation runs with a constraint                                                                                                                         | ``BFGS`` with ``FixAtoms``                                                                                    |
     +-------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------+

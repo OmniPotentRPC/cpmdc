@@ -55,7 +55,7 @@ Install it as a separate Pixi environment:
 
     pixi global install 'eigen>=3.4,<3.5'
 
-Work in the directory that holds the cpmdc checkout and ``cpmdc-tutorial``:
+Work in the directory containing the cpmdc checkout and ``cpmdc-tutorial``:
 
 .. code:: bash
 
@@ -63,7 +63,7 @@ Work in the directory that holds the cpmdc checkout and ``cpmdc-tutorial``:
     export EON_PREFIX=$PWD/eon-prefix
     export PKG_CONFIG_PATH=$EON_PREFIX/lib/pkgconfig:$CONDA_PREFIX/lib/pkgconfig:$HOME/.pixi/envs/eigen/share/pkgconfig
 
-``$CONDA_PREFIX/lib/pkgconfig`` is on the list because Meson can pick a system
+``$CONDA_PREFIX/lib/pkgconfig`` is on the list since Meson can pick a system
 ``pkg-config`` that does not search the Pixi environment.
 Build rgpot with MPI and install it:
 
@@ -107,7 +107,7 @@ The same ``eonclient`` runs on one rank without ``mpirun``.
 Prepare the run directory
 -------------------------
 
-Start in the directory that holds ``cpmdc-tutorial``, the one ``cd "$CPMDC/.."``
+Start in the directory containing ``cpmdc-tutorial``, the one ``cd "$CPMDC/.."``
 chose above:
 
 .. code:: bash
@@ -173,7 +173,7 @@ Configuring the client there does not use this wrapper.
 ``--libdir=lib`` puts ``libeonclib.so`` on the client's run path.
 ``-Drgpot:with_mpi=enabled`` builds calculator groups.
 Leave eOn's own ``with_mpi`` off.
-That switch is the client and server, not the calculator groups.
+That switch controls the client and server rather than the calculator groups.
 conda-forge eon 3.5.0 installs ``eonclient`` without Open MPI.
 That package does not install ``libcpmdc.so``.
 A value of ``ranks_per_image`` above 0 throws on that client.
@@ -243,8 +243,8 @@ only variable to set:
     eonclient > run.log
     sed -n '/^RgpotPot:/,/^Final Energy:/p' run.log
 
-The ``sed`` command prints eOn's own lines of the run, from the line that names
-the backend to the final energy.
+The ``sed`` command prints eOn's own lines of the run, from the backend header
+line to the final energy.
 The lines before it name the eOn version, the build time, the host, and the
 process; the lines after it are timings.
 The transcript is under Default build in the next section.
@@ -263,7 +263,7 @@ Point CPMD at the pseudopotentials as well:
     grep -E '^\[Matter\]|^Minimization|^Final Energy' run.log
 
 CPMD writes its output for each force call to the client's standard output, so
-``run.log`` holds it, and the ``grep`` keeps only the lines of eOn's minimiser.
+``run.log`` collects it, and the ``grep`` keeps only the lines of eOn's minimiser.
 The first call starts from atomic orbitals; later calls start from the previous
 call's orbitals and need fewer SCF iterations.
 This ``awk`` command prints the call number, the number of SCF iterations, and the
@@ -278,7 +278,7 @@ converged energy in Hartree of each force call:
 
 The transcripts are under OpenCPMD build in the next section.
 
-When a run ends, the directory holds:
+When a run ends, the directory contains:
 
 .. table::
 
@@ -335,10 +335,10 @@ Both runs made one force call before the first iteration and two per iteration.
 Default build
 ~~~~~~~~~~~~~
 
-This is the default build of ``libcpmdc``, so the energies come from the reference
-well and mean nothing physically, as in the :doc:`first tutorial <first-energy>`.
-The minimisation took 39 iterations and 79 force calls.
-The step stayed at the 0.2 Angstrom limit for the first 37 iterations.
+The default build of ``libcpmdc`` produces energies from the reference well with
+no physical meaning, as in the :doc:`first tutorial <first-energy>`.
+The minimisation converged in 39 CG steps and 79 force calls.
+The step stayed at the 0.2 Angstrom limit for the first 37 steps.
 The sed command printed:
 
 .. code:: text
@@ -433,9 +433,8 @@ decimals.
 OpenCPMD build
 ~~~~~~~~~~~~~~
 
-This is the OpenCPMD build of ``libcpmdc`` with the BLYP method of the first
-tutorial.
-The minimisation took 3 iterations and made 7 force calls.
+The OpenCPMD build of ``libcpmdc`` uses the BLYP method of the first tutorial.
+The minimisation converged in 3 CG steps and made 7 force calls.
 The ``grep`` command printed:
 
 .. code:: text
@@ -462,8 +461,8 @@ The awk command printed one row per force call:
     6 9 -17.05633805
     7 9 -17.05647005
 
-The first call took 13 SCF iterations.
-The six later calls took 7 to 9 iterations each.
+The first call took 13 SCF cycles.
+The six later calls took 7 to 9 SCF cycles each.
 ``results.dat`` held:
 
 .. code:: text
@@ -503,8 +502,8 @@ What to expect
 ~~~~~~~~~~~~~~
 
 - Default build: the run is deterministic arithmetic.
-  Expect ``GOOD``, 39 iterations, 79 force calls, and a final energy within 1e-6
-  eV of 10.63288405405.
+  Expect ``GOOD``, 39 CG steps, 79 force calls, and a final energy within 1e-6 eV
+  of 10.63288405405.
 
 - OpenCPMD build: expect ``GOOD``, a final force norm below 0.01 eV/Angstrom, and
   a final energy within 1e-4 eV of -464.1301944953.
@@ -537,8 +536,8 @@ a deck <../howto/debug-deck>`).
 For a periodic system or a larger cluster, write the message as the :doc:`CPMDParams how-to <../howto/write-cpmdparams>`
 shows, and choose the optimiser for warm starts with the :doc:`optimiser how-to <../howto/wavefunction-optimiser>`.
 
-Run on several ranks
---------------------
+Run on multiple ranks
+---------------------
 
 Start ``eonclient`` under ``mpirun`` to let CPMD spread each SCF over the ranks:
 
@@ -548,7 +547,7 @@ Start ``eonclient`` under ``mpirun`` to let CPMD spread each SCF over the ranks:
 
 Every rank runs the whole client. rgpot binds the four ranks into one calculator
 and hands its communicator to ``cpmdc_adopt_calculator_comm()``.
-Only CPMD's parent rank holds the calculator's result.
+Only CPMD's parent rank keeps the calculator's result.
 eOn broadcasts that result to every rank, and rgpot finalizes MPI at exit.
 :doc:`Running under mpirun <../howto/mpi>` explains these rules.
 
@@ -560,7 +559,7 @@ Each call took as many SCF iterations as on one rank.
 ``mpirun`` returned 0.
 
 Before cpmdc accepted an adopt while a session had not evaluated yet, every rank
-stopped here, because rgpot creates its session before it binds the ranks:
+stopped here, since rgpot creates its session before it binds the ranks:
 
 .. code:: text
 

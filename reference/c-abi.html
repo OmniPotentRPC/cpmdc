@@ -335,7 +335,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li><a class="reference internal" href="#one-shot-message-calls">One-shot message calls</a></li>
-<li><a class="reference internal" href="#results-of-the-last-evaluation">Results of the last evaluation</a></li>
+<li><a class="reference internal" href="#snapshots-of-the-last-evaluation">Snapshots of the last evaluation</a></li>
 <li><a class="reference internal" href="#cpmdcwavefunctionoptimiser"><code class="docutils literal notranslate"><span class="pre">CPMDCWavefunctionOptimiser</span></code></a></li>
 <li><a class="reference internal" href="#car-parrinello-step-functions">Car-Parrinello step functions</a></li>
 <li><a class="reference internal" href="#cpmdc-cp-system"><code class="docutils literal notranslate"><span class="pre">cpmdc_cp_system</span></code></a></li>
@@ -523,7 +523,7 @@ sources directly; the Python package loads only public functions.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Parameter buffers</p></td>
-<td><p>unpacked flat Cap’n Proto messages: <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>, <code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code>, or <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> from <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code>; the header does not redefine their fields as a C struct</p></td>
+<td><p>unpacked flat Cap’n Proto messages: <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code>, <code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code>, or <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> from <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code>; the header does not mirror their fields as a C struct</p></td>
 </tr>
 <tr class="row-odd"><td><p>Positions in array calls</p></td>
 <td><p>Angstrom, <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_atoms</span></code> doubles, atom-major (<code class="docutils literal notranslate"><span class="pre">x0</span> <span class="pre">y0</span> <span class="pre">z0</span> <span class="pre">x1</span> <span class="pre">...</span></code>)</p></td>
@@ -541,7 +541,7 @@ sources directly; the Python package loads only public functions.</p>
 <td><p>0 on success, -1 on failure; <code class="docutils literal notranslate"><span class="pre">cpmdc_bind_calculator</span></code> returns the calculator index (0 or more) instead of 0</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCResult</span></code> calls</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code> non-zero on success; <code class="docutils literal notranslate"><span class="pre">message</span></code> holds <code class="docutils literal notranslate"><span class="pre">&quot;ok&quot;</span></code> or the reason</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ok</span></code> non-zero on success; <code class="docutils literal notranslate"><span class="pre">message</span></code> contains <code class="docutils literal notranslate"><span class="pre">&quot;ok&quot;</span></code> or the reason</p></td>
 </tr>
 <tr class="row-odd"><td><p>pointer returns</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">NULL</span></code> on failure (<code class="docutils literal notranslate"><span class="pre">cpmdc_session_create</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_session_create_from_config</span></code>) or when not found (<code class="docutils literal notranslate"><span class="pre">cpmdc_feature_find</span></code>)</p></td>
@@ -586,7 +586,7 @@ A non-zero <code class="docutils literal notranslate"><span class="pre">ForceInp
 <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code>: a cubic deck and a cubic box keep <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">1</span></code>, another orthorhombic
 box gets <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">8</span></code> and <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">a</span> <span class="pre">b/a</span> <span class="pre">c/a</span></code>, and a box with off-diagonal
 components gets <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code> without <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code>, which CPMD refuses beside it.
-An isolated deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, the default deck, or a <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> that names
+An isolated deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, the default deck, or a <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> specifying
 <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code>, <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span></code>, <code class="docutils literal notranslate"><span class="pre">ISOLATED</span> <span class="pre">MOLECULE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MOLECULE</span> <span class="pre">ISOLATED</span></code>) gets
 <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code> for an orthorhombic box with positive diagonal entries.
 For a box with off-diagonal entries it replaces <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code> with <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code> and
@@ -596,8 +596,8 @@ A deck that already names <code class="docutils literal notranslate"><span class
 A diagonal box with a non-positive entry fails with
 <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">ForceInput</span> <span class="pre">box</span> <span class="pre">has</span> <span class="pre">a</span> <span class="pre">non-positive</span> <span class="pre">diagonal</span></code>.
 Before fixing the session topology, a non-zero box converted to Angstrom is
-checked by one-sided Jacobi singular values and scaled LU with partial pivoting
-on a power-of-two scaled copy: a non-finite component fails with
+checked by one-sided Jacobi singular values and scaled LU factorisation with row
+interchanges on a power-of-two scaled copy: a non-finite component fails with
 <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>, a cell whose singular values do not all
 exceed the largest singular value times 3 times <code class="docutils literal notranslate"><span class="pre">DBL_EPSILON</span></code> (or whose scaled
 LU determinant is zero) fails with
@@ -670,7 +670,7 @@ The <code class="docutils literal notranslate"><span class="pre">hasCharge</span
 <section id="cpmdcsession">
 <h3><code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code><a class="headerlink" href="#cpmdcsession" title="Link to this heading">#</a></h3>
 <p>An opaque handle.
-A session holds a copy of the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> bytes, the rendered deck, the
+A session stores a copy of the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> bytes, the rendered deck, the
 topology, scratch arrays for step geometry, and the results of its last
 evaluation.
 <code class="docutils literal notranslate"><span class="pre">session_accept_topology</span></code> fixes the topology only after an evaluation call
@@ -718,7 +718,7 @@ A rejected preflight leaves the topology configurable.</p>
 <td><p>Hartree/Bohr^3</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ranks</span></code>, <code class="docutils literal notranslate"><span class="pre">energy_h</span></code>, <code class="docutils literal notranslate"><span class="pre">gradient_h_bohr</span></code> (see <a class="reference internal" href="#results-of-the-last-evaluation">Results of the last evaluation</a>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ranks</span></code>, <code class="docutils literal notranslate"><span class="pre">energy_h</span></code>, <code class="docutils literal notranslate"><span class="pre">gradient_h_bohr</span></code> (see <a class="reference internal" href="#snapshots-of-the-last-evaluation">Snapshots of the last evaluation</a>)</p></td>
 <td><p>Hartree, Hartree/Bohr</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDCMethodInfo</span></code></p></td>
@@ -758,8 +758,8 @@ A rejected preflight leaves the topology configurable.</p>
 The reference evaluator fills <code class="docutils literal notranslate"><span class="pre">etot</span></code> only.
 <code class="docutils literal notranslate"><span class="pre">EKINC</span></code>, the fictitious electronic kinetic energy, is zero for a wavefunction
 optimisation.
-<code class="docutils literal notranslate"><span class="pre">CPMDCPropertySnapshot.hessian</span></code> and <code class="docutils literal notranslate"><span class="pre">hessian_count</span></code> are deprecated because the
-values are the nuclear gradient, not a Hessian.
+<code class="docutils literal notranslate"><span class="pre">CPMDCPropertySnapshot.hessian</span></code> and <code class="docutils literal notranslate"><span class="pre">hessian_count</span></code> are deprecated since they
+store the nuclear gradient rather than second derivatives.
 Use <code class="docutils literal notranslate"><span class="pre">cpmdc_last_gradient()</span></code> or <code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_gradient()</span></code>.
 The second derivatives come from <code class="docutils literal notranslate"><span class="pre">cpmdc_session_hessian()</span></code>.
 The legacy array fixes the current maximum at 4096 gradient components, or 1365
@@ -769,7 +769,7 @@ An evaluation with more atoms fails before it runs, with
 On a session the check is part of the evaluation preflight, after the topology
 check and before the topology is fixed.
 A first call that is too large leaves the session without a topology.
-A session that already holds another system reports
+A session already bound to another system reports
 <code class="docutils literal notranslate"><span class="pre">topology</span> <span class="pre">change</span> <span class="pre">requires</span> <span class="pre">a</span> <span class="pre">new</span> <span class="pre">session</span></code> instead of the atom limit.
 A position that is not finite fails before that atom limit, with
 <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code> and <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>.</p>
@@ -1195,7 +1195,7 @@ writes.
 A value a typed field sets beats the overlay, and the overlay beats a schema
 default.
 A typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> or <code class="docutils literal notranslate"><span class="pre">system</span></code> section beats the top-level field of the same name.
-A field that is omitted or holds its schema default (functional <code class="docutils literal notranslate"><span class="pre">BLYP</span></code>, cutoff
+A field that is omitted or keeps its schema default (functional <code class="docutils literal notranslate"><span class="pre">BLYP</span></code>, cutoff
 70 Ry, charge 0 with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">false</span></code>, multiplicity 1) is unset and does not
 replace the top-level arm or overlay value.
 So <code class="docutils literal notranslate"><span class="pre">xcFunctionals</span></code> fills a <code class="docutils literal notranslate"><span class="pre">BLYP</span></code> functional, <code class="docutils literal notranslate"><span class="pre">planewaveCutoffEv</span></code> fills a 70 Ry
@@ -1219,11 +1219,11 @@ The overlay field is rejected when <code class="docutils literal notranslate"><s
 section opens the owning section (<code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> for <code class="docutils literal notranslate"><span class="pre">xcFunctionals</span></code>, <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> for the
 cutoff, charge, and multiplicity), when a set directive names <code class="docutils literal notranslate"><span class="pre">DFT.FUNCTIONAL</span></code>,
 <code class="docutils literal notranslate"><span class="pre">SYSTEM.CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">SYSTEM.CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">SYSTEM.MULTIPLICITY</span></code>, or when the
-<code class="docutils literal notranslate"><span class="pre">directives</span></code> list of the typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> section holds <code class="docutils literal notranslate"><span class="pre">FUNCTIONAL</span></code> or that of the
-typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section holds <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code>.
+<code class="docutils literal notranslate"><span class="pre">directives</span></code> list of the typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> section contains <code class="docutils literal notranslate"><span class="pre">FUNCTIONAL</span></code> or that of
+the typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section contains <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code>.
 Without an overlay, a <code class="docutils literal notranslate"><span class="pre">FUNCTIONAL</span></code> directive in the typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> section or a
-<code class="docutils literal notranslate"><span class="pre">DFT.FUNCTIONAL</span></code> set directive is rejected when the deck is rendered, because
-the rendered <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> section already carries the functional.
+<code class="docutils literal notranslate"><span class="pre">DFT.FUNCTIONAL</span></code> set directive is rejected when the deck is rendered, since the
+rendered <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code> section already carries the functional.
 The same render rejects a <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> directive in the
 typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section, and a <code class="docutils literal notranslate"><span class="pre">SYSTEM.CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">SYSTEM.CHARGE</span></code>, or
 <code class="docutils literal notranslate"><span class="pre">SYSTEM.MULTIPLICITY</span></code> set directive.
@@ -1252,7 +1252,7 @@ With the arm unset, an overlay field without a CPMD lowering is rejected,
 including <code class="docutils literal notranslate"><span class="pre">relativityMethod</span></code> and a <code class="docutils literal notranslate"><span class="pre">basisSet</span></code> other than <code class="docutils literal notranslate"><span class="pre">planewave</span></code>.
 That overlay-only lowering also rejects <code class="docutils literal notranslate"><span class="pre">vanDerWaalsS6</span></code> without
 <code class="docutils literal notranslate"><span class="pre">vanDerWaalsMethod</span></code> and a non-zero <code class="docutils literal notranslate"><span class="pre">smearing.widthEv</span></code> with <code class="docutils literal notranslate"><span class="pre">kind</span> <span class="pre">=</span> <span class="pre">none</span></code>.
-Every rejection leaves a <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> that names its cause.
+Every rejection writes its cause to <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code>.
 An arm <code class="docutils literal notranslate"><span class="pre">inputBlocks</span></code>, <code class="docutils literal notranslate"><span class="pre">inputSections</span></code>, or <code class="docutils literal notranslate"><span class="pre">directives</span></code> list the merge cannot
 read is reported with the overlay field that needed it, as in
 <code class="docutils literal notranslate"><span class="pre">charge</span> <span class="pre">cannot</span> <span class="pre">merge:</span> <span class="pre">the</span> <span class="pre">cpmd</span> <span class="pre">arm</span> <span class="pre">has</span> <span class="pre">an</span> <span class="pre">invalid</span> <span class="pre">inputBlocks</span> <span class="pre">list</span></code>.
@@ -1300,7 +1300,7 @@ evaluates.
 orbitals: a call whose functional, deck, cutoff, charge, multiplicity, atom
 count, and elemental composition match the latched basis, and whose step without
 a cell matches a latched state that also has no cell
-(<code class="docutils literal notranslate"><span class="pre">CPMDC_CELL_IN_PLACE</span></code> does not apply without a cell, because <code class="docutils literal notranslate"><span class="pre">embed_cell_moves_in_place</span></code> returns false when <code class="docutils literal notranslate"><span class="pre">has_cell</span></code>
+(<code class="docutils literal notranslate"><span class="pre">CPMDC_CELL_IN_PLACE</span></code> does not apply without a cell, since <code class="docutils literal notranslate"><span class="pre">embed_cell_moves_in_place</span></code> returns false when <code class="docutils literal notranslate"><span class="pre">has_cell</span></code>
 is 0), skips full CPMD setup.
 It starts the SCF from the stored orbitals when the geometry is within
 <code class="docutils literal notranslate"><span class="pre">CPMDC_WARM_RMSD</span></code> (default 0.15 Angstrom) of a stored geometry, and from the
@@ -1326,7 +1326,7 @@ Any other call runs full CPMD setup and starts from a cold SCF.</p>
 </tbody>
 </table>
 </div>
-<p>The output array holds <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_atoms</span></code> doubles.
+<p>The output array stores <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_atoms</span></code> doubles.
 A coordinate that is not finite is rejected before the evaluation.
 <code class="docutils literal notranslate"><span class="pre">ok</span></code> is 0, <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> is 0, and <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error_code()</span></code> is
 <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>.
@@ -1382,7 +1382,7 @@ result, as a failed cold call does.</p>
 <td><p>record <code class="docutils literal notranslate"><span class="pre">key</span></code>; the next evaluations start from the orbitals stored under <code class="docutils literal notranslate"><span class="pre">key</span></code>; a key named and replaced before an evaluation parks nothing; every calculator rank names the same key; on an OpenCPMD build <code class="docutils literal notranslate"><span class="pre">CPMDC_ORBITAL_SLOT_LIMIT</span></code> is the most parked orbital copies plus populated extrapolation-history entries, including the selected key’s entries, and the reference build, which stores neither, counts parked keys only; an evaluation that would park another copy past that limit fails, <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> and the result message name that variable, and the parked copies already stored are left unchanged; -1 for a <code class="docutils literal notranslate"><span class="pre">NULL</span></code> session</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_session_copy_orbitals(CPMDCSession</span> <span class="pre">*s,</span> <span class="pre">long</span> <span class="pre">long</span> <span class="pre">from_key,</span> <span class="pre">long</span> <span class="pre">long</span> <span class="pre">to_key)</span></code></p></td>
-<td><p>duplicate the converged orbitals of <code class="docutils literal notranslate"><span class="pre">from_key</span></code>, and the geometry they converged at, into <code class="docutils literal notranslate"><span class="pre">to_key</span></code>, replacing any previous copy; the selected key is unchanged; when <code class="docutils literal notranslate"><span class="pre">to_key</span></code> is selected its live store is replaced immediately, otherwise the live store is unchanged; selecting <code class="docutils literal notranslate"><span class="pre">to_key</span></code> afterwards starts from that copy; a donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key; a copy that would park a new key past <code class="docutils literal notranslate"><span class="pre">CPMDC_ORBITAL_SLOT_LIMIT</span></code> returns -1, <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> names that variable, and the copies already stored stay; every calculator rank names the same keys, the same rule <code class="docutils literal notranslate"><span class="pre">cpmdc_session_select_orbitals()</span></code> has; the reference build returns 0 because it has no orbital store, unless the limit is set to a value that is not a positive integer, which fails the call; the link stub returns -1, including a same key copy; -1 for a <code class="docutils literal notranslate"><span class="pre">NULL</span></code> session, before any evaluation, when <code class="docutils literal notranslate"><span class="pre">from_key</span></code> has no converged orbitals, or on backend copy failure</p></td>
+<td><p>duplicate the converged orbitals of <code class="docutils literal notranslate"><span class="pre">from_key</span></code>, and the geometry they converged at, into <code class="docutils literal notranslate"><span class="pre">to_key</span></code>, replacing any previous copy; the selected key is unchanged; when <code class="docutils literal notranslate"><span class="pre">to_key</span></code> is selected its live store is replaced immediately, otherwise the live store is unchanged; selecting <code class="docutils literal notranslate"><span class="pre">to_key</span></code> afterwards starts from that copy; a donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key; a copy that would park a new key past <code class="docutils literal notranslate"><span class="pre">CPMDC_ORBITAL_SLOT_LIMIT</span></code> returns -1, <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code> names that variable, and the copies already stored stay; every calculator rank names the same keys, the same rule <code class="docutils literal notranslate"><span class="pre">cpmdc_session_select_orbitals()</span></code> has; the reference build returns 0 without an orbital store, unless the limit is set to a non-positive or non-integer value, which fails the call; the link stub returns -1, including a same key copy; -1 for a <code class="docutils literal notranslate"><span class="pre">NULL</span></code> session, before any evaluation, when <code class="docutils literal notranslate"><span class="pre">from_key</span></code> has no converged orbitals, or on backend copy failure</p></td>
 </tr>
 </tbody>
 </table>
@@ -1410,9 +1410,9 @@ External charges contribute <span class="math notranslate nohighlight">\(-q\,\ma
 electronic potential.
 For <span class="math notranslate nohighlight">\(r/\sigma &gt; 1/8\)</span> the closed form is used.
 At or below that ratio the potential and the force coefficient are evaluated
-from their Taylor series in <span class="math notranslate nohighlight">\((r/\sigma)^2\)</span> through <span class="math notranslate nohighlight">\((r/\sigma)^{14}\)</span>,
-because the closed force coefficient subtracts two terms of size <span class="math notranslate nohighlight">\(O(1/r^2)\)</span>
-and loses digits to that cancellation as <span class="math notranslate nohighlight">\(r\)</span> shrinks.
+from their Taylor series in <span class="math notranslate nohighlight">\((r/\sigma)^2\)</span> through <span class="math notranslate nohighlight">\((r/\sigma)^{14}\)</span>, since
+the closed force coefficient subtracts two terms of size <span class="math notranslate nohighlight">\(O(1/r^2)\)</span> and loses
+digits to that cancellation as <span class="math notranslate nohighlight">\(r\)</span> shrinks.
 The series is continuous with the closed form at the switch, finite at
 <span class="math notranslate nohighlight">\(r = 0\)</span>, and keeps the force on a charge that sits on an ion.
 No term is dropped and nothing is clamped to the origin.
@@ -1420,24 +1420,24 @@ Every charge and position must be finite, and every width must be finite and at
 least 1e-12 Angstrom, from the argument or from
 <code class="docutils literal notranslate"><span class="pre">CPMDC_EXTERNAL_CHARGE_WIDTH_ANG</span></code>.
 A narrower width fails <code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_external_charges()</span></code> with
-<code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code> and keeps the previous charge set, because the
+<code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code> and keeps the previous charge set, since the
 <span class="math notranslate nohighlight">\(1/\sigma^4\)</span> force terms overflow to NaN for much narrower Gaussians.
 The total energy includes electron--MM and ion--MM coupling; QM and MM force
 arrays are both <code class="docutils literal notranslate"><span class="pre">-dE/dR</span></code>.
 External charges use the isolated Gaussian kernel unless
 <code class="docutils literal notranslate"><span class="pre">CPMDC_PERIODIC_EMBEDDING</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span></code> on a reference build.
 With the variable unset, or set to any other value, a step with a periodic cell
-(a non-zero cell on a deck that leaves periodicity unset), or a step on a deck
-that is not an isolated system (a <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code> above 0, a <code class="docutils literal notranslate"><span class="pre">SURFACE</span></code> or <code class="docutils literal notranslate"><span class="pre">POLYMER</span></code>
-deck, or <code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code> without an isolated keyword), fails with
+(a non-zero cell on a deck that leaves periodicity unset), or a step on a
+non-isolated deck (a <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span></code> above 0, a <code class="docutils literal notranslate"><span class="pre">SURFACE</span></code> or <code class="docutils literal notranslate"><span class="pre">POLYMER</span></code> deck, or
+<code class="docutils literal notranslate"><span class="pre">CELL</span> <span class="pre">VECTORS</span></code> without an isolated keyword), fails with
 <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING</span></code> on every evaluation path, including
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_gradient()</span></code>.
-An OpenCPMD build ignores the variable and still fails, because the real-space
+An OpenCPMD build ignores the variable and still fails, since the real-space
 grid kernel sums no lattice images.
 On a reference build, <code class="docutils literal notranslate"><span class="pre">1</span></code> keeps the call when that call passes a cell and adds
 the conducting-boundary Ewald field of the same Gaussians.
 A periodic deck on a call that passes no cell still fails with
-<code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING</span></code>, because the sum has no lattice
+<code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING</span></code>, since the sum has no lattice
 vectors.
 The cell is the row-major evaluation argument, in Angstrom, converted to Bohr.
 Reciprocal vectors satisfy <span class="math notranslate nohighlight">\(a_i \cdot b_j = 2\pi \delta_{ij}\)</span>, and the Coulomb
@@ -1446,13 +1446,13 @@ The <span class="math notranslate nohighlight">\(G = 0\)</span> term is omitted.
 A reciprocal vector is kept when <span class="math notranslate nohighlight">\(\sigma_{\min}^2 |G|^2 / 2\)</span> is at most 36.
 <span class="math notranslate nohighlight">\(\sigma_{\min}\)</span> is the narrowest Gaussian, in Bohr, and
 <span class="math notranslate nohighlight">\(|G|_{\mathrm{cut}} = \sqrt{72} / \sigma_{\min}\)</span>.
-Each Miller index is bounded on its own axis by
+Each Miller index is bounded along its lattice direction by
 <span class="math notranslate nohighlight">\(|h_i| \le \lceil |G|_{\mathrm{cut}} \, |a_i| / (2\pi) \rceil\)</span>.
 That is the largest index that can still meet the decay test, including on a
 sheared cell.
 The ratio is clamped in double precision to 48 before it is converted to an
 index, so a narrow width cannot overflow the conversion.
-When an axis bound would exceed 48, the same field is split.
+When any directional bound would exceed 48, the same field is split.
 The screening parameter <span class="math notranslate nohighlight">\(\beta\)</span> is the largest value whose reciprocal shell
 still lies inside that cap, and no larger than <span class="math notranslate nohighlight">\(1/(\sigma \sqrt{2})\)</span> for each
 charge.
@@ -1471,9 +1471,9 @@ Inside the cap, with no split, it is
 <span class="math notranslate nohighlight">\(d\)</span> the Bohr vector from the charge to the centre.
 The induction energy is <span class="math notranslate nohighlight">\(-\frac{1}{2} \alpha |E|^2\)</span> with <span class="math notranslate nohighlight">\(\alpha = 0.20 Z\)</span>.
 The QM forces and the MM forces from that energy are both <code class="docutils literal notranslate"><span class="pre">-dE/dR</span></code>.
-The reference stress snapshot stays invalid on these steps, because that tensor
-is the strain derivative of the harmonic reference energy and does not include
-this induction.
+The reference stress snapshot stays invalid on these steps, since that tensor is
+the strain derivative of the harmonic reference energy and does not include this
+induction.
 GROMACS and LAMMPS still refuse a periodic electrostatic embedding before they
 reach this path.
 An isolated or cluster deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, <code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">ISOLATED</span></code>,
@@ -1545,8 +1545,8 @@ lattice vector per row, with the rules of <code class="docutils literal notransl
 <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> of the result is the energy of the step.</p>
 <p>With OpenCPMD linked, both are analytic.
 The call converges the orbitals and then their first-order response to each
-nuclear displacement, or to a field along each axis (Putrino, Sebastiani, and
-Parrinello, J. Chem. Phys. 113, 7102 (2000), <a class="reference external" href="https://doi.org/10.1063/1.1312830">doi:10.1063/1.1312830</a>).
+nuclear displacement, or to a field along each Cartesian direction (Putrino,
+Sebastiani, and Parrinello, J. Chem. Phys. 113, 7102 (2000), <a class="reference external" href="https://doi.org/10.1063/1.1312830">doi:10.1063/1.1312830</a>).
 <code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code> of OpenCPMD runs, the code behind <code class="docutils literal notranslate"><span class="pre">LINEAR</span> <span class="pre">RESPONSE</span></code> with
 <code class="docutils literal notranslate"><span class="pre">PHONON</span></code> and <code class="docutils literal notranslate"><span class="pre">RAMAN</span></code> in <code class="docutils literal notranslate"><span class="pre">&amp;RESP</span></code>.
 The response stops at <code class="docutils literal notranslate"><span class="pre">CONVERGENCE</span> <span class="pre">ORBITALS</span></code> of the deck or at 1e-5, whichever
@@ -1599,7 +1599,7 @@ SCF (<code class="docutils literal notranslate"><span class="pre">CPMDC_RECENTER
 The Hessian is that of the energy with this motion included, so its rows sum to
 zero over the atoms.
 With external charges set, the charges stay where they are while the atoms move.
-The Hessian then holds their forces on the electrons and on the ions, and it
+The Hessian then includes their forces on the electrons and on the ions, and it
 keeps the translation error of the real-space grid.
 A block between two atoms does not contain that error, and the block of an atom
 with itself does.
@@ -1613,8 +1613,8 @@ The step’s energy, gradient, and snapshots are stored as after
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_energy_gradient()</span></code>.
 A repeat of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_polarizability()</span></code> at the same step returns the stored
 tensor.
-A repeat of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_hessian()</span></code> evaluates again, because a stored step
-holds no Hessian.</p>
+A repeat of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_hessian()</span></code> evaluates again, since a stored step
+caches no Hessian.</p>
 </section>
 <section id="session-message-steps">
 <h3>Session message steps<a class="headerlink" href="#session-message-steps" title="Link to this heading">#</a></h3>
@@ -1735,8 +1735,8 @@ with the opposite sign, so a compressed cell whose energy falls on expansion has
 a positive diagonal.
 It equals <code class="docutils literal notranslate"><span class="pre">|det(cell)|</span></code> times the stress of <code class="docutils literal notranslate"><span class="pre">cpmdc_session_last_stress()</span></code> and of
 <code class="docutils literal notranslate"><span class="pre">PotentialResult.stress</span></code>, which is <code class="docutils literal notranslate"><span class="pre">-(1/V)</span> <span class="pre">dE/d(strain)</span></code> in Hartree/Bohr^3.
-<code class="docutils literal notranslate"><span class="pre">virial_h</span></code> holds zeros when the cell is <code class="docutils literal notranslate"><span class="pre">NULL</span></code> and when the evaluation produced
-no stress, for example for an isolated deck or a cell of zeros.
+<code class="docutils literal notranslate"><span class="pre">virial_h</span></code> contains zeros when the cell is <code class="docutils literal notranslate"><span class="pre">NULL</span></code> and when the evaluation
+produced no stress, for example for an isolated deck or a cell of zeros.
 ASE’s stress is <code class="docutils literal notranslate"><span class="pre">-W/V</span></code> and i-PI’s virial is <code class="docutils literal notranslate"><span class="pre">W</span></code>.</p>
 <p>Energy, forces, and stress are bit-for-bit those of
 <code class="docutils literal notranslate"><span class="pre">cpmdc_session_calculate_result()</span></code> for a <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> with <code class="docutils literal notranslate"><span class="pre">lengthUnit</span></code> <code class="docutils literal notranslate"><span class="pre">bohr</span></code>, <code class="docutils literal notranslate"><span class="pre">energyUnit</span></code> <code class="docutils literal notranslate"><span class="pre">hartree</span></code>, the same positions, and <code class="docutils literal notranslate"><span class="pre">box</span></code> equal to <code class="docutils literal notranslate"><span class="pre">cell_bohr</span></code>:
@@ -1798,13 +1798,12 @@ QM/MM interface (see <a class="reference internal" href="../howto/gromacs.html">
 call in the process.
 The first call of the process is cold.
 Use a session for more than one step.
-A position that is not finite fails with
-<code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>.
-A cell that is not finite fails with <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>.
+A non-finite position fails with <code class="docutils literal notranslate"><span class="pre">positions</span> <span class="pre">contain</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>.
+A non-finite cell fails with <code class="docutils literal notranslate"><span class="pre">cell</span> <span class="pre">contains</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">component</span></code>.
 Both leave <code class="docutils literal notranslate"><span class="pre">energy_h</span></code> at 0 and set <code class="docutils literal notranslate"><span class="pre">CPMDC_ERROR_INVALID_ARGUMENT</span></code>.</p>
 </section>
-<section id="results-of-the-last-evaluation">
-<h2>Results of the last evaluation<a class="headerlink" href="#results-of-the-last-evaluation" title="Link to this heading">#</a></h2>
+<section id="snapshots-of-the-last-evaluation">
+<h2>Snapshots of the last evaluation<a class="headerlink" href="#snapshots-of-the-last-evaluation" title="Link to this heading">#</a></h2>
 <p>Each getter copies a snapshot into <code class="docutils literal notranslate"><span class="pre">*out</span></code> and returns 0 when <code class="docutils literal notranslate"><span class="pre">out-&gt;valid</span></code> is
 set, -1 otherwise.
 A host reads the energy terms in Hartree through
@@ -1878,7 +1877,7 @@ An isolated deck, a k-point calculation, the reference evaluator, and a deck
 without either request leave the dipole invalid.
 A deck that sets <code class="docutils literal notranslate"><span class="pre">DIPOLE</span> <span class="pre">DYNAMICS</span></code> in <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> and <code class="docutils literal notranslate"><span class="pre">KPOINTS</span></code> in <code class="docutils literal notranslate"><span class="pre">&amp;SYSTEM</span></code> is
 rejected before any evaluation, by <code class="docutils literal notranslate"><span class="pre">cpmdc_session_create()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_params()</span></code>, and the calls that take parameters, because OpenCPMD stops in <code class="docutils literal notranslate"><span class="pre">localize2</span></code> on it; <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code>
+<code class="docutils literal notranslate"><span class="pre">cpmdc_session_set_params()</span></code>, and the calls that take parameters, since OpenCPMD stops in <code class="docutils literal notranslate"><span class="pre">localize2</span></code> on it; <code class="docutils literal notranslate"><span class="pre">cpmdc_last_error()</span></code>
 names both keywords.
 OpenCPMD’s <code class="docutils literal notranslate"><span class="pre">ddip%pdipole</span></code> is not this molecular dipole: <code class="docutils literal notranslate"><span class="pre">ddipo</span></code> adds the ionic
 term to make <code class="docutils literal notranslate"><span class="pre">pdipolt</span></code>, then multiplies by the cell volume to set <code class="docutils literal notranslate"><span class="pre">moment%dmom</span></code>.
@@ -1907,7 +1906,8 @@ energy, and the embed restores both, so the reported energy is the SCF result.
 <p>The stress snapshot is valid only when the tensor was computed for a periodic
 cell: OpenCPMD ran <code class="docutils literal notranslate"><span class="pre">totstr</span></code> (<code class="docutils literal notranslate"><span class="pre">cntl%tpres</span></code>, which requires a periodic cell and
 <code class="docutils literal notranslate"><span class="pre">CPMDC_STRESS</span></code> other than <code class="docutils literal notranslate"><span class="pre">0</span></code>), or the reference evaluator filled the toy tensor
-for a periodic deck using scaled LU with partial pivoting on the cell in Bohr.
+for a periodic deck using scaled LU factorisation with row interchanges on the
+cell in Bohr.
 Accepted near-singular periodic cells receive a valid stress tensor, while a
 non-zero periodic cell whose stress volume overflows or is not positive fails
 the evaluation instead of leaving <code class="docutils literal notranslate"><span class="pre">valid</span></code> unset.
@@ -1928,7 +1928,7 @@ including Hockney) leaves <code class="docutils literal notranslate"><span class
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code> holds <code class="docutils literal notranslate"><span class="pre">ranks</span></code>, the size of the calculator communicator,
+<p><code class="docutils literal notranslate"><span class="pre">CPMDCRankSpread</span></code> records <code class="docutils literal notranslate"><span class="pre">ranks</span></code>, the size of the calculator communicator,
 <code class="docutils literal notranslate"><span class="pre">energy_h</span></code>, the largest <code class="docutils literal notranslate"><span class="pre">|E_r</span> <span class="pre">-</span> <span class="pre">E_0|</span></code> over its ranks in Hartree, and <code class="docutils literal notranslate"><span class="pre">gradient_h_bohr</span></code>,
 the largest nuclear-gradient component difference from rank 0 in Hartree/Bohr.
 Both are taken before every rank receives rank 0’s values, and a NaN difference
@@ -2374,7 +2374,7 @@ stores that blob after the CPMD sections.</p>
 <td><p>write kappa, alpha when the pointer is set, and c_0 through c_K when <code class="docutils literal notranslate"><span class="pre">c</span></code> is set; order 0 is kappa 2 and alpha 0; orders 3 through 9 are the 2009 table; -1 for another order, a NULL kappa, or a short <code class="docutils literal notranslate"><span class="pre">c</span></code> buffer</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_xlbomd_propagate(int</span> <span class="pre">order,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*density,</span> <span class="pre">int</span> <span class="pre">n,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*history,</span> <span class="pre">int</span> <span class="pre">nhist,</span> <span class="pre">double</span> <span class="pre">*p_next)</span></code></p></td>
-<td><p>one step; <code class="docutils literal notranslate"><span class="pre">history</span></code> is most recent first and holds two samples for order 0 or K + 1 samples otherwise; <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">==</span> <span class="pre">0</span></code> writes nothing and returns 0; -1 when the order or the history cannot be used</p></td>
+<td><p>one step; <code class="docutils literal notranslate"><span class="pre">history</span></code> is most recent first and contains two samples for order 0 or K + 1 samples otherwise; <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">==</span> <span class="pre">0</span></code> writes nothing and returns 0; -1 when the order or the history cannot be used</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">cpmdc_xlbomd_observe(CPMDCSession</span> <span class="pre">*session,</span> <span class="pre">int</span> <span class="pre">order,</span> <span class="pre">long</span> <span class="pre">long</span> <span class="pre">key,</span> <span class="pre">int</span> <span class="pre">has_key,</span> <span class="pre">const</span> <span class="pre">double</span> <span class="pre">*density,</span> <span class="pre">int</span> <span class="pre">n,</span> <span class="pre">double</span> <span class="pre">*p_next)</span></code></p></td>
 <td><p>store one converged vector for that key of <code class="docutils literal notranslate"><span class="pre">session</span></code> and write the next guess; 1 when the guess was propagated, 0 when it is a startup copy, -1 on a NULL session, a bad order, or a missing buffer; <code class="docutils literal notranslate"><span class="pre">has_key</span></code> zero is the unkeyed trajectory; a new order or length on that key starts again</p></td>

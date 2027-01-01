@@ -379,7 +379,7 @@ data-aria-dark="Switch to auto color mode">
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> keeps its capability list twice.
 <code class="docutils literal notranslate"><span class="pre">src/cpmdc_features.c</span></code> compiles it into the library, where <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_count()</span></code>, <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_table()</span></code>, and <code class="docutils literal notranslate"><span class="pre">cpmdc_feature_find()</span></code>
 serve it at run time.
-<code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_features.json</span></code> holds the same rows with metadata for the
+<code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_features.json</span></code> stores the same rows with metadata for the
 checks.
 The Meson suite fails when the two copies, the schema, the headers, or the docs
 drift apart.</p>
@@ -441,7 +441,7 @@ capabilities.</p>
 </tbody>
 </table>
 </div>
-<p>A <code class="docutils literal notranslate"><span class="pre">params.*</span></code> row names a field you can write.
+<p>A <code class="docutils literal notranslate"><span class="pre">params.*</span></code> row names a writable schema field.
 A <code class="docutils literal notranslate"><span class="pre">catalog.*</span></code> row says that the renderer can emit a keyword or section, often
 through a text field of a typed section rather than a field of its own.
 <code class="docutils literal notranslate"><span class="pre">stub_applicable</span></code> and <code class="docutils literal notranslate"><span class="pre">embed_applicable</span></code> say whether the stub build and the
@@ -467,7 +467,7 @@ OpenCPMD build expose the row.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Key</p></th>
-<th class="head"><p>Holds</p></th>
+<th class="head"><p>Contents</p></th>
 </tr>
 </thead>
 <tbody>
@@ -595,7 +595,7 @@ Without <code class="docutils literal notranslate"><span class="pre">CPMD_ROOT</
 </section>
 <section id="reader-token-snapshot">
 <h2>Reader token snapshot<a class="headerlink" href="#reader-token-snapshot" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">schema/inventory/opencpmd_reader_tokens.json</span></code> holds the keyword literals
+<p><code class="docutils literal notranslate"><span class="pre">schema/inventory/opencpmd_reader_tokens.json</span></code> stores the keyword literals
 OpenCPMD <code class="docutils literal notranslate"><span class="pre">062582b7cfd832d36f88f504cd08e4ead42eb404</span></code> tests in each input section.
 For every section the extractor finds the procedure that calls
 <code class="docutils literal notranslate"><span class="pre">inscan('&amp;SECTION')</span></code> and the readers that procedure calls.

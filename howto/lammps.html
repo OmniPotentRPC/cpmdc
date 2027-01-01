@@ -315,8 +315,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#from-python-with-fix-external">From Python with fix external</a></li>
 <li><a class="reference internal" href="#from-an-input-script-with-pair-style-cpmdc">From an input script with pair_style cpmdc</a></li>
 <li><a class="reference internal" href="#from-a-separate-process-with-fix-mdi-qm">From a separate process with fix mdi/qm</a></li>
-<li><a class="reference internal" href="#several-mpi-ranks">Several MPI ranks</a></li>
-<li><a class="reference internal" href="#the-harness-on-the-reference-well-and-on-opencpmd">The harness on the reference well and on OpenCPMD</a></li>
+<li><a class="reference internal" href="#multiple-mpi-ranks">Multiple MPI ranks</a></li>
+<li><a class="reference internal" href="#the-test-suite-on-the-reference-well-and-on-opencpmd">The test suite on the reference well and on OpenCPMD</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/OmniPotentRPC/cpmdc"
   data-type="github" data-user="OmniPotentRPC" data-repo="cpmdc">
@@ -409,7 +409,7 @@ The in-process routes pass LAMMPS units.
 </div>
 <p>The plugin suits LAMMPS input scripts run by <code class="docutils literal notranslate"><span class="pre">lmp</span></code> and has the least overhead
 per step (see <a class="reference internal" href="../explanation/md-engines.html"><span class="doc">cpmdc inside MD engines</span></a>).
-<code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> suits Python workflows and needs no compiler.
+<code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> suits Python workflows without a compiler.
 The cpmdc class is a compatibility wrapper: it presents a <code class="docutils literal notranslate"><span class="pre">cpmdc.Session</span></code> as a
 Python rgpot potential and delegates the LAMMPS protocol, unit conversion, cell,
 virial, MPI gather and callback errors to <code class="docutils literal notranslate"><span class="pre">rgpot.lammps.FixExternal</span></code>.
@@ -443,7 +443,7 @@ element per atom type, in type order:</p>
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> issues <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">cpmdc</span> <span class="pre">all</span> <span class="pre">external</span> <span class="pre">pf/callback</span> <span class="pre">1</span> <span class="pre">1</span></code> and
-<code class="docutils literal notranslate"><span class="pre">fix_modify</span> <span class="pre">cpmdc</span> <span class="pre">energy</span> <span class="pre">yes</span> <span class="pre">virial</span> <span class="pre">yes</span></code>, so <code class="docutils literal notranslate"><span class="pre">pe</span></code> holds the cpmdc energy and
+<code class="docutils literal notranslate"><span class="pre">fix_modify</span> <span class="pre">cpmdc</span> <span class="pre">energy</span> <span class="pre">yes</span> <span class="pre">virial</span> <span class="pre">yes</span></code>, so <code class="docutils literal notranslate"><span class="pre">pe</span></code> stores the cpmdc energy and
 <code class="docutils literal notranslate"><span class="pre">press</span></code> includes its virial.
 On a periodic OpenCPMD deck that virial carries the Pulay stress of the cutoff.
 Before <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">npt</span></code> or <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">box/relax</span></code>, set <code class="docutils literal notranslate"><span class="pre">constantCutoff</span> <span class="pre">=</span> <span class="pre">[A,</span> <span class="pre">sigma,</span> <span class="pre">E0]</span></code> in
@@ -466,7 +466,8 @@ bare <code class="docutils literal notranslate"><span class="pre">lmp.command(&q
 <p>Meson builds <code class="docutils literal notranslate"><span class="pre">cpmdcplugin.so</span></code> when a C++ compiler, MPI for C++, and the LAMMPS
 headers are found.
 The headers come from <code class="docutils literal notranslate"><span class="pre">-Dlammps_include=DIR</span></code>, or from the <code class="docutils literal notranslate"><span class="pre">include/lammps</span></code>
-directory of an importable <code class="docutils literal notranslate"><span class="pre">lammps</span></code> Python package, which the pip wheel ships:</p>
+directory of an importable <code class="docutils literal notranslate"><span class="pre">lammps</span></code> Python package, which the pip wheel
+includes:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_lammps_plugin<span class="o">=</span>enabled
 </span><span data-line="2"><span class="c1"># or, with the headers of a LAMMPS source tree:</span>
 </span><span data-line="3">meson<span class="w"> </span>setup<span class="w"> </span>build<span class="w"> </span>-Dwith_lammps_plugin<span class="o">=</span>enabled<span class="w"> </span>-Dlammps_include<span class="o">=</span><span class="s2">"</span><span class="nv">$LAMMPS_SRC</span><span class="s2">/src"</span>
@@ -489,12 +490,12 @@ Load it and select the pair style:</p>
 <p>LAMMPS also loads every <code class="docutils literal notranslate"><span class="pre">*plugin.so</span></code> in the directories of <code class="docutils literal notranslate"><span class="pre">LAMMPS_PLUGIN_PATH</span></code>
 at startup.
 <code class="docutils literal notranslate"><span class="pre">pair_coeff</span> <span class="pre">*</span> <span class="pre">*</span></code> takes one element symbol or atomic number per atom type.
-The pair style needs no cutoff and requests no neighbor list.
+The pair style uses no cutoff and requests no neighbor list.
 A failed evaluation stops LAMMPS with <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc:</span></code> and the library’s
 message.
 A compute that asks for a per-atom energy or virial (<code class="docutils literal notranslate"><span class="pre">pe/atom</span></code>, <code class="docutils literal notranslate"><span class="pre">stress/atom</span></code>,
-<code class="docutils literal notranslate"><span class="pre">centroid/stress/atom</span></code>) is refused when the run starts, because cpmdc returns
-totals, see <a class="reference internal" href="../reference/lammps.html"><span class="doc">the LAMMPS interface reference</span></a>.</p>
+<code class="docutils literal notranslate"><span class="pre">centroid/stress/atom</span></code>) is refused when the run starts since cpmdc returns
+totals; see <a class="reference internal" href="../reference/lammps.html"><span class="doc">the LAMMPS interface reference</span></a>.</p>
 <p>The plugin is a C++ shared object compiled against one LAMMPS: build it with the
 headers of the LAMMPS that loads it.
 LAMMPS’ integer sizes must match, so pass <code class="docutils literal notranslate"><span class="pre">-Dcpp_args=-DLAMMPS_BIGBIG</span></code> for a
@@ -520,7 +521,7 @@ dependency.
 The command test <code class="docutils literal notranslate"><span class="pre">mdi-qm</span></code> does not need it.
 The executable takes one <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> message.
 Run one engine process.
-LAMMPS may use several ranks: <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">mdi/qm</span></code> gathers the atoms before it sends
+LAMMPS may use multiple ranks: <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">mdi/qm</span></code> gathers the atoms before it sends
 them.
 <code class="docutils literal notranslate"><span class="pre">elements</span></code> makes LAMMPS send atomic numbers with <code class="docutils literal notranslate"><span class="pre">&gt;ELEMENTS</span></code>.
 <code class="docutils literal notranslate"><span class="pre">virial</span> <span class="pre">yes</span></code> requests <code class="docutils literal notranslate"><span class="pre">&lt;STRESS</span></code>, which an NPT run needs.
@@ -548,12 +549,12 @@ inside MD engines</span></a>.</p>
 MDI requires <code class="docutils literal notranslate"><span class="pre">-hostname</span></code> for a TCP engine and accepts it for the driver:
 <code class="docutils literal notranslate"><span class="pre">lmp</span> <span class="pre">-mdi</span> <span class="pre">&quot;-role</span> <span class="pre">DRIVER</span> <span class="pre">-name</span> <span class="pre">LAMMPS</span> <span class="pre">-method</span> <span class="pre">TCP</span> <span class="pre">-hostname</span> <span class="pre">localhost</span> <span class="pre">-port</span> <span class="pre">8021&quot;</span> <span class="pre">-in</span> <span class="pre">in.mdi</span></code>.</p>
 </section>
-<section id="several-mpi-ranks">
-<h2>Several MPI ranks<a class="headerlink" href="#several-mpi-ranks" title="Link to this heading">#</a></h2>
+<section id="multiple-mpi-ranks">
+<h2>Multiple MPI ranks<a class="headerlink" href="#multiple-mpi-ranks" title="Link to this heading">#</a></h2>
 <p>Under <code class="docutils literal notranslate"><span class="pre">mpirun</span></code> LAMMPS spreads the atoms over its ranks, and cpmdc still
 evaluates the whole system once per step:</p>
 <ul class="simple">
-<li><p>World rank 0 owns the one <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code>.
+<li><p>World rank 0 creates and manages the single <code class="docutils literal notranslate"><span class="pre">CPMDCSession</span></code>.
 Before it opens the session it adopts <code class="docutils literal notranslate"><span class="pre">MPI_COMM_SELF</span></code> as the calculator
 communicator, so an OpenCPMD build runs on rank 0 alone and never waits in a
 collective for ranks that do not call it.</p></li>
@@ -572,19 +573,19 @@ pass.</p></li>
 <p><code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> needs <code class="docutils literal notranslate"><span class="pre">mpi4py</span></code> for this, and <code class="docutils literal notranslate"><span class="pre">comm=</span></code> when the <code class="docutils literal notranslate"><span class="pre">lammps</span></code> object was
 created on a communicator other than <code class="docutils literal notranslate"><span class="pre">MPI.COMM_WORLD</span></code>.
 The plugin uses LAMMPS’ own <code class="docutils literal notranslate"><span class="pre">world</span></code> communicator.
-Running one cpmdc evaluation on several ranks under the same LAMMPS is not part
-of either route.</p>
+Running one cpmdc evaluation across multiple ranks under the same LAMMPS is not
+part of either route.</p>
 </section>
-<section id="the-harness-on-the-reference-well-and-on-opencpmd">
-<h2>The harness on the reference well and on OpenCPMD<a class="headerlink" href="#the-harness-on-the-reference-well-and-on-opencpmd" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">tests/python/test_lammps.py</span></code> is the harness for both routes.
+<section id="the-test-suite-on-the-reference-well-and-on-opencpmd">
+<h2>The test suite on the reference well and on OpenCPMD<a class="headerlink" href="#the-test-suite-on-the-reference-well-and-on-opencpmd" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tests/python/test_lammps.py</span></code> tests both routes.
 It compares each LAMMPS step with <code class="docutils literal notranslate"><span class="pre">CPMDCCalculator</span></code> and runs short NVE and NPT
 trajectories, plus an <code class="docutils literal notranslate"><span class="pre">mpiexec</span> <span class="pre">-n</span> <span class="pre">1</span></code> launch and an <code class="docutils literal notranslate"><span class="pre">mpiexec</span> <span class="pre">-n</span> <span class="pre">2</span></code> launch of the
 same step.
 Which tests it collects depends on the library <code class="docutils literal notranslate"><span class="pre">CPMDC_LIBRARY</span></code> names.
 The <code class="docutils literal notranslate"><span class="pre">opencpmd</span></code> fixture reads <code class="docutils literal notranslate"><span class="pre">cpmdc_available()</span></code>, which is 1 only when that
 library is linked to OpenCPMD.
-A test that holds for one library is marked <code class="docutils literal notranslate"><span class="pre">cpmd_backend</span></code> with the reason.
+A test specific to one library is marked <code class="docutils literal notranslate"><span class="pre">cpmd_backend</span></code> with the reason.
 Collection keeps that test only when the bit matches, and the <code class="docutils literal notranslate"><span class="pre">cpmd_backend</span></code>
 fixture then supplies the name, so the other library does not collect it and a
 run reports no skips from it.</p>
@@ -657,9 +658,9 @@ the single steps show that both routes pass the same numbers.</p>
 <p>The plain-deck virial is the derivative of the energy at a fixed set of plane
 waves.
 Each strained cell is a new setup at the deck’s 40 Ry, so a central difference
-holds the basis only while no plane wave crosses that sphere: on the triclinic
-cell a strain of 1e-5 keeps all of them, and at 3e-5 the difference misses by
-1.8 times the largest component.
+preserves the basis only while no plane wave crosses that sphere: on the
+triclinic cell a strain of 1e-5 keeps all of them, and at 3e-5 the difference
+misses by 1.8 times the largest component.
 At the deck’s own orbital threshold the 1e-5 difference misses by 1.1e-3, the
 SCF error over the step; at 1e-7 it meets the virial to 2.5e-7.
 With <code class="docutils literal notranslate"><span class="pre">CPMDC_CELL_IN_PLACE=0.01</span></code> a constant-cutoff deck keeps the plane waves of
@@ -693,14 +694,14 @@ The installed include directory is missing headers the plugin includes
 (<code class="docutils literal notranslate"><span class="pre">json_fwd.h</span></code>, <code class="docutils literal notranslate"><span class="pre">version.h</span></code>, <code class="docutils literal notranslate"><span class="pre">lammpsplugin.h</span></code>), so point <code class="docutils literal notranslate"><span class="pre">-Dlammps_include</span></code> at
 that LAMMPS source <code class="docutils literal notranslate"><span class="pre">src</span></code> directory.
 Build the OpenCPMD archive with <code class="docutils literal notranslate"><span class="pre">scripts/ci/build_opencpmd.sh</span></code>, which applies
-the patches the harness needs, including the optional constant-cutoff and PCG
+the patches the suite needs, including the optional constant-cutoff and PCG
 patches.
 <code class="docutils literal notranslate"><span class="pre">tools/rebuild_opencpmd_embed.sh</span></code>, <code class="docutils literal notranslate"><span class="pre">tools/rebuild_opencpmd_omp_info.sh</span></code>, <code class="docutils literal notranslate"><span class="pre">tools/rebuild_opencpmd_pcg_step.sh</span></code>,
 and <code class="docutils literal notranslate"><span class="pre">tools/rebuild_opencpmd_constant_cutoff.sh</span></code> rebuild those members when the
 tree was already compiled.
-Then point meson at that archive and at the LAMMPS headers, and run the harness
+Then point meson at that archive and at the LAMMPS headers, and run the suite
 with the pseudopotentials the deck names:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># OpenCPMD library, plugin, and the LAMMPS harness.</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># OpenCPMD library, plugin, and the LAMMPS test suite.</span>
 </span><span data-line="2">meson<span class="w"> </span>setup<span class="w"> </span>build-cpmd<span class="w"> </span>-Dwith_cpmd<span class="o">=</span><span class="nb">true</span><span class="w"> </span>-Dcpmd_root<span class="o">=</span><span class="s2">"</span><span class="nv">$CPMD_ROOT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 </span><span data-line="3"><span class="w">  </span>-Dwith_lammps_plugin<span class="o">=</span>enabled<span class="w"> </span>-Dlammps_include<span class="o">=</span><span class="s2">"</span><span class="nv">$LAMMPS_SRC</span><span class="s2">/src"</span>
 </span><span data-line="4">meson<span class="w"> </span>compile<span class="w"> </span>-C<span class="w"> </span>build-cpmd

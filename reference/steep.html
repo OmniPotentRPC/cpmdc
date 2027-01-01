@@ -399,12 +399,12 @@ divided by <code class="docutils literal notranslate"><span class="pre">fmax</sp
 The atom whose norm equals <code class="docutils literal notranslate"><span class="pre">fmax</span></code> moves a distance <code class="docutils literal notranslate"><span class="pre">max_step</span></code>.
 The GROMACS 2026.4 <code class="docutils literal notranslate"><span class="pre">do_steep</span></code> source stores that same quotient as <code class="docutils literal notranslate"><span class="pre">ustep</span> <span class="pre">/</span> <span class="pre">fmax</span></code>
 and adds it times the force to each coordinate.
-<code class="docutils literal notranslate"><span class="pre">fmax</span></code> there is the square root of the largest per-atom sum of squares of the
-force components.
-This call uses that norm for every component.
-It does not leave frozen components in place.
-A zero <code class="docutils literal notranslate"><span class="pre">fmax</span></code>, a scale that is not finite, or a trial coordinate that is not
-finite returns -1 and writes nothing.
+In that routine, <code class="docutils literal notranslate"><span class="pre">fmax</span></code> is the square root of the largest per-atom sum of
+squares of the force components.
+This call applies that norm to every component, moving all coordinates
+uniformly.
+A zero <code class="docutils literal notranslate"><span class="pre">fmax</span></code>, a non-finite scale, or a non-finite trial coordinate returns -1
+and writes nothing.
 The library does not compute the energy or the force.</p>
 <p><code class="docutils literal notranslate"><span class="pre">cpmdc_steep_resize</span></code> applies the accept test from that source.
 A trial energy strictly below the accepted energy multiplies <code class="docutils literal notranslate"><span class="pre">max_step</span></code> by

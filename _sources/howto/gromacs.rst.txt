@@ -52,7 +52,7 @@ to ``PKG_CONFIG_PATH``, and reads ``libcp2k.pc`` there, so pass the directory ab
 ``pkgconfig``.
 The ``patch`` line adds the QM virial; ``qmmm-virial-2024.patch`` is for 2024.6 and
 2025.5, ``qmmm-virial-2026.patch`` for 2026.4.
-Without it GROMACS builds and runs NVE and NVT as before:
+Without it GROMACS compiles and runs NVE and NVT as before:
 
 .. code:: bash
 
@@ -81,8 +81,8 @@ opens ``libcpmdc`` from its own directory after the prefix is moved.
 The installed library does not keep the build tree or the original prefix in
 ``RPATH`` or ``RUNPATH``.
 GROMACS takes only the library names, directories, and include directories from
-it, not the ``-Wl,-rpath``; it finds the library at run time because it records
-the directories it linked from as its run path
+it, not the ``-Wl,-rpath``; it finds the library at run time by recording the
+directories it linked from as its run path
 (``CMAKE_INSTALL_RPATH_USE_LINK_PATH``).
 Either way ``libgromacs`` names the build tree or the prefix it was built against,
 and a GROMACS built against one does not follow the library to the other.
@@ -102,7 +102,7 @@ OpenCPMD linked.
 
 Build GROMACS in double precision.
 Its QM/MM module stores cpmdc's forces as ``real``, which is ``float`` in a
-mixed-precision build, and the 1e-10 agreement below holds only for ``gmx_d``.
+mixed-precision build, so the 1e-10 agreement applies only to ``gmx_d``.
 
 Set up a run
 ------------
@@ -131,8 +131,8 @@ Build the ``.tpr`` from the ``.mdp``, then name the message when running it:
 The library refuses a disagreement in the functional, charge, or multiplicity
 instead of replacing the deck value.
 
-GROMACS writes zero, not the original topology charge, for every QM atom in its
-generated PDB.
+GROMACS writes zero instead of the original topology charge for every QM atom in
+its generated PDB.
 A generated run with charged MM atoms therefore cannot obtain the ``QM_CHARGES``
 needed for mechanical embedding and is refused.
 Use the explicit route below for that case.
@@ -168,10 +168,10 @@ for a deck that is not neutral and singlet, and ``mdrun`` stops with both values
 when they differ.
 A ``CHARGE`` line added above ``&DFT``, even inside ``&CPMDC``, is the one GROMACS and
 the library read.
-The file of ``-qmi`` holds a ``&CPMDC`` section inside
+The file of ``-qmi`` contains a ``&CPMDC`` section inside
 ``&FORCE_EVAL``: ``PARAMS`` names the ``CPMDParams`` message, ``CELL`` and ``EMBEDDING`` choose the cell and the QM-MM Coulomb term, ``QM_CHARGES``
 gives the QM atoms' classical charges,
-``EPSILON_R`` scales the QM-MM Coulomb term under ``MECHANICAL`` or ``ELECTROSTATIC`` embedding when ``.mdp`` sets ``epsilon-r`` other than 1 (because GROMACS' CP2K module does not forward ``epsilon-r`` to ``libcp2k``), and ``QM_RANKS``
+``EPSILON_R`` scales the QM-MM Coulomb term under ``MECHANICAL`` or ``ELECTROSTATIC`` embedding when ``.mdp`` sets ``epsilon-r`` other than 1 (since GROMACS' CP2K module does not forward ``epsilon-r`` to ``libcp2k``), and ``QM_RANKS``
 sets the ranks of an MPI GROMACS.
 The :doc:`reference <../reference/gromacs>` lists every key and what the
 library writes to ``md_cp2k.out``.
@@ -252,11 +252,11 @@ Two cautions:
 - with ``CELL NONE`` the deck's cell has to hold the QM region and its density,
   not the region's path: cpmdc centres the region in it on each step.
 
-Several ranks
--------------
+Multiple ranks
+--------------
 
 A thread-MPI GROMACS runs
-QM/MM on one rank: pass ``-ntmpi 1``, because GROMACS refuses more thread-MPI ranks with QM/MM.
+QM/MM on one rank: pass ``-ntmpi 1``; GROMACS refuses more thread-MPI ranks with QM/MM.
 
 For more ranks, build GROMACS with
 ``-DGMX_MPI=ON`` against the MPI that ``libcpmdc_gromacs`` links

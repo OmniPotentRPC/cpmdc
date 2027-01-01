@@ -371,7 +371,7 @@ data-aria-dark="Switch to auto color mode">
 <p>This page shows the opt-in limited-memory BFGS step for ion positions.
 It is not part of a session.
 The session does not call it, so a default calculation is unchanged.
-The host owns the history and repeats the call with a new force.</p>
+The host keeps the history and repeats the call with a new force.</p>
 <section id="one-step">
 <h2>One step<a class="headerlink" href="#one-step" title="Link to this heading">#</a></h2>
 <p>The gradient is the Cartesian force with its sign flipped.
@@ -380,8 +380,8 @@ the gradient, which points downhill.
 When that product is not finite, the direction keeps a wider exponent.
 When the true length of that direction is greater than the displacement limit,
 the step is scaled to that limit along the true direction.
-This holds when the direction does not fit in a finite double and when the limit
-is the largest finite double.
+This remains true when the direction does not fit in a finite double and when
+the limit is the largest finite double.
 Later calls store a pair only when the displacement and the gradient change have
 a positive finite inner product and the reciprocal of that product is positive
 and finite.
@@ -396,7 +396,8 @@ gradient change can be non-finite.
 The two-loop recursion then builds the step from the stored pairs.
 The displacement is shortened so its Euclidean norm stays at most the limit you
 pass.
-That bound holds when the norm would overflow, so the displacement stays finite.
+That bound applies when the norm would overflow, so the displacement stays
+finite.
 A non-finite dot product, coefficient, scaled gradient, or update in either loop
 is carried with a wider exponent.
 The step is shortened to that limit only when its true length is above the

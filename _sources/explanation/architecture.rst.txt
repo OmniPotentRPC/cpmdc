@@ -33,7 +33,7 @@ Layers
     +-------------------+-------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | Messages          | ``schema/Potentials.capnp``                                                   | ``CPMDParams``, ``ForceInput``, ``PotentialResult``, ``PotentialConfig``, ``Capabilities``                                                                                                                                                                                                                                                                                                                                         |
     +-------------------+-------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-    | Decode and render | ``src/cpmdc_params.c``, generated ``capnp-c`` readers                         | reading messages, rendering the CPMD deck, unit factors                                                                                                                                                                                                                                                                                                                                                                            |
+    | Decode and render | ``src/cpmdc_params.c``, generated ``capnp-c`` readers                         | message decoding, CPMD deck rendering, and unit factors                                                                                                                                                                                                                                                                                                                                                                            |
     +-------------------+-------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
     | Sessions          | ``src/cpmdc.c``                                                               | session lifecycle, topology guard, unit conversion, result messages                                                                                                                                                                                                                                                                                                                                                                |
     +-------------------+-------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -96,8 +96,8 @@ What one evaluation does
 4. On a warm step, the bridge writes the new positions into ``coor%tau0``
    (Angstrom to Bohr), recomputes the structure factors with ``phfac``, restores
    the saved orbitals, and runs ``wfopts`` again.
-   An output directory that is not a directory is agreed before that evaluation,
-   and the setup stays in place.
+   A non-directory output path is agreed before that evaluation, and the setup
+   stays in place.
 
 5. After the SCF, the bridge reads ``ener_com%etot`` and ``coor%fion``, copies the
    energy components, charges, dipole, and stress into the session, and reports
@@ -128,8 +128,8 @@ Sessions, topology, and state
 -----------------------------
 
 ``session_accept_topology`` fixes the topology after an evaluation call passes its
-argument checks and collective orbital preflight, because the species tables,
-the plane-wave setup, and the stored orbitals are sized for one composition.
+argument checks and collective orbital preflight; the species tables, the
+plane-wave setup, and the stored orbitals are sized for one composition.
 A rejected preflight leaves it configurable.
 A reordering of those elements stays on the session.
 Coordinates may change freely.

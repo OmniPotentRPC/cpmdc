@@ -9,9 +9,9 @@ Run under mpirun
 Goal
 ----
 
-Run a host that embeds ``cpmdc`` on several MPI (Message Passing Interface) ranks,
-so that CPMD parallelises each self-consistent field (SCF) calculation over the
-ranks, and keep every rank's view of the result consistent.
+Run a host that embeds ``cpmdc`` on multiple MPI (Message Passing Interface)
+ranks, so that CPMD parallelises each self-consistent field (SCF) calculation
+over the ranks, and keep every rank's view of the result consistent.
 This page needs an OpenCPMD build of ``cpmdc``; the default build runs the
 reference evaluator on each rank independently.
 
@@ -53,8 +53,8 @@ calculator:
 
 Rank 0 of ``MPI_COMM_WORLD`` is then CPMD's parent rank.
 
-Several calculators in one job
-------------------------------
+Multiple calculators in one job
+-------------------------------
 
 ``cpmdc_bind_calculator(ranks_per_calc)`` splits ``MPI_COMM_WORLD`` into groups of
 ``ranks_per_calc`` consecutive ranks.
@@ -93,16 +93,16 @@ How the ranks are divided
 The world size must be a multiple of it.
 ``cpmdc`` makes no group of a different size: there is no remainder group and no
 smaller last group.
-A world size that is not a multiple, such as 6 ranks with ``ranks_per_calc`` 4, or
+A world size other than a multiple, such as 6 ranks with ``ranks_per_calc`` 4, or
 a ``ranks_per_calc`` above the world size, is refused on every rank and nothing is
 split.
 
 The groups are consecutive blocks of world ranks.
-Group ``g`` holds world ranks ``g * ranks_per_calc`` to
+Group ``g`` covers world ranks ``g * ranks_per_calc`` to
 ``(g + 1) * ranks_per_calc - 1``, and there are ``world_size / ranks_per_calc``
 groups.
 With 16 ranks and ``ranks_per_calc`` 4, group 0 is ranks 0 to 3, group 1 is ranks
-4 to 7, and so on.
+4 to 7, group 2 is ranks 8 to 11, and group 3 is ranks 12 to 15.
 A rank's group index is
 ``world_rank / ranks_per_calc``, with integer division, and its rank inside the group is ``world_rank % ranks_per_calc``.
 The group's first rank, world rank ``group * ranks_per_calc``, is its parent rank.
@@ -213,7 +213,7 @@ of 1.
 Share the parent's result
 -------------------------
 
-The host owns the broadcast.
+The host runs the broadcast.
 With one calculator over the whole world, broadcast from world rank 0:
 
 .. code:: c
@@ -225,8 +225,8 @@ With one calculator over the whole world, broadcast from world rank 0:
     }
     MPI_Bcast(buf, 1 + 3 * N_ATOMS, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
-With several calculators, each group's parent broadcasts inside its group, and a
-host that needs every group's result on every rank broadcasts once per group
+With multiple calculators, each group's parent broadcasts inside its group, and
+a host that needs every group's result on every rank broadcasts once per group
 over ``MPI_COMM_WORLD``.
 An optimizer that runs on every rank must step from the broadcast values; ranks
 that step from their own copies drift apart after the first step.
@@ -281,5 +281,5 @@ Threads
 
 CPMD also runs OpenMP threads inside each rank when OpenCPMD was built with
 ``-omp``.
-Set ``OMP_NUM_THREADS`` per rank so that ranks times threads matches the cores the
-job holds.
+Set ``OMP_NUM_THREADS`` per rank so that ranks times threads matches the cores
+allocated to the job.

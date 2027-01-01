@@ -395,7 +395,7 @@ An unversioned selector has a different calling convention and cannot be
 substituted, even if a newer module file is supplied beside it.
 A missing versioned symbol requires rebuilding the patched archive; copying
 module files alone is insufficient.
-The geometry patch adds <code class="docutils literal notranslate"><span class="pre">embed_ctrl</span></code>, which holds <code class="docutils literal notranslate"><span class="pre">embed_write_files</span></code> (default
+The geometry patch adds <code class="docutils literal notranslate"><span class="pre">embed_ctrl</span></code>, which stores <code class="docutils literal notranslate"><span class="pre">embed_write_files</span></code> (default
 true).
 Setting it false skips <code class="docutils literal notranslate"><span class="pre">geofile</span></code> in <code class="docutils literal notranslate"><span class="pre">initrun</span></code> and the <code class="docutils literal notranslate"><span class="pre">zhwwf</span></code> and <code class="docutils literal notranslate"><span class="pre">geofile</span></code>
 writes in <code class="docutils literal notranslate"><span class="pre">rwfopt</span></code>.
@@ -608,16 +608,16 @@ points, ultrasoft pseudopotentials, nonlinear core corrections, exact exchange,
 a meta-GGA, a Hubbard term, partly filled orbitals, and the others in its list.
 <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code> asks before the SCF, so such a request costs no SCF and does not
 reach the <code class="docutils literal notranslate"><span class="pre">stopgm</span></code> calls of <code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code>.
-A response whose orbitals stop short of their tolerance is reported as a failed
-request and returns no tensor.</p>
+When response orbitals stop short of their tolerance, the call fails and returns
+no tensor.</p>
 <p>Four response routines allocate work arrays on their first call.
 They compare the count they last saw with
 <code class="docutils literal notranslate"><span class="pre">embed_responses</span></code>, which <code class="docutils literal notranslate"><span class="pre">embed_run_response</span></code> moves before each response, and
-start again when it changed, because another basis can have come between two
-requests.
+start again when it changed so a new basis between two requests reinitializes
+the work arrays.
 <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> leaves the requests false and the count at zero.</p>
 <p>The isolated-cell patch changes the response itself, for <code class="docutils literal notranslate"><span class="pre">cpmd.x</span></code> too.
-<code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code> stopped for <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code>, because it multiplies
+<code class="docutils literal notranslate"><span class="pre">do_perturbation</span></code> stopped for <code class="docutils literal notranslate"><span class="pre">POISSON</span> <span class="pre">SOLVER</span> <span class="pre">HOCKNEY</span></code> when it multiplied
 densities by the Coulomb kernel <code class="docutils literal notranslate"><span class="pre">scg</span></code>, which that solver does not have.
 <code class="docutils literal notranslate"><span class="pre">hartree_p</span></code> applies the kernel of the solver in use, for Hockney the two parts
 <code class="docutils literal notranslate"><span class="pre">hipz</span></code> and <code class="docutils literal notranslate"><span class="pre">hip</span></code> of the ground state, and the first-order potential, the
@@ -642,8 +642,8 @@ Its energy <code class="docutils literal notranslate"><span class="pre">eext</sp
 <code class="docutils literal notranslate"><span class="pre">linesr</span></code> of <code class="docutils literal notranslate"><span class="pre">pcgrad_driver</span></code> compares three values of <code class="docutils literal notranslate"><span class="pre">etot</span></code> along the search
 direction until the gradient is small, so next to charges it minimised an energy
 that did not belong to its gradient.
-A cold SCF then took the smallest step again and again and could stop improving
-above the target.
+A cold SCF then took the smallest step repeatedly and could stop improving above
+the target.
 The external-charge patch selects the branch that locates the minimum from the
 orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
 external potential acts.</p>
@@ -758,8 +758,8 @@ cold or warm.</p>
 </section>
 <section id="why-the-mpi-sentinels-stay-exported">
 <h2>Why the MPI sentinels stay exported<a class="headerlink" href="#why-the-mpi-sentinels-stay-exported" title="Link to this heading">#</a></h2>
-<p>The export list hides every other symbol of the archives except the MPI Fortran
-sentinels: <code class="docutils literal notranslate"><span class="pre">USE</span> <span class="pre">mpi</span></code> gives OpenCPMD’s objects the COMMON blocks behind
+<p>The export list conceals every other symbol of the archives except the MPI
+Fortran sentinels: <code class="docutils literal notranslate"><span class="pre">USE</span> <span class="pre">mpi</span></code> gives OpenCPMD’s objects the COMMON blocks behind
 <code class="docutils literal notranslate"><span class="pre">MPI_IN_PLACE</span></code>, <code class="docutils literal notranslate"><span class="pre">MPI_BOTTOM</span></code>, and <code class="docutils literal notranslate"><span class="pre">MPI_STATUS_IGNORE</span></code> (<code class="docutils literal notranslate"><span class="pre">mpi_fortran_*_</span></code> in Open
 MPI, <code class="docutils literal notranslate"><span class="pre">mpipriv1_</span></code> and its siblings in MPICH), and the MPI library recognizes a
 sentinel by the address of its own block.

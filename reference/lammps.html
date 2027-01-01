@@ -425,8 +425,8 @@ thermochemical calorie, 4.184 J, for <code class="docutils literal notranslate">
 </tbody>
 </table>
 </div>
-<p>Any other unit style is refused before the first step with an error that names
-the three; <code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+<p>Any other unit style is refused before the first step with an error listing the
+three; <code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
 LAMMPS converts the virial to pressure with its own <code class="docutils literal notranslate"><span class="pre">nktv2p</span></code>.</p>
 </section>
 <section id="cell-and-positions">
@@ -463,9 +463,9 @@ The positions are LAMMPS’ Cartesian coordinates unwrapped with the image flags
 <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">+</span> <span class="pre">ix</span> <span class="pre">a</span> <span class="pre">+</span> <span class="pre">iy</span> <span class="pre">b</span> <span class="pre">+</span> <span class="pre">iz</span> <span class="pre">c</span></code>, so each atom follows a continuous path across the
 boundaries and wavefunction extrapolation sees smooth steps.
 The box origin <code class="docutils literal notranslate"><span class="pre">(xlo,</span> <span class="pre">ylo,</span> <span class="pre">zlo)</span></code> is not subtracted.
-A box with all three axes periodic sends the cell; a box with none sends no
-cell, and the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> deck sets the box.
-A box with some axes periodic and others not is refused; <code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> raises
+A box periodic along all three directions sends the cell; one periodic along
+none sends no cell, and the <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> deck sets the box.
+Mixed periodic and non-periodic boundaries are refused; <code class="docutils literal notranslate"><span class="pre">FixExternal</span></code> raises
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </section>
 <section id="atom-ids">
@@ -492,9 +492,9 @@ For the plugin, write <code class="docutils literal notranslate"><span class="pr
 <p>Element entries are QM and <code class="docutils literal notranslate"><span class="pre">NULL</span></code> entries use the per-atom charge.
 The energy includes the QM--MM electrostatic coupling and forces are returned to
 both groups.
-Electrostatic embedding is currently isolated only; a periodic box is rejected
-instead of using an incomplete image convention, so the virial
-<span class="math notranslate nohighlight">\(-dE/d(\mathrm{strain})\)</span>, which needs a cell, is zero on both routes.
+Electrostatic embedding is isolated only; a periodic box is rejected instead of
+using an incomplete image convention, so the virial <span class="math notranslate nohighlight">\(-dE/d(\mathrm{strain})\)</span>,
+which needs a cell, is zero on both routes.
 <code class="docutils literal notranslate"><span class="pre">qm_types</span></code> must name at least one type, and <code class="docutils literal notranslate"><span class="pre">mm_width_angstrom</span></code> and the plugin’s
 <code class="docutils literal notranslate"><span class="pre">width</span></code> must be finite and at least 1e-12 Angstrom; a smaller value is refused
 when the fix or the pair style is configured.
@@ -535,16 +535,16 @@ energy per eV of rgpot, and the forces by that factor over the length factor.</p
 <li><p>Forces and virial are views of one buffer, so one finiteness test covers both
 and the energy.
 Only after that test fails does the adapter test each array to name the one
-that holds the non-finite value; the message is
+containing the non-finite value; the message is
 <code class="docutils literal notranslate"><span class="pre">the</span> <span class="pre">library</span> <span class="pre">returned</span> <span class="pre">a</span> <span class="pre">non-finite</span> <span class="pre">energy</span></code>, <code class="docutils literal notranslate"><span class="pre">forces</span></code>, or <code class="docutils literal notranslate"><span class="pre">virial</span></code>.</p></li>
 <li><p>The composition guard compares the sorted atomic numbers as plain integers.
 A changed composition closes the session and opens a new one, as above.</p></li>
 <li><p>The stress rgpot expects is <code class="docutils literal notranslate"><span class="pre">-W</span> <span class="pre">/</span> <span class="pre">V</span></code> in the energy factor.
-<code class="docutils literal notranslate"><span class="pre">V</span></code> is the absolute determinant of the 3 by 3 cell, written out as its six
-products, not a linear algebra call.
-In <code class="docutils literal notranslate"><span class="pre">metal</span></code> units the virial agrees with the earlier route to round-off, not
-bit for bit, because rgpot multiplies the stress by its own determinant of the
-cell.</p></li>
+<code class="docutils literal notranslate"><span class="pre">V</span></code> is the absolute determinant of the 3 by 3 cell, expanded directly into its
+six products instead of calling a linear algebra routine.
+In <code class="docutils literal notranslate"><span class="pre">metal</span></code> units the virial agrees with the earlier route to round-off rather
+than bit for bit, since rgpot multiplies the stress by its own cell
+determinant.</p></li>
 </ul>
 <p>rgpot may do per-step work of its own on its side of this protocol.
 The adapter does not depend on it, and any <code class="docutils literal notranslate"><span class="pre">rgpot.lammps</span></code> that provides
@@ -556,13 +556,13 @@ The adapter does not depend on it, and any <code class="docutils literal notrans
 The energy and the virial are totals of the whole system, and <code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc</span></code>
 splits neither:</p>
 <ul class="simple">
-<li><p>A density functional energy is a functional of the electron density, not a sum
-of terms that belong to atoms, so any per-atom share of it would be a choice
-of partition, not a result of cpmdc.</p></li>
+<li><p>A density functional energy is a functional of the electron density rather
+than a sum of atomic terms, so any per-atom share of it would depend on an
+arbitrary partitioning scheme outside cpmdc.</p></li>
 <li><p>The virial <code class="docutils literal notranslate"><span class="pre">-dE/d(strain)</span></code> is a derivative with respect to the cell.
-It holds kinetic, Hartree, exchange-correlation, and basis-set (Pulay) parts
-that are not <code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">r</span> <span class="pre">f</span></code> over atoms, so it has no per-atom form that adds up to
-the pressure.</p></li>
+It combines kinetic, Hartree, exchange-correlation, and basis-set (Pulay)
+parts that are not <code class="docutils literal notranslate"><span class="pre">sum</span> <span class="pre">r</span> <span class="pre">f</span></code> over atoms, so it has no per-atom form that adds
+up to the pressure.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">pair_style</span> <span class="pre">cpmdc</span></code> therefore refuses a run in which a compute asks for a split:
 <code class="docutils literal notranslate"><span class="pre">compute</span> <span class="pre">pe/atom</span></code>, <code class="docutils literal notranslate"><span class="pre">compute</span> <span class="pre">stress/atom</span></code>, or <code class="docutils literal notranslate"><span class="pre">compute</span> <span class="pre">centroid/stress/atom</span></code>,
@@ -583,8 +583,8 @@ Per-atom forces work with every compute, for example
 mdi/qm</a>, <a class="reference external" href="https://docs.lammps.org/Howto_mdi.html">Using LAMMPS with the MDI
 library</a>).
 LAMMPS integrates.
-The engine is one separate process, not a plugin, and it does not answer
-<code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">mdi/qmmm</span></code>.
+The engine runs as a separate process rather than a plugin, and it does not
+answer <code class="docutils literal notranslate"><span class="pre">fix</span> <span class="pre">mdi/qmmm</span></code>.
 Build it with the MDI library, as <a class="reference internal" href="../howto/lammps.html"><span class="doc">Run LAMMPS on cpmdc forces</span></a>
 shows.
 The <code class="docutils literal notranslate"><span class="pre">mdi-qm</span></code> test checks this contract on the reference evaluator and does not
@@ -634,7 +634,7 @@ a <code class="docutils literal notranslate"><span class="pre">metal</span></cod
 <td><p>cpmdc total energy, Hartree</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;KE_ELEC</span></code></p></td>
-<td><p>every evaluation, because the engine registers it</p></td>
+<td><p>every evaluation, since the engine registers it</p></td>
 <td><ol class="arabic simple" start="0">
 <li><p>The electronic kinetic energy is already inside <code class="docutils literal notranslate"><span class="pre">&lt;PE</span></code>. LAMMPS adds <code class="docutils literal notranslate"><span class="pre">&lt;PE</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;KE_ELEC</span></code> and does not also read <code class="docutils literal notranslate"><span class="pre">&lt;ENERGY</span></code> when both exist</p></li>
 </ol>

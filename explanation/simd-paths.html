@@ -377,7 +377,7 @@ The C sources compile a deck and read Cap’n Proto messages.
 The optional plane-wave scaling scaffold (<code class="docutils literal notranslate"><span class="pre">-Dwith_pwscale=true</span></code>, see <a class="reference internal" href="../howto/pwscale-ranks.html"><span class="doc">the rank how-to</span></a>)
 has kernels, and it is not on the force path.
 The Fortran sources are the embedding bridge into OpenCPMD.
-There is no AVX-512 path, no AVX2 path, and no NEON path in this repository.
+This repository contains no AVX-512 path, no AVX2 path, and no NEON path.
 Every translation unit compiles for x86-64 (v1) on x86_64 and armv8-a on
 aarch64.
 The Meson build passes <code class="docutils literal notranslate"><span class="pre">-march=x86-64</span></code> or <code class="docutils literal notranslate"><span class="pre">-march=armv8-a</span></code>. conda-forge
@@ -394,9 +394,9 @@ See <a class="reference internal" href="../howto/opencpmd-archive.html"><span cl
 </section>
 <section id="how-selection-works">
 <h2>How selection works<a class="headerlink" href="#how-selection-works" title="Link to this heading">#</a></h2>
-<p>There is no path table and no <code class="docutils literal notranslate"><span class="pre">CPMDC_SIMD</span></code> variable.
+<p>The library has no path table and no <code class="docutils literal notranslate"><span class="pre">CPMDC_SIMD</span></code> variable.
 <code class="docutils literal notranslate"><span class="pre">cpmdc</span></code> does not read <code class="docutils literal notranslate"><span class="pre">CPMDC_SIMD</span></code>.
-An environment value cannot select a kernel this library does not ship.
+An environment value cannot select a kernel this library omits.
 The baseline compile is the only path in the C and Fortran sources.</p>
 <p>The minimage subproject is a Rust static library linked into <code class="docutils literal notranslate"><span class="pre">libcpmdc</span></code>.
 It compiles its AVX, AVX2, and AVX-512 kernels with
@@ -429,11 +429,11 @@ Exp. 53, 176 (2023), <a class="reference external" href="https://doi.org/10.1002
 <section id="bit-identical-results">
 <h2>Bit-identical results<a class="headerlink" href="#bit-identical-results" title="Link to this heading">#</a></h2>
 <p>The same input gives the same output bits on every baseline build of the C and
-Fortran sources, because they have one code path.
+Fortran sources; they have one code path.
 C and Fortran compile with <code class="docutils literal notranslate"><span class="pre">-ffp-contract=off</span></code>.
 On MSVC the matching flag is <code class="docutils literal notranslate"><span class="pre">/fp:precise</span></code>, which does not contract.
 The compiler does not fuse a multiply and an add, so a result does not depend on
-whether the build host would have contracted those operations.
+whether the compiling machine would have contracted those operations.
 Reductions in this repository do not split a sum into partials.
 Sources do not call a fused multiply-add intrinsic.</p>
 <p>Three exceptions sit outside that guarantee.

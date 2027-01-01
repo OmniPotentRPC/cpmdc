@@ -412,7 +412,7 @@ data-aria-dark="Switch to auto color mode">
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDC_CELL_IN_PLACE</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_orbital_limit.c</span></code>, before each OpenCPMD evaluation or orbital copy</p></td>
-<td><p>calculator rank 0’s largest principal strain from the cell CPMD was set up at, as a fraction of a length, at which a constant-cutoff deck keeps its plane waves and stored orbitals; unset, 0, a negative value, or a value that does not parse sets CPMD up again for every new cell</p></td>
+<td><p>calculator rank 0’s largest principal strain from the cell CPMD was set up at, expressed as dimensionless length strain, at which a constant-cutoff deck keeps its plane waves and stored orbitals; unset, 0, a negative value, or a value that does not parse sets CPMD up again for every new cell</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDC_TIPRI_EVERY</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">src/cpmdc_orbital_limit.c</span></code> on rank 0, then <code class="docutils literal notranslate"><span class="pre">src/cpmd_embed_c_api.F90</span></code> before <code class="docutils literal notranslate"><span class="pre">tipri</span></code></p></td>
@@ -467,14 +467,14 @@ charges.
 On a reference build it selects the conducting-boundary Ewald field described in
 the C ABI reference, instead of refusing a periodic cell.
 Any other value, or an unset variable, keeps that refusal.
-A periodic deck on a call that passes no cell keeps the refusal as well, because
-the field has no lattice vectors.
+A periodic deck on a call that passes no cell keeps the refusal too, since the
+Ewald sum lacks lattice vectors.
 An OpenCPMD build ignores the variable.
 The reference stress snapshot stays invalid on a step that takes this field.</p>
 <p><code class="docutils literal notranslate"><span class="pre">CPMDC_RECENTER</span></code> acts on an isolated deck (<code class="docutils literal notranslate"><span class="pre">SYMMETRY</span> <span class="pre">0</span></code>, a Poisson solver,
 <code class="docutils literal notranslate"><span class="pre">CLUSTER</span></code>, <code class="docutils literal notranslate"><span class="pre">SURFACE</span></code> or <code class="docutils literal notranslate"><span class="pre">POLYMER</span></code>); a periodic deck is not moved.
 A slab (<code class="docutils literal notranslate"><span class="pre">SURFACE</span></code>) moves only along its normal and a wire (<code class="docutils literal notranslate"><span class="pre">POLYMER</span></code>) only
-across its axis.
+across its periodic direction.
 With <code class="docutils literal notranslate"><span class="pre">mass</span></code> or <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, energy, forces and <code class="docutils literal notranslate"><span class="pre">sum_i</span> <span class="pre">x_i</span> <span class="pre">(x)</span> <span class="pre">f_i</span></code> do not change
 when the caller translates every atom.
 Warm-start distances and stored orbitals use the moved coordinates; the caller’s
@@ -536,8 +536,8 @@ the copy fails, <code class="docutils literal notranslate"><span class="pre">cpm
 stored stay where they are.
 Lowering the value does not discard copies already parked; the next new park
 fails until the count is within the new limit.
-An empty value, zero, a negative value, or any value that is not a positive
-integer fails the call and does not leave the table unbounded.
+An empty value, zero, a negative value, or any non-integer value fails the call
+and does not leave the table unbounded.
 Every calculator rank must use the same value.
 A rank that disagrees, or an MPI collective that fails, fails the call on every
 rank.
@@ -691,7 +691,7 @@ decide which <code class="docutils literal notranslate"><span class="pre">libcpm
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CPMDC_SCHEMA</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">python/cpmdc</span></code> <code class="docutils literal notranslate"><span class="pre">find_schema</span></code></p></td>
-<td><p>path of <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code> for encoding <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> text; a cell needs no schema, because the package encodes <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> itself</p></td>
+<td><p>path of <code class="docutils literal notranslate"><span class="pre">schema/Potentials.capnp</span></code> for encoding <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> text; a cell needs no schema, since the package encodes <code class="docutils literal notranslate"><span class="pre">ForceInput</span></code> itself</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RGPOT_PARAMS_PATH</span></code></p></td>
 <td><p>eOn <code class="docutils literal notranslate"><span class="pre">RgpotPot</span></code> builds that read <code class="docutils literal notranslate"><span class="pre">params_path</span></code></p></td>

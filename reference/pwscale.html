@@ -412,7 +412,7 @@ The <a class="reference internal" href="../howto/pwscale-ranks.html"><span class
 <h2>Availability<a class="headerlink" href="#availability" title="Link to this heading">#</a></h2>
 <p>The scaffold is off in the default build.
 <code class="docutils literal notranslate"><span class="pre">-Dwith_pwscale=true</span></code> builds <code class="docutils literal notranslate"><span class="pre">libcpmdc_pwscale.a</span></code>, a static library that is not
-installed, together with the <code class="docutils literal notranslate"><span class="pre">cpmdc-pwscale</span></code> harness and the <code class="docutils literal notranslate"><span class="pre">pwscale</span></code> test
+installed, together with the <code class="docutils literal notranslate"><span class="pre">cpmdc-pwscale</span></code> driver and the <code class="docutils literal notranslate"><span class="pre">pwscale</span></code> test
 suite; it needs OpenMP.
 Programs of the source tree include <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale.h</span></code> and link that archive.
 All functions have C linkage, and the header compiles as C and as C++.
@@ -514,7 +514,7 @@ A CUDA build on a host without a device still returns
 <td><p>calls allocate their scratch and release it before they return; <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_mpi_bind_create</span></code> is the one exception, see <a class="reference internal" href="#binding">Binding</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stats</span></code></p></td>
-<td><p>when not <code class="docutils literal notranslate"><span class="pre">NULL</span></code>, a call zeroes it first, so it holds zeros after an error</p></td>
+<td><p>when not <code class="docutils literal notranslate"><span class="pre">NULL</span></code>, a call zeroes it first, so it contains zeros after an error</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">forces</span></code></p></td>
 <td><p>an evaluation overwrites the whole array; it does not add to it</p></td>
@@ -546,7 +546,7 @@ With <code class="docutils literal notranslate"><span class="pre">G2</span> <spa
 </span></pre></div>
 </div>
 <p>The term <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">=</span> <span class="pre">0</span></code> is visited and adds nothing.
-It is visited only when the box that <code class="docutils literal notranslate"><span class="pre">npw</span></code> cuts holds the origin.
+It is visited only when the box that <code class="docutils literal notranslate"><span class="pre">npw</span></code> cuts contains the origin.
 With <code class="docutils literal notranslate"><span class="pre">G</span></code> in inverse Bohr, <code class="docutils literal notranslate"><span class="pre">alpha</span></code> is in inverse Bohr squared and <code class="docutils literal notranslate"><span class="pre">sigma</span></code> in
 inverse Bohr; the code does not check units.</p>
 </section>
@@ -567,8 +567,8 @@ With the atom split threads write disjoint force entries.</p>
 accepts the energy and every force component, with the tolerance
 <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_RTOL</span></code>, and the visit counts are equal.
 Bitwise equality is claimed only in the case below.
-For a fixed rank count and thread count, every rank holds the same bytes and
-repeated runs give the same bytes, because the partial sums are added in rank
+For a fixed rank count and thread count, every rank gets the same bytes and
+repeated runs give the same bytes, since the partial sums are added in rank
 order and thread order.
 The CUDA path adds with <code class="docutils literal notranslate"><span class="pre">atomicAdd</span></code> on doubles, so its sum order is not fixed.</p>
 </section>
@@ -636,7 +636,7 @@ ranks.</p>
 <h3><code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_problem</span></code><a class="headerlink" href="#cpmdc-pwscale-problem" title="Link to this heading">#</a></h3>
 <p>One problem.
 <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval</span></code> and the MPI calls reject it with <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_ERR_ARG</span></code>
-unless every limit below holds; a <code class="docutils literal notranslate"><span class="pre">NaN</span></code> fails the three positive tests.
+unless every listed limit is met; a <code class="docutils literal notranslate"><span class="pre">NaN</span></code> fails the three positive tests.
 <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_cuda</span></code> applies the same tests except the upper limits.
 <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_mpi_bind_create</span></code> copies it, so the caller’s struct may go away
 after the call.</p>
@@ -749,7 +749,7 @@ The CPU calls set the fields below; the CUDA call differs where noted.</p>
 <code class="docutils literal notranslate"><span class="pre">typedef</span> <span class="pre">struct</span> <span class="pre">cpmdc_pwscale_mpi_bind</span> <span class="pre">cpmdc_pwscale_mpi_bind</span></code>.
 It exists only in a build with MPI; without MPI a pointer of this type is always
 <code class="docutils literal notranslate"><span class="pre">NULL</span></code>.
-See <a class="reference internal" href="#binding">Binding</a> for what it holds.</p>
+See <a class="reference internal" href="#binding">Binding</a> for what it stores.</p>
 </section>
 </section>
 <section id="functions">
@@ -831,7 +831,7 @@ The arrays depend only on <code class="docutils literal notranslate"><span class
 </table>
 </div>
 <p>If any pointer is <code class="docutils literal notranslate"><span class="pre">NULL</span></code>, or <code class="docutils literal notranslate"><span class="pre">natoms</span></code> is below 1, nothing is written.
-There is no return value.</p>
+The function returns nothing.</p>
 </section>
 <section id="cpmdc-pwscale-within">
 <h3><code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_within</span></code><a class="headerlink" href="#cpmdc-pwscale-within" title="Link to this heading">#</a></h3>
@@ -981,7 +981,7 @@ every rank ends with the same bytes.
 <code class="docutils literal notranslate"><span class="pre">stats-&gt;seconds</span></code> runs from the entry of the bound call to the end of the
 rank-ordered sum, the Allgather included; the binding step before it is not
 timed.
-<code class="docutils literal notranslate"><span class="pre">stats-&gt;alloc_bytes</span></code> holds <code class="docutils literal notranslate"><span class="pre">(ranks</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">(3</span> <span class="pre">*</span> <span class="pre">natoms</span> <span class="pre">+</span> <span class="pre">4)</span></code> doubles of exchange
+<code class="docutils literal notranslate"><span class="pre">stats-&gt;alloc_bytes</span></code> counts <code class="docutils literal notranslate"><span class="pre">(ranks</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">(3</span> <span class="pre">*</span> <span class="pre">natoms</span> <span class="pre">+</span> <span class="pre">4)</span></code> doubles of exchange
 buffers plus the scratch of this rank’s team.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_OK</span></code>,
 <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_ERR_NOMPI</span></code> in a build without MPI (with <code class="docutils literal notranslate"><span class="pre">stats</span></code> zeroed), or <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_ERR_ARG</span></code>.
@@ -995,7 +995,7 @@ which reports such a failure on every rank.</p>
 </section>
 <section id="binding">
 <h3>Binding<a class="headerlink" href="#binding" title="Link to this heading">#</a></h3>
-<p>A binding holds a copy of the problem, <code class="docutils literal notranslate"><span class="pre">dist</span></code>, the rank and size of the
+<p>A binding stores a copy of the problem, <code class="docutils literal notranslate"><span class="pre">dist</span></code>, the rank and size of the
 communicator, the handle of the communicator, and the buffers of the exchange
 (<code class="docutils literal notranslate"><span class="pre">(ranks</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">(3</span> <span class="pre">*</span> <span class="pre">natoms</span> <span class="pre">+</span> <span class="pre">4)</span></code> doubles).
 It saves the checks and allocation of <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_mpi</span></code> on every step.
@@ -1037,7 +1037,7 @@ call at a time.</p>
 </table>
 </div>
 <p>The call is collective: it runs one <code class="docutils literal notranslate"><span class="pre">MPI_Allreduce</span></code> that checks that every rank
-holds a valid problem and buffers, and that <code class="docutils literal notranslate"><span class="pre">npw</span></code>, <code class="docutils literal notranslate"><span class="pre">natoms</span></code>, and <code class="docutils literal notranslate"><span class="pre">dist</span></code> match
+passes a valid problem and buffers, and that <code class="docutils literal notranslate"><span class="pre">npw</span></code>, <code class="docutils literal notranslate"><span class="pre">natoms</span></code>, and <code class="docutils literal notranslate"><span class="pre">dist</span></code> match
 across ranks.
 <code class="docutils literal notranslate"><span class="pre">cell_bohr</span></code>, <code class="docutils literal notranslate"><span class="pre">alpha</span></code>, and <code class="docutils literal notranslate"><span class="pre">sigma</span></code> must match as well, but they are not compared.
 On failure after that collective every rank returns <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE_ERR_ARG</span></code> and
@@ -1109,7 +1109,7 @@ A build without CUDA always returns 0 and writes an empty string.
 <h3><code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval_cuda</span></code><a class="headerlink" href="#cpmdc-pwscale-eval-cuda" title="Link to this heading">#</a></h3>
 <p>Evaluates the sum on CUDA device 0, with one thread per plane wave.
 The arguments are those of <code class="docutils literal notranslate"><span class="pre">cpmdc_pwscale_eval</span></code> without <code class="docutils literal notranslate"><span class="pre">nthreads</span></code> and <code class="docutils literal notranslate"><span class="pre">dist</span></code>,
-and the result is the same sum in the same units; <code class="docutils literal notranslate"><span class="pre">forces_h_bohr</span></code> holds
+and the result is the same sum in the same units; <code class="docutils literal notranslate"><span class="pre">forces_h_bohr</span></code> stores
 <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">natoms</span></code> doubles.</p>
 <p>Returns:</p>
 <div class="table-wrapper docutils container">
@@ -1176,7 +1176,7 @@ After <code class="docutils literal notranslate"><span class="pre">CPMDC_PWSCALE
 <td><p>that FFT allocation and planning failures return an error instead of using an incomplete plan</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pwscale-cuda-include</span></code></p></td>
-<td><p>the <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> target in <code class="docutils literal notranslate"><span class="pre">meson.build</span></code>, read as text, holds the include directory and the CUDA source name</p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">nvcc</span></code> target in <code class="docutils literal notranslate"><span class="pre">meson.build</span></code>, read as text, contains the include directory and the CUDA source name</p></td>
 </tr>
 </tbody>
 </table>

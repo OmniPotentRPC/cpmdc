@@ -602,12 +602,12 @@ field or catalog row represents the required deck text.</p></li>
 </section>
 <section id="inventory-guardrails">
 <h2>Inventory guardrails<a class="headerlink" href="#inventory-guardrails" title="Link to this heading">#</a></h2>
-<p>The inventory files are part of the public compatibility contract, not only
+<p>The inventory files belong to the public compatibility contract as well as
 generated lookup data.
 <code class="docutils literal notranslate"><span class="pre">schema/inventory/cpmd_cp_keywords.txt</span></code> lists base <code class="docutils literal notranslate"><span class="pre">&amp;CPMD</span></code> controls that must
 exist as normalized <code class="docutils literal notranslate"><span class="pre">catalog.cpmd.*</span></code> feature rows.
-Punctuation and spaces normalize to underscores, so <code class="docutils literal notranslate"><span class="pre">FREE-ENERGY</span></code> maps to
-<code class="docutils literal notranslate"><span class="pre">catalog.cpmd.FREE_ENERGY</span></code>.
+Punctuation and spaces normalize to
+<code class="docutils literal notranslate"><span class="pre">_</span></code> characters, so <code class="docutils literal notranslate"><span class="pre">FREE-ENERGY</span></code> maps to <code class="docutils literal notranslate"><span class="pre">catalog.cpmd.FREE_ENERGY</span></code>.
 The JSON inventory carries both <code class="docutils literal notranslate"><span class="pre">opencpmd_inscan_sections</span></code> and <code class="docutils literal notranslate"><span class="pre">cpmd_sections</span></code>;
 they must describe the same OpenCPMD parser section set.
 <code class="docutils literal notranslate"><span class="pre">catalog.section.*</span></code>
@@ -629,12 +629,12 @@ feature rows must be owned by that set and by the checked-in
 feature table, the C ABI reference, and this reference page.
 When <code class="docutils literal notranslate"><span class="pre">CPMD_ROOT</span></code> points at an OpenCPMD tree, it also compares parser
 <code class="docutils literal notranslate"><span class="pre">inscan('&amp;SECTION')</span></code> calls with the checked-in section inventory.
-<code class="docutils literal notranslate"><span class="pre">cpmd-base-keyword-inventory</span></code> proves the base keyword list cannot drop a
-<code class="docutils literal notranslate"><span class="pre">catalog.cpmd.*</span></code> row silently.
+<code class="docutils literal notranslate"><span class="pre">cpmd-base-keyword-inventory</span></code> verifies that the base keyword list cannot drop a
+<code class="docutils literal notranslate"><span class="pre">catalog.cpmd.*</span></code> row unnoticed.
 <code class="docutils literal notranslate"><span class="pre">cpmd-params-field-inventory</span></code> requires every top-level <code class="docutils literal notranslate"><span class="pre">CPMDParams</span></code> schema field
 to keep a <code class="docutils literal notranslate"><span class="pre">params.*</span></code> feature row.
 It rejects duplicate inventory IDs/lists and C feature table duplicates before
-set comparisons can hide them.
+set comparisons can mask them.
 <code class="docutils literal notranslate"><span class="pre">cpmd-public-abi-inventory</span></code> requires every public
 <code class="docutils literal notranslate"><span class="pre">cpmdc_*</span></code> header function to resolve through <code class="docutils literal notranslate"><span class="pre">abi_symbols</span></code> and the feature
 table, then verifies the native
@@ -802,7 +802,7 @@ carrier check runs for every set overlay field of a <code class="docutils litera
 not a typed field also sets it, including zero <code class="docutils literal notranslate"><span class="pre">charge</span></code> with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">true</span></code>,
 and a carrier of the same setting rejects that field.
 A <code class="docutils literal notranslate"><span class="pre">FUNCTIONAL</span></code> directive in a typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> section or a <code class="docutils literal notranslate"><span class="pre">DFT.FUNCTIONAL</span></code> set
-directive is rejected when the deck is rendered, because the rendered <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>
+directive is rejected when the deck is rendered, since the rendered <code class="docutils literal notranslate"><span class="pre">&amp;DFT</span></code>
 section already carries the functional.
 The same render rejects a <code class="docutils literal notranslate"><span class="pre">CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">CHARGE</span></code>, or <code class="docutils literal notranslate"><span class="pre">MULTIPLICITY</span></code> directive in the
 typed <code class="docutils literal notranslate"><span class="pre">system</span></code> section, and a <code class="docutils literal notranslate"><span class="pre">SYSTEM.CUTOFF</span></code>, <code class="docutils literal notranslate"><span class="pre">SYSTEM.CHARGE</span></code>, or
@@ -820,7 +820,7 @@ The render does not keep one and drop the other.
 A section value that differs from the schema default (functional <code class="docutils literal notranslate"><span class="pre">BLYP</span></code>, cutoff
 70 Ry, charge 0 with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">false</span></code>, multiplicity 1) beats the top-level
 field.
-A method field in a typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> or <code class="docutils literal notranslate"><span class="pre">system</span></code> section that is omitted or holds its
+A method field in a typed <code class="docutils literal notranslate"><span class="pre">dft</span></code> or <code class="docutils literal notranslate"><span class="pre">system</span></code> section that is omitted or keeps its
 schema default is unset and does not replace the top-level arm or overlay value,
 so a typed <code class="docutils literal notranslate"><span class="pre">system</span></code> charge of 0 with <code class="docutils literal notranslate"><span class="pre">hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">false</span></code> is also unset, while
 zero <code class="docutils literal notranslate"><span class="pre">system.charge</span></code> with <code class="docutils literal notranslate"><span class="pre">system.hasCharge</span></code> <code class="docutils literal notranslate"><span class="pre">true</span></code> is explicit.
@@ -4829,7 +4829,7 @@ the catalog ID without a dedicated scalar field.</p>
 </section>
 <section id="potentialconfig">
 <h2><code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code><a class="headerlink" href="#potentialconfig" title="Link to this heading">#</a></h2>
-<p>For rgpot / multi-backend configure RPCs, <code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code> is a tagged union
+<p>For rgpot / multi-backend configure calls, <code class="docutils literal notranslate"><span class="pre">PotentialConfig</span></code> is a tagged union
 with <code class="docutils literal notranslate"><span class="pre">cpmd</span> <span class="pre">&#64;2</span> <span class="pre">:CPMDParams</span></code> (ordinal aligned with the shared schema; <code class="docutils literal notranslate"><span class="pre">nwchem</span> <span class="pre">&#64;1</span></code>
 is reserved void in this package).</p>
 </section>
