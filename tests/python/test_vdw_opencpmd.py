@@ -208,18 +208,20 @@ def test_empirical_dft_d2_d3_d3bj_forces_stress_and_fd(cpmd_backend):
     assert abs(d3.energy_h - d3bj.energy_h) > 2.0e-5
     assert abs(d2.energy_h - d3bj.energy_h) > 2.0e-5
 
-    # Central finite-difference check on oxygen 0 x-force for D3(BJ).
+    # Central finite-difference check on oxygen 0 x-force for D3 and D3(BJ).
     step_ang = 0.005
     step_bohr = step_ang / BOHR_TO_ANGSTROM
     pos_p = [list(r) for r in DIMER_POS]
     pos_m = [list(r) for r in DIMER_POS]
     pos_p[0][0] += step_ang
     pos_m[0][0] -= step_ang
-    with Session(d3bj_params) as session:
-        e_p = session.energy_forces(pos_p, DIMER_NUMBERS).energy_h
-        e_m = session.energy_forces(pos_m, DIMER_NUMBERS).energy_h
-    fd_fx = -(e_p - e_m) / (2.0 * step_bohr)
-    assert abs(d3bj.forces_h_bohr[0][0] - fd_fx) < 2.0e-4
+    d3_params = _dimer_params(extra_section=d3_section)
+    for label, params, ev in (("D3", d3_params, d3), ("D3BJ", d3bj_params, d3bj)):
+        with Session(params) as session:
+            e_p = session.energy_forces(pos_p, DIMER_NUMBERS).energy_h
+            e_m = session.energy_forces(pos_m, DIMER_NUMBERS).energy_h
+        fd_fx = -(e_p - e_m) / (2.0 * step_bohr)
+        assert abs(ev.forces_h_bohr[0][0] - fd_fx) < 2.0e-4, label
 
 
 @pytest.mark.cpmd_backend(

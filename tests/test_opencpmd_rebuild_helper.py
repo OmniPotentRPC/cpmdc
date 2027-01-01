@@ -99,6 +99,7 @@ def main() -> int:
             "updrho_utils.mod.o",
             "vdw_utils.mod.o",
             "dcacp_utils.mod.o",
+            "dftd3_api.utils.mod.o",
             "wannier_center_utils.mod.o",
             "vpsi_utils.mod.o",
             "embed_teardown.mod.o",

@@ -360,7 +360,7 @@ atom-centered potentials (~&CPMD DCACP~).
 ~VDW CORRECTION~ or ~VDW WANNIER~ in ~&CPMD~ automatically when ~&VDW~ asks for
 that model and ~&CPMD~ sets no explicit dispersion control.
 
-~opencpmd_embed_vdw.patch~ closes four embedding gaps across those paths:
+~opencpmd_embed_vdw.patch~ closes five embedding gaps across those paths:
 
 1. Teardown reset: ~embed_teardown_state~ calls ~reset_vdw_state~, which calls
    ~dcacp_reset~ and resets the scalar switches in ~vdwcmod~ and ~dftd3_api~
@@ -369,17 +369,26 @@ that model and ~&CPMD~ sets no explicit dispersion control.
    Without that reset, a later non-dispersion session in the same process can
    inherit ~vdwl%vdwc~, ~vdwl%vdwd~, ~dcacp%active~, or ~tdftd3~ (which also
    causes linear-response Hessian calls to be refused).
-2. Warm-start Wannier refresh: ~embed_eval_energy_grad~ resets
+2. Periodic DFT-D3 default replication: ~vdwin~ defaults ~vdwi%nxvdw~,
+   ~vdwi%nyvdw~, and ~vdwi%nzvdw~ to 0 when ~VDW-CELL~ is omitted.
+   ~dftd3_driver~ wraps individual atomic coordinates into ~[-L/2, L/2)~ before
+   calling ~dftd3_pbc_dispersion~, where OpenCPMD's unconditional
+   ~min(rep_vdw(:), n_rep(:))~ clamped both ~rep_vdw~ and ~rep_cn~ to zero and
+   disabled periodic image summation.
+   Capping only positive ~n_rep~ entries keeps Grimme's cutoff-derived
+   ~set_criteria~ periodic range by default while still honoring explicit
+   ~VDW-CELL~ counts.
+3. Warm-start Wannier refresh: ~embed_eval_energy_grad~ resets
    ~vdwwfl%twannup~, ~vdwwfl%trwannc~, ~twannupx~, and ~trwanncx~ before each
    ~wfopts~ call when ~vdwl%vdwd~ is active so moved geometries recompute
    Wannier centers instead of freezing on the previous step's ~tauref~.
-3. Host working-directory isolation: ~wwannier~ in ~vdw_utils~ and
+4. Host working-directory isolation: ~wwannier~ in ~vdw_utils~ and
    ~wc_trajectory~ in ~wannier_center_utils~ return early when
    ~embed_write_files~ is false, preventing ~WANNIER_RESTART~,
    ~IONS+CENTERS.xyz~, ~WC_SPREAD~, ~WANNIER_CENTER~, and ~WC_QUAD~ from
    leaking into the host directory; ~wannier_center~ and ~wc_trajectory~ also
    reset their ~SAVE~ step counters on teardown.
-4. Free-energy SCF (~updrho~): ~updrho~ broadcasts ~vdwr%evdw~, ~vdwr%devdw~,
+5. Free-energy SCF (~updrho~): ~updrho~ broadcasts ~vdwr%evdw~, ~vdwr%devdw~,
    and ~fion~ across calculator ranks after ~vdw~ and ~vdw_wf~ and adds
    ~vdwr%evdw~ to ~ener_com%etot~ when ~vdwl%vdwd~ is active at convergence.
 

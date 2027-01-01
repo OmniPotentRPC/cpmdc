@@ -22,6 +22,24 @@ index 6b2a148..83f3d1c 100644
 +  END SUBROUTINE dcacp_reset
 +  ! ==================================================================
  END MODULE dcacp_utils
+diff --git a/src/dftd3_api.utils.mod.F90 b/src/dftd3_api.utils.mod.F90
+index 13962e0..30c62f7 100644
+--- a/src/dftd3_api.utils.mod.F90
++++ b/src/dftd3_api.utils.mod.F90
+@@ -251,11 +251,11 @@ contains
+     call set_criteria(this%rthr, latvecs, rtmp3)
+     rep_vdw(:) = int(rtmp3) + 1
+     ! adapted to cpmd code
+-    rep_vdw(:) = min(rep_vdw(:), n_rep(:))
++    where (n_rep(:) > 0) rep_vdw(:) = min(rep_vdw(:), n_rep(:))
+     call set_criteria(this%cn_thr, latvecs, rtmp3)
+     rep_cn(:) = int(rtmp3) + 1
+     ! adapted to cpmd code
+-    rep_cn(:) = min(rep_cn(:), n_rep(:))
++    where (n_rep(:) > 0) rep_cn(:) = min(rep_cn(:), n_rep(:))
+     call pbcedisp(max_elem, maxc, natom, coords, izp, this%c6ab, this%mxc, &
+         & r2r4, this%r0ab, rcov, rs6, rs8, alp6, alp8, &
+         & this%version, this%noabc, e6, e8, e10, e12, e6abc, latvecs, &
 diff --git a/src/embed_teardown.mod.F90 b/src/embed_teardown.mod.F90
 index 2f0ab5e..d344ec7 100644
 --- a/src/embed_teardown.mod.F90
