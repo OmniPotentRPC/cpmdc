@@ -136,8 +136,8 @@ see [[file:../howto/write-cpmdparams.org][writing a CPMDParams message]].
 
 * ~PotentialConfig~
 A union of backend arms plus a ~common~ overlay (~CommonMethodSpec~).
-~cpmdc~ accepts the ~cpmd~ arm, which holds a ~CPMDParams~, the overlay alone,
-or both together.
+~cpmdc~ accepts the ~cpmd~ arm, containing a ~CPMDParams~, the overlay alone, or
+both together.
 When both are set, a value the arm sets beats the overlay, and the overlay fills
 only what the arm leaves at the schema defaults and beats a schema default.
 The overlay fills ~xcFunctionals~, ~planewaveCutoffEv~, ~charge~,
@@ -146,10 +146,10 @@ The overlay fills ~xcFunctionals~, ~planewaveCutoffEv~, ~charge~,
 An arm field sets a value when it differs from the schema default (functional
 ~BLYP~, cutoff 70 Ry, charge 0 with ~hasCharge~ ~false~, multiplicity 1), and a
 typed ~dft~ or ~system~ section beats the top-level field.
-A method field in a typed section that is omitted or holds its schema default is
-unset and does not replace the top-level arm or overlay value; a typed ~system~
-charge of 0 with ~hasCharge~ ~false~ is unset, and a non-zero charge or zero
-~system.charge~ with ~system.hasCharge~ ~true~ is explicit.
+A method field in a typed section that is omitted or equals its schema default
+is unset and does not replace the top-level arm or overlay value; a typed
+~system~ charge of 0 with ~hasCharge~ ~false~ is unset, and a non-zero charge or
+zero ~system.charge~ with ~system.hasCharge~ ~true~ is explicit.
 ~planewaveCutoffEv~ is in eV and is converted to the Ry the deck carries.
 ~spinMultiplicity~ 0 is unset, so an explicit singlet of 1 is merged and checked
 like the other overlay scalars.
@@ -165,8 +165,8 @@ The overlay field is rejected when ~inputBlocks~, a raw section, or a generic
 section opens ~&DFT~ (~xcFunctionals~) or ~&SYSTEM~ (cutoff, charge,
 multiplicity), when a set directive names ~DFT.FUNCTIONAL~, ~SYSTEM.CUTOFF~,
 ~SYSTEM.CHARGE~, or ~SYSTEM.MULTIPLICITY~, or when the ~directives~ list of the
-typed ~dft~ section holds ~FUNCTIONAL~ or that of the typed ~system~ section
-holds ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~.
+typed ~dft~ section contains ~FUNCTIONAL~ or that of the typed ~system~ section
+contains ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~.
 Without an overlay, the deck render rejects a ~CUTOFF~, ~CHARGE~, or
 ~MULTIPLICITY~ directive in the typed ~system~ section, and a ~SYSTEM.CUTOFF~,
 ~SYSTEM.CHARGE~, or ~SYSTEM.MULTIPLICITY~ set directive.

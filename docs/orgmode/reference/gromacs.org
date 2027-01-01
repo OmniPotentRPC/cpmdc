@@ -8,7 +8,7 @@ calls.
 against it and sets up a run.
 
 * Input file
-The file is CP2K input in form, because grompp checks it for ~CHARGE~,
+The file takes CP2K input form, since grompp checks it for ~CHARGE~,
 ~MULTIPLICITY~, ~RUN_TYPE ENERGY_FORCE~, ~COORD_FILE_FORMAT PDB~,
 ~CHARGE_EXTENDED TRUE~, and ~COORD_FILE_NAME~ and refuses ~@INCLUDE~.
 GROMACS stores it in the ~.tpr~, writes it out at ~mdrun~ as ~md_cp2k.inp~ with
@@ -39,7 +39,7 @@ An explicit ~&CPMDC~ section inside ~&FORCE_EVAL~ takes precedence:
 |-----+---------|
 | ~PARAMS path~ | the ~CPMDParams~ message; a relative path is relative to ~mdrun~'s directory. Required |
 | ~CELL PERIODIC~ | send the GROMACS box as the cell; the default when every atom is QM |
-| ~CELL NONE~ | send no cell, so the deck's cell holds the QM region; the default with MM atoms |
+| ~CELL NONE~ | send no cell, so the deck's cell encloses the QM region; the default with MM atoms |
 | ~EMBEDDING ELECTROSTATIC~ | apply the PDB MM charges to the CPMD density as Gaussian-smeared external charges and return their forces |
 | ~EMBEDDING MECHANICAL~ | add the QM-MM Coulomb energy and forces of ~QM_CHARGES~ and the MM charges |
 | ~EMBEDDING NONE~ | add nothing; allowed only when no MM atom carries a charge |
@@ -59,11 +59,11 @@ double-quoted token.
 Inside the quotes a backslash escapes a backslash or a quote, and the library
 reads the token back as the path.
 Any other path is one bare token.
-A path that contains a newline is refused, because the input is one record per
+A path that contains a newline is refused, since the input uses one record per
 line.
 ~COORD_FILE_NAME~ is ~gromacs.pdb~ unless that whole word occurs in the written
 ~PARAMS~ token, in which case the name is ~gromacs-1.pdb~, then ~gromacs-2.pdb~,
-and so on.
+continuing sequentially.
 Word characters are letters, digits, ~-~ and ~_~.
 
 On the explicit path the method is the ~CPMDParams~ deck, not CP2K's ~&DFT~.
@@ -77,16 +77,16 @@ does not share would run another system than the one GROMACS set up.
 Later ~CHARGE~ or ~MULTIPLICITY~ lines do not override the first occurrence,
 whether inside or outside ~&DFT~, though every ~CHARGE~ or ~MULTIPLICITY~ line
 must carry a single value and a non-integer first value is refused.
-That includes a ~CHARGE~ or ~MULTIPLICITY~ line inside ~&CPMDC~: it is not a
-~&CPMDC~ key, but GROMACS reads it, and ~qmi_input()~ writes ~&CPMDC~ before
-~&DFT~, so such a line comes first and is the value compared.
+That includes a ~CHARGE~ or ~MULTIPLICITY~ line inside ~&CPMDC~: GROMACS still
+reads it even though ~&CPMDC~ defines no such key, and ~qmi_input()~ writes
+~&CPMDC~ before ~&DFT~, so such a line comes first and is the value compared.
 A disagreement names both values, for example
 ~&DFT CHARGE 1 disagrees with &CPMDC PARAMS charge 0~.
 The disagreement message says ~&DFT~ whichever section the line sat in; a
 non-integer value outside ~&DFT~ is reported as ~input CHARGE~ or
 ~input MULTIPLICITY~.
-The ~&XC_FUNCTIONAL~ of the file is not compared, because CP2K writes a
-functional as nested sections as well as a name; the deck holds the functional.
+The ~&XC_FUNCTIONAL~ of the file is not compared, since CP2K writes a functional
+as nested sections as well as a name; the deck sets the functional.
 A link hydrogen is not part of that comparison.
 The values are the effective charge and multiplicity of the deck, which
 describes the QM atoms, and not a recount of the capped region.
@@ -101,7 +101,7 @@ the number of ranks, QM ranks, and link atoms, the Ewald parameters in Bohr,
 and, for the first step, the backend (~opencpmd~, or ~reference~ for the
 evaluator of a build without OpenCPMD) and the QM and QM-MM energies.
 A refused input or a failed step prints ~cpmdc-gromacs:~ and the reason to
-stderr and to that log and stops ~mdrun~ with status 1, because the libcp2k API
+stderr and to that log and stops ~mdrun~ with status 1, since the libcp2k API
 returns no errors.
 
 * Units
@@ -156,12 +156,13 @@ generated input and beside ~&CPMDC~ in a ~-qmi~ file:
 | ~ALPHA_IMOMM alpha~ | the bond is scaled by 1/alpha; default 1.38, CP2K's default, the ratio of a C-C to a C-H bond; must exceed 1 |
 | ~LINK_TYPE IMOMM~ | the only scheme implemented; any other value is refused |
 
-Any other key, a ~QM_INDEX~ that is not a QM atom of the PDB file, an ~MM_INDEX~
-that is not an MM atom, an atom number outside the system, and a repeated pair
-stop ~mdrun~ with the reason.
+Any other key, a ~QM_INDEX~ pointing outside the PDB QM set, an ~MM_INDEX~
+pointing outside the MM set, an atom number outside the system, and a repeated
+pair stop ~mdrun~ with the reason.
 GROMACS writes no ~ALPHA_IMOMM~, so a generated input uses 1.38; an input of
 ~-qmi~ may set it for each bond.
-One QM atom can have several links, and one MM atom can be the end of several.
+One QM atom can carry multiple links, and one MM atom can terminate more than
+one.
 
 Each link adds a hydrogen to the atoms of ~cpmdc_session_calculate_au()~, after
 the QM atoms, at the IMOMM position of CP2K,
@@ -195,7 +196,7 @@ redistribution of the MM charges around a cut bond other than the one that [[*Em
 describes.
 
 * Embedding
-GROMACS' CP2K interface assumes electrostatic embedding: grompp zeroes the
+GROMACS' CP2K interface expects electrostatic embedding: grompp zeroes the
 charges of the QM atoms, removes the bonds, angles, and dihedrals within the QM
 group, excludes QM-QM Lennard-Jones, and keeps QM-MM Lennard-Jones and the
 bonded terms that cross the boundary.
@@ -211,9 +212,8 @@ configurable Gaussian kernel above.
 The returned QM energy includes electron--MM and ion--MM terms, and the adapter
 returns forces on the QM atoms and every MM charge.
 
-Electrostatic embedding currently requires ~CELL NONE~; ~CELL PERIODIC~ is
-refused, and a periodic deck is rejected with
-~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~.
+Electrostatic embedding requires ~CELL NONE~; ~CELL PERIODIC~ is refused, and a
+periodic deck is rejected with ~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~.
 The GROMACS shim places every MM charge at its nearest image relative to the
 first QM atom before passing the resulting isolated cluster to cpmdc.
 It applies no cutoff; one nearest image of every MM charge contributes.
@@ -237,7 +237,7 @@ of that MM atom from the QM-MM interaction, the Z1 scheme of the QM/MM
 literature, and keep the charges of every other MM atom, including those two
 bonds away.
 The charge is removed from the QM-MM interaction of the library only; GROMACS
-still holds the MM atom's own charge for its classical terms.
+still retains the MM atom's own charge for its classical terms.
 
 The returned energy is the QM energy plus that Coulomb energy; both appear in
 ~Quantum En.~.
@@ -347,7 +347,7 @@ The patched GROMACS then writes once to ~md.log~ that the QM program returned no
 stress tensor, and the pressure lacks the QM terms; ~md_cp2k.out~ logs the
 outcome of the first request.
 
-* Several ranks
+* Multiple ranks
 A GROMACS built with ~-DGMX_MPI=ON~ calls ~cp2k_create_force_env_comm~ on every
 rank, with the Fortran handle of its simulation communicator, and then each step
 sends every rank the positions of all atoms and reads the forces of its home
@@ -373,10 +373,10 @@ GROMACS is built with, and then:
   and broadcasts rank 0's energy and forces.
 
 The forces GROMACS reads are therefore identical on every rank, and domain
-decomposition changes which rank applies a force, not its value, including for
-QM molecules whose atoms sit in different domains.
+decomposition changes only which rank applies a force while keeping its value
+fixed, including for QM molecules whose atoms sit in different domains.
 With ~QM_RANKS 1~, or the reference evaluator, the QM forces are those of a
-one-rank run; with OpenCPMD on several ranks they differ from them by the order
+one-rank run; with OpenCPMD on multiple ranks they differ from them by the order
 of its parallel sums (see [[file:../explanation/md-engines.org][the OpenCPMD runs]]).
 GROMACS reads the energy on its main rank only, so ~Quantum En.~ counts it once.
 
@@ -387,6 +387,6 @@ reason.
 1. GROMACS manual, [[https://manual.gromacs.org/2025.5/reference-manual/special/qmmm.html][Hybrid Quantum-Classical simulations (QM/MM) with CP2K interface]];
    source ~src/gromacs/applied_forces/qmmm/~ of GROMACS 2024.6, 2025.5, and
    2026.4.
-2. Alessandro Laio, Joost VandeVondele, and Ursula Rothlisberger, “A Hamiltonian
+2. Alessandro Laio, Joost VandeVondele, and Ursula Rothlisberger, "A Hamiltonian
    electrostatic coupling scheme for hybrid Car--Parrinello molecular dynamics
-   simulations,” /J. Chem. Phys./ *116*, 6941--6947 (2002), [[https://doi.org/10.1063/1.1462041][doi:10.1063/1.1462041]].
+   simulations," /J. Chem. Phys./ *116*, 6941--6947 (2002), [[https://doi.org/10.1063/1.1462041][doi:10.1063/1.1462041]].

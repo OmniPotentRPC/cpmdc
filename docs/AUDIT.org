@@ -84,9 +84,9 @@ The contributing page in =docs/orgmode/contributing/index.org= lists the checks
 to run and the files to touch for a new keyword.
 It never says that contributions are welcome or where to send them.
 =README.md= has no link to it.
-The start table of =docs/orgmode/index.org= links it under “Edit these docs”.
+The start table of =docs/orgmode/index.org= links it under "Edit these docs".
 The Contributing toctree on that page lists it.
-=docs/orgmode/reference/feature-inventory.org= links it from the “Add a row”
+=docs/orgmode/reference/feature-inventory.org= links it from the "Add a row"
 section.
 
 The pages under =docs/orgmode/reference/= cover the C ABI, environment
@@ -98,7 +98,7 @@ the public headers.
 No pages that the docs build generates name the license, and neither does
 =README.md=.
 =LICENSE= is the Massachusetts Institute of Technology (MIT) License, with
-“cpmdc developers” as the copyright holder.
+"cpmdc developers" as the copyright holder.
 =docs/source/conf.py= sets the copyright line in the footer.
 
 ** Diataxis split
@@ -134,7 +134,7 @@ The inventory tests also appear in
 =docs/orgmode/contributing/index.org=, and 11 of the 15 appear in =docs/orgmode/reference/feature-inventory.org=.
 The ABI function list also appears, by section, in
 =docs/orgmode/reference/c-abi.org=.
-The “Version” section in =README.md= describes 0.1.0, while =meson.build=
+The "Version" section in =README.md= describes 0.1.0, while =meson.build=
 declares 0.3.0.
 
 ** Ranked gaps
@@ -142,8 +142,8 @@ declares 0.3.0.
 :CUSTOM_ID: ranked-gaps
 :END:
 This section lists the gaps from most to least urgent.
-The tutorial comes first, because One Good Tutorial treats it as the item new
-users need most.
+The tutorial comes first; One Good Tutorial treats it as the item new users need
+most.
 A reader who follows it at =cf75065= stops at the link step of the first
 program.
 Missing items come next, then the other partial items, then the remaining
@@ -178,7 +178,7 @@ items needed only afterwards.
    Add the =results.dat= and final energy from a real run to
    =tutorials/eon-rgpot.org=.
 8. *Stale version text and duplicated tables.*
-   Update the “Version” section in =README.md=.
+   Update the "Version" section in =README.md=.
    Replace the README tables that repeat the reference pages with links to those
    pages.
 
@@ -196,13 +196,13 @@ It counts the changes that add =CITATION.cff=, the generated version line in
 | Item                   | At =cf75065=   | Now            | Closed by                                                                                        |
 |------------------------+----------------+----------------+--------------------------------------------------------------------------------------------------|
 | Synopsis               | pass           | pass           |                                                                                                  |
-| Tutorial               | partial        | pass           | the MPI link step of [[https://github.com/OmniPotentRPC/cpmdc/pull/9][​#9]]                       |
-| Contact information    | missing        | pass           | the issue tracker sections of [[https://github.com/OmniPotentRPC/cpmdc/pull/10][​#10]]            |
+| Tutorial               | partial        | pass           | the MPI link step of [[https://github.com/OmniPotentRPC/cpmdc/pull/9][PR #9]]                     |
+| Contact information    | missing        | pass           | the issue tracker sections of [[https://github.com/OmniPotentRPC/cpmdc/pull/10][PR #10]]         |
 | Install instructions   | pass           | pass           |                                                                                                  |
 | Citation instructions  | missing        | pass           | =CITATION.cff= and the Citation sections                                                         |
-| Contribution statement | partial        | pass           | the opening of the contributing guide in [[https://github.com/OmniPotentRPC/cpmdc/pull/10][​#10]] |
+| Contribution statement | partial        | pass           | the opening of the contributing guide in [[https://github.com/OmniPotentRPC/cpmdc/pull/10][PR #10]] |
 | Reference material     | pass           | pass           |                                                                                                  |
-| Licensing statement    | partial        | pass           | the License sections of [[https://github.com/OmniPotentRPC/cpmdc/pull/10][​#10]]                  |
+| Licensing statement    | partial        | pass           | the License sections of [[https://github.com/OmniPotentRPC/cpmdc/pull/10][PR #10]]               |
 | Acknowledgments        | not applicable | not applicable |                                                                                                  |
 
 The default half of the first tutorial, =tutorials/first-energy.org=, ran again
@@ -216,14 +216,14 @@ and it carries no DOI.
 =scripts/release_assert.py= regenerates its version and the README version line
 from =version.txt=.
 The Citation sections ask a paper with OpenCPMD energies to cite OpenCPMD by its
-repository, because OpenCPMD ships no citation file.
+repository; OpenCPMD includes no citation file.
 
 Ranked gaps one to five are closed, and so is the README Version section of gap
 eight.
 Quickstart still sits among the tutorials, and its move stays deferred.
-=tutorials/eon-rgpot.org= still shows no =results.dat= or final energy, because
-no run of eOn through rgpot is on record.
-The README tables stay, because
+=tutorials/eon-rgpot.org= still shows no =results.dat= or final energy; no run
+of eOn through rgpot is on record.
+The README tables stay since
 =tools/check_feature_inventory.py= and =tests/test_inventory_docs.py= require
 the README to list each ABI symbol, the feature ID namespaces, and the inventory
 tests.
@@ -231,7 +231,7 @@ A change that replaces them with links has to move those checks to the reference
 pages first.
 
 =pixi run lychee= now reads =.lychee.toml= and checks 71 links.
-The two links to =CITATION.cff= on the =main= branch fail until that file lands
+The two links to =CITATION.cff= on the =main= branch fail until that file merges
 there.
 
 *** Gaps seven and eight
@@ -297,9 +297,9 @@ commits and the toolchain it names, reproduced those numbers: 7 force calls and
 ranks.
 No build or run step needed a change.
 The page now also shows the default-build transcript of the same minimisation
-(39 iterations, 79 force calls, 10.63288405405 eV), eOn's =[Matter]= table with
-the force norm of each iteration, the SCF iterations of each force call, and the
-tolerances a reader should expect.
+(39 optimizer steps, 79 force calls, 10.63288405405 eV), eOn's =[Matter]= table
+with the force norm of each iteration, the SCF iterations of each force call,
+and the tolerances a reader should expect.
 =tests/test_tutorials_run.py= checks the default-build numbers, and the OpenCPMD
 numbers when the library links OpenCPMD, whenever an =eonclient= is available.
 
@@ -339,7 +339,7 @@ for the call contracts it used to repeat.
 :PROPERTIES:
 :CUSTOM_ID: diataxis-follow-up
 :END:
-=tutorials/quickstart.org= is now the how-to “Build and test cpmdc” and sits in
+=tutorials/quickstart.org= is now the how-to "Build and test cpmdc" and sits in
 the How-To toctree.
 Its file stays under =tutorials/=, so its published address and the links to it
 keep working.
@@ -398,8 +398,8 @@ removes that Pulay stress.
 The how-to example and the test run with it, and the test again requires the
 relaxation to end below its starting energy, within 10% of the starting volume.
 
-=prek run --all-files= passes, because the whitespace hooks skip the OpenCPMD
-and GROMACS patches, whose blank context lines they broke.
+=prek run --all-files= passes since the whitespace hooks skip the OpenCPMD and
+GROMACS patches, whose blank context lines they broke.
 Every Org page that the audit touches passes =snapper --check= at
 ~max_width = 80~.
 
@@ -535,11 +535,10 @@ statement, and the licensing statement pass.
 It does not rank integrators.
 The ionic white-noise Langevin step is the propagator ASE documents as equation
 23 of Vanden-Eijnden and Ciccotti, Chem. Phys. Lett. 429, 310-316 (2006).
-=libcpmdc_langevin= implements that step.
-It is not the generalized Langevin propagator in =libcpmdc_gle=.
+=libcpmdc_langevin= implements that step, distinct from the generalized Langevin propagator in =libcpmdc_gle=.
 A session does not call it, so a default energy and force are unchanged.
 =friction= is the ASE inverse-time coefficient.
-LAMMPS =fix langevin= =damp= is the reciprocal of that coefficient, because its
+LAMMPS =fix langevin= =damp= is the reciprocal of that coefficient; its
 frictional force is =-(m/damp) v=.
 GROMACS ~integrator = sd~ calls =tau-t= the inverse friction constant and
 integrates with leap-frog, so the trajectory is not the same one.
@@ -722,7 +721,7 @@ Brent line search.
 The CP2K trunk =MOTION/GEO_OPT= page, fetched on 2026-11-29, defaults
 =OPTIMIZER= to =BFGS=.
 The values are =BFGS=, =LBFGS=, =CG=, =FIRE=, and =FIRE2=.
-=CG= there is conjugate gradients with a line search.
+=CG= in CP2K is conjugate gradients with a line search.
 The Quantum ESPRESSO INPUT_CP page, fetched on 2026-11-29, lists =ion_dynamics=
 as =none=, =sd=, =cg=, =damp=, and =verlet=.
 A search of that page for bfgs has count 0.
@@ -805,8 +804,8 @@ Status: built.
 :END:
 Ranked gaps in this file are closed, and the ionic relaxation steps that were
 still open are separate kits.
-The drop-in that ASE and LAMMPS already ship, and that this tree did not, is the
-fixed-cell BAOAB Langevin step.
+The drop-in that ASE and LAMMPS already provide, and that this tree did not, is
+the fixed-cell BAOAB Langevin step.
 ASE 3.30.0 =LangevinBAOAB= (the installed module is 19959 bytes) integrates ions
 with half kick, half drift, one exact Ornstein-Uhlenbeck step, half drift, and a
 closing half kick.
@@ -814,7 +813,7 @@ It also moves the cell when =externalstress= is set.
 This library does not move the cell.
 For one trial velocity the ASE prefactor and the velocity form of the same
 update differed by 0.
-Leimkuhler and Matthews, J. Chem. Phys. 138, 174102 (2013), doi:10.1063/1.4802990, name that splitting BAOAB and show that a repeated letter is a half step. The same paper's harmonic configurational average is exact. LAMMPS =fix baoab= was added in version 4Jul2026. The fetched page is 59908 bytes and contains the same ionic sub-steps, with friction the reciprocal of =damp=. Its =zero= keyword is not implemented here. The fetched GROMACS mdp options page is 447356 bytes and the baoab count is 0. The fetched PDF at research.rgoswami.me/cv/RG_CV_Full.pdf
+Leimkuhler and Matthews, J. Chem. Phys. 138, 174102 (2013), doi:10.1063/1.4802990, name that splitting BAOAB and show that a repeated letter is a half step. The same paper's harmonic configurational average is exact. LAMMPS =fix baoab= was added in version 4Jul2026. The fetched page is 59908 bytes and contains the same ionic sub-steps, with friction the reciprocal of =damp=. Its =zero= keyword is omitted. The fetched GROMACS mdp options page is 447356 bytes and the baoab count is 0. The fetched PDF at research.rgoswami.me/cv/RG_CV_Full.pdf
 is 994754 bytes. pdftotext 24.02.0 wrote 54063 bytes of text from that file.
 A search of that text for baoab has count 0.
 A search of that text for langevin has count 0.
@@ -919,8 +918,8 @@ XL-BOMD orbital propagation is still open.
 Fermi-Dirac occupations, the Makov-Payne correction, and finite-difference
 vibrations are left out of this choice.
 The two-body Becke-Johnson dispersion is already built.
-The drop-in that ASE and LAMMPS already ship, and that this tree did not, is the
-climbing-image band force of one interior image.
+The drop-in that ASE and LAMMPS already provide, and that this tree did not, is
+the climbing-image band force of one interior image.
 Goswami, Gunde, and Jónsson, Frontiers in Chemistry 14 (2026), doi:10.3389/fchem.2026.1807063, write that force as equations 4 to 8 of arXiv 2601.12630. The fetched Frontiers page has the title Enhanced climbing image nudged elastic band method with Hessian eigenmode alignment. The fetched ar5iv HTML of that record is 370421 bytes. Equation 4 is the sum of the perpendicular true force and the parallel spring. Equation 5 removes the parallel part of the true force. Equation 6 is one spring constant times the difference of the two gap lengths. Equation 7 is the three-branch improved tangent, and only its otherwise branch is a weighted average. Equation 8 inverts the parallel part for the climbing image. The same record says the OptBench setup uses no energy-weighted springs and a fixed spring constant of 5. This library does not apply energy-weighted springs. The host passes the two spring constants it wants. Equal constants reduce the spring to equation 6. Images at 1e308 and -1e308 with spring constants 1e308 make a gap length times its constant non-finite, and the call returns -1. Henkelman and Jónsson, J. Chem. Phys. 113, 9978 (2000), doi:10.1063/1.1323224,
 is the improved tangent.
 The publisher URL returned HTTP 403.

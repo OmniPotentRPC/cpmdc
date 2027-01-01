@@ -36,7 +36,7 @@ The decks they refuse and the operator each cell uses are listed in the
 reference
 ([[file:../reference/c-abi.org::*Hessian and polarizability][Hessian and polarizability]]).
 
-Molecular dynamics engines with their own integrator and units usually want
+Molecular dynamics engines with their own integrator and units call
 ~cpmdc_session_calculate_au()~: one copy of the positions in, the forces and the
 virial out.
 ~tools/lammps/pair_cpmdc.cpp~, the LAMMPS ~pair_style cpmdc~, is a complete host
@@ -89,7 +89,7 @@ allocating Cap'n Proto buffers:
 | Evaluate one one-shot serialized calculation | ~abi.cpmdc_calculate_result~ | ~CPMDParams~ plus ~ForceInput~ to ~PotentialResult~ |
 
 * Send the message
-There are two wire messages in a normal embedded driver:
+A normal embedded driver uses two wire messages:
 
 | Message | Lifetime | Contents |
 |---------+----------+----------|
@@ -97,7 +97,7 @@ There are two wire messages in a normal embedded driver:
 | ~ForceInput~ | One calculation step | positions, atomic numbers, optional cell, requested output units |
 
 Wire structs are generated from ~schema/Potentials.capnp~; the header does not
-redefine ~CPMDParams~ fields as a second C struct language.
+duplicate ~CPMDParams~ fields as a second C struct language.
 ~CPMDParams~ owns method and backend setup.
 ~ForceInput~ owns coordinates, atomic numbers, unit strings, and the optional 3
 by 3 cell for a single evaluation.
@@ -185,7 +185,7 @@ Three habits keep a host loop correct:
   fixed).
 
 Read the energy terms of the last evaluation in Hartree with
-~cpmdc_last_energy_components()~ instead of parsing CLI ~ENERGY~ files; see [[file:../reference/c-abi.org::*Results of the last evaluation][results of the last evaluation]].
+~cpmdc_last_energy_components()~ instead of parsing CLI ~ENERGY~ files; see [[file:../reference/c-abi.org::*Snapshots of the last evaluation][snapshots of the last evaluation]].
 
 For a complete host-side skeleton, see ~examples/host_step.c~.
 The checked ~example-host-step~ Meson test runs that program with generated
@@ -229,7 +229,7 @@ without a cold start.
 explains warm starts, extrapolation, and when a step restarts from atomic
 orbitals.
 
-To run several trajectories on one session, name an orbital store with
+To run multiple trajectories on one session, name an orbital store with
 ~cpmdc_session_select_orbitals()~ and duplicate one with ~cpmdc_session_copy_orbitals()~;
 see [[file:extrapolate-orbitals.org][extrapolate the orbitals]] for the workflow
 and
@@ -273,9 +273,10 @@ Choose the least lossy structured carrier:
 | A complete section fragment must be preserved as text | ~raw~ | ~params.inputSections.raw~ |
 | A complete deck fragment must be prepended before structured sections | top-level ~inputBlocks~ | ~params.inputBlocks~ |
 
-On a geometry render that is not the OpenCPMD merge, typed ~atoms~ sections must
-cover every element present in the step, and a missing ~atoms~ section covers H
-and O only ([[file:../reference/cpmd-options.org][CPMD option mapping]]).
+On a standalone geometry render outside the OpenCPMD merge, typed ~atoms~
+sections must cover every element present in the step, and a missing ~atoms~
+section covers H and O only
+([[file:../reference/cpmd-options.org][CPMD option mapping]]).
 On the OpenCPMD path the ~&ATOMS~ block is rebuilt from each step: elements in
 ~atoms.pseudopotentials~ supply the file, ~LMAX~, ~LOC~, ~KLEINMAN-BYLANDER~,
 ~RAGGIO~, ~NLCC~, and ~UPF~, a path ending in ~.upf~ gains ~UPF~ when that token
@@ -302,8 +303,8 @@ before the new ~&END~:
 
 ~VELOCITIES~ and ~METADYNAMICS~ stay on the host.
 The dropped-directive list is in ~include/cpmdc_atoms_extras.h~.
-Coordinate lines and ~GENERATE COORDINATES~ are omitted, because the step owns
-the geometry.
+Coordinate lines and ~GENERATE COORDINATES~ are omitted; the step supplies the
+geometry.
 The same inputs produce the same bytes.
 Deck composition does not reduce across ranks.
 
@@ -315,7 +316,8 @@ A float, and a token that starts with ~+~ or ~-~, is left as written (~+1~ on
 ~CHANGE BONDS~ is a bond flag).
 An integer outside ~1..n_atoms~ on those lines is an error, and the message
 names the directive.
-The rebuild does not fall through to a deck that silently drops the block.
+The rebuild does not fall through to a deck that drops the block without an
+error.
 
 ~ISOTOPE~, ~CONFINEMENT POTENTIAL~, ~ATOMIC CHARGES~, and ~MOVIE TYPE~ are one
 record per species in the order written.
@@ -329,7 +331,7 @@ Put a count that must stay literal on its own line.
 The binary ~RESTART~ file is a separate object from the deck keyword.
 Read and rewrite it with ~cpmdc-restart~ or
 ~cpmdc_restart.h~ (~libcpmdc_restart~).
-To keep orbitals while the host owns the next geometry:
+To keep orbitals while the host updates the next geometry:
 
 1. Read the file with ~cpmdc_restart_read_path()~ or ~cpmdc_restart_read_mem()~.
 2. Replace the positions with ~cpmdc_restart_set_coordinates()~.
@@ -337,14 +339,14 @@ To keep orbitals while the host owns the next geometry:
    ~cpmdc_restart_write_path()~ or ~cpmdc_restart_write_mem()~.
 
 Coordinates in that file are Bohr in species order.
-A coordinate patch copies the wavefunction records unchanged, which is how a
-host keeps orbitals while it owns the next geometry.
+A coordinate patch copies the wavefunction records unchanged, letting a host
+keep orbitals while updating the next geometry.
 [[file:../reference/c-abi.org::*RESTART file library][The RESTART file library]]
 section of the reference gives every call's contract.
 
 Put ~RESTART WAVEFUNCTION~ in the deck to start a cold SCF from the patched
-file; the OpenCPMD path ignores restarted coordinates, velocities, and geometry,
-because each step supplies them.
+file; the OpenCPMD path ignores restarted coordinates, velocities, and geometry;
+each step supplies them.
 
 * Adopt an MPI communicator
 When a host already split ~MPI_COMM_WORLD~ into calculator groups, call
@@ -399,7 +401,7 @@ path; see [[file:../reference/environment.org][environment variables]] and [[fil
 for a full minimisation.
 
 [[file:socket-drivers.org][Drive cpmdc over the i-PI socket protocol]] documents
-~cpmdc-ipi~, which holds one Python ~Session~, and ~cpmdc-ipi-c~, which holds
+~cpmdc-ipi~, which keeps one Python ~Session~, and ~cpmdc-ipi-c~, which keeps
 one ~CPMDCSession *~ and calls ~cpmdc_session_calculate_au()~ with Bohr arrays
 and the virial output.
 Each evaluates when the server's ~POSDATA~ message arrives and sends the stored

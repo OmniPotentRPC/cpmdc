@@ -28,12 +28,12 @@ divided by ~fmax~.
 The atom whose norm equals ~fmax~ moves a distance ~max_step~.
 The GROMACS 2026.4 ~do_steep~ source stores that same quotient as ~ustep / fmax~
 and adds it times the force to each coordinate.
-~fmax~ there is the square root of the largest per-atom sum of squares of the
-force components.
-This call uses that norm for every component.
-It does not leave frozen components in place.
-A zero ~fmax~, a scale that is not finite, or a trial coordinate that is not
-finite returns -1 and writes nothing.
+In that routine, ~fmax~ is the square root of the largest per-atom sum of
+squares of the force components.
+This call applies that norm to every component, moving all coordinates
+uniformly.
+A zero ~fmax~, a non-finite scale, or a non-finite trial coordinate returns -1
+and writes nothing.
 The library does not compute the energy or the force.
 
 ~cpmdc_steep_resize~ applies the accept test from that source.

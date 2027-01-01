@@ -67,8 +67,8 @@ The step-0 QM energy is -17.055716980795 Hartree; ~CPMDCCalculator~ gives
 -17.05571697 for the same water.
 The total energy oscillates by about 1.3 kJ/mol as 105 kJ/mol of kinetic energy
 goes into the flexible O-H bonds; the classical control shows the same, and
-halving the time step divides it by four, so it is leap-frog's error, not the QM
-forces'.
+halving the time step divides it by four, which traces the oscillation to
+leap-frog integration error.
 Over 50 fs the QM water adds 0.07 kJ/mol/ps to the drift of the control.
 
 Between rank counts the QM energy at step 0 agrees to 1.3e-9
@@ -135,7 +135,7 @@ paths.
 *** 64 waters over 15 ps
 One run on the 8-core Xeon virtual machine, GROMACS 2025.5 (double, Open MPI
 5.0.10, OpenBLAS) with the virial patch, OpenCPMD with Open MPI, the QM water on
-8 ranks with ~QM_RANKS ALL~ and nothing else on the machine beyond seconds of
+8 ranks with ~QM_RANKS ALL~ on an otherwise idle machine beyond seconds of
 analysis; the classical controls run on 1 rank.
 The library recentres the QM water in its cluster cell on every call
 (~CPMDC_RECENTER~ in [[file:../reference/environment.org][environment variables]]).
@@ -218,10 +218,14 @@ control:
 | 900-1000 | 2.1017 | 912.7 | -14 |
 
 The classical box has settled: over 1 ns its pressure, -13 +- 26 bar, matches
-the 1 bar of the barostat, and its density, 918.5 +- 3.4
-kg/m^3, is that of this flexible TIP3P with 0.55 nm cut-offs in a 64-water box. Its blocking error still grows from 20 to 82 ps blocks, so that error is a lower bound too; it puts the statistical inefficiency of the volume at 7.2 ps, and the volume of 64 waters fluctuates by 0.09 nm^3, so a 15 ps run holds few independent samples. The 15 ps control, 906.3 +- 7.7 kg/m^3,
-is 1.5 errors from it; its 1 ps window means of the volume span 0.20 nm^3 from 2
-ps on.
+the 1 bar of the barostat, and its density, 918.5 +- 3.4 kg/m^3, is that of this
+flexible TIP3P with 0.55 nm cut-offs in a 64-water box.
+Its blocking error still grows from 20 to 82 ps blocks, so that error is a lower
+bound too; it puts the statistical inefficiency of the volume at 7.2 ps, and the
+volume of 64 waters fluctuates by 0.09 nm^3, so a 15 ps run contains few
+independent samples.
+The 15 ps control, 906.3 +- 7.7 kg/m^3, is 1.5 errors from it; its 1 ps window
+means of the volume span 0.20 nm^3 from 2 ps on.
 
 The QM run, 931.4 +- 7.3 kg/m^3, is 1.6 combined errors above the 1 ns control.
 From 2 ps on its 1 ps window means of the volume span 0.17 nm^3, 1.99 to 2.16

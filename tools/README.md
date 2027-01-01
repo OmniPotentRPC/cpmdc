@@ -1,6 +1,6 @@
 # OpenCPMD patches required for live `libcpmdc` embed
 
-Build OpenCPMD’s `libcpmd.a` as usual, then apply these patches to the same
+Build OpenCPMD's `libcpmd.a` as usual, then apply these patches to the same
 source tree before recompiling the affected objects into `libcpmd.a` and linking
 `libcpmdc`.
 

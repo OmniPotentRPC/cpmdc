@@ -1,8 +1,8 @@
 #+TITLE: Relax ions with steepest descent
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
 
-Use the steepest-descent step when a host wants a robust ionic move and wants
-the session itself left unchanged.
+Use the steepest-descent step when a host wants a predictable ionic move and
+wants the session itself left unchanged.
 The displacement is the GROMACS steepest-descent update.
 ~libcpmdc~ does not call the step.
 The host evaluates the energy and the forces, calls ~cpmdc_steep_displace~,

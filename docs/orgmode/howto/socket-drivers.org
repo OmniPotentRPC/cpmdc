@@ -25,8 +25,8 @@ The three protocol and cell differences from the earlier audit are closed:
   The audit exercised all four default and preserved cases.
   Left-handed full-rank cells still have positive absolute volume and follow the
   periodic path.
-- =CppCore/rgpot/IPIPot/IPIDriver.cc:347-351= marks a completed direct =POSDATA=
-  as initialized.
+- =CppCore/rgpot/IPIPot/IPIDriver.cc:347-351= treats a completed direct
+  =POSDATA= as initialized.
   The audit sent =POSDATA= without =INIT= and the following =STATUS= returned
   =HAVEDATA=.
 - =CppCore/rgpot/IPIPot/IPIDriver.cc:315-318= rejects an =INIT= request whose
@@ -62,13 +62,13 @@ CPMDC_LIBRARY=/path/to/libcpmdc.so rgpot-ipi-driver \
 The first command uses the i-PI UNIX socket name =water=; the second uses TCP.
 The audit ran both potential spellings against the cpmdc stub library and
 completed a force request.
-The cpmdc documentation harness cannot run this block because rgpot is a
-separate checkout. rgpot's =IPIDriverTest= and the audit socket probe cover the
-protocol behavior.
+The cpmdc documentation check cannot run this block since rgpot is a separate
+checkout. rgpot's =IPIDriverTest= and the audit socket probe cover the protocol
+behavior.
 
 * cpmdc driver fallback
 The cpmdc-specific drivers remain as compatibility fallbacks for installations
-that do not yet ship the generic rgpot i-PI driver.
+that do not yet include the generic rgpot i-PI driver.
 No audited protocol gap in the audited snapshot requires them.
 Do not copy them into a new engine frontend.
 
@@ -94,8 +94,8 @@ with the byte layout of i-PI's ~ipi/interfaces/sockets.py~ and ASE's
 ~pip install cpmdc~ installs the ~cpmdc-ipi~ command; ~python -m cpmdc.ipi~ is
 the same program.
 It needs a ~CPMDParams~ file (see [[file:python.org][Call cpmdc from Python]])
-and the species in the order the server sends positions, because the protocol
-carries no species.
+and the species in the order the server sends positions; the protocol carries no
+species.
 For a UNIX socket, use
 ~cpmdc-ipi --unix water --params water.params.bin --species "O H H"~.
 For TCP, use
@@ -122,7 +122,7 @@ and with status 2 for a usage error.
 
 Each driver evaluates when the server's ~POSDATA~ message arrives and sends the
 stored result when ~GETFORCE~ asks for it.
-~cpmdc-ipi~ holds one Python ~Session~ and evaluates through
+~cpmdc-ipi~ wraps one Python ~Session~ and evaluates through
 ~Session.energy_forces()~ in ~python/cpmdc/ipi.py~, which calls ~cpmdc_session_energy_forces()~
 without a cell, or ~cpmdc_session_calculate_forces()~ when the step sends a cell
 that is not all zero and ~--cluster~ is not set.
@@ -200,7 +200,7 @@ For a periodic deck, drop both and the driver sends the virial, so i-PI can run
 constant-pressure ensembles.
 Leave ~batch_size~ at 1: the driver refuses a batched ~INIT~.
 Wavefunction extrapolation wants each driver to see one continuous trajectory;
-with several beads, start one driver per bead and set ~matching="lock"~ on the
+with multiple beads, start one driver per bead and set ~matching="lock"~ on the
 ~ffsocket~ so i-PI keeps each bead on its driver.
 The pytest suite runs a short NVE trajectory through i-PI 3.3.
 
@@ -251,11 +251,11 @@ must be in the same order: none of the three clients checks.
 ~cpmdc-ipi-c~ speaks the same protocol from C, through
 ~cpmdc_session_calculate_au()~ of the [[file:../reference/c-abi.org][C ABI]],
 with no Python interpreter.
-It holds one ~CPMDCSession *~ and calls
+It stores one ~CPMDCSession *~ and calls
 ~cpmdc_session_calculate_au()~ in ~tools/cpmdc_ipi.c~ directly with Bohr arrays
 and the virial output.
 Meson builds it from ~tools/cpmdc_ipi.c~ on platforms with UNIX sockets and
-installs it in ~bin~ beside ~libcpmdc~; the wheel ships ~cpmdc-ipi~ instead.
+installs it in ~bin~ beside ~libcpmdc~; the wheel packages ~cpmdc-ipi~ instead.
 It links ~libcpmdc~ and finds it through its run path, so no ~--library~ option
 exists.
 
@@ -268,15 +268,15 @@ The options are those of ~cpmdc-ipi~ without ~--structure~ and ~--library~:
 ~--unix~ or ~--host~ and ~--port~, ~--params~, ~--species~ in the same
 spellings, ~--cluster~, ~--socket-prefix~, ~--wait~, and ~--verbose~.
 A bare ~--unix~ name gets the same default prefix as i-PI, ASE, and ~cpmdc-ipi~.
-The wire messages, units, and limits below are shared with ~cpmdc-ipi~.
+~cpmdc-ipi~ shares the wire messages, units, and limits that follow.
 For ~cpmdc-ipi-c~, status 0 follows ~EXIT~ or a close between messages, status 1
 reports a protocol or calculation error, and status 2 reports a command-line
 usage error.
 Energies and forces equal those of ~cpmdc-ipi~ bit for bit, and both drivers
-take the virial volume from the same routine, LU with partial pivoting on the
-cell scaled by a power of two: the pytest suite checks both drivers to 1e-10
-through ASE's ~SocketIOCalculator~ over UNIX and TCP sockets, through a minimal
-server, and through a short i-PI NVE run.
+take the virial volume from the same routine, LU factorisation with row
+interchanges on the cell scaled by a power of two: the pytest suite checks both
+drivers to 1e-10 through ASE's ~SocketIOCalculator~ over UNIX and TCP sockets,
+through a minimal server, and through a short i-PI NVE run.
 
 ** Units
 Everything on the wire is atomic units, and the driver converts nothing it
@@ -308,7 +308,7 @@ agree to 1e-10, which the pytest suite checks.
   driver with the new ~--species~.
 - One structure per request: ~INIT~ must be UTF-8, and ~batch_size~, when
   present, must appear once with the integer value 1.
-  There is no shared-memory (~mode="shm"~) transport.
+  Neither driver supports shared-memory (~mode="shm"~) transport.
 - The extra string after the virial is empty when the library did not recompute
   a molecular dipole.
   A missing dipole is not replaced with zeros.
@@ -356,5 +356,5 @@ agree to 1e-10, which the pytest suite checks.
   Neither driver sends a non-finite virial.
 - ~--wait~ must be finite and zero or positive.
 - The driver is one process with one session.
-  It does not run under ~mpirun~; start several drivers for several beads.
+  It does not run under ~mpirun~; start one driver per bead.
 - ~cpmdc-ipi-c~ takes the species from ~--species~ only.

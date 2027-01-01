@@ -79,7 +79,7 @@ rattle_drift_ha=4.921e-08 rattle_return_rms_bohr=1.282e-16 shake_iterations=240
 ~build/cp-rattle 2000 40~ times forty repeats of one 2000-step trajectory and
 reports the maximum departure of the conserved energy from its initial value on
 that trajectory.
-Both columns below are from one run of that command.
+Both paths come from one run of that command.
 
 | Path | Time per step (s) | SCF iterations | Overlap iterations per step | Max conserved-energy drift (Ha) |
 |------+-------------------+----------------+-----------------------------+---------------------------------|

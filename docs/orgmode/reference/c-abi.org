@@ -105,13 +105,13 @@ sources directly; the Python package loads only public functions.
 
 | Item | Convention |
 |------+------------|
-| Parameter buffers | unpacked flat Cap'n Proto messages: ~CPMDParams~, ~PotentialConfig~, or ~ForceInput~ from ~schema/Potentials.capnp~; the header does not redefine their fields as a C struct |
+| Parameter buffers | unpacked flat Cap'n Proto messages: ~CPMDParams~, ~PotentialConfig~, or ~ForceInput~ from ~schema/Potentials.capnp~; the header does not mirror their fields as a C struct |
 | Positions in array calls | Angstrom, ~3 * n_atoms~ doubles, atom-major (~x0 y0 z0 x1 ...~) |
 | Energy in ~CPMDCResult~ | Hartree |
 | Gradient and force arrays | Hartree/Bohr; forces are the negative gradient |
 | ~PotentialResult~ values | energy in ~ForceInput.energyUnit~, forces and gradient in ~energyUnit~ per ~lengthUnit~, Hessian in ~energyUnit~ per ~lengthUnit~ squared, stress in ~energyUnit~ per ~lengthUnit~ cubed; the dipole in electron Bohr and the polarizability in Bohr^3 whatever the units |
 | ~int~ calls | 0 on success, -1 on failure; ~cpmdc_bind_calculator~ returns the calculator index (0 or more) instead of 0 |
-| ~CPMDCResult~ calls | ~ok~ non-zero on success; ~message~ holds ~"ok"~ or the reason |
+| ~CPMDCResult~ calls | ~ok~ non-zero on success; ~message~ contains ~"ok"~ or the reason |
 | pointer returns | ~NULL~ on failure (~cpmdc_session_create~, ~cpmdc_session_create_from_config~) or when not found (~cpmdc_feature_find~) |
 | ~size_t~ returns | 0 on failure (~cpmdc_potential_result_size_for_force_input~, ~cpmdc_hessian_result_size_for_force_input~) |
 | failure text | ~cpmdc_last_error()~, per thread, for the calls listed under [[*Library status][Library status]]; snapshot getters do not write it |
@@ -137,7 +137,7 @@ A non-zero ~ForceInput.box~ replaces every ~CELL~ line of ~&SYSTEM~ and its
 ~SYMMETRY~: a cubic deck and a cubic box keep ~SYMMETRY 1~, another orthorhombic
 box gets ~SYMMETRY 8~ and ~CELL a b/a c/a~, and a box with off-diagonal
 components gets ~CELL VECTORS~ without ~SYMMETRY~, which CPMD refuses beside it.
-An isolated deck (~SYMMETRY 0~, the default deck, or a ~&SYSTEM~ that names
+An isolated deck (~SYMMETRY 0~, the default deck, or a ~&SYSTEM~ specifying
 ~CLUSTER~, ~POISSON SOLVER~, ~ISOLATED MOLECULE~, or ~MOLECULE ISOLATED~) gets
 ~SYMMETRY 0~ for an orthorhombic box with positive diagonal entries.
 For a box with off-diagonal entries it replaces ~SYMMETRY 0~ with ~CLUSTER~ and
@@ -147,8 +147,8 @@ A deck that already names ~CLUSTER~ keeps that one line.
 A diagonal box with a non-positive entry fails with
 ~the ForceInput box has a non-positive diagonal~.
 Before fixing the session topology, a non-zero box converted to Angstrom is
-checked by one-sided Jacobi singular values and scaled LU with partial pivoting
-on a power-of-two scaled copy: a non-finite component fails with
+checked by one-sided Jacobi singular values and scaled LU factorisation with row
+interchanges on a power-of-two scaled copy: a non-finite component fails with
 ~cell contains a non-finite component~, a cell whose singular values do not all
 exceed the largest singular value times 3 times ~DBL_EPSILON~ (or whose scaled
 LU determinant is zero) fails with
@@ -184,7 +184,7 @@ The ~hasCharge~, ~charge~, ~hasMultiplicity~, and ~multiplicity~ fields of
 
 ** ~CPMDCSession~
 An opaque handle.
-A session holds a copy of the ~CPMDParams~ bytes, the rendered deck, the
+A session stores a copy of the ~CPMDParams~ bytes, the rendered deck, the
 topology, scratch arrays for step geometry, and the results of its last
 evaluation.
 ~session_accept_topology~ fixes the topology only after an evaluation call
@@ -203,7 +203,7 @@ Each snapshot struct starts with ~int valid~, set by a successful evaluation.
 | ~CPMDCPropertySnapshot~ | deprecated nuclear-gradient name ~hessian[4096]~, optional molecular dipole in ~dipole[3]~, optional polarizability in ~polarizability[9]~, each with a count | atomic units (Hartree/Bohr for the gradient) |
 | ~CPMDCDipole~ | ~valid~ and the molecular dipole in ~values[3]~ | electron Bohr |
 | ~CPMDCStressTensor~ | row-major ~values[9]~, ~paiu/omega~ | Hartree/Bohr^3 |
-| ~CPMDCRankSpread~ | ~ranks~, ~energy_h~, ~gradient_h_bohr~ (see [[*Results of the last evaluation][Results of the last evaluation]]) | Hartree, Hartree/Bohr |
+| ~CPMDCRankSpread~ | ~ranks~, ~energy_h~, ~gradient_h_bohr~ (see [[*Snapshots of the last evaluation][Snapshots of the last evaluation]]) | Hartree, Hartree/Bohr |
 | ~CPMDCMethodInfo~ | effective ~functional[64]~, ~charge~, and ~multiplicity~ decoded from ~CPMDParams~ | text and integers |
 
 Fields of ~CPMDCMethodInfo~:
@@ -219,8 +219,8 @@ With OpenCPMD linked, ~CPMDCEnergyComponents~ fills ~etot~, ~ekin~, ~epseu~,
 The reference evaluator fills ~etot~ only.
 ~EKINC~, the fictitious electronic kinetic energy, is zero for a wavefunction
 optimisation.
-~CPMDCPropertySnapshot.hessian~ and ~hessian_count~ are deprecated because the
-values are the nuclear gradient, not a Hessian.
+~CPMDCPropertySnapshot.hessian~ and ~hessian_count~ are deprecated since they
+store the nuclear gradient rather than second derivatives.
 Use ~cpmdc_last_gradient()~ or ~cpmdc_session_last_gradient()~.
 The second derivatives come from ~cpmdc_session_hessian()~.
 The legacy array fixes the current maximum at 4096 gradient components, or 1365
@@ -230,7 +230,7 @@ An evaluation with more atoms fails before it runs, with
 On a session the check is part of the evaluation preflight, after the topology
 check and before the topology is fixed.
 A first call that is too large leaves the session without a topology.
-A session that already holds another system reports
+A session already bound to another system reports
 ~topology change requires a new session~ instead of the atom limit.
 A position that is not finite fails before that atom limit, with
 ~positions contain a non-finite component~ and ~CPMDC_ERROR_INVALID_ARGUMENT~.
@@ -391,7 +391,7 @@ writes.
 A value a typed field sets beats the overlay, and the overlay beats a schema
 default.
 A typed ~dft~ or ~system~ section beats the top-level field of the same name.
-A field that is omitted or holds its schema default (functional ~BLYP~, cutoff
+A field that is omitted or keeps its schema default (functional ~BLYP~, cutoff
 70 Ry, charge 0 with ~hasCharge~ ~false~, multiplicity 1) is unset and does not
 replace the top-level arm or overlay value.
 So ~xcFunctionals~ fills a ~BLYP~ functional, ~planewaveCutoffEv~ fills a 70 Ry
@@ -415,11 +415,11 @@ The overlay field is rejected when ~inputBlocks~, a raw section, or a generic
 section opens the owning section (~&DFT~ for ~xcFunctionals~, ~&SYSTEM~ for the
 cutoff, charge, and multiplicity), when a set directive names ~DFT.FUNCTIONAL~,
 ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or ~SYSTEM.MULTIPLICITY~, or when the
-~directives~ list of the typed ~dft~ section holds ~FUNCTIONAL~ or that of the
-typed ~system~ section holds ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~.
+~directives~ list of the typed ~dft~ section contains ~FUNCTIONAL~ or that of
+the typed ~system~ section contains ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~.
 Without an overlay, a ~FUNCTIONAL~ directive in the typed ~dft~ section or a
-~DFT.FUNCTIONAL~ set directive is rejected when the deck is rendered, because
-the rendered ~&DFT~ section already carries the functional.
+~DFT.FUNCTIONAL~ set directive is rejected when the deck is rendered, since the
+rendered ~&DFT~ section already carries the functional.
 The same render rejects a ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~ directive in the
 typed ~system~ section, and a ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or
 ~SYSTEM.MULTIPLICITY~ set directive.
@@ -448,7 +448,7 @@ With the arm unset, an overlay field without a CPMD lowering is rejected,
 including ~relativityMethod~ and a ~basisSet~ other than ~planewave~.
 That overlay-only lowering also rejects ~vanDerWaalsS6~ without
 ~vanDerWaalsMethod~ and a non-zero ~smearing.widthEv~ with ~kind = none~.
-Every rejection leaves a ~cpmdc_last_error()~ that names its cause.
+Every rejection writes its cause to ~cpmdc_last_error()~.
 An arm ~inputBlocks~, ~inputSections~, or ~directives~ list the merge cannot
 read is reported with the overlay field that needed it, as in
 ~charge cannot merge: the cpmd arm has an invalid inputBlocks list~.
@@ -499,7 +499,7 @@ evaluates.
 orbitals: a call whose functional, deck, cutoff, charge, multiplicity, atom
 count, and elemental composition match the latched basis, and whose step without
 a cell matches a latched state that also has no cell
-(~CPMDC_CELL_IN_PLACE~ does not apply without a cell, because ~embed_cell_moves_in_place~ returns false when ~has_cell~
+(~CPMDC_CELL_IN_PLACE~ does not apply without a cell, since ~embed_cell_moves_in_place~ returns false when ~has_cell~
 is 0), skips full CPMD setup.
 It starts the SCF from the stored orbitals when the geometry is within
 ~CPMDC_WARM_RMSD~ (default 0.15 Angstrom) of a stored geometry, and from the
@@ -512,7 +512,7 @@ Any other call runs full CPMD setup and starts from a cold SCF.
 | ~CPMDCResult cpmdc_energy_gradient(int n_atoms, const double *positions_ang, const int *atomic_numbers, const void *params, size_t size, double *grad_h_bohr)~ | energy and gradient |
 | ~CPMDCResult cpmdc_energy_forces(int n_atoms, const double *positions_ang, const int *atomic_numbers, const void *params, size_t size, double *forces_h_bohr)~ | energy and forces |
 
-The output array holds ~3 * n_atoms~ doubles.
+The output array stores ~3 * n_atoms~ doubles.
 A coordinate that is not finite is rejected before the evaluation.
 ~ok~ is 0, ~energy_h~ is 0, and ~cpmdc_last_error_code()~ is
 ~CPMDC_ERROR_INVALID_ARGUMENT~.
@@ -539,7 +539,7 @@ result, as a failed cold call does.
 | ~int cpmdc_session_clear_result_cache(CPMDCSession *s)~ | drop the stored energy, gradient, and stress cache and keep orbital warm starts; the next matching geometry evaluates again; 0, or -1 for a ~NULL~ session |
 | ~int cpmdc_session_last_result_reused(const CPMDCSession *s)~ | 1 when the latest evaluation returned the stored force result, 0 for an electronic call, a failed evaluation, a new session, or a cleared cache, and -1 for a ~NULL~ session or the link stub |
 | ~int cpmdc_session_select_orbitals(CPMDCSession *s, long long key)~ | record ~key~; the next evaluations start from the orbitals stored under ~key~; a key named and replaced before an evaluation parks nothing; every calculator rank names the same key; on an OpenCPMD build ~CPMDC_ORBITAL_SLOT_LIMIT~ is the most parked orbital copies plus populated extrapolation-history entries, including the selected key's entries, and the reference build, which stores neither, counts parked keys only; an evaluation that would park another copy past that limit fails, ~cpmdc_last_error()~ and the result message name that variable, and the parked copies already stored are left unchanged; -1 for a ~NULL~ session |
-| ~int cpmdc_session_copy_orbitals(CPMDCSession *s, long long from_key, long long to_key)~ | duplicate the converged orbitals of ~from_key~, and the geometry they converged at, into ~to_key~, replacing any previous copy; the selected key is unchanged; when ~to_key~ is selected its live store is replaced immediately, otherwise the live store is unchanged; selecting ~to_key~ afterwards starts from that copy; a donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key; a copy that would park a new key past ~CPMDC_ORBITAL_SLOT_LIMIT~ returns -1, ~cpmdc_last_error()~ names that variable, and the copies already stored stay; every calculator rank names the same keys, the same rule ~cpmdc_session_select_orbitals()~ has; the reference build returns 0 because it has no orbital store, unless the limit is set to a value that is not a positive integer, which fails the call; the link stub returns -1, including a same key copy; -1 for a ~NULL~ session, before any evaluation, when ~from_key~ has no converged orbitals, or on backend copy failure |
+| ~int cpmdc_session_copy_orbitals(CPMDCSession *s, long long from_key, long long to_key)~ | duplicate the converged orbitals of ~from_key~, and the geometry they converged at, into ~to_key~, replacing any previous copy; the selected key is unchanged; when ~to_key~ is selected its live store is replaced immediately, otherwise the live store is unchanged; selecting ~to_key~ afterwards starts from that copy; a donor whose last pass did not converge is refused, including a parked copy and a copy onto the same key; a copy that would park a new key past ~CPMDC_ORBITAL_SLOT_LIMIT~ returns -1, ~cpmdc_last_error()~ names that variable, and the copies already stored stay; every calculator rank names the same keys, the same rule ~cpmdc_session_select_orbitals()~ has; the reference build returns 0 without an orbital store, unless the limit is set to a non-positive or non-integer value, which fails the call; the link stub returns -1, including a same key copy; -1 for a ~NULL~ session, before any evaluation, when ~from_key~ has no converged orbitals, or on backend copy failure |
 
 ~cpmdc_session_set_constant_cutoff()~ sets the constant-cutoff kinetic
 functional of Bernasconi et al. (1995), which CPMD applies as G^2 + A [1 +
@@ -565,9 +565,9 @@ External charges contribute \(-q\,\mathrm{erf}(r/(\sqrt{2}\sigma))/r\) to the
 electronic potential.
 For \(r/\sigma > 1/8\) the closed form is used.
 At or below that ratio the potential and the force coefficient are evaluated
-from their Taylor series in \((r/\sigma)^2\) through \((r/\sigma)^{14}\),
-because the closed force coefficient subtracts two terms of size \(O(1/r^2)\)
-and loses digits to that cancellation as \(r\) shrinks.
+from their Taylor series in \((r/\sigma)^2\) through \((r/\sigma)^{14}\), since
+the closed force coefficient subtracts two terms of size \(O(1/r^2)\) and loses
+digits to that cancellation as \(r\) shrinks.
 The series is continuous with the closed form at the switch, finite at
 \(r = 0\), and keeps the force on a charge that sits on an ion.
 No term is dropped and nothing is clamped to the origin.
@@ -575,24 +575,24 @@ Every charge and position must be finite, and every width must be finite and at
 least 1e-12 Angstrom, from the argument or from
 ~CPMDC_EXTERNAL_CHARGE_WIDTH_ANG~.
 A narrower width fails ~cpmdc_session_set_external_charges()~ with
-~CPMDC_ERROR_INVALID_ARGUMENT~ and keeps the previous charge set, because the
+~CPMDC_ERROR_INVALID_ARGUMENT~ and keeps the previous charge set, since the
 \(1/\sigma^4\) force terms overflow to NaN for much narrower Gaussians.
 The total energy includes electron--MM and ion--MM coupling; QM and MM force
 arrays are both ~-dE/dR~.
 External charges use the isolated Gaussian kernel unless
 ~CPMDC_PERIODIC_EMBEDDING~ is ~1~ on a reference build.
 With the variable unset, or set to any other value, a step with a periodic cell
-(a non-zero cell on a deck that leaves periodicity unset), or a step on a deck
-that is not an isolated system (a ~SYMMETRY~ above 0, a ~SURFACE~ or ~POLYMER~
-deck, or ~CELL VECTORS~ without an isolated keyword), fails with
+(a non-zero cell on a deck that leaves periodicity unset), or a step on a
+non-isolated deck (a ~SYMMETRY~ above 0, a ~SURFACE~ or ~POLYMER~ deck, or
+~CELL VECTORS~ without an isolated keyword), fails with
 ~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~ on every evaluation path, including
 ~cpmdc_session_energy_gradient()~.
-An OpenCPMD build ignores the variable and still fails, because the real-space
+An OpenCPMD build ignores the variable and still fails, since the real-space
 grid kernel sums no lattice images.
 On a reference build, ~1~ keeps the call when that call passes a cell and adds
 the conducting-boundary Ewald field of the same Gaussians.
 A periodic deck on a call that passes no cell still fails with
-~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~, because the sum has no lattice
+~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~, since the sum has no lattice
 vectors.
 The cell is the row-major evaluation argument, in Angstrom, converted to Bohr.
 Reciprocal vectors satisfy \(a_i \cdot b_j = 2\pi \delta_{ij}\), and the Coulomb
@@ -601,13 +601,13 @@ The \(G = 0\) term is omitted.
 A reciprocal vector is kept when \(\sigma_{\min}^2 |G|^2 / 2\) is at most 36.
 \(\sigma_{\min}\) is the narrowest Gaussian, in Bohr, and
 \(|G|_{\mathrm{cut}} = \sqrt{72} / \sigma_{\min}\).
-Each Miller index is bounded on its own axis by
+Each Miller index is bounded along its lattice direction by
 \(|h_i| \le \lceil |G|_{\mathrm{cut}} \, |a_i| / (2\pi) \rceil\).
 That is the largest index that can still meet the decay test, including on a
 sheared cell.
 The ratio is clamped in double precision to 48 before it is converted to an
 index, so a narrow width cannot overflow the conversion.
-When an axis bound would exceed 48, the same field is split.
+When any directional bound would exceed 48, the same field is split.
 The screening parameter \(\beta\) is the largest value whose reciprocal shell
 still lies inside that cap, and no larger than \(1/(\sigma \sqrt{2})\) for each
 charge.
@@ -626,9 +626,9 @@ Inside the cap, with no split, it is
 \(d\) the Bohr vector from the charge to the centre.
 The induction energy is \(-\frac{1}{2} \alpha |E|^2\) with \(\alpha = 0.20 Z\).
 The QM forces and the MM forces from that energy are both ~-dE/dR~.
-The reference stress snapshot stays invalid on these steps, because that tensor
-is the strain derivative of the harmonic reference energy and does not include
-this induction.
+The reference stress snapshot stays invalid on these steps, since that tensor is
+the strain derivative of the harmonic reference energy and does not include this
+induction.
 GROMACS and LAMMPS still refuse a periodic electrostatic embedding before they
 reach this path.
 An isolated or cluster deck (~SYMMETRY 0~, ~SYMMETRY ISOLATED~,
@@ -676,8 +676,8 @@ lattice vector per row, with the rules of ~ForceInput.box~ above.
 
 With OpenCPMD linked, both are analytic.
 The call converges the orbitals and then their first-order response to each
-nuclear displacement, or to a field along each axis (Putrino, Sebastiani, and
-Parrinello, J. Chem. Phys. 113, 7102 (2000), [[https://doi.org/10.1063/1.1312830][doi:10.1063/1.1312830]]).
+nuclear displacement, or to a field along each Cartesian direction (Putrino,
+Sebastiani, and Parrinello, J. Chem. Phys. 113, 7102 (2000), [[https://doi.org/10.1063/1.1312830][doi:10.1063/1.1312830]]).
 ~do_perturbation~ of OpenCPMD runs, the code behind ~LINEAR RESPONSE~ with
 ~PHONON~ and ~RAMAN~ in ~&RESP~.
 The response stops at ~CONVERGENCE ORBITALS~ of the deck or at 1e-5, whichever
@@ -709,7 +709,7 @@ SCF (~CPMDC_RECENTER~).
 The Hessian is that of the energy with this motion included, so its rows sum to
 zero over the atoms.
 With external charges set, the charges stay where they are while the atoms move.
-The Hessian then holds their forces on the electrons and on the ions, and it
+The Hessian then includes their forces on the electrons and on the ions, and it
 keeps the translation error of the real-space grid.
 A block between two atoms does not contain that error, and the block of an atom
 with itself does.
@@ -724,8 +724,8 @@ The step's energy, gradient, and snapshots are stored as after
 ~cpmdc_session_energy_gradient()~.
 A repeat of ~cpmdc_session_polarizability()~ at the same step returns the stored
 tensor.
-A repeat of ~cpmdc_session_hessian()~ evaluates again, because a stored step
-holds no Hessian.
+A repeat of ~cpmdc_session_hessian()~ evaluates again, since a stored step
+caches no Hessian.
 
 ** Session message steps
 
@@ -801,8 +801,8 @@ with the opposite sign, so a compressed cell whose energy falls on expansion has
 a positive diagonal.
 It equals ~|det(cell)|~ times the stress of ~cpmdc_session_last_stress()~ and of
 ~PotentialResult.stress~, which is ~-(1/V) dE/d(strain)~ in Hartree/Bohr^3.
-~virial_h~ holds zeros when the cell is ~NULL~ and when the evaluation produced
-no stress, for example for an isolated deck or a cell of zeros.
+~virial_h~ contains zeros when the cell is ~NULL~ and when the evaluation
+produced no stress, for example for an isolated deck or a cell of zeros.
 ASE's stress is ~-W/V~ and i-PI's virial is ~W~.
 
 Energy, forces, and stress are bit-for-bit those of
@@ -849,12 +849,11 @@ A one-shot call reuses the stored orbitals when its basis matches the previous
 call in the process.
 The first call of the process is cold.
 Use a session for more than one step.
-A position that is not finite fails with
-~positions contain a non-finite component~.
-A cell that is not finite fails with ~cell contains a non-finite component~.
+A non-finite position fails with ~positions contain a non-finite component~.
+A non-finite cell fails with ~cell contains a non-finite component~.
 Both leave ~energy_h~ at 0 and set ~CPMDC_ERROR_INVALID_ARGUMENT~.
 
-* Results of the last evaluation
+* Snapshots of the last evaluation
 Each getter copies a snapshot into ~*out~ and returns 0 when ~out->valid~ is
 set, -1 otherwise.
 A host reads the energy terms in Hartree through
@@ -895,7 +894,7 @@ An isolated deck, a k-point calculation, the reference evaluator, and a deck
 without either request leave the dipole invalid.
 A deck that sets ~DIPOLE DYNAMICS~ in ~&CPMD~ and ~KPOINTS~ in ~&SYSTEM~ is
 rejected before any evaluation, by ~cpmdc_session_create()~,
-~cpmdc_session_set_params()~, and the calls that take parameters, because OpenCPMD stops in ~localize2~ on it; ~cpmdc_last_error()~
+~cpmdc_session_set_params()~, and the calls that take parameters, since OpenCPMD stops in ~localize2~ on it; ~cpmdc_last_error()~
 names both keywords.
 OpenCPMD's ~ddip%pdipole~ is not this molecular dipole: ~ddipo~ adds the ionic
 term to make ~pdipolt~, then multiplies by the cell volume to set ~moment%dmom~.
@@ -926,7 +925,8 @@ energy, and the embed restores both, so the reported energy is the SCF result.
 The stress snapshot is valid only when the tensor was computed for a periodic
 cell: OpenCPMD ran ~totstr~ (~cntl%tpres~, which requires a periodic cell and
 ~CPMDC_STRESS~ other than ~0~), or the reference evaluator filled the toy tensor
-for a periodic deck using scaled LU with partial pivoting on the cell in Bohr.
+for a periodic deck using scaled LU factorisation with row interchanges on the
+cell in Bohr.
 Accepted near-singular periodic cells receive a valid stress tensor, while a
 non-zero periodic cell whose stress volume overflows or is not positive fails
 the evaluation instead of leaving ~valid~ unset.
@@ -938,7 +938,7 @@ including Hockney) leaves ~valid~ unset even when the box volume is positive.
 |----------+-----------|
 | ~int cpmdc_last_rank_spread(CPMDCRankSpread *out)~ | copies the rank spread of the last evaluation in the process; 0 when it ran with ~CPMDC_RANK_CONSENSUS=1~ under a running MPI, -1 otherwise; does not write ~cpmdc_last_error()~ |
 
-~CPMDCRankSpread~ holds ~ranks~, the size of the calculator communicator,
+~CPMDCRankSpread~ records ~ranks~, the size of the calculator communicator,
 ~energy_h~, the largest ~|E_r - E_0|~ over its ranks in Hartree, and ~gradient_h_bohr~,
 the largest nuclear-gradient component difference from rank 0 in Hartree/Bohr.
 Both are taken before every rank receives rank 0's values, and a NaN difference
@@ -1144,7 +1144,7 @@ stores that blob after the CPMD sections.
 |----------+-----------|
 | ~int cpmdc_xlbomd_classify(const char *text, int len, int order, int *order_out)~ | ~CPMDC_WFN_EXTRAP_XLBOMD~ and the order when the token is exactly ~XLBOMD~ and the order is 0 or 3 through 9; ~CPMDC_WFN_EXTRAP_DECK~ for any other token; -1 when the token is ~XLBOMD~ and the order is not one of those values |
 | ~int cpmdc_xlbomd_coefficients(int order, double *kappa, double *alpha, double *c, int c_len)~ | write kappa, alpha when the pointer is set, and c_0 through c_K when ~c~ is set; order 0 is kappa 2 and alpha 0; orders 3 through 9 are the 2009 table; -1 for another order, a NULL kappa, or a short ~c~ buffer |
-| ~int cpmdc_xlbomd_propagate(int order, const double *density, int n, const double *history, int nhist, double *p_next)~ | one step; ~history~ is most recent first and holds two samples for order 0 or K + 1 samples otherwise; ~n == 0~ writes nothing and returns 0; -1 when the order or the history cannot be used |
+| ~int cpmdc_xlbomd_propagate(int order, const double *density, int n, const double *history, int nhist, double *p_next)~ | one step; ~history~ is most recent first and contains two samples for order 0 or K + 1 samples otherwise; ~n == 0~ writes nothing and returns 0; -1 when the order or the history cannot be used |
 | ~int cpmdc_xlbomd_observe(CPMDCSession *session, int order, long long key, int has_key, const double *density, int n, double *p_next)~ | store one converged vector for that key of ~session~ and write the next guess; 1 when the guess was propagated, 0 when it is a startup copy, -1 on a NULL session, a bad order, or a missing buffer; ~has_key~ zero is the unkeyed trajectory; a new order or length on that key starts again |
 | ~void cpmdc_xlbomd_clear_key(CPMDCSession *session, long long key, int has_key)~ | drop that key's samples on ~session~; ~has_key~ zero drops the unkeyed trajectory |
 | ~int cpmdc_xlbomd_configured_order(void)~ | the order recorded by the last successful ~CPMDParams~ apply, or -1 when that apply did not select ~XLBOMD~ |

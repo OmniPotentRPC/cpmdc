@@ -3,10 +3,9 @@
 
 The fixed-cell ionic BAOAB step is declared in
 ~include/cpmdc_baoab.h~ and implemented in ~src/cpmdc_baoab.c~.
-It is a separate static library, ~libcpmdc_baoab~, and it is not part of
-~libcpmdc~.
-It is not the Langevin step in
-~libcpmdc_langevin~ and not the generalized Langevin propagator in ~libcpmdc_gle~.
+Meson compiles it as a separate static library,
+~libcpmdc_baoab~, distinct from ~libcpmdc~, ~libcpmdc_langevin~, and
+~libcpmdc_gle~.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The splitting is the one Leimkuhler and Matthews name BAOAB in J. Chem. Phys.
@@ -23,7 +22,7 @@ The host supplies positions, velocities, forces, and one mass per atom.
 ~dt~ and the reciprocal of ~friction~ share one time unit.
 ~kT~ is an energy, Boltzmann's constant times the temperature, in the energy
 unit of the forces.
-~normal~ holds standard normal samples, three per atom, in xyz order.
+~normal~ stores standard normal samples, three per atom, in xyz order.
 The library stores velocities, so the noise scale is the paper's momentum
 coefficient divided by the mass, ~sqrt((kT/mass)*(1-exp(-2*friction*dt)))~.
 With ~decay = exp(-friction*dt)~ and, when both ~friction~ and ~kT~ are
