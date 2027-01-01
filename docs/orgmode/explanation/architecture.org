@@ -108,6 +108,33 @@ A different method or composition runs setup again on the next evaluation.
 call to call, and [[file:mpi-model.org][the MPI model]] covers ranks and
 calculator groups.
 
+* Non-goal: Car-Parrinello ionic dynamics
+The embed library is a potential-energy-surface (PEF) evaluator.
+Each force evaluation runs OpenCPMD's wavefunction optimiser (~wfopts~ under
+~OPTIMIZE WAVEFUNCTION~) at the geometry the host passes in and returns
+Born-Oppenheimer energies, nuclear forces, and optional properties.
+
+Coupled Car-Parrinello ionic-electronic molecular dynamics, where the electronic
+orbitals propagate with a fictitious mass (~EMASS~) and electronic velocities
+alongside the nuclei under OpenCPMD's ~MOLECULAR DYNAMICS~ loop, is an explicit
+non-goal of the in-process embed contract.
+Exposing that loop in process would invert ownership of the time step, the ionic
+and electronic velocities, the thermostats, and the restart state that the host
+engine owns.
+
+Hosts that integrate trajectories through ~cpmdc~ (ASE, LAMMPS, GROMACS, i-PI,
+or eOn) run Born-Oppenheimer molecular dynamics on PEF forces and can shorten
+each SCF step with orbital extrapolation (~ASPC~ or opt-in ~XL-BOMD~; see [[file:../howto/extrapolate-orbitals.org][Extrapolate orbitals between steps]]).
+The opt-in ~cpmdc_cp_step()~ helper in
+~include/cpmdc_cp.h~ ([[file:../howto/cp-rattle.org][Car-Parrinello RATTLE]]) is
+a standalone constrained Verlet routine for caller-supplied force callbacks; a
+session evaluation never calls it.
+When a simulation requires OpenCPMD's native coupled Car-Parrinello dynamics
+(~&CPMD MOLECULAR DYNAMICS~, electronic inertia, and thermostats on electronic
+degrees of freedom), run standalone OpenCPMD (~cpmd.x~) directly on the input
+deck, using ~CPMDC_DECK_OUT~ if you want ~cpmdc~ to render the starting deck
+first.
+
 * Three builds, one ABI
 
 | Build | ~cpmdc_available()~ | Evaluator | ~cpmdc_last_energy_components()~ |

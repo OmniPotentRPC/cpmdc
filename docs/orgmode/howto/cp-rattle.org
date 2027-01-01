@@ -5,7 +5,9 @@
 Advance orbitals with velocity Verlet under the orthonormality constraints, and
 report the conserved energy of that step.
 A host-driven force call still optimises the wavefunction.
-It does not integrate a Car-Parrinello trajectory.
+It does not integrate a Car-Parrinello trajectory; coupled Car-Parrinello
+ionic-electronic molecular dynamics is an explicit non-goal of the embed
+contract and stays in standalone OpenCPMD (~cpmd.x~; see [[file:../explanation/architecture.org][Architecture]]).
 OpenCPMD orthonormalises a propagation with ~ortho~.
 With ~LOWDIN~ set, ~lowdin~ in ~lowdin_utils~ diagonalises the overlap through
 ~dspevy~ and applies the symmetric factor of Löwdin (J. Chem. Phys. 18, 365
