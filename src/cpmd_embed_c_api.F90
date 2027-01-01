@@ -1941,6 +1941,226 @@ CONTAINS
         INDEX(d, '&CPMD') > 0 .OR. INDEX(d, '&cpmd') > 0
   END FUNCTION
 
+  ! Remap &SYSTEM DONOR / ACCEPTOR 1-based atom indices from caller order to
+  ! the species-grouped &ATOMS order built by embed_method_deck_plus_atoms.
+  ! Returns ierr = 0 on success and ierr = 3 (with failure noted) when an
+  ! atom index is outside 1..n_atoms or an index list is malformed/short.
+  SUBROUTINE remap_system_cdft_atoms(method, mlen, z, n_atoms, ierr)
+    USE cpmdc_embed_host_iface, ONLY: cpmdc_note_embed_failure
+    CHARACTER(LEN=:), ALLOCATABLE, INTENT(INOUT) :: method
+    INTEGER, INTENT(INOUT) :: mlen
+    INTEGER(c_int), INTENT(IN) :: z(*)
+    INTEGER, INTENT(IN) :: n_atoms
+    INTEGER, INTENT(OUT) :: ierr
+    INTEGER, ALLOCATABLE :: old_to_new(:)
+    LOGICAL :: seen(0:120), in_sys, changed
+    INTEGER :: i, j, zz, nxt_idx, ls, le, line_end, pos, cnt, idx, stat
+    INTEGER :: remap_lines, expected_count, parsed, out_len, p, q, rstat
+    INTEGER :: remapped_len
+    CHARACTER(LEN=256) :: head, tok, cnt_tok
+    CHARACTER(LEN=16) :: directive_name, num_buf
+    CHARACTER(LEN=:), ALLOCATABLE :: out, remapped_line
+    ierr = 0
+    IF (.NOT. ALLOCATED(method) .OR. mlen < 1 .OR. n_atoms < 1) RETURN
+    DO i = 1, n_atoms
+      zz = INT(z(i))
+      IF (zz < 0 .OR. zz > 120) RETURN
+    END DO
+    ALLOCATE(old_to_new(n_atoms), STAT=stat)
+    IF (stat /= 0) THEN
+      CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+      ierr = 3
+      RETURN
+    END IF
+    old_to_new = 0
+    seen = .FALSE.
+    nxt_idx = 1
+    DO i = 1, n_atoms
+      zz = INT(z(i))
+      IF (seen(zz)) CYCLE
+      seen(zz) = .TRUE.
+      DO j = 1, n_atoms
+        IF (INT(z(j)) /= zz) CYCLE
+        old_to_new(j) = nxt_idx
+        nxt_idx = nxt_idx + 1
+      END DO
+    END DO
+    out = ''
+    out_len = 0
+    in_sys = .FALSE.
+    changed = .FALSE.
+    remap_lines = 0
+    expected_count = 0
+    directive_name = ''
+    ls = 1
+    DO WHILE (ls <= mlen)
+      le = ls
+      DO WHILE (le <= mlen)
+        IF (method(le:le) == NEW_LINE('A')) EXIT
+        le = le + 1
+      END DO
+      line_end = le - 1
+      IF (line_end >= ls) THEN
+        IF (method(line_end:line_end) == ACHAR(13)) line_end = line_end - 1
+      END IF
+      IF (in_sys .AND. remap_lines > 0) THEN
+        remapped_line = ''
+        remapped_len = 0
+        CALL append_grow(remapped_line, remapped_len, '  ', stat)
+        IF (stat /= 0) THEN
+          CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+          ierr = 3
+          RETURN
+        END IF
+        p = ls
+        parsed = 0
+        DO WHILE (parsed < expected_count)
+          DO WHILE (p <= line_end)
+            IF (method(p:p) /= ' ' .AND. method(p:p) /= ACHAR(9)) EXIT
+            p = p + 1
+          END DO
+          IF (p > line_end) THEN
+            CALL cpmdc_note_embed_failure('CDFT ' // TRIM(directive_name) // &
+                 ' atom list has fewer entries than its count' // c_null_char)
+            ierr = 3
+            RETURN
+          END IF
+          q = p
+          DO WHILE (q <= line_end)
+            IF (method(q:q) == ' ' .OR. method(q:q) == ACHAR(9)) EXIT
+            q = q + 1
+          END DO
+          q = q - 1
+          IF (.NOT. is_strict_integer(method(p:q))) THEN
+            CALL cpmdc_note_embed_failure('CDFT ' // TRIM(directive_name) // &
+                 ' atom index is not an integer' // c_null_char)
+            ierr = 3
+            RETURN
+          END IF
+          READ(method(p:q), *, IOSTAT=rstat) idx
+          IF (rstat /= 0 .OR. idx < 1 .OR. idx > n_atoms) THEN
+            CALL cpmdc_note_embed_failure('CDFT ' // TRIM(directive_name) // &
+                 ' atom index is outside 1..n_atoms' // c_null_char)
+            ierr = 3
+            RETURN
+          END IF
+          WRITE(num_buf, '(I0)') old_to_new(idx)
+          IF (parsed > 0) THEN
+            CALL append_grow(remapped_line, remapped_len, ' ', stat)
+            IF (stat /= 0) THEN
+              CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+              ierr = 3
+              RETURN
+            END IF
+          END IF
+          CALL append_grow(remapped_line, remapped_len, TRIM(num_buf), stat)
+          IF (stat /= 0) THEN
+            CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+            ierr = 3
+            RETURN
+          END IF
+          parsed = parsed + 1
+          p = q + 1
+        END DO
+        IF (p <= line_end) THEN
+          CALL append_grow(remapped_line, remapped_len, method(p:line_end), stat)
+          IF (stat /= 0) THEN
+            CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+            ierr = 3
+            RETURN
+          END IF
+        END IF
+        IF (le <= mlen) THEN
+          CALL append_grow(remapped_line, remapped_len, NEW_LINE('A'), stat)
+          IF (stat /= 0) THEN
+            CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+            ierr = 3
+            RETURN
+          END IF
+        END IF
+        CALL append_grow(out, out_len, remapped_line(1:remapped_len), stat)
+        IF (stat /= 0) THEN
+          CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+          ierr = 3
+          RETURN
+        END IF
+        changed = .TRUE.
+        remap_lines = remap_lines - 1
+      ELSE
+        CALL append_grow(out, out_len, method(ls:MIN(le, mlen)), stat)
+        IF (stat /= 0) THEN
+          CALL cpmdc_note_embed_failure('out of memory'//c_null_char)
+          ierr = 3
+          RETURN
+        END IF
+        CALL embed_upper_copy(method(ls:MAX(ls - 1, line_end)), head)
+        pos = 1
+        CALL embed_next_tok(head, pos, tok)
+        IF (LEN_TRIM(tok) > 0) THEN
+          IF (tok(1:1) /= '!' .AND. tok(1:1) /= '#') THEN
+            IF (TRIM(tok) == '&SYSTEM') THEN
+              in_sys = .TRUE.
+            ELSE IF (in_sys .AND. TRIM(tok) == '&END') THEN
+              in_sys = .FALSE.
+            ELSE IF (in_sys .AND. &
+                (TRIM(tok) == 'DONOR' .OR. TRIM(tok) == 'ACCEPTOR')) THEN
+              CALL embed_next_tok(head, pos, cnt_tok)
+              IF (LEN_TRIM(cnt_tok) > 0 .AND. is_strict_integer(TRIM(cnt_tok))) THEN
+                READ(cnt_tok, *, IOSTAT=rstat) cnt
+                IF (rstat == 0) THEN
+                  IF (cnt < 0) THEN
+                    CALL cpmdc_note_embed_failure('CDFT ' // TRIM(tok) // &
+                         ' count must be non-negative' // c_null_char)
+                    ierr = 3
+                    RETURN
+                  ELSE IF (cnt > 0) THEN
+                    expected_count = cnt
+                    directive_name = TRIM(tok)
+                    remap_lines = 1
+                    IF (TRIM(tok) == 'DONOR' .AND. INDEX(head, 'WMULT') > 0) THEN
+                      remap_lines = 2
+                    ELSE IF (TRIM(tok) == 'ACCEPTOR' .AND. &
+                        (INDEX(head, 'HDAS') > 0 .OR. INDEX(head, 'WMULT') > 0)) THEN
+                      remap_lines = 2
+                    END IF
+                  END IF
+                END IF
+              END IF
+            END IF
+          END IF
+        END IF
+      END IF
+      ls = le + 1
+    END DO
+    IF (remap_lines > 0) THEN
+      CALL cpmdc_note_embed_failure('CDFT ' // TRIM(directive_name) // &
+           ' atom list is missing' // c_null_char)
+      ierr = 3
+      RETURN
+    END IF
+    IF (changed) THEN
+      method = out(1:out_len)
+      mlen = out_len
+    END IF
+  CONTAINS
+    LOGICAL FUNCTION is_strict_integer(s)
+      CHARACTER(LEN=*), INTENT(IN) :: s
+      INTEGER :: k, ns, start
+      is_strict_integer = .FALSE.
+      ns = LEN(s)
+      IF (ns < 1) RETURN
+      start = 1
+      IF (s(1:1) == '+' .OR. s(1:1) == '-') THEN
+        IF (ns < 2) RETURN
+        start = 2
+      END IF
+      DO k = start, ns
+        IF (s(k:k) < '0' .OR. s(k:k) > '9') RETURN
+      END DO
+      is_strict_integer = .TRUE.
+    END FUNCTION is_strict_integer
+  END SUBROUTINE remap_system_cdft_atoms
+
   ! Cap'n method deck (empty/missing &ATOMS) + geometry atoms from C arrays.
   SUBROUTINE embed_method_deck_plus_atoms(n_atoms, pos, z, cell, has_cell, &
       deck, nlen, ierr, knobs)
@@ -1968,6 +2188,11 @@ CONTAINS
     IF (.NOT. ALLOCATED(knobs%input_deck)) RETURN
     CALL strip_atoms_alloc(knobs%input_deck, method, mlen, stat)
     IF (stat /= 0 .OR. mlen < 1) RETURN
+    CALL remap_system_cdft_atoms(method, mlen, z, n_atoms, stat)
+    IF (stat /= 0) THEN
+      ierr = stat
+      RETURN
+    END IF
     deck = method(1:mlen)
     nlen = mlen
     IF (deck(nlen:nlen) /= NEW_LINE('A')) CALL append(NEW_LINE('A'))
@@ -3599,7 +3824,10 @@ CONTAINS
     ! PEF stress: totstr fills paiu when cntl%tpres. Skip isolated/Hockney
     ! (tclust): rinitwf does tpres then newcell then gf_periodic but scg is only
     ! allocated for periodic cells in initclust — SEGV on cluster decks.
-    stress_computed = .NOT. isos1%tclust .AND. embed_stress_wanted()
+    ! Skip constrained DFT (cntl%cdft): OpenCPMD stress() omits the weight-function
+    ! cell derivative, so stress is reported as absent rather than incomplete.
+    stress_computed = .NOT. isos1%tclust .AND. .NOT. cntl%cdft .AND. &
+         embed_stress_wanted()
     IF (stress_computed) cntl%tpres = .TRUE.
     ! Store a converged c0 for the next call. Restore does nothing until
     ! that store exists, and an unconverged SCF leaves the previous
@@ -4121,10 +4349,12 @@ CONTAINS
   ! Every part of the basis but the cell. c0 is plane-wave coefficients,
   ! so the count of each element is the composition.
   LOGICAL FUNCTION embed_method_changed(n_atoms, z, knobs)
+    USE system, ONLY: cntl
     INTEGER, INTENT(IN) :: n_atoms
     INTEGER(c_int), INTENT(IN) :: z(*)
     TYPE(embed_knobs), INTENT(IN) :: knobs
     REAL(c_double) :: cutoff
+    INTEGER :: i
     embed_method_changed = .FALSE.
     cutoff = REAL(knobs%cutoff_ry, KIND=c_double)
     IF (ABS(cutoff - embed_saved_cutoff) > 1.0e-8_c_double) &
@@ -4146,6 +4376,19 @@ CONTAINS
     ! composition.
     IF (n_atoms /= embed_saved_natoms) embed_method_changed = .TRUE.
     IF (.NOT. same_element_counts(n_atoms, z)) embed_method_changed = .TRUE.
+    ! CDFT donor and acceptor indices address atoms in caller order (remapped
+    ! to species order at cold setup). A species permutation changes which
+    ! atoms carry the constraint, so force a cold setup.
+    IF (cntl%cdft .AND. ALLOCATED(embed_saved_z)) THEN
+      IF (SIZE(embed_saved_z) == n_atoms) THEN
+        DO i = 1, n_atoms
+          IF (INT(z(i)) /= embed_saved_z(i)) THEN
+            embed_method_changed = .TRUE.
+            EXIT
+          END IF
+        END DO
+      END IF
+    END IF
   END FUNCTION
 
   ! CPMDC_CELL_IN_PLACE is the largest principal strain of a cell from the
@@ -4198,7 +4441,7 @@ CONTAINS
     USE gvec, ONLY: gvec_com
     USE kpts, ONLY: tkpts
     USE isos, ONLY: isos1
-    USE system, ONLY: parm
+    USE system, ONLY: cntl, parm
     USE pslo, ONLY: pslo_com
     USE cnst, ONLY: fbohr
     INTEGER, INTENT(IN) :: n_atoms, has_cell
@@ -4214,7 +4457,7 @@ CONTAINS
     IF (limit <= 0.0_real64) RETURN
     IF (.NOT. cpmd_set_up .OR. .NOT. embed_setup_ht_set) RETURN
     IF (has_cell == 0 .OR. embed_saved_has_cell == 0) RETURN
-    IF (isos1%tclust .OR. tkpts%tkpnt .OR. pslo_com%tivan) RETURN
+    IF (isos1%tclust .OR. tkpts%tkpnt .OR. pslo_com%tivan .OR. cntl%cdft) RETURN
     IF (prcp_com%akin <= 0.0_real64 .OR. prcp_com%skin <= 0.0_real64) RETURN
     IF (embed_method_changed(n_atoms, z, knobs)) RETURN
     DO i = 1, 3
@@ -4609,8 +4852,10 @@ CONTAINS
     IF (cold_setup_stopped()) RETURN
     ! PEF stress needs cntl%tpres before dqgalloc. Isolated/Hockney (tclust)
     ! must not set tpres: rinitwf→newcell→gf_periodic needs scg, which
-    ! initclust only allocates for periodic cells.
-    IF (.NOT. isos1%tclust .AND. embed_stress_wanted()) cntl%tpres = .TRUE.
+    ! initclust only allocates for periodic cells. Skip constrained DFT
+    ! (cntl%cdft), whose weight-function cell derivative is absent from stress().
+    IF (.NOT. isos1%tclust .AND. .NOT. cntl%cdft .AND. &
+        embed_stress_wanted()) cntl%tpres = .TRUE.
     CALL setsc
     IF (cold_setup_stopped()) RETURN
     CALL detsp
@@ -4639,6 +4884,8 @@ CONTAINS
     IF (cold_setup_stopped()) RETURN
     CALL refuse_impossible_spin
     IF (cold_setup_stopped()) RETURN
+    CALL refuse_unsupported_cdft
+    IF (cold_setup_stopped()) RETURN
     CALL setsys
     IF (cold_setup_stopped()) RETURN
     CALL New(bicanonicalCpmdConfig, bicanonicalCpmdInputConfig)
@@ -4664,6 +4911,8 @@ CONTAINS
     CALL exterp
     IF (cold_setup_stopped()) RETURN
     CALL setbasis
+    IF (cold_setup_stopped()) RETURN
+    CALL refuse_cdft_missing_density
     IF (cold_setup_stopped()) RETURN
     CALL dqgalloc
     IF (cold_setup_stopped()) RETURN
@@ -4727,6 +4976,97 @@ CONTAINS
            REAL(crge%nel - crge%charge, KIND=c_double), &
            REAL(crge%charge, KIND=c_double), multiplicity)
     END SUBROUTINE refuse_impossible_spin
+
+    SUBROUTINE refuse_unsupported_cdft
+      USE cdftmod, ONLY: cdftlog, cdftpi, wg_n, wg_sigma, wgaussl
+      USE ions, ONLY: ions0, ions1
+      USE kpts, ONLY: tkpts
+      INTEGER :: it, nat
+      IF (.NOT. paral%io_parent) RETURN
+      IF (.NOT. cntl%cdft) RETURN
+      IF (cdftlog%thda .OR. wgaussl%thdas .OR. wgaussl%thdawm) THEN
+        CALL cpmdc_note_embed_failure( &
+             'constrained DFT HDA / multi-state coupling is not supported ' // &
+             'on the PEF embed path' // c_null_char)
+        RETURN
+      END IF
+      IF (tkpts%tkpnt) THEN
+        CALL cpmdc_note_embed_failure( &
+             'constrained DFT with k points is not implemented in OpenCPMD' // &
+             c_null_char)
+        RETURN
+      END IF
+      IF ((cdftlog%tspinc .OR. cdftlog%tcall) .AND. .NOT. cntl%tlsd) THEN
+        CALL cpmdc_note_embed_failure( &
+             'CDFT SPIN and CDFT ALL require LSD (spin-polarized calculation)' // &
+             c_null_char)
+        RETURN
+      END IF
+      IF (cdftlog%tcall .AND. cntl%cdft_dekk) THEN
+        CALL cpmdc_note_embed_failure( &
+             'CDFT ALL (dual constraint) is not implemented with Dekker ' // &
+             'minimization' // c_null_char)
+        RETURN
+      END IF
+      IF (cdftpi%naccr <= 0) THEN
+        CALL cpmdc_note_embed_failure( &
+             'CDFT ACCEPTOR must name at least one atom' // c_null_char)
+        RETURN
+      END IF
+      IF (cdftpi%ndon < 0) THEN
+        CALL cpmdc_note_embed_failure( &
+             'CDFT DONOR atom count must be non-negative' // c_null_char)
+        RETURN
+      END IF
+      nat = 0
+      IF (ions1%nsp > 0) nat = SUM(ions0%na(1:ions1%nsp))
+      DO it = 1, cdftpi%naccr
+        IF (cdftpi%cdft_a(it) < 1 .OR. cdftpi%cdft_a(it) > nat) THEN
+          CALL cpmdc_note_embed_failure( &
+               'CDFT ACCEPTOR atom index is outside 1..nat' // c_null_char)
+          RETURN
+        END IF
+      END DO
+      DO it = 1, cdftpi%ndon
+        IF (cdftpi%cdft_d(it) < 1 .OR. cdftpi%cdft_d(it) > nat) THEN
+          CALL cpmdc_note_embed_failure( &
+               'CDFT DONOR atom index is outside 1..nat' // c_null_char)
+          RETURN
+        END IF
+      END DO
+      IF (wgaussl%twgauss) THEN
+        IF (wg_n /= 1 .AND. wg_n /= ions1%nsp) THEN
+          CALL cpmdc_note_embed_failure( &
+               'CDFT WGAUSS count must be 1 or the number of species' // &
+               c_null_char)
+          RETURN
+        END IF
+        IF (ANY(wg_sigma(1:wg_n) <= 0.0_real64)) THEN
+          CALL cpmdc_note_embed_failure( &
+               'CDFT WGAUSS widths must be positive' // c_null_char)
+          RETURN
+        END IF
+      END IF
+    END SUBROUTINE refuse_unsupported_cdft
+
+    SUBROUTINE refuse_cdft_missing_density
+      USE atwf, ONLY: atwf_mod, atwr, m1shlx
+      USE ions, ONLY: ions1
+      USE system, ONLY: maxsys
+      INTEGER :: is
+      IF (.NOT. paral%io_parent) RETURN
+      IF (.NOT. cntl%cdft) RETURN
+      DO is = 1, ions1%nsp
+        IF (atwf_mod%nshell(is) < 1 .OR. atwf_mod%nshell(is) > m1shlx .OR. &
+            atwr%meshat(is) < 1 .OR. atwr%meshat(is) > maxsys%mmaxx) THEN
+          CALL cpmdc_note_embed_failure( &
+               'CDFT requires pseudopotentials with atomic reference ' // &
+               'densities (valid nshell and radial mesh for every species)' // &
+               c_null_char)
+          RETURN
+        END IF
+      END DO
+    END SUBROUTINE refuse_cdft_missing_density
 
     INTEGER FUNCTION close_cold_deck()
       USE, INTRINSIC :: iso_c_binding, ONLY: c_int

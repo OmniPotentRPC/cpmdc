@@ -24,17 +24,23 @@ fi
 #                          opencpmd_embed_teardown.patch,
 #                          opencpmd_embed_extrapolate.patch,
 #                          opencpmd_embed_response.patch
+#   atomc_utils.mod.o      opencpmd_embed_charges.patch (resets the first-call
+#                          spline tables when the embed teardown counter moves);
+#                          cdft_utils reads putrho and positx from it
+#   cdft_utils.mod.o       opencpmd_cdft_forces.patch (adds cdft_forces_rhoe,
+#                          teardown reset, file guards, and WGAUSS derivatives);
+#                          rscpot_utils, rwfopt_utils, and updrho_utils read it
+#   rscpot_utils.mod.o     opencpmd_cdft_forces.patch
 #   control_test_utils.mod.o  opencpmd_embed_extrapolate.patch
 #   rinitwf_driver.mod.o   opencpmd_embed_rinitwf.patch
 #   initrun_driver.mod.o   opencpmd_embed_geometry.patch
 #   rwfopt_utils.mod.o     opencpmd_embed_rwfopt.patch,
-#                          opencpmd_embed_extrapolate.patch
+#                          opencpmd_embed_extrapolate.patch,
+#                          opencpmd_cdft_forces.patch
 #   ddipo_utils.mod.o      opencpmd_embed_dipole.patch (adds ddipo_embed;
 #                          ddipo keeps its argument list, so proppt_utils,
 #                          prcpmd_utils, mm_mdshop_cp_utils and the other
 #                          callers keep their objects)
-#   atomc_utils.mod.o      opencpmd_embed_charges.patch (resets the first-call
-#                          spline tables when the embed teardown counter moves)
 #   v1ofrho_p_utils.mod.o  opencpmd_response_isolated.patch
 #   d_mat_p_utils.mod.o    opencpmd_response_isolated.patch
 #   perturbation_p_utils.mod.o  opencpmd_embed_response.patch
@@ -61,8 +67,9 @@ fi
 #                          atomwf uses gsortho, so gsortho is first
 #   ovlap_utils.mod.o      opencpmd_ovlap_lsd.patch
 #   k290_2_utils.mod.o     opencpmd_bzdefi_planes.patch
-#   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
-#                          opencpmd_pcg_step.patch; reads efld
+#   pcgrad_driver.mod.o    opencpmd_external_charges.patch,
+#                          opencpmd_pcg_step.patch, and
+#                          opencpmd_cdft_forces.patch; reads efld
 #   adjmu_utils.mod.o      opencpmd_free_energy.patch
 #   friesner_utils.mod.o   opencpmd_lanczos_gzero.patch
 #   k_forces_driver.mod.o  opencpmd_free_energy.patch, which also changes
@@ -84,12 +91,14 @@ objects=(
   efld.mod.o
   eextern_utils.mod.o
   embed_ctrl.mod.o
+  atomc_utils.mod.o
+  cdft_utils.mod.o
+  rscpot_utils.mod.o
   control_test_utils.mod.o
   rinitwf_driver.mod.o
   initrun_driver.mod.o
   rwfopt_utils.mod.o
   ddipo_utils.mod.o
-  atomc_utils.mod.o
   v1ofrho_p_utils.mod.o
   d_mat_p_utils.mod.o
   perturbation_p_utils.mod.o

@@ -277,6 +277,35 @@ The external-charge patch selects the branch that locates the minimum from the
 orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
 external potential acts.
 
+* Constrained DFT nuclear forces on the PEF path
+OpenCPMD adds the constrained DFT (CDFT) bias potential
+~V W_c(r)~ inside the Kohn-Sham loop while leaving ~ener_com%etot~ as the
+Kohn-Sham energy without the ~V N_c~ constraint term.
+At constraint convergence (~vgrad = 0~) both functionals share the
+Hellmann-Feynman nuclear force, which requires the weight-function derivative
+~wder~ and the effective constrained density.
+Stock OpenCPMD built ~wder~ only for ~cntl%md~ or ~cntl%geopt~, called
+~cdft_forces~ with total density ~rhoe(:,1)~ only on ~rscpot~ (omitting spin and dual constraints and bypassing ~updrho~ diagonalization), computed ~deriv_init~
+from atomic densities even under ~WGAUSS~, wrote ~CDFT_RESTART~ and ~WEIGHT-*~
+files unconditionally, and left ~cdftmod~ state across repeated setups.
+
+~opencpmd_cdft_forces.patch~ adds ~cdft_forces_rhoe~ using the spin-resolved
+density
+(~V1 rho_1~ for charge, ~V1 (rho_1 - 2 rho_2)~ for spin, and ~(V1 + V2) rho_1 - 2 V2 rho_2~ for dual constraints) on both ~rscpot~ and ~updrho~, runs ~deriv_init~
+whenever
+~iprint_force == 1~ (and lazily if ~wder~ is unallocated) via ~atdens_new2~ so
+~WGAUSS~ widths match their weights, guards ~wcdft_restart~ and ~write_w~ behind
+~embed_write_files~, resets ~cdftmod~ and
+~init_cdft~ first-call state on embed teardown and warm calls, uses the force-based PCG line search whenever ~cntl%cdft~ is active, guards zero denominators in ~vupdate~, ~cdft_chg~,
+~cdft_fint~, and ~surfe~, and requires both inner orbital convergence and outer constraint convergence before ~rwfopt~ marks ~ropt_mod%convwf~.
+In ~cpmd_embed_c_api.F90~, ~&SYSTEM~ ~DONOR~ and ~ACCEPTOR~ 1-based atom indices
+are remapped from caller order to the species-grouped ~&ATOMS~ order, periodic
+CDFT evaluations report ~stress~ as absent (since OpenCPMD ~stress()~ omits the
+weight-function cell derivative), species permutations and cell changes force a
+cold setup, and unsupported CDFT combinations (HDA, k points,
+~CDFT SPIN~/~ALL~ without ~LSD~, ~CDFT ALL~ with Dekker, empty or out-of-range atom lists, invalid ~WGAUSS~ counts/widths,
+and missing atomic reference densities) are refused before the SCF.
+
 * Randomized orbitals at k points
 The k-point orthogonalization patch fixes two heap buffer overflows when
 ~atomwf~ initializes a k-point calculation with more electronic states than

@@ -112,6 +112,14 @@ PATCHES = {
         "src/k_forces_driver.mod.F90",
     ),
     "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
+    "opencpmd_cdft_forces.patch": (
+        "src/cdft_utils.mod.F90",
+        "src/embed_teardown.mod.F90",
+        "src/pcgrad_driver.mod.F90",
+        "src/rscpot_utils.mod.F90",
+        "src/rwfopt_utils.mod.F90",
+        "src/updrho_utils.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -466,6 +474,56 @@ def assert_lanczos_gzero(patch: Path) -> None:
         raise AssertionError(f"{patch.name}: clear G=0 before the norm is taken")
 
 
+def assert_cdft_forces(patch: Path) -> None:
+    cdft = patched_file(patch, "src/cdft_utils.mod.F90")
+    for needle in (
+        "+  PUBLIC :: cdft_forces_rhoe",
+        "+    IF (embed_seen /= embed_teardowns) THEN",
+        "+       IF (cdftpi%naccr.EQ.0) THEN",
+        "+       IF (cdftpi%ndon.EQ.0)THEN",
+        "+    IF (cntl%md.OR.cntl%geopt.OR.cprint%iprint(iprint_force).EQ.1)CALL deriv_init()",
+        "+    IF (.NOT.embed_write_files) RETURN",
+        "+    IF (ALLOCATED(wder)) DEALLOCATE(wder)",
+        "+       CALL atdens_new2(is,datom,mmax,rcut,arho,work)",
+        "+    IF (.NOT.ALLOCATED(wder)) CALL deriv_init()",
+        "+  SUBROUTINE cdft_forces_rhoe(fion,tau0,rhoe)",
+        "+          eff_rho(ir)=c1*rhoe(ir,1)+c2*rhoe(ir,2)",
+        "+          eff_rho(ir)=c1*(rhoe(ir,1)-2.0_real_8*rhoe(ir,2))",
+        "+          eff_rho(ir)=c1*rhoe(ir,1)",
+        "+    IF (r.LE.0.0_real_8.OR.ABS(denom).LE.1.0e-12_real_8*r**3) THEN",
+    ):
+        if needle not in cdft:
+            raise AssertionError(f"{patch.name}: cdft_utils missing {needle}")
+    teardown = patched_file(patch, "src/embed_teardown.mod.F90")
+    for needle in (
+        "+      cntl%cdft = .FALSE.",
+        "+      cdftocl%ocset = .FALSE.",
+        "+      wgaussl%twgauss = .FALSE.",
+        "+      cdftcom%cdft_v = 0.0_real_8",
+    ):
+        if needle not in teardown:
+            raise AssertionError(f"{patch.name}: embed_teardown missing {needle}")
+    pcgrad = patched_file(patch, "src/pcgrad_driver.mod.F90")
+    if "+         .OR.textfld.OR.cntl%cdft) THEN" not in pcgrad:
+        raise AssertionError(
+            f"{patch.name}: pcgrad_driver must use force-based line search under CDFT"
+        )
+    rscpot = patched_file(patch, "src/rscpot_utils.mod.F90")
+    if "+    IF (cntl%cdft.AND.tfor) CALL cdft_forces_rhoe(fion,tau0,rhoe)" not in rscpot:
+        raise AssertionError(f"{patch.name}: rscpot_utils must call cdft_forces_rhoe")
+    rwfopt = patched_file(patch, "src/rwfopt_utils.mod.F90")
+    for needle in (
+        "+       IF (cntl%cdft_weight.AND.embed_write_files)THEN",
+        "+                inner_conv=ropt_mod%convwf",
+        "+                IF (convtest.AND.inner_conv) THEN",
+    ):
+        if needle not in rwfopt:
+            raise AssertionError(f"{patch.name}: rwfopt_utils missing {needle}")
+    updrho = patched_file(patch, "src/updrho_utils.mod.F90")
+    if "+    IF (cntl%cdft.AND.tfor) CALL cdft_forces_rhoe(fion,tau0,rhoe)" not in updrho:
+        raise AssertionError(f"{patch.name}: updrho_utils must call cdft_forces_rhoe")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -588,13 +646,21 @@ def assert_patch_application_order(repo: Path) -> None:
     try:
         rwfopt_at = tokens.index("embed_rwfopt")
         extrap_at = tokens.index("embed_extrapolate")
+        teardown_at = tokens.index("embed_teardown")
+        external_at = tokens.index("external_charges")
+        cdft_at = tokens.index("cdft_forces")
     except ValueError as exc:
         raise AssertionError(
-            "build_opencpmd.sh: missing embed_rwfopt or embed_extrapolate in patch loop"
+            "build_opencpmd.sh: missing required patch token in patch loop"
         ) from exc
     if rwfopt_at >= extrap_at:
         raise AssertionError(
             "build_opencpmd.sh: embed_rwfopt must apply before embed_extrapolate"
+        )
+    if cdft_at <= max(teardown_at, extrap_at, external_at):
+        raise AssertionError(
+            "build_opencpmd.sh: cdft_forces must apply after embed_teardown, "
+            "embed_extrapolate, and external_charges"
         )
     if tokens[-2:] != ["response_isolated", "embed_response"]:
         raise AssertionError(
@@ -665,6 +731,8 @@ def main() -> int:
             assert_free_energy(patch)
         elif name == "opencpmd_lanczos_gzero.patch":
             assert_lanczos_gzero(patch)
+        elif name == "opencpmd_cdft_forces.patch":
+            assert_cdft_forces(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")
