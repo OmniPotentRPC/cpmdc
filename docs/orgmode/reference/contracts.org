@@ -3066,7 +3066,7 @@ Harmonic vibrational frequencies, normal modes, and central-difference Hessians.
 |--------+--------|
 | Signature | ~asymmetry_max_h_bohr2 (attribute)~ |
 | Units | Hartree/Bohr^2. |
-| Shape and dtype | scalar ~float~, ~max |H - H^T|~ before symmetrization. |
+| Shape and dtype | scalar ~float~, maximum absolute entry of ~H - H^T~ before symmetrization. |
 | Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
 | Raises | none |
 | Defaults | No default. |
