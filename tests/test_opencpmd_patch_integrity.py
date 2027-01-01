@@ -112,6 +112,13 @@ PATCHES = {
         "src/k_forces_driver.mod.F90",
     ),
     "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
+    "opencpmd_embed_vdw.patch": (
+        "src/dcacp_utils.mod.F90",
+        "src/embed_teardown.mod.F90",
+        "src/updrho_utils.mod.F90",
+        "src/vdw_utils.mod.F90",
+        "src/wannier_center_utils.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -466,6 +473,54 @@ def assert_lanczos_gzero(patch: Path) -> None:
         raise AssertionError(f"{patch.name}: clear G=0 before the norm is taken")
 
 
+def assert_embed_vdw(patch: Path) -> None:
+    dcacp = patched_file(patch, "src/dcacp_utils.mod.F90")
+    for needle in (
+        "+  PUBLIC  :: dcacp_reset",
+        "+    dcacp = dcacp_t()",
+        "+    dcacp_env = dcacp_env_t()",
+    ):
+        if needle not in dcacp:
+            raise AssertionError(f"{patch.name}: dcacp_utils missing {needle}")
+    teardown = patched_file(patch, "src/embed_teardown.mod.F90")
+    for needle in (
+        "+    CALL reset_vdw_state()",
+        "+    CALL dcacp_reset()",
+        "+    tdftd3 = .FALSE.",
+        "+    dftd3i = dftd3_input()",
+        "+    vdwl = vdwl_t(.FALSE., .FALSE., .FALSE.)",
+    ):
+        if needle not in teardown:
+            raise AssertionError(f"{patch.name}: embed_teardown missing {needle}")
+    updrho = patched_file(patch, "src/updrho_utils.mod.F90")
+    for needle in (
+        "+  USE mp_interface,                    ONLY: mp_bcast,&",
+        "+       CALL mp_bcast(vdwr%evdw,parai%source,parai%allgrp)",
+        "+       IF (tfor) CALL mp_bcast(fion,3*maxsys%nax*maxsys%nsx,parai%source,parai%allgrp)",
+        "+          CALL mp_bcast(vdwr%evdw,parai%io_source,parai%cp_grp)",
+        "+          CALL mp_bcast(fion,3*maxsys%nax*maxsys%nsx,parai%io_source,parai%cp_grp)",
+        "+       IF (vdwl%vdwd.AND.tfor) ener_com%etot=ener_com%etot+vdwr%evdw",
+    ):
+        if needle not in updrho:
+            raise AssertionError(f"{patch.name}: updrho_utils missing {needle}")
+    vdw = patched_file(patch, "src/vdw_utils.mod.F90")
+    for needle in (
+        "+                                             embed_write_files",
+        "+    IF (.NOT. embed_write_files) RETURN",
+    ):
+        if needle not in vdw:
+            raise AssertionError(f"{patch.name}: vdw_utils missing {needle}")
+    wc = patched_file(patch, "src/wannier_center_utils.mod.F90")
+    for needle in (
+        "+  USE embed_ctrl,                      ONLY: embed_teardowns,&",
+        "+       lcounter = 0",
+        "+       if1 = fo_verb",
+        "+    IF (.NOT. embed_write_files) RETURN",
+    ):
+        if needle not in wc:
+            raise AssertionError(f"{patch.name}: wannier_center_utils missing {needle}")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -588,13 +643,20 @@ def assert_patch_application_order(repo: Path) -> None:
     try:
         rwfopt_at = tokens.index("embed_rwfopt")
         extrap_at = tokens.index("embed_extrapolate")
+        teardown_at = tokens.index("embed_teardown")
+        vdw_at = tokens.index("embed_vdw")
+        resp_iso_at = tokens.index("response_isolated")
     except ValueError as exc:
         raise AssertionError(
-            "build_opencpmd.sh: missing embed_rwfopt or embed_extrapolate in patch loop"
+            "build_opencpmd.sh: missing required patch token in patch loop"
         ) from exc
     if rwfopt_at >= extrap_at:
         raise AssertionError(
             "build_opencpmd.sh: embed_rwfopt must apply before embed_extrapolate"
+        )
+    if not (teardown_at < vdw_at < resp_iso_at):
+        raise AssertionError(
+            "build_opencpmd.sh: embed_vdw must apply after embed_teardown and before response_isolated"
         )
     if tokens[-2:] != ["response_isolated", "embed_response"]:
         raise AssertionError(
@@ -665,6 +727,8 @@ def main() -> int:
             assert_free_energy(patch)
         elif name == "opencpmd_lanczos_gzero.patch":
             assert_lanczos_gzero(patch)
+        elif name == "opencpmd_embed_vdw.patch":
+            assert_embed_vdw(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

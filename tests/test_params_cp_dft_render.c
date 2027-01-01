@@ -1408,8 +1408,10 @@ int main(int argc, char **argv) {
       "LOC=S", "SKIP=P", "KLEINMAN-BYLANDER", "RAGGIO", "NLCC",
       "HUBBARD NUATM=", "4.500000",
       "HFX SCREENING", "HFX_BLOCK_SIZE", "HFX_DISTRIBUTION", "BLOCK-CYCLIC",
-      "&VDW", "EMPIRICAL CORRECTION", "GRIMME D3", "S6", "VDW-CUTOFF",
-      "VDW-CELL", "RADIUS",
+      " VDW CORRECTION\n",
+      "&VDW", "EMPIRICAL CORRECTION", "ALL DFT-D3",
+      "DFT-D3 FUNCTIONAL VERSION=3\n   pbe\n", "S6GRIMME\n   TPSS\n",
+      "VDW-CUTOFF", "VDW-CELL", "END EMPIRICAL CORRECTION",
       "1 2 1.800000 GROWTH 0.050000",
       "18.000000",
       "1 0.100000 0.200000 0.300000",
@@ -1429,6 +1431,178 @@ int main(int argc, char **argv) {
                  (int)(sizeof(atoms_extras_need) /
                        sizeof(atoms_extras_need[0]))) != 0)
     return 1;
+  {
+    /* Typed vdwParams omits RADIUS (unrecognized by OpenCPMD empvdwin). */
+    char vdw_deck[CPMDC_BLOCKS];
+    if (render_deck_file(fixture[19], vdw_deck, sizeof(vdw_deck)) != 0)
+      return 1;
+    const char *vdw_sec = strstr(vdw_deck, "&VDW");
+    if (!vdw_sec || strstr(vdw_sec, "RADIUS") != NULL) {
+      fprintf(stderr, "unexpected RADIUS in &VDW section:\n%s\n", vdw_deck);
+      return 1;
+    }
+  }
+  {
+    /* Programmatic &VDW rendering: D2, D3(BJ), invalid grimme/s6,
+     * auto-enabling VDW CORRECTION / VDW WANNIER, and respecting explicit
+     * &CPMD VDW / DCACP settings. */
+    const struct {
+      const char *functional;
+      const char *grimme;
+      double s6;
+      const char *want1;
+      const char *want2;
+      const char *forbid;
+      int expect_fail;
+      const char *reason_sub;
+    } vdw_cases[] = {
+        {"BLYP", "D2", 0.0, " VDW CORRECTION\n", "  ALL DFT-D2\n",
+         "DFT-D3 FUNCTIONAL", 0, NULL},
+        {"BLYP", "D3(BJ)", 0.0, "  ALL DFT-D3\n",
+         "  DFT-D3 FUNCTIONAL VERSION=4\n   b-lyp\n", "S6GRIMME", 0, NULL},
+        {"PBE", "D9", 0.0, NULL, NULL, NULL, 1, "vdwParams.grimme"},
+        {"PBE", "D2", 0.99, NULL, NULL, NULL, 1, "S6GRIMME"},
+    };
+    for (size_t ci = 0; ci < sizeof(vdw_cases) / sizeof(vdw_cases[0]); ++ci) {
+      struct capn arena;
+      capn_init_malloc(&arena);
+      capn_ptr root = capn_root(&arena);
+      struct CPMDVdwSection vdw;
+      memset(&vdw, 0, sizeof(vdw));
+      vdw.empiricalCorrection = 1;
+      vdw.grimme = (capn_text){(int)strlen(vdw_cases[ci].grimme),
+                               vdw_cases[ci].grimme, root.seg};
+      vdw.s6 = vdw_cases[ci].s6;
+      CPMDVdwSection_ptr vdw_ptr = new_CPMDVdwSection(root.seg);
+      write_CPMDVdwSection(&vdw, vdw_ptr);
+      CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 1);
+      struct CPMDInputSection sec;
+      memset(&sec, 0, sizeof(sec));
+      sec.which = CPMDInputSection_vdwParams;
+      sec.vdwParams = vdw_ptr;
+      set_CPMDInputSection(&sec, secs, 0);
+      struct CPMDParams params;
+      memset(&params, 0, sizeof(params));
+      params.functional = (capn_text){(int)strlen(vdw_cases[ci].functional),
+                                      vdw_cases[ci].functional, root.seg};
+      params.cutOffRy = 70.0;
+      params.inputSections = secs;
+      CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
+      write_CPMDParams(&params, p_ptr);
+      char deck[CPMDC_BLOCKS];
+      int rc = cpmdc_params_render_input_deck(p_ptr, deck, sizeof(deck));
+      if (vdw_cases[ci].expect_fail) {
+        if (rc == 0 ||
+            !strstr(cpmdc_params_render_reason(), vdw_cases[ci].reason_sub)) {
+          fprintf(stderr, "vdw case %zu: expected failure (%s), got rc=%d (%s)\n",
+                  ci, vdw_cases[ci].reason_sub, rc, cpmdc_params_render_reason());
+          capn_free(&arena);
+          return 1;
+        }
+      } else {
+        if (rc != 0 || !strstr(deck, vdw_cases[ci].want1) ||
+            !strstr(deck, vdw_cases[ci].want2) ||
+            (vdw_cases[ci].forbid && strstr(deck, vdw_cases[ci].forbid))) {
+          fprintf(stderr, "vdw case %zu: unexpected render rc=%d:\n%s\n", ci, rc,
+                  deck);
+          capn_free(&arena);
+          return 1;
+        }
+      }
+      capn_free(&arena);
+    }
+
+    /* Subsection WANNIER CORRECTION auto-enables VDW WANNIER in &CPMD. */
+    {
+      struct capn arena;
+      capn_init_malloc(&arena);
+      capn_ptr root = capn_root(&arena);
+      struct CPMDDirectiveSection sub;
+      memset(&sub, 0, sizeof(sub));
+      const char *sub_name = "WANNIER CORRECTION";
+      sub.name = (capn_text){(int)strlen(sub_name), sub_name, root.seg};
+      CPMDDirectiveSection_list subs = new_CPMDDirectiveSection_list(root.seg, 1);
+      set_CPMDDirectiveSection(&sub, subs, 0);
+      struct CPMDDirectiveSection vdw;
+      memset(&vdw, 0, sizeof(vdw));
+      vdw.subsections = subs;
+      CPMDDirectiveSection_ptr vdw_ptr = new_CPMDDirectiveSection(root.seg);
+      write_CPMDDirectiveSection(&vdw, vdw_ptr);
+      CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 1);
+      struct CPMDInputSection sec;
+      memset(&sec, 0, sizeof(sec));
+      sec.which = CPMDInputSection_vdw;
+      sec.vdw = vdw_ptr;
+      set_CPMDInputSection(&sec, secs, 0);
+      struct CPMDParams params;
+      memset(&params, 0, sizeof(params));
+      params.functional = (capn_text){4, "BLYP", root.seg};
+      params.cutOffRy = 70.0;
+      params.inputSections = secs;
+      CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
+      write_CPMDParams(&params, p_ptr);
+      char deck[CPMDC_BLOCKS];
+      int rc = cpmdc_params_render_input_deck(p_ptr, deck, sizeof(deck));
+      if (rc != 0 || !strstr(deck, " VDW WANNIER\n") ||
+          strstr(deck, " VDW CORRECTION\n") != NULL) {
+        fprintf(stderr, "wannier auto-enable failed rc=%d:\n%s\n", rc, deck);
+        capn_free(&arena);
+        return 1;
+      }
+      capn_free(&arena);
+    }
+
+    /* Explicit &CPMD VDW CORRECTION OFF or DCACP is never overridden. */
+    for (int mode = 0; mode < 2; ++mode) {
+      struct capn arena;
+      capn_init_malloc(&arena);
+      capn_ptr root = capn_root(&arena);
+      struct CPMDCpmdSection cpmd;
+      memset(&cpmd, 0, sizeof(cpmd));
+      cpmd.optimizeWavefunction = 1;
+      if (mode == 0)
+        cpmd.vdwCorrection = (capn_text){3, "OFF", root.seg};
+      else
+        cpmd.dcacp = 1;
+      CPMDCpmdSection_ptr cpmd_ptr = new_CPMDCpmdSection(root.seg);
+      write_CPMDCpmdSection(&cpmd, cpmd_ptr);
+      struct CPMDVdwSection vdw;
+      memset(&vdw, 0, sizeof(vdw));
+      vdw.empiricalCorrection = 1;
+      vdw.grimme = (capn_text){2, "D2", root.seg};
+      CPMDVdwSection_ptr vdw_ptr = new_CPMDVdwSection(root.seg);
+      write_CPMDVdwSection(&vdw, vdw_ptr);
+      CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 2);
+      struct CPMDInputSection s0, s1;
+      memset(&s0, 0, sizeof(s0));
+      memset(&s1, 0, sizeof(s1));
+      s0.which = CPMDInputSection_cpmd;
+      s0.cpmd = cpmd_ptr;
+      s1.which = CPMDInputSection_vdwParams;
+      s1.vdwParams = vdw_ptr;
+      set_CPMDInputSection(&s0, secs, 0);
+      set_CPMDInputSection(&s1, secs, 1);
+      struct CPMDParams params;
+      memset(&params, 0, sizeof(params));
+      params.functional = (capn_text){4, "BLYP", root.seg};
+      params.cutOffRy = 70.0;
+      params.inputSections = secs;
+      CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
+      write_CPMDParams(&params, p_ptr);
+      char deck[CPMDC_BLOCKS];
+      int rc = cpmdc_params_render_input_deck(p_ptr, deck, sizeof(deck));
+      const char *want = mode == 0 ? " VDW CORRECTION OFF\n" : " DCACP\n";
+      if (rc != 0 || !strstr(deck, want) ||
+          strstr(deck, " VDW CORRECTION\n") != NULL ||
+          strstr(deck, " VDW WANNIER\n") != NULL) {
+        fprintf(stderr, "explicit cpmd vdw mode %d failed rc=%d:\n%s\n", mode,
+                rc, deck);
+        capn_free(&arena);
+        return 1;
+      }
+      capn_free(&arena);
+    }
+  }
   if (check_kb_on_star_line(fixture[19]) != 0)
     return 1;
   if (check_render_fails(fixture[18]) != 0)

@@ -348,6 +348,41 @@ where ~DSYEV~ needs ~3N - 1~.
 ~DSYEV~ refused, and the eigenvalues kept whatever the array held.
 The patch passes ~3N - 1~ words.
 
+* Van der Waals dispersion on the embedded path
+OpenCPMD implements three dispersion models on the nuclear force path:
+empirical pair potentials and DFT-D2/DFT-D3/DFT-D3(BJ) (~&CPMD VDW CORRECTION~
+with ~&VDW EMPIRICAL CORRECTION~), Wannier-center wavefunction dispersion
+(~&CPMD VDW WANNIER~ with ~&VDW WANNIER CORRECTION~), and dispersion-corrected
+atom-centered potentials (~&CPMD DCACP~).
+~src/cpmdc_params.c~ renders ~vdwParams~ with the keywords ~empvdwin~ reads
+(~ALL DFT-D2~, ~ALL DFT-D3~, ~DFT-D3 FUNCTIONAL VERSION=3/4~, ~S6GRIMME~,
+~VDW-CUTOFF~, ~VDW-CELL~, ~END EMPIRICAL CORRECTION~) and enables
+~VDW CORRECTION~ or ~VDW WANNIER~ in ~&CPMD~ automatically when ~&VDW~ asks for
+that model and ~&CPMD~ sets no explicit dispersion control.
+
+~opencpmd_embed_vdw.patch~ closes four embedding gaps across those paths:
+
+1. Teardown reset: ~embed_teardown_state~ calls ~reset_vdw_state~, which calls
+   ~dcacp_reset~ and resets the scalar switches in ~vdwcmod~ and ~dftd3_api~
+   (~vdwl~, ~vdwi~, ~vdwr~, ~empvdwi~, ~empvdwr~, ~empvdwc~, ~tdftd3~,
+   ~dftd3i~, ~dftd3f~, ~vdwwfl~, ~vdwwfi~, ~vdwwfr~, ~nwfcx~, ~nfragx~).
+   Without that reset, a later non-dispersion session in the same process can
+   inherit ~vdwl%vdwc~, ~vdwl%vdwd~, ~dcacp%active~, or ~tdftd3~ (which also
+   causes linear-response Hessian calls to be refused).
+2. Warm-start Wannier refresh: ~embed_eval_energy_grad~ resets
+   ~vdwwfl%twannup~, ~vdwwfl%trwannc~, ~twannupx~, and ~trwanncx~ before each
+   ~wfopts~ call when ~vdwl%vdwd~ is active so moved geometries recompute
+   Wannier centers instead of freezing on the previous step's ~tauref~.
+3. Host working-directory isolation: ~wwannier~ in ~vdw_utils~ and
+   ~wc_trajectory~ in ~wannier_center_utils~ return early when
+   ~embed_write_files~ is false, preventing ~WANNIER_RESTART~,
+   ~IONS+CENTERS.xyz~, ~WC_SPREAD~, ~WANNIER_CENTER~, and ~WC_QUAD~ from
+   leaking into the host directory; ~wannier_center~ and ~wc_trajectory~ also
+   reset their ~SAVE~ step counters on teardown.
+4. Free-energy SCF (~updrho~): ~updrho~ broadcasts ~vdwr%evdw~ and ~fion~ across
+   calculator ranks after ~vdw~ and ~vdw_wf~ and adds ~vdwr%evdw~ to
+   ~ener_com%etot~ when ~vdwl%vdwd~ is active at convergence.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the

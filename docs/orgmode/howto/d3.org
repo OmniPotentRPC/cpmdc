@@ -37,3 +37,13 @@ Link the program with ~-lcpmdc_d3~ and ~-lm~.
 The installed pkg-config file is ~cpmdc-d3.pc~ and the CMake target is
 ~cpmdc::d3~.
 Leaving the call out leaves the session energy and forces on their present path.
+
+To evaluate dispersion inside OpenCPMD itself on the embedded force path
+instead of adding ~libcpmdc_d3~ in the host, set ~vdwParams~ (empirical
+DFT-D2, DFT-D3, or DFT-D3(BJ)), ~vdw~ with a ~WANNIER CORRECTION~ subsection
+(wavefunction Wannier dispersion), ~cpmd.dcacp = true~ (DCACP), or
+~common.vanDerWaalsMethod~ on a ~PotentialConfig~ message.
+~cpmdc~ renders the matching ~&VDW~ block, adds ~VDW CORRECTION~ or
+~VDW WANNIER~ to ~&CPMD~ when ~&CPMD~ does not already set a dispersion switch,
+and exports the dispersion-corrected energy, nuclear forces, and periodic
+stress from the session.

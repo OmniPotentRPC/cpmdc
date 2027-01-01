@@ -121,6 +121,33 @@ static int text_has_word_ci(capn_text text, const char *word) {
   return 0;
 }
 
+static int cstr_eq_ci(const char *a, const char *b) {
+  if (!a || !b)
+    return 0;
+  while (*a && *b) {
+    if (tolower((unsigned char)*a) != tolower((unsigned char)*b))
+      return 0;
+    ++a;
+    ++b;
+  }
+  return *a == '\0' && *b == '\0';
+}
+
+static capn_text trim_capn_text(capn_text t) {
+  if (!t.str || t.len <= 0)
+    return empty_text;
+  const char *s = t.str;
+  int len = t.len;
+  while (len > 0 && isspace((unsigned char)*s)) {
+    ++s;
+    --len;
+  }
+  while (len > 0 && isspace((unsigned char)s[len - 1]))
+    --len;
+  capn_text out = {len, s, t.seg};
+  return out;
+}
+
 /* Set when an append does not fit. Distinct from a rejected deck field. */
 static _Thread_local int g_deck_overflow;
 static _Thread_local const char *g_render_reason;
@@ -1739,7 +1766,8 @@ static int extrap_options_name_scheme(capn_text options) {
 static int render_cpmd_section(char *dst, size_t dst_size, size_t *used,
                                const struct CPMDCpmdSection *sec,
                                const char *task, capn_text file_path,
-                               int spin_polarized,
+                               int spin_polarized, int auto_vdw_correction,
+                               int auto_vdw_wannier,
                                struct RenderSetList *sets) {
   if (append_text(dst, dst_size, used, "&CPMD\n") != 0)
     return -1;
@@ -3915,6 +3943,32 @@ static int render_cpmd_section(char *dst, size_t dst_size, size_t *used,
     if (append_text(dst, dst_size, used, " DCACP\n") != 0)
       return -1;
   }
+  if (auto_vdw_correction || auto_vdw_wannier) {
+    int has_dir_vdw = directives_have_prefix(sec->directives, "VDW");
+    if (has_dir_vdw < 0)
+      return -1;
+    int has_dir_dcacp = directives_have_prefix(sec->directives, "DCACP");
+    if (has_dir_dcacp < 0)
+      return -1;
+    int set_has_vdw = set_directives_have_prefix(sets, "CPMD", "VDW");
+    if (set_has_vdw < 0)
+      return -1;
+    int set_has_dcacp = set_directives_have_prefix(sets, "CPMD", "DCACP");
+    if (set_has_dcacp < 0)
+      return -1;
+    int cpmd_has_vdw =
+        (sec->vdwCorrection.str && sec->vdwCorrection.len > 0) ||
+        (sec->vdwWannier.str && sec->vdwWannier.len > 0) || sec->dcacp ||
+        has_dir_vdw || has_dir_dcacp || set_has_vdw || set_has_dcacp;
+    if (!cpmd_has_vdw) {
+      if (auto_vdw_correction &&
+          append_text(dst, dst_size, used, " VDW CORRECTION\n") != 0)
+        return -1;
+      if (auto_vdw_wannier &&
+          append_text(dst, dst_size, used, " VDW WANNIER\n") != 0)
+        return -1;
+    }
+  }
   if (sec->restartWavefunction) {
     if (append_text(dst, dst_size, used, " RESTART WAVEFUNCTION\n") != 0)
       return -1;
@@ -4594,54 +4648,225 @@ static int render_tddft_section(char *dst, size_t dst_size, size_t *used,
   return append_text(dst, dst_size, used, "&END\n\n");
 }
 
-/* Typed &VDW: empirical Grimme dispersion controls. */
+static const char *cpmd_dftd3_func(const char *functional) {
+  if (!functional || !functional[0])
+    return NULL;
+  static const struct {
+    const char *cpmd_name;
+    const char *d3_name;
+  } map[] = {
+      {"BLYP", "b-lyp"},       {"B3LYP", "b3-lyp"},   {"BP86", "b-p"},
+      {"BP", "b-p"},           {"TPSS", "tpss"},      {"PBE", "pbe"},
+      {"REVPBE", "revpbe"},    {"PBE0", "pbe0"},      {"HSE06", "hse06"},
+      {"REVPBE0", "revpbe0"},  {"CAM-B3LYP", "cam-b3lyp"},
+      {"HCTH", "hcth120"},     {"PW91", "pwgga"},     {"OLYP", "o-lyp"},
+      {"PBES", "pbesol"},      {"OPBE", "opbe"},
+  };
+  for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); ++i) {
+    if (cstr_eq_ci(functional, map[i].cpmd_name))
+      return map[i].d3_name;
+  }
+  return NULL;
+}
+
+static const char *cpmd_s6grimme_func(double s6, const char *functional) {
+  if (fabs(s6 - 0.60) < 1.0e-6)
+    return "PBE0";
+  if (fabs(s6 - 0.75) < 1.0e-6)
+    return "PBE";
+  if (fabs(s6 - 1.00) < 1.0e-6)
+    return "TPSS";
+  if (fabs(s6 - 1.05) < 1.0e-6)
+    return (functional && (cstr_eq_ci(functional, "BP86") ||
+                           cstr_eq_ci(functional, "BP")))
+               ? "BP86"
+               : "B3LYP";
+  if (fabs(s6 - 1.20) < 1.0e-6)
+    return "BLYP";
+  if (fabs(s6 - 1.25) < 1.0e-6)
+    return "REVPBE";
+  return NULL;
+}
+
+/* Typed &VDW: empirical Grimme dispersion controls (OpenCPMD vdwin/empvdwin). */
 static int render_vdw_section(char *dst, size_t dst_size, size_t *used,
                               struct CPMDVdwSection *vdw,
+                              const char *functional,
                               struct RenderSetList *sets) {
   if (append_text(dst, dst_size, used, "&VDW\n") != 0)
     return -1;
-  if (vdw->empiricalCorrection) {
-    if (append_text(dst, dst_size, used, " EMPIRICAL CORRECTION\n") != 0)
-      return -1;
-  }
-  if (vdw->grimme.str && vdw->grimme.len > 0) {
-    if (append_text(dst, dst_size, used, " GRIMME ") != 0)
-      return -1;
-    if (append_capn_text(dst, dst_size, used, vdw->grimme) != 0)
-      return -1;
-    if (append_text(dst, dst_size, used, "\n") != 0)
-      return -1;
-  }
-  if (vdw->s6 > 0.0) {
-    if (append_fmt(dst, dst_size, used, " S6\n  %.6f\n", vdw->s6) != 0)
-      return -1;
-  }
-  if (vdw->vdwCutoff > 0.0) {
-    if (append_fmt(dst, dst_size, used, " VDW-CUTOFF\n  %.6f\n",
-                   vdw->vdwCutoff) != 0)
-      return -1;
-  }
   int ncell = list32_len(&vdw->vdwCell);
   if (ncell < 0)
     return -1;
-  if (ncell > 0) {
-    if (append_text(dst, dst_size, used, " VDW-CELL\n ") != 0)
+  capn_text grimme = trim_capn_text(vdw->grimme);
+  int has_grimme = grimme.str && grimme.len > 0;
+  int want_empirical = vdw->empiricalCorrection || has_grimme ||
+                       vdw->s6 > 0.0 || vdw->vdwCutoff > 0.0 || ncell > 0;
+  if (want_empirical) {
+    if (append_text(dst, dst_size, used, " EMPIRICAL CORRECTION\n") != 0)
       return -1;
-    if (append_i32_list_inline(dst, dst_size, used, &vdw->vdwCell) != 0)
-      return -1;
-    if (append_text(dst, dst_size, used, "\n") != 0)
+    if (has_grimme) {
+      if (text_eq_ci(grimme, "D2") || text_eq_ci(grimme, "DFT-D2")) {
+        if (append_text(dst, dst_size, used, "  ALL DFT-D2\n") != 0)
+          return -1;
+      } else if (text_eq_ci(grimme, "D3") || text_eq_ci(grimme, "DFT-D3")) {
+        if (append_text(dst, dst_size, used, "  ALL DFT-D3\n") != 0)
+          return -1;
+        const char *d3_func = cpmd_dftd3_func(functional);
+        if (d3_func) {
+          if (append_text(dst, dst_size, used,
+                          "  DFT-D3 FUNCTIONAL VERSION=3\n") != 0)
+            return -1;
+          if (append_fmt(dst, dst_size, used, "   %s\n", d3_func) != 0)
+            return -1;
+        }
+      } else if (text_eq_ci(grimme, "D3BJ") || text_eq_ci(grimme, "D3-BJ") ||
+                 text_eq_ci(grimme, "D3(BJ)") ||
+                 text_eq_ci(grimme, "DFT-D3(BJ)") ||
+                 text_eq_ci(grimme, "DFT-D3BJ")) {
+        if (append_text(dst, dst_size, used, "  ALL DFT-D3\n") != 0)
+          return -1;
+        const char *d3_func = cpmd_dftd3_func(functional);
+        if (d3_func) {
+          if (append_text(dst, dst_size, used,
+                          "  DFT-D3 FUNCTIONAL VERSION=4\n") != 0)
+            return -1;
+          if (append_fmt(dst, dst_size, used, "   %s\n", d3_func) != 0)
+            return -1;
+        }
+      } else {
+        g_render_reason = "vdwParams.grimme must be D2, D3, or D3BJ "
+                          "(OpenCPMD ALL DFT-D2 / ALL DFT-D3)";
+        return -1;
+      }
+    }
+    if (vdw->s6 > 0.0) {
+      const char *s6_func = cpmd_s6grimme_func(vdw->s6, functional);
+      if (!s6_func) {
+        g_render_reason =
+            "vdwParams.s6 / vanDerWaalsS6 must match an OpenCPMD S6GRIMME "
+            "table value (0.60, 0.75, 1.00, 1.05, 1.20, 1.25)";
+        return -1;
+      }
+      if (append_text(dst, dst_size, used, "  S6GRIMME\n") != 0)
+        return -1;
+      if (append_fmt(dst, dst_size, used, "   %s\n", s6_func) != 0)
+        return -1;
+    }
+    if (vdw->vdwCutoff > 0.0) {
+      if (append_text(dst, dst_size, used, "  VDW-CUTOFF\n") != 0)
+        return -1;
+      if (append_fmt(dst, dst_size, used, "   %.6f\n", vdw->vdwCutoff) != 0)
+        return -1;
+    }
+    if (ncell > 0) {
+      if (append_text(dst, dst_size, used, "  VDW-CELL\n") != 0)
+        return -1;
+      if (append_text(dst, dst_size, used, "   ") != 0)
+        return -1;
+      if (append_i32_list_inline(dst, dst_size, used, &vdw->vdwCell) != 0)
+        return -1;
+      if (append_text(dst, dst_size, used, "\n") != 0)
+        return -1;
+    }
+    if (append_text(dst, dst_size, used, " END EMPIRICAL CORRECTION\n") != 0)
       return -1;
   }
-  if (vdw->radius > 0.0) {
-    if (append_fmt(dst, dst_size, used, " RADIUS\n  %.6f\n",
-                   vdw->radius) != 0)
-      return -1;
-  }
+  /* OpenCPMD 062582b empvdwin has no RADIUS keyword (FRAGMENT RADIUS belongs
+   * to WANNIER CORRECTION). CPMDVdwSection.radius stays on the struct for wire
+   * compatibility and is not written. */
   if (append_directives(dst, dst_size, used, vdw->directives) != 0)
     return -1;
   if (append_set_directives_for_section(dst, dst_size, used, sets, "VDW") != 0)
     return -1;
   return append_text(dst, dst_size, used, "&END\n\n");
+}
+
+/* Detect typed/directive &VDW blocks so &CPMD enables VDW CORRECTION or
+ * VDW WANNIER automatically when the caller did not set one explicitly. */
+static int scan_vdw_cpmd_flags(CPMDInputSection_list sections,
+                               const CPMDCScalarOverrides *overrides,
+                               int *want_vdw_correction,
+                               int *want_vdw_wannier) {
+  *want_vdw_correction = 0;
+  *want_vdw_wannier = 0;
+  int nsec = struct_list_len(&sections.p);
+  if (nsec < 0)
+    return -1;
+  for (int i = 0; i < nsec; ++i) {
+    struct CPMDInputSection sec;
+    get_CPMDInputSection(&sec, sections, i);
+    if (sec.which == CPMDInputSection_vdwParams) {
+      struct CPMDVdwSection vdw;
+      read_CPMDVdwSection(&vdw, sec.vdwParams);
+      int ncell = list32_len(&vdw.vdwCell);
+      if (ncell < 0)
+        return -1;
+      capn_text grimme = trim_capn_text(vdw.grimme);
+      int has_grimme = grimme.str && grimme.len > 0;
+      int has_emp = directives_have_prefix(vdw.directives,
+                                           "EMPIRICAL CORRECTION");
+      if (has_emp < 0)
+        return -1;
+      int has_wan = directives_have_prefix(vdw.directives,
+                                           "WANNIER CORRECTION");
+      if (has_wan < 0)
+        return -1;
+      if (vdw.empiricalCorrection || has_grimme || vdw.s6 > 0.0 ||
+          (overrides && overrides->vdw_s6 > 0.0) || vdw.vdwCutoff > 0.0 ||
+          ncell > 0 || has_emp) {
+        *want_vdw_correction = 1;
+      }
+      if (has_wan) {
+        *want_vdw_wannier = 1;
+      }
+    } else if (sec.which == CPMDInputSection_vdw) {
+      struct CPMDDirectiveSection body;
+      read_CPMDDirectiveSection(&body, sec.vdw);
+      int nsub = struct_list_len(&body.subsections.p);
+      if (nsub < 0)
+        return -1;
+      for (int j = 0; j < nsub; ++j) {
+        struct CPMDGenericSection sub;
+        get_CPMDGenericSection(&sub, body.subsections, j);
+        capn_text sub_name = trim_capn_text(sub.name);
+        if (text_eq_ci(sub_name, "EMPIRICAL CORRECTION"))
+          *want_vdw_correction = 1;
+        else if (text_eq_ci(sub_name, "WANNIER CORRECTION"))
+          *want_vdw_wannier = 1;
+      }
+      int has_emp = directives_have_prefix(body.directives,
+                                           "EMPIRICAL CORRECTION");
+      if (has_emp < 0)
+        return -1;
+      int has_wan = directives_have_prefix(body.directives,
+                                           "WANNIER CORRECTION");
+      if (has_wan < 0)
+        return -1;
+      if (has_emp)
+        *want_vdw_correction = 1;
+      if (has_wan)
+        *want_vdw_wannier = 1;
+    } else if (sec.which == CPMDInputSection_generic) {
+      struct CPMDGenericSection body;
+      read_CPMDGenericSection(&body, sec.generic);
+      if (text_eq_ci(trim_capn_text(body.name), "VDW")) {
+        int has_emp = directives_have_prefix(body.directives,
+                                             "EMPIRICAL CORRECTION");
+        if (has_emp < 0)
+          return -1;
+        int has_wan = directives_have_prefix(body.directives,
+                                             "WANNIER CORRECTION");
+        if (has_wan < 0)
+          return -1;
+        if (has_emp)
+          *want_vdw_correction = 1;
+        if (has_wan)
+          *want_vdw_wannier = 1;
+      }
+    }
+  }
+  return 0;
 }
 
 static int render_generic_section(char *dst, size_t dst_size, size_t *used,
@@ -5150,6 +5375,10 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
   }
   int cluster_hfx =
       deck_needs_cluster_hfx(functional);
+  int auto_vdw_correction = 0, auto_vdw_wannier = 0;
+  if (scan_vdw_cpmd_flags(view.inputSections, overrides, &auto_vdw_correction,
+                          &auto_vdw_wannier) != 0)
+    return -1;
   struct RenderSetList sets;
   if (collect_set_directives(view.inputSections, &sets) != 0)
     return -1;
@@ -5189,7 +5418,8 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
           body.temperatureElectron = overrides->temperature_electron;
       }
       if (render_cpmd_section(dst, dst_size, &used, &body, task, file_path,
-                              spin_polarized, &sets) != 0)
+                              spin_polarized, auto_vdw_correction,
+                              auto_vdw_wannier, &sets) != 0)
         return -1;
       break;
     }
@@ -5215,7 +5445,8 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       read_CPMDVdwSection(&vdw_body, sec.vdwParams);
       if (overrides && overrides->vdw_s6 > 0.0 && vdw_body.s6 <= 0.0)
         vdw_body.s6 = overrides->vdw_s6;
-      if (render_vdw_section(dst, dst_size, &used, &vdw_body, &sets) != 0)
+      if (render_vdw_section(dst, dst_size, &used, &vdw_body, functional,
+                             &sets) != 0)
         return -1;
       break;
     }
@@ -5326,7 +5557,8 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       arm_default_free_energy_lanczos(&def);
     }
     if (render_cpmd_section(dst, dst_size, &used, &def, task, file_path,
-                            spin_polarized, &sets) != 0)
+                            spin_polarized, auto_vdw_correction,
+                            auto_vdw_wannier, &sets) != 0)
       return -1;
   }
   if (!has_system) {
@@ -5583,6 +5815,10 @@ int cpmdc_params_render_deck_with_geometry_ov(
   }
   int cluster_hfx =
       deck_needs_cluster_hfx(functional);
+  int auto_vdw_correction = 0, auto_vdw_wannier = 0;
+  if (scan_vdw_cpmd_flags(view.inputSections, overrides, &auto_vdw_correction,
+                          &auto_vdw_wannier) != 0)
+    return -1;
   struct RenderSetList sets;
   if (collect_set_directives(view.inputSections, &sets) != 0)
     return -1;
@@ -5627,7 +5863,8 @@ int cpmdc_params_render_deck_with_geometry_ov(
           body.temperatureElectron = overrides->temperature_electron;
       }
       if (render_cpmd_section(dst, dst_size, &used, &body, task, file_path,
-                              spin_polarized, &sets) != 0)
+                              spin_polarized, auto_vdw_correction,
+                              auto_vdw_wannier, &sets) != 0)
         return -1;
       break;
     }
@@ -5653,7 +5890,8 @@ int cpmdc_params_render_deck_with_geometry_ov(
       read_CPMDVdwSection(&vdw_body, sec.vdwParams);
       if (overrides && overrides->vdw_s6 > 0.0 && vdw_body.s6 <= 0.0)
         vdw_body.s6 = overrides->vdw_s6;
-      if (render_vdw_section(dst, dst_size, &used, &vdw_body, &sets) != 0)
+      if (render_vdw_section(dst, dst_size, &used, &vdw_body, functional,
+                             &sets) != 0)
         return -1;
       break;
     }
@@ -5764,7 +6002,8 @@ int cpmdc_params_render_deck_with_geometry_ov(
       arm_default_free_energy_lanczos(&def);
     }
     if (render_cpmd_section(dst, dst_size, &used, &def, task, file_path,
-                            spin_polarized, &sets) != 0)
+                            spin_polarized, auto_vdw_correction,
+                            auto_vdw_wannier, &sets) != 0)
       return -1;
   }
   if (!has_system) {

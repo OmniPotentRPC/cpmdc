@@ -186,9 +186,12 @@ static void test_set_params_stores_typed_section_deck(void **state) {
   /* The deck carries RAGGIO and NLCC on the *file line, ahead of LMAX. */
   assert_non_null(strstr(deck, "*O_MT_BLYP.psp KLEINMAN-BYLANDER RAGGIO=1.200000 NLCC\n"
                                " LMAX=D LOC=S SKIP=P\n"));
-  /* 3ba9 long-tail tokens from shipped cpmdc_params.c render. */
+  /* Typed &VDW tokens aligned with OpenCPMD empvdwin + auto VDW CORRECTION. */
+  assert_non_null(strstr(deck, " VDW CORRECTION\n"));
   assert_non_null(strstr(deck, "EMPIRICAL CORRECTION"));
-  assert_non_null(strstr(deck, "GRIMME"));
+  assert_non_null(strstr(deck, "ALL DFT-D3"));
+  assert_non_null(strstr(deck, "S6GRIMME"));
+  assert_non_null(strstr(deck, "END EMPIRICAL CORRECTION"));
   assert_non_null(strstr(deck, "DIPOLE MOMENT"));
   assert_non_null(strstr(deck, "LOCALIZE"));
   assert_non_null(strstr(deck, "HTHRS"));

@@ -119,8 +119,16 @@ static void test_overlay_kmesh_reaches_deck(void **state) {
   unsigned char *text = (unsigned char *)realloc(deck, deck_size + 1);
   assert_non_null(text);
   text[deck_size] = '\0';
-  /* potential_config_common_cpmd.capnp.txt sets kMesh = [2, 2, 2]. */
+  /* potential_config_common_cpmd.capnp.txt sets kMesh = [2, 2, 2],
+   * vanDerWaalsMethod = "DFT-D3", vanDerWaalsS6 = 1.05, functional = PBE. */
   assert_non_null(strstr((const char *)text, "KPOINTS MONKHORST-PACK\n  2 2 2"));
+  assert_non_null(strstr((const char *)text, " VDW CORRECTION\n"));
+  assert_non_null(strstr((const char *)text, " EMPIRICAL CORRECTION\n"));
+  assert_non_null(strstr((const char *)text, "  ALL DFT-D3\n"));
+  assert_non_null(
+      strstr((const char *)text, "  DFT-D3 FUNCTIONAL VERSION=3\n   pbe\n"));
+  assert_non_null(strstr((const char *)text, "  S6GRIMME\n   B3LYP\n"));
+  assert_non_null(strstr((const char *)text, " END EMPIRICAL CORRECTION\n"));
   free(text);
   cpmdc_session_destroy(session);
   free(config);
@@ -807,8 +815,10 @@ static void test_merge_vdw_s6(void **state) {
         serialize_config(&arena, make_cpmd_plus_common(&arena, &arm, &com, 1), &sz);
     capn_free(&arena);
     char *deck = render_deck_from_config(buf, sz);
-    assert_non_null(strstr(deck, " GRIMME D3\n"));
-    assert_non_null(strstr(deck, " S6\n  1.050000\n"));
+    assert_non_null(strstr(deck, " VDW CORRECTION\n"));
+    assert_non_null(strstr(deck, "  ALL DFT-D3\n"));
+    assert_non_null(strstr(deck, "  S6GRIMME\n   B3LYP\n"));
+    assert_non_null(strstr(deck, " END EMPIRICAL CORRECTION\n"));
     free(deck);
     free(buf);
   }

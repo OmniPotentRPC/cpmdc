@@ -35,7 +35,6 @@ from opencpmd_reader_tokens import (  # noqa: E402
 XFAIL_REASON = "P03 typed-carrier-fidelity"
 # Phrases the typed renderer emits that the section reader does not test.
 XFAIL = {
-    "VDW": {"GRIMME", "S6", "RADIUS"},
     "RESP": {"WEIGHT", "HYPERBOLIC", "BETA"},
     "EXTE": {"EFIELD"},
     "VECTORS": {"NEWORTHO", "OVERLAP"},

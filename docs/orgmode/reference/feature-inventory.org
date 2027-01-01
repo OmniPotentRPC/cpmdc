@@ -141,8 +141,8 @@ when the reader requires it.
 ~INDEX~ matches a prefix of a word (~REPL~ matches ~REPLICA~).
 A line whose words are all literals that section tests is not reported.
 The typed carriers the owning reader would not accept stay expected failures
-with reason ~P03 typed-carrier-fidelity~: ~&VDW~ ~GRIMME~, ~S6~, ~RADIUS~;
-~&RESP~ ~WEIGHT~, ~HYPERBOLIC~, ~BETA~; ~&EXTE~ ~EFIELD~; ~&VECTORS~ ~NEWORTHO~,
+with reason ~P03 typed-carrier-fidelity~: ~&RESP~ ~WEIGHT~, ~HYPERBOLIC~, ~BETA~;
+~&EXTE~ ~EFIELD~; ~&VECTORS~ ~NEWORTHO~,
 ~OVERLAP~; ~&PATH~ ~SPRING~; ~&CPMD~ ~SHAKE~.
 Nothing else is an expected failure.
 ~&TDDFT~ does not write ~CONVERGENCE~.

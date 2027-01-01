@@ -69,7 +69,10 @@ fi
 #                          calc_alm_utils below
 #   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
 #   vpsi_utils.mod.o       whose first-call state the teardown resets
-#   embed_teardown.mod.o   opencpmd_embed_teardown.patch (new module)
+#   dcacp_utils.mod.o      opencpmd_embed_vdw.patch (dcacp_reset,
+#   wannier_center_utils.mod.o  Wannier file guard, updrho vdW broadcast)
+#   embed_teardown.mod.o   opencpmd_embed_teardown.patch (new module) and
+#                          opencpmd_embed_vdw.patch; reads dcacp_utils
 # scex_utils.mod.o carries no patch. gfortran stores a copy of Scex_t in
 # rwfopt_utils.mod, so scex_utils.mod is written before rwfopt_utils reads
 # it. A parallel rebuild leaves the two module files naming different
@@ -144,6 +147,8 @@ objects=(
   testex_utils.mod.o
   updrho_utils.mod.o
   vdw_utils.mod.o
+  dcacp_utils.mod.o
+  wannier_center_utils.mod.o
   vpsi_utils.mod.o
   embed_teardown.mod.o
   ovlap_utils.mod.o

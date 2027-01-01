@@ -3502,6 +3502,7 @@ CONTAINS
     USE kpts, ONLY: tkpts
     USE ropt, ONLY: ropt_mod, iteropt
     USE parac, ONLY: paral
+    USE vdwcmod, ONLY: trwanncx, twannupx, vdwl, vdwwfl
     TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
     INTEGER, INTENT(IN) :: n_atoms
     REAL(c_double), INTENT(IN) :: pos(*), external_pos(*), external_q(*)
@@ -3678,6 +3679,12 @@ CONTAINS
     ! also holds for the continuation below.
     embed_want_polarizability = want_polarizability
     embed_want_hessian = want_hessian
+    IF (vdwl%vdwd) THEN
+      vdwwfl%twannup = .TRUE.
+      vdwwfl%trwannc = .FALSE.
+      IF (ALLOCATED(twannupx)) twannupx(:) = .TRUE.
+      IF (ALLOCATED(trwanncx)) trwanncx(:) = .FALSE.
+    END IF
     CALL embed_set_warm_orbitals(.TRUE.)
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
@@ -3711,6 +3718,12 @@ CONTAINS
         used_opt = 'PCG MINIMIZE'
         IF (paral%io_parent) WRITE(6, '(A)') &
             ' cpmdc: ODIIS did not converge; continuing with PCG MINIMIZE'
+      END IF
+      IF (vdwl%vdwd) THEN
+        vdwwfl%twannup = .TRUE.
+        vdwwfl%trwannc = .FALSE.
+        IF (ALLOCATED(twannupx)) twannupx(:) = .TRUE.
+        IF (ALLOCATED(trwanncx)) trwanncx(:) = .FALSE.
       END IF
       CALL embed_set_warm_orbitals(.TRUE.)
       IF (ALLOCATED(fion)) DEALLOCATE(fion)

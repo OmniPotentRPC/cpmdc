@@ -98,6 +98,8 @@ def main() -> int:
             "testex_utils.mod.o",
             "updrho_utils.mod.o",
             "vdw_utils.mod.o",
+            "dcacp_utils.mod.o",
+            "wannier_center_utils.mod.o",
             "vpsi_utils.mod.o",
             "embed_teardown.mod.o",
             "ovlap_utils.mod.o",

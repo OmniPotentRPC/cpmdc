@@ -26,6 +26,7 @@ source tree before recompiling the affected objects into `libcpmd.a` and linking
 | `opencpmd_external_charges.patch` | Add an optional density-force hook to `efld`/`eextern`. cpmdc installs it only while Gaussian external charges are active, so the converged density supplies equal-and-opposite MM forces; `cpmd.x` leaves the hook null. While an external potential acts, the PCG line search of `pcgrad_driver` uses the orbital forces from the first step: the total energy it otherwise compares does not contain the energy of the external potential |
 | `opencpmd_free_energy.patch` | Free energy functional and fixed-density optimization. `calc_alm` sized two arrays by a division by the number of nonlocal projectors, which is 0 when every pseudopotential is local, so `FREE ENERGY FUNCTIONAL` on hydrogen ended with `SIGFPE`. `ev_ksener` gave `DSYEV` `2*N-1` words where it needs `3*N-1`, so `DSYEV` refused and the eigenvalues of a `FIXRHO UPWFN` deck stayed unset. `adjmu` allowed an error of 0 for the electron count of a spin channel without electrons, so its bisection never converged for a hydrogen atom. Apply this after the teardown patch |
 | `opencpmd_lanczos_gzero.patch` | Lanczos diagonalization at the Gamma point. The imaginary part of the G=0 coefficient has to stay zero. `dotp` ignores it, so `krylov_ref` never saw it grow, by a factor of about 115 at each step on an OH cell. After about ten steps it swamped the Lanczos vectors, the energy became NaN, and the process ended with a segmentation fault. The patch clears it at each step |
+| `opencpmd_embed_vdw.patch` | In-process empirical, Wannier, and DCACP van der Waals support. Adds `dcacp_reset` and resets `vdwcmod` / `dftd3` / `dcacp` module state on `embed_teardown_state` so later sessions never inherit stale dispersion flags (`tdftd3`, `vdwl`, `dcacp%active`). Guards `wwannier` and `wc_trajectory` file writes behind `embed_write_files`, resets Wannier trajectory `SAVE` counters on teardown, broadcasts `vdwr%evdw` and `fion` across calculator ranks in `updrho`, and adds `vdwr%evdw` to `ener_com%etot` on `updrho` convergence |
 | `opencpmd_response_isolated.patch` | Linear response for cells that are not periodic. The first-order Hartree potential and the Hartree terms of the Hessian use the Hockney kernel with `POISSON SOLVER HOCKNEY`, which stopped `do_perturbation`. `RAMAN` in a cell that is isolated in all three directions uses the position operator in real space instead of the Berry-phase operator |
 | `opencpmd_embed_response.patch` | Add the module `embed_response`. `wfopts` calls it after a converged SCF, and it runs `do_perturbation` with `RAMAN` or `PHONON` when `embed_want_polarizability` or `embed_want_hessian` of `embed_ctrl` asks for it, leaves the tensor in `embed_ctrl`, and restores the energies, forces, and convergence state of the SCF. A deck whose response OpenCPMD does not have is named by `embed_response_refusal` before the SCF. The response routines with first-call state start again when `embed_responses` moves. `cpmd.x` never sets a request. Apply this last |
 | PEF stress (no extra OpenCPMD patch) | Embed sets `cntl%tpres` before `wfopts`; snapshots `paiu/omega` (Ha/Bohr^3) into the caller image and `PotentialResult.stress` |
@@ -73,6 +74,7 @@ patch -p1 < /path/to/cpmdc/tools/opencpmd_ovlap_lsd.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_bzdefi_planes.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_free_energy.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_lanczos_gzero.patch
+patch -p1 < /path/to/cpmdc/tools/opencpmd_embed_vdw.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_response_isolated.patch
 patch -p1 < /path/to/cpmdc/tools/opencpmd_embed_response.patch
 /path/to/cpmdc/tools/rebuild_opencpmd_embed.sh /path/to/cpmd-root
@@ -85,8 +87,10 @@ patch -p1 < /path/to/cpmdc/tools/opencpmd_embed_response.patch
 `rebuild_opencpmd_embed.sh` recompiles each patched member it owns, including
 `gsortho_utils.mod.o` and `atomwf_utils.mod.o` from
 `opencpmd_atomwf_kpts_ortho.patch`, `ovlap_utils.mod.o` from
-`opencpmd_ovlap_lsd.patch`, and `k290_2_utils.mod.o` from
-`opencpmd_bzdefi_planes.patch`, then replaces those members in `lib/libcpmd.a`.
+`opencpmd_ovlap_lsd.patch`, `k290_2_utils.mod.o` from
+`opencpmd_bzdefi_planes.patch`, and `dcacp_utils.mod.o`,
+`wannier_center_utils.mod.o`, `updrho_utils.mod.o`, and `vdw_utils.mod.o` from
+`opencpmd_embed_vdw.patch`, then replaces those members in `lib/libcpmd.a`.
 `rebuild_opencpmd_omp_info.sh`, `rebuild_opencpmd_pcg_step.sh`, and
 `rebuild_opencpmd_constant_cutoff.sh` replace `rggen_utils.mod.o`,
 `pcgrad_driver.mod.o`, and `hesele_utils.mod.o`.
