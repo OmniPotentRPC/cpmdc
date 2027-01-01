@@ -22,7 +22,7 @@ diff --git a/src/embed_ctrl.mod.F90 b/src/embed_ctrl.mod.F90
 index 80ca9e6..1ab8a43 100644
 --- a/src/embed_ctrl.mod.F90
 +++ b/src/embed_ctrl.mod.F90
-@@ -15,4 +15,9 @@ MODULE embed_ctrl
+@@ -21,4 +21,9 @@ MODULE embed_ctrl
    ! cpmd.x never tears down, so the count stays 0.
    INTEGER, PUBLIC, SAVE :: embed_teardowns = 0
  

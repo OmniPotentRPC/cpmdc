@@ -722,13 +722,17 @@ static int caller_asked_isolated(struct RenderSetList *sets) {
  * separation. HF_INIT has no Hockney Green's function for that exchange in
  * an isolated cell and stops, so those decks get another Poisson solver. */
 static int functional_needs_cluster_hfx(const char *name, size_t len) {
-  static const char *const hybrids[] = {"PBE0", "B3LYP", "X3LYP", "B1LYP"};
+  static const char *const hybrids[] = {
+      "PBE0", "B3LYP", "X3LYP", "B1LYP", "HARTREE-FOCK", "HARTREE FOCK",
+  };
   char up[64];
   if (!name || len == 0 || len >= sizeof(up))
     return 0;
   for (size_t i = 0; i < len; ++i)
     up[i] = (char)toupper((unsigned char)name[i]);
   up[len] = '\0';
+  if (strstr(up, "HSE") != NULL)
+    return 0;
   if (strncmp(up, "HYB_", 4) == 0)
     return 1;
   for (size_t i = 0; i < sizeof(hybrids) / sizeof(hybrids[0]); ++i) {
@@ -736,6 +740,49 @@ static int functional_needs_cluster_hfx(const char *name, size_t len) {
       return 1;
   }
   return 0;
+}
+
+static int text_needs_cluster_hfx(const char *s, size_t len) {
+  static const char *const tokens[] = {
+      "HYB_",         "PBE0",         "B3LYP",   "X3LYP",
+      "B1LYP",        "HARTREE-FOCK", "HARTREE FOCK",
+      "ACM0",         "ACM1",         "ACM3",    "PHFX",
+  };
+  char up[256];
+  if (!s || len == 0)
+    return 0;
+  if (len >= sizeof(up))
+    len = sizeof(up) - 1;
+  for (size_t i = 0; i < len; ++i)
+    up[i] = (char)toupper((unsigned char)s[i]);
+  up[len] = '\0';
+  if (strstr(up, "HSE") != NULL)
+    return 0;
+  for (size_t i = 0; i < sizeof(tokens) / sizeof(tokens[0]); ++i) {
+    if (strstr(up, tokens[i]) != NULL)
+      return 1;
+  }
+  const char *p = strstr(up, "HFX_SCALE");
+  if (p != NULL && (p == up || p[-1] != '_'))
+    return 1;
+  return 0;
+}
+
+static int is_hartree_fock_functional(const char *functional) {
+  if (!functional)
+    return 0;
+  while (*functional && isspace((unsigned char)*functional))
+    ++functional;
+  size_t len = strlen(functional);
+  while (len > 0 && isspace((unsigned char)functional[len - 1]))
+    --len;
+  if (len != 12)
+    return 0;
+  char up[16];
+  for (size_t i = 0; i < len; ++i)
+    up[i] = (char)toupper((unsigned char)functional[i]);
+  up[len] = '\0';
+  return strcmp(up, "HARTREE-FOCK") == 0 || strcmp(up, "HARTREE FOCK") == 0;
 }
 
 /* Schema defaults of the scalars a deck and the recorded configuration both
@@ -902,9 +949,60 @@ static int multiplicity_line(struct CPMDParams *view,
              : 0;
 }
 
-static int deck_needs_cluster_hfx(const char *functional) {
-  return functional &&
-         functional_needs_cluster_hfx(functional, strlen(functional));
+static int deck_needs_cluster_hfx(const char *functional,
+                                  struct CPMDParams *view,
+                                  const struct RenderSetList *sets) {
+  if (functional &&
+      functional_needs_cluster_hfx(functional, strlen(functional)))
+    return 1;
+  if (view) {
+    int nsec = struct_list_len(&view->inputSections.p);
+    for (int i = 0; i < nsec; ++i) {
+      struct CPMDInputSection sec;
+      get_CPMDInputSection(&sec, view->inputSections, i);
+      if (sec.which != CPMDInputSection_dft)
+        continue;
+      struct CPMDDftSection body;
+      read_CPMDDftSection(&body, sec.dft);
+      if (body.hfx)
+        return 1;
+      if (body.xcDriver.str && body.xcDriver.len > 0 &&
+          text_needs_cluster_hfx(body.xcDriver.str, (size_t)body.xcDriver.len))
+        return 1;
+      if (body.libxc.str && body.libxc.len > 0 &&
+          text_needs_cluster_hfx(body.libxc.str, (size_t)body.libxc.len))
+        return 1;
+      int nd = struct_list_len(&body.directives.p);
+      for (int j = 0; j < nd; ++j) {
+        struct CPMDDirective d;
+        get_CPMDDirective(&d, body.directives, j);
+        if (d.keyword.str && d.keyword.len > 0 &&
+            text_needs_cluster_hfx(d.keyword.str, (size_t)d.keyword.len))
+          return 1;
+        int na = pointer_list_len(&d.args);
+        for (int k = 0; k < na; ++k) {
+          capn_text arg = capn_get_text(d.args, k, empty_text);
+          if (arg.str && arg.len > 0 &&
+              text_needs_cluster_hfx(arg.str, (size_t)arg.len))
+            return 1;
+        }
+      }
+    }
+  }
+  if (sets) {
+    for (int i = 0; i < sets->len; ++i) {
+      if (!section_name_equals(&sets->items[i], "DFT"))
+        continue;
+      if (text_needs_cluster_hfx(sets->items[i].keyword,
+                                 sets->items[i].keyword_len))
+        return 1;
+      if (sets->items[i].value.str && sets->items[i].value.len > 0 &&
+          text_needs_cluster_hfx(sets->items[i].value.str,
+                                 (size_t)sets->items[i].value.len))
+        return 1;
+    }
+  }
+  return 0;
 }
 
 /* The same prefix test render_dft_section() uses for FUNCTIONAL. A typed
@@ -3940,6 +4038,74 @@ static int render_cpmd_section(char *dst, size_t dst_size, size_t *used,
   return append_text(dst, dst_size, used, "&END\n\n");
 }
 
+static int hfx_screening_subkeyword(const char *tok, size_t tok_len) {
+  static const char *const subkeys[] = {
+      "RADIUS",
+      "DIAG",
+      "KEEP_RADIUS_FIXED",
+      "EPS_INT",
+      "RECOMPUTE_TWO_INT_LIST_EVERY",
+  };
+  char up[48];
+  if (!tok || tok_len == 0 || tok_len >= sizeof(up))
+    return 0;
+  for (size_t i = 0; i < tok_len; ++i)
+    up[i] = (char)toupper((unsigned char)tok[i]);
+  up[tok_len] = '\0';
+  for (size_t i = 0; i < sizeof(subkeys) / sizeof(subkeys[0]); ++i) {
+    if (strcmp(up, subkeys[i]) == 0)
+      return 1;
+  }
+  return 0;
+}
+
+static int append_hfx_screening(char *dst, size_t dst_size, size_t *used,
+                                capn_text text) {
+  if (!text.str || text.len <= 0)
+    return 0;
+  const char *p = text.str;
+  size_t len = (size_t)text.len;
+  while (len > 0 && isspace((unsigned char)*p)) {
+    ++p;
+    --len;
+  }
+  while (len > 0 && isspace((unsigned char)p[len - 1]))
+    --len;
+  if (len == 0)
+    return 0;
+  size_t tok_len = 0;
+  while (tok_len < len && !isspace((unsigned char)p[tok_len]))
+    ++tok_len;
+  if (hfx_screening_subkeyword(p, tok_len)) {
+    if (append_text(dst, dst_size, used, " HFX-SCREENING ") != 0)
+      return -1;
+    if (append_slice(dst, dst_size, used, p, tok_len) != 0)
+      return -1;
+    if (append_text(dst, dst_size, used, "\n") != 0)
+      return -1;
+    const char *rest = p + tok_len;
+    size_t rest_len = len - tok_len;
+    while (rest_len > 0 && isspace((unsigned char)*rest)) {
+      ++rest;
+      --rest_len;
+    }
+    if (rest_len > 0) {
+      if (append_text(dst, dst_size, used, "  ") != 0)
+        return -1;
+      if (append_slice(dst, dst_size, used, rest, rest_len) != 0)
+        return -1;
+      if (append_text(dst, dst_size, used, "\n") != 0)
+        return -1;
+    }
+    return 0;
+  }
+  if (append_text(dst, dst_size, used, " HFX-SCREENING RADIUS\n  ") != 0)
+    return -1;
+  if (append_slice(dst, dst_size, used, p, len) != 0)
+    return -1;
+  return append_text(dst, dst_size, used, "\n");
+}
+
 static int render_dft_section(char *dst, size_t dst_size, size_t *used,
                               const struct CPMDDftSection *dft,
                               const char *functional,
@@ -3963,8 +4129,15 @@ static int render_dft_section(char *dst, size_t dst_size, size_t *used,
   }
   if (append_text(dst, dst_size, used, "&DFT\n") != 0)
     return -1;
-  if (append_fmt(dst, dst_size, used, " FUNCTIONAL %s\n", functional) != 0)
-    return -1;
+  if (is_hartree_fock_functional(functional) &&
+      !(dft->xcDriver.str && dft->xcDriver.len > 0) &&
+      !(dft->libxc.str && dft->libxc.len > 0)) {
+    if (append_text(dst, dst_size, used, " HARTREE-FOCK\n") != 0)
+      return -1;
+  } else {
+    if (append_fmt(dst, dst_size, used, " FUNCTIONAL %s\n", functional) != 0)
+      return -1;
+  }
   if (dft->gcCutoff > 0.0) {
     if (append_fmt(dst, dst_size, used, " GC-CUTOFF\n  %.10g\n",
                    dft->gcCutoff) != 0)
@@ -4023,11 +4196,7 @@ static int render_dft_section(char *dst, size_t dst_size, size_t *used,
       return -1;
   }
   if (dft->hfxScreening.str && dft->hfxScreening.len > 0) {
-    if (append_text(dst, dst_size, used, " HFX-SCREENING\n  ") != 0)
-      return -1;
-    if (append_capn_text(dst, dst_size, used, dft->hfxScreening) != 0)
-      return -1;
-    if (append_text(dst, dst_size, used, "\n") != 0)
+    if (append_hfx_screening(dst, dst_size, used, dft->hfxScreening) != 0)
       return -1;
   }
   if (dft->hubbard.str && dft->hubbard.len > 0) {
@@ -4098,9 +4267,9 @@ static int render_dft_section(char *dst, size_t dst_size, size_t *used,
     }
   }
   if (dft->hfxWfcCutoff > 0.0) {
-    /* OpenCPMD has no separate HFX WFC CUTOFF keyword in dftin; keep as
-     * HFX-SCREENING radius (first numeric after HFX SCREENING) when set. */
-    if (append_fmt(dst, dst_size, used, " HFX SCREENING\n  %.6f\n",
+    /* OpenCPMD dftin reads the screening radius on the line after
+     * HFX SCREENING RADIUS (bare HFX SCREENING without RADIUS is ignored). */
+    if (append_fmt(dst, dst_size, used, " HFX SCREENING RADIUS\n  %.6f\n",
                    dft->hfxWfcCutoff) != 0)
       return -1;
   }
@@ -5148,11 +5317,10 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       spin_polarized = body.lsd;
     }
   }
-  int cluster_hfx =
-      deck_needs_cluster_hfx(functional);
   struct RenderSetList sets;
   if (collect_set_directives(view.inputSections, &sets) != 0)
     return -1;
+  int cluster_hfx = deck_needs_cluster_hfx(functional, &view, &sets);
 
   for (int i = 0; i < nsec; ++i) {
     struct CPMDInputSection sec;
@@ -5581,11 +5749,10 @@ int cpmdc_params_render_deck_with_geometry_ov(
       spin_polarized = body.lsd;
     }
   }
-  int cluster_hfx =
-      deck_needs_cluster_hfx(functional);
   struct RenderSetList sets;
   if (collect_set_directives(view.inputSections, &sets) != 0)
     return -1;
+  int cluster_hfx = deck_needs_cluster_hfx(functional, &view, &sets);
 
   struct CPMDAtomsSection atoms_body;
   memset(&atoms_body, 0, sizeof(atoms_body));

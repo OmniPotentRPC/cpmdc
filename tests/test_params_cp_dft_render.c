@@ -920,7 +920,7 @@ static const struct CatalogCoverage dft_scalar_coverage[] = {
     {"catalog.dft.PCGC", "directives", " PCGC\n"},
     {"catalog.dft.PXLDA", "directives", " PXLDA\n"},
     {"catalog.dft.PCLDA", "directives", " PCLDA\n"},
-    {"catalog.dft.HFX_SCREENING", "hfxScreening", " HFX-SCREENING\n"},
+    {"catalog.dft.HFX_SCREENING", "hfxScreening", " HFX-SCREENING RADIUS\n"},
     {"catalog.dft.ACM0", "directives", " ACM0\n"},
     {"catalog.dft.ACM1", "directives", " ACM1\n"},
     {"catalog.dft.ACM3", "directives", " ACM3\n"},
@@ -1487,6 +1487,95 @@ int main(int argc, char **argv) {
     if (render_deck_file(fixture[i + 1], decks[i], CPMDC_BLOCKS) != 0) {
       free(decks[i]);
       return 1;
+    }
+  }
+  /* Exact exchange (HFX) rendering: HARTREE-FOCK keyword, HFX-SCREENING
+   * subkeywords, hfxWfcCutoff RADIUS line, and isolated Tuckerman auto-select
+   * for HARTREE-FOCK, XC_DRIVER hybrids, and HFX_SCALE while keeping HSE06
+   * on Hockney. */
+  {
+    struct {
+      const char *functional;
+      const char *xc_driver;
+      const char *hfx_screening;
+      double hfx_wfc_cutoff;
+      int hfx_flag;
+      const char *want1;
+      const char *want2;
+      const char *forbid;
+    } hfx_cases[] = {
+        {"HARTREE-FOCK", NULL, NULL, 0.0, 0, " HARTREE-FOCK\n",
+         " POISSON SOLVER TUCKERMAN\n", " FUNCTIONAL HARTREE-FOCK"},
+        {"PBE0", NULL, "8.0", 0.0, 0, " HFX-SCREENING RADIUS\n  8.0\n",
+         " POISSON SOLVER TUCKERMAN\n", NULL},
+        {"PBE0", NULL, "DIAG", 0.0, 0, " HFX-SCREENING DIAG\n",
+         " POISSON SOLVER TUCKERMAN\n", " HFX-SCREENING RADIUS"},
+        {"PBE0", NULL, "EPS_INT 1e-6", 0.0, 0,
+         " HFX-SCREENING EPS_INT\n  1e-6\n", " POISSON SOLVER TUCKERMAN\n",
+         NULL},
+        {"PBE0", NULL, NULL, 9.5, 0, " HFX SCREENING RADIUS\n  9.500000\n",
+         " POISSON SOLVER TUCKERMAN\n", NULL},
+        {"HSE06", NULL, NULL, 0.0, 0, " FUNCTIONAL HSE06\n",
+         " POISSON SOLVER HOCKNEY\n", " POISSON SOLVER TUCKERMAN"},
+        {"PBE", "HYB_GGA_XC_PBE0", NULL, 0.0, 0, " XC_DRIVER\n  HYB_GGA_XC_PBE0\n",
+         " POISSON SOLVER TUCKERMAN\n", NULL},
+        {"PBE", NULL, NULL, 0.0, 1, " HFX\n", " POISSON SOLVER TUCKERMAN\n",
+         NULL},
+    };
+    for (size_t ci = 0; ci < sizeof(hfx_cases) / sizeof(hfx_cases[0]); ++ci) {
+      struct capn arena;
+      capn_init_malloc(&arena);
+      capn_ptr root = capn_root(&arena);
+      struct CPMDDftSection dft;
+      memset(&dft, 0, sizeof(dft));
+      dft.functional = (capn_text){(int)strlen(hfx_cases[ci].functional),
+                                   hfx_cases[ci].functional, root.seg};
+      if (hfx_cases[ci].xc_driver) {
+        dft.xcDriver = (capn_text){(int)strlen(hfx_cases[ci].xc_driver),
+                                   hfx_cases[ci].xc_driver, root.seg};
+      }
+      if (hfx_cases[ci].hfx_screening) {
+        dft.hfxScreening = (capn_text){(int)strlen(hfx_cases[ci].hfx_screening),
+                                       hfx_cases[ci].hfx_screening, root.seg};
+      }
+      dft.hfxWfcCutoff = hfx_cases[ci].hfx_wfc_cutoff;
+      dft.hfx = hfx_cases[ci].hfx_flag;
+      CPMDDftSection_ptr dft_ptr = new_CPMDDftSection(root.seg);
+      write_CPMDDftSection(&dft, dft_ptr);
+      struct CPMDSystemSection sys;
+      memset(&sys, 0, sizeof(sys));
+      sys.symmetry = 0;
+      sys.angstrom = 1;
+      sys.cutOffRy = 50.0;
+      CPMDSystemSection_ptr sys_ptr = new_CPMDSystemSection(root.seg);
+      write_CPMDSystemSection(&sys, sys_ptr);
+      CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 2);
+      struct CPMDInputSection s0, s1;
+      memset(&s0, 0, sizeof(s0));
+      memset(&s1, 0, sizeof(s1));
+      s0.which = CPMDInputSection_system;
+      s0.system = sys_ptr;
+      s1.which = CPMDInputSection_dft;
+      s1.dft = dft_ptr;
+      set_CPMDInputSection(&s0, secs, 0);
+      set_CPMDInputSection(&s1, secs, 1);
+      struct CPMDParams params;
+      memset(&params, 0, sizeof(params));
+      params.functional = dft.functional;
+      params.cutOffRy = 50.0;
+      params.inputSections = secs;
+      CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
+      write_CPMDParams(&params, p_ptr);
+      char deck[CPMDC_BLOCKS];
+      int rc = cpmdc_params_render_input_deck(p_ptr, deck, sizeof(deck));
+      if (rc != 0 || !strstr(deck, hfx_cases[ci].want1) ||
+          !strstr(deck, hfx_cases[ci].want2) ||
+          (hfx_cases[ci].forbid && strstr(deck, hfx_cases[ci].forbid))) {
+        fprintf(stderr, "hfx case %zu failed rc=%d:\n%s\n", ci, rc, deck);
+        capn_free(&arena);
+        return 1;
+      }
+      capn_free(&arena);
     }
   }
   int coverage_rc = check_catalog_coverage(decks, 11);

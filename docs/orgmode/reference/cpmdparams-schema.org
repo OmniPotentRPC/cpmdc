@@ -87,7 +87,7 @@ host owns them.
 | ~cell~ | empty | ~CELL~: six values ~a, b/a, c/a, cos(alpha), cos(beta), cos(gamma)~, or nine with ~cellVectors~ |
 | ~cellAbsolute~, ~cellDegree~, ~cellVectors~ | off | ~CELL ABSOLUTE~, ~DEGREE~, ~VECTORS~ |
 | ~cutOffRy~ | 70.0 | ~CUTOFF~ |
-| ~poissonSolver~, ~poissonParameter~ | empty | ~POISSON SOLVER~; ~SYMMETRY 0~ without one adds ~HOCKNEY~, or ~TUCKERMAN~ for a hybrid functional |
+| ~poissonSolver~, ~poissonParameter~ | empty | ~POISSON SOLVER~; ~SYMMETRY 0~ without one adds ~HOCKNEY~, or ~TUCKERMAN~ for long-range exact exchange (hybrids other than ~HSE06~, ~HARTREE-FOCK~, ~XC_DRIVER~ hybrids, and ~HFX_SCALE~) |
 | ~charge~, ~hasCharge~, ~multiplicity~ | 0, ~false~, 1 | ~CHARGE~, ~MULTIPLICITY~; ~hasCharge~ marks zero ~charge~ explicit |
 | ~kpointsMonkhorstPack~ | empty | ~KPOINTS MONKHORST-PACK~ |
 
@@ -95,11 +95,12 @@ host owns them.
 
 | Field | Default | Deck |
 |-------+---------+------|
-| ~functional~ | ~"BLYP"~ | ~FUNCTIONAL~ |
+| ~functional~ | ~"BLYP"~ | ~FUNCTIONAL~ (or bare ~HARTREE-FOCK~ when ~functional~ is ~"HARTREE-FOCK"~ without ~xcDriver~ / ~libxc~) |
 | ~lsd~ | ~false~ | ~LSD~ |
 | ~gcCutoff~ | 0, omitted | ~GC-CUTOFF~ |
 | ~oldCode~, ~newCode~ | off | ~OLDCODE~ / ~NEWCODE~ |
-| ~hfx~, ~hfxScreening~ | off | hybrid exchange controls |
+| ~hfx~, ~hfxScreening~, ~hfxWfcCutoff~ | off | hybrid exchange (~HFX~, ~HFX-SCREENING~ subkeywords or bare radius, ~HFX SCREENING RADIUS~) |
+| ~hfxBlock~, ~hfxDistribution~ | 0 / empty | ~HFX_BLOCK_SIZE~ and ~HFX_DISTRIBUTION~ (~BLOCK_CYCLIC~ or ~DYNAMIC~) |
 
 * ~CPMDAtomsSection~ and ~CPMDAtomsPseudopotential~
 

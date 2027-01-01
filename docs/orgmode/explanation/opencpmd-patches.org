@@ -93,15 +93,21 @@ The teardown patch adds the module
 before a second setup.
 It frees the saved orbitals, the communicators ~set_cp_grp~ built, and every
 ~ALLOCATABLE~ module variable and module-variable component that a ~USE~
-reaches, outside the timer, stop, and CUDA device modules.
-It then adds one to ~embed_teardowns~ in ~embed_ctrl~.
-39 routines in those 34 modules keep work on the setup and wavefunction
+reaches, outside the timer, stop, and CUDA device modules, resets ~cp_xc_utils~
+(including LibXC handles when built with LibXC),
+~scex_utils~, and the Wannier/dipole toggles, then adds one to ~embed_teardowns~
+in ~embed_ctrl~.
+40 routines in those 38 modules keep work on the setup and wavefunction
 optimisation path for their first call behind a ~SAVE~ flag: ~phfac~,
-~setbasis~, ~hf_init~, ~addfftnset~, ~stress~, the density mixers, the symmetry
-setup, the Vanderbilt and core-charge splines, ~localize2~, and others.
-The SCF of a ~DIPOLE DYNAMICS~ deck calls ~localize2~, which keeps its orbital
-maps and dipole matrices in ~SAVE~ arrays sized by the first basis.
-A second evaluation at another cutoff overran them in ~opeigr~.
+~setbasis~,
+~hf_init~, ~addfftnset~, ~stress~, the density mixers, the symmetry setup, the Vanderbilt and core-charge splines, ~localize2~, ~wannier_center~,
+and others.
+The SCF of a ~DIPOLE DYNAMICS~ or ~HFX-SCREENING~ deck calls ~localize2~ and
+~wannier_center~, which keep their orbital maps, centers, and dipole matrices in
+~SAVE~ arrays sized by the first basis.
+A second evaluation at another cutoff overran them in ~opeigr~ or reused stale
+Wannier centers across warm geometries; screened HFX now uses ~embed_scf_calls~
+as ~geo_iter~ and skips Wannier file writes when ~embed_write_files~ is false.
 Each of these routines compares the count it last saw with ~embed_teardowns~,
 and on a change frees its own ~SAVE~ arrays and runs as the first call again.
 The next setup then gives the energies of a fresh process.

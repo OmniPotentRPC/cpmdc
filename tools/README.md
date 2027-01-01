@@ -14,7 +14,7 @@ source tree before recompiling the affected objects into `libcpmd.a` and linking
 | `opencpmd_stopgm_return.patch` | Publish `cpmd_stopgm_hook`. While an embed call is armed, cpmdc installs a catch that records the stop code and returns 1, so `stopgm` returns instead of calling `my_stopall`. The wavefunction and forces of that call are undefined, the next call sets CPMD up again, and a stop that has returned to the setup list is agreed before the next collective, while a rank already waiting in a different collective is not reached by that agreement. A null hook leaves `cpmd.x` calling `my_stopall` |
 | `opencpmd_tistopgm.patch` | `tistopgm` prints the call stack only when `trace_depth` lies inside `trace_names`. Before `tistart` the depth is `HUGE(0)`, and the unguarded walk faults instead of writing `LocalError` |
 | `opencpmd_c_mem_addrs.patch` | `cGetMemAddrs` returns the pointer as `size_t`. `cuda_get_address` stores that integer. GCC 14 rejects the stock return of a `size_t` pointer |
-| `opencpmd_embed_teardown.patch` | Add `embed_teardown_state` (module `embed_teardown`) and the counter `embed_teardowns` in `embed_ctrl`. The routine frees the saved orbitals, the communicators of `set_cp_grp`, and every `ALLOCATABLE` module variable and component a `USE` reaches, outside the timer, stop and CUDA device modules, then moves the counter. 39 routines that keep first-call state behind a `SAVE` flag (`phfac`, `setbasis`, `hf_init`, `addfftnset`, `stress`, the density mixers, the symmetry setup, `localize2`, ...) free their `SAVE` arrays and run as a first call again when the counter moved, so one process can set CPMD up again for another basis or after a `stopgm`. `tistart` keeps its state. Apply this after the patches above |
+| `opencpmd_embed_teardown.patch` | Add `embed_teardown_state` (module `embed_teardown`) and the counters `embed_teardowns` and `embed_scf_calls` in `embed_ctrl`. The routine frees the saved orbitals, the communicators of `set_cp_grp`, and every `ALLOCATABLE` module variable and component a `USE` reaches, outside the timer, stop and CUDA device modules, resets `cp_xc_utils`, `scex_utils`, and Wannier/dipole toggles, then moves `embed_teardowns`. 40 routines that keep first-call state behind a `SAVE` flag (`phfac`, `setbasis`, `hf_init`, `addfftnset`, `stress`, the density mixers, the symmetry setup, `localize2`, `wannier_center`, ...) free their `SAVE` arrays and run as a first call again when the counter moved, so one process can set CPMD up again for another basis or after a `stopgm`. Screened HFX tracks `embed_scf_calls` as `geo_iter` and respects `embed_write_files` to suppress Wannier file writes. `tistart` keeps its state. Apply this after the patches above |
 | `opencpmd_embed_extrapolate.patch` | Keep the `EXTRAPOLATE WFN` request that `control_test` turns off outside Born-Oppenheimer molecular dynamics (BO-MD) in `embed_extrap_wfn` of `embed_ctrl`. Park each key's extrapolation ring with its `c0`, and count populated ring entries against `CPMDC_ORBITAL_SLOT_LIMIT` |
 | `opencpmd_embed_dipole.patch` | Recompute `dipomod%moment%dmom` from the converged wavefunction when the embed requests a snapshot and a periodic Gamma-point deck sets `DIPOLE DYNAMICS` or `PROP / DIPOLE MOMENT BERRY`. Publish the value and its per-evaluation validity; `cpmd.x` does not request the snapshot. The embed calls the new entry point `ddipo_embed`; `ddipo` keeps its argument list, so only `ddipo_utils` and `wfopts_utils` need recompiling. The Berry-phase dipole is defined only for a neutral cell and only modulo the lattice quantum |
 | `opencpmd_embed_charges.patch` | After a converged Gamma-point SCF, build the density and call `atomc` for Hirshfeld charges (`q = Z_v - n`), then restore the charge integrals and the kinetic energy that build rewrites. Publish the charges and their per-evaluation validity. K points, broken symmetry, and a species without a weight function leave them invalid. `cpmd.x` does not request the snapshot. Apply this after the dipole patch. Rebuild `atomc_utils` and `wfopts_utils` |
@@ -40,9 +40,9 @@ A call that does not converge, a store beyond the distance limit, or a reset
 empties the active key's ring.
 `embed_copy_orbital_slot` from another key empties the destination key's ring.
 A copy of a key onto itself returns before it changes the orbitals or the ring.
-`embed_clear_orbital_key` empties the ring of the key it clears, and with `drop_history`
-set it empties the ring even when no key was selected; cpmdc sets it when the
-session that evaluated last is destroyed.
+`embed_clear_orbital_key` empties the ring of the key it clears, and with
+`drop_history` set it empties the ring even when no key was selected; cpmdc sets
+it when the session that evaluated last is destroyed.
 Switching keys parks and restores each key's own ring with its stored orbitals.
 An unconverged pass does so even when a converged copy is already stored.
 The rwfopt patch marks that donor stale, and the extrapolate patch breaks the
@@ -140,13 +140,13 @@ export CPMDC_PSEUDO_DIR=/path/to/pseudopotentials   # relative *PP basenames
 export CPMD_PP_LIBRARY_PATH=$CPMDC_PSEUDO_DIR/
 ```
 
-`libcpmdc` cold start calls
-`cpmdc_prepare_pp_cwd` (chdir into the library) before OpenCPMD `ratom`/`recpnew`, then `cpmdc_restore_host_cwd`
-after the first force.
+`libcpmdc` cold start calls `cpmdc_prepare_pp_cwd` (chdir into the library)
+before OpenCPMD `ratom`/`recpnew`, then `cpmdc_restore_host_cwd` after the first
+force.
 That is required when the host process has `argc>1` (Catch2 filters, eOn CLI
-args): stock OpenCPMD
-`get_pplib` then treats `argv[2]` as the PP library path and ignores `CPMD_PP_LIBRARY_PATH`,
-so relative `*PP` basenames only resolve via the CWD fallback after the chdir.
+args): stock OpenCPMD `get_pplib` then treats `argv[2]` as the PP library path
+and ignores `CPMD_PP_LIBRARY_PATH`, so relative `*PP` basenames only resolve via
+the CWD fallback after the chdir.
 
 Without the patches, multi-force may still return energies but nuclear force
 buffers can be all zeros, warm re-entry can lose its orbitals, and the saved

@@ -18,7 +18,7 @@ index 1ab8a43..aba6780 100644
  
    IMPLICIT NONE
  
-@@ -20,4 +21,25 @@ MODULE embed_ctrl
+@@ -26,4 +27,25 @@ MODULE embed_ctrl
    ! between calls, so cpmd.x ignores it as before.
    LOGICAL, PUBLIC, SAVE :: embed_extrap_wfn = .FALSE.
  
@@ -316,14 +316,14 @@ index 2f0ab5e..6e737f9 100644
 @@ -25,7 +26,8 @@ MODULE embed_teardown
                                               tmovr
    USE bicanonicalCpmd,                 ONLY: biCanonicalEnsembleDo
-   USE cp_xc_utils,                     ONLY: cp_xc
+   USE cp_xc_utils,                     ONLY: embed_reset_cp_xc
 -  USE embed_ctrl,                      ONLY: embed_teardowns
 +  USE embed_ctrl,                      ONLY: embed_hessian,&
 +                                             embed_teardowns
    USE ener,                            ONLY: tenergy_ok
    USE hfxmod,                          ONLY: ipoolhfx
    USE kinds,                           ONLY: real_8
-@@ -55,6 +57,7 @@ CONTAINS
+@@ -57,6 +59,7 @@ CONTAINS
      CALL embed_reset_warm_orbitals()
      CALL free_cp_groups()
      CALL free_module_arrays()

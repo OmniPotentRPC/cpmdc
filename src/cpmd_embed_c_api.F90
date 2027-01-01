@@ -3480,9 +3480,10 @@ CONTAINS
         cpmdc_note_embed_failure, cpmdc_note_scf_unconverged, &
         cpmdc_note_deck_external_potential, &
         cpmdc_note_periodic_embedding, cpmdc_note_unsupported_response
-    USE embed_ctrl, ONLY: embed_response_error, embed_want_hessian, &
-        embed_want_polarizability
+    USE embed_ctrl, ONLY: embed_response_error, embed_scf_calls, &
+        embed_want_hessian, embed_want_polarizability
     USE embed_response, ONLY: embed_response_refusal
+    USE func, ONLY: func1
     USE norm, ONLY: scf_gemax => gemax
     USE wfopts_utils, ONLY: wfopts, embed_set_dipole_snapshot, &
         embed_set_charges_snapshot
@@ -3598,9 +3599,16 @@ CONTAINS
     CALL embed_set_write_files(.FALSE.)
     ! PEF stress: totstr fills paiu when cntl%tpres. Skip isolated/Hockney
     ! (tclust): rinitwf does tpres then newcell then gf_periodic but scg is only
-    ! allocated for periodic cells in initclust — SEGV on cluster decks.
-    stress_computed = .NOT. isos1%tclust .AND. embed_stress_wanted()
-    IF (stress_computed) cntl%tpres = .TRUE.
+    ! allocated for periodic cells in initclust -- SEGV on cluster decks.
+    ! Exact exchange (func1%mhfx /= 0) also lacks analytic HFX stress in
+    ! OpenCPMD, where totstr stops with HFX STRESS NOT IMPLEMENTED.
+    stress_computed = .NOT. isos1%tclust .AND. func1%mhfx == 0 .AND. &
+        embed_stress_wanted()
+    IF (stress_computed) THEN
+      cntl%tpres = .TRUE.
+    ELSE IF (func1%mhfx /= 0) THEN
+      cntl%tpres = .FALSE.
+    END IF
     ! Store a converged c0 for the next call. Restore does nothing until
     ! that store exists, and an unconverged SCF leaves the previous
     ! converged copy in place, so a later SCF is still a warm start.
@@ -3679,6 +3687,7 @@ CONTAINS
     embed_want_polarizability = want_polarizability
     embed_want_hessian = want_hessian
     CALL embed_set_warm_orbitals(.TRUE.)
+    embed_scf_calls = embed_scf_calls + 1
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
     first_minimizer = 0_c_int
@@ -3715,6 +3724,7 @@ CONTAINS
       CALL embed_set_warm_orbitals(.TRUE.)
       IF (ALLOCATED(fion)) DEALLOCATE(fion)
       IF (ALLOCATED(taup)) DEALLOCATE(taup)
+      embed_scf_calls = embed_scf_calls + 1
       CALL wfopts
       CALL note_scf_steps(iteropt%nfi)
       first_minimizer = scf_minimizer
@@ -4198,6 +4208,7 @@ CONTAINS
     USE gvec, ONLY: gvec_com
     USE kpts, ONLY: tkpts
     USE isos, ONLY: isos1
+    USE func, ONLY: func1
     USE system, ONLY: parm
     USE pslo, ONLY: pslo_com
     USE cnst, ONLY: fbohr
@@ -4215,6 +4226,9 @@ CONTAINS
     IF (.NOT. cpmd_set_up .OR. .NOT. embed_setup_ht_set) RETURN
     IF (has_cell == 0 .OR. embed_saved_has_cell == 0) RETURN
     IF (isos1%tclust .OR. tkpts%tkpnt .OR. pslo_com%tivan) RETURN
+    ! Periodic HFX builds scgx on the setup's reciprocal lattice in hf_init,
+    ! so cell changes require a fresh cold setup.
+    IF (func1%mhfx /= 0) RETURN
     IF (prcp_com%akin <= 0.0_real64 .OR. prcp_com%skin <= 0.0_real64) RETURN
     IF (embed_method_changed(n_atoms, z, knobs)) RETURN
     DO i = 1, 3
@@ -4411,6 +4425,9 @@ CONTAINS
     USE parac, ONLY: paral
     USE system, ONLY: cnts, cntl
     USE isos, ONLY: isos1
+    USE func, ONLY: func1
+    USE hfxmod, ONLY: hfxc3
+    USE pslo, ONLY: pslo_com
     USE metr, ONLY: metr_com
     USE ropt, ONLY: init_pinf_pointers
     USE bicanonicalCpmd, ONLY: bicanonicalCpmdConfig, bicanonicalCpmdInputConfig, New
@@ -4608,9 +4625,15 @@ CONTAINS
     CALL sysin
     IF (cold_setup_stopped()) RETURN
     ! PEF stress needs cntl%tpres before dqgalloc. Isolated/Hockney (tclust)
-    ! must not set tpres: rinitwf→newcell→gf_periodic needs scg, which
-    ! initclust only allocates for periodic cells.
-    IF (.NOT. isos1%tclust .AND. embed_stress_wanted()) cntl%tpres = .TRUE.
+    ! must not set tpres: rinitwf->newcell->gf_periodic needs scg, which
+    ! initclust only allocates for periodic cells. Exact exchange (mhfx /= 0)
+    ! also has no analytic HFX stress in OpenCPMD.
+    IF (.NOT. isos1%tclust .AND. func1%mhfx == 0 .AND. &
+        embed_stress_wanted()) THEN
+      cntl%tpres = .TRUE.
+    ELSE IF (func1%mhfx /= 0) THEN
+      cntl%tpres = .FALSE.
+    END IF
     CALL setsc
     IF (cold_setup_stopped()) RETURN
     CALL detsp
@@ -4638,6 +4661,8 @@ CONTAINS
         CALL cpmdc_note_embed_failure(TRIM(response_error)//c_null_char)
     IF (cold_setup_stopped()) RETURN
     CALL refuse_impossible_spin
+    IF (cold_setup_stopped()) RETURN
+    CALL refuse_unsupported_hfx
     IF (cold_setup_stopped()) RETURN
     CALL setsys
     IF (cold_setup_stopped()) RETURN
@@ -4727,6 +4752,25 @@ CONTAINS
            REAL(crge%nel - crge%charge, KIND=c_double), &
            REAL(crge%charge, KIND=c_double), multiplicity)
     END SUBROUTINE refuse_impossible_spin
+
+    ! OpenCPMD rejects screened HFX under Hamiltonian diagonalization (tdiag)
+    ! and exact exchange with Vanderbilt ultrasoft pseudopotentials (tivan)
+    ! only deeper in setup or SCF; refuse both cleanly before setsys.
+    SUBROUTINE refuse_unsupported_hfx
+      IF (.NOT. paral%io_parent) RETURN
+      IF (cntl%tdiag .AND. hfxc3%twscr) THEN
+        CALL cpmdc_note_embed_failure( &
+             'HFX-SCREENING requires wavefunction optimization without ' // &
+             'Hamiltonian diagonalization'//c_null_char)
+        RETURN
+      END IF
+      IF (func1%mhfx /= 0 .AND. pslo_com%tivan) THEN
+        CALL cpmdc_note_embed_failure( &
+             'exact exchange (HFX) is not implemented for ultrasoft ' // &
+             '(Vanderbilt) pseudopotentials'//c_null_char)
+        RETURN
+      END IF
+    END SUBROUTINE refuse_unsupported_hfx
 
     INTEGER FUNCTION close_cold_deck()
       USE, INTRINSIC :: iso_c_binding, ONLY: c_int

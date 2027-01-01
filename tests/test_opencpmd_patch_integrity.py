@@ -27,6 +27,7 @@ PATCHES = {
         "src/broyden_utils.mod.F90",
         "src/calc_alm_utils.mod.F90",
         "src/chksym_utils.mod.F90",
+        "src/cp_xc_utils.mod.F90",
         "src/detdof_utils.mod.F90",
         "src/drhov_utils.mod.F90",
         "src/ehpsi_utils.mod.F90",
@@ -39,6 +40,7 @@ PATCHES = {
         "src/k_odiis_utils.mod.F90",
         "src/k_pcgrad_utils.mod.F90",
         "src/localize_utils.mod.F90",
+        "src/lxc_utils.mod.F90",
         "src/mixing_g_utils.mod.F90",
         "src/mixing_r_utils.mod.F90",
         "src/moverho_utils.mod.F90",
@@ -52,6 +54,7 @@ PATCHES = {
         "src/rnlsmd_utils.mod.F90",
         "src/rpiiint_utils.mod.F90",
         "src/rwswap_utils.mod.F90",
+        "src/scex_utils.mod.F90",
         "src/setbasis_utils.mod.F90",
         "src/stress_utils.mod.F90",
         "src/symtrz_utils.mod.F90",
@@ -60,6 +63,7 @@ PATCHES = {
         "src/updrho_utils.mod.F90",
         "src/vdw_utils.mod.F90",
         "src/vpsi_utils.mod.F90",
+        "src/wannier_center_utils.mod.F90",
     ),
     "opencpmd_embed_extrapolate.patch": (
         "src/control_test_utils.mod.F90",
@@ -289,13 +293,21 @@ def assert_embed_teardown(patch: Path) -> None:
     text = patch.read_text(encoding="utf-8")
     for needle in (
         "INTEGER, PUBLIC, SAVE :: embed_teardowns = 0",
+        "INTEGER, PUBLIC, SAVE :: embed_scf_calls = 0",
         "PUBLIC :: embed_teardown_state",
+        "PUBLIC :: embed_reset_cp_xc",
+        "PUBLIC :: embed_reset_scex",
+        "PUBLIC :: lxc_func_end",
+        "CALL embed_reset_cp_xc()",
+        "CALL embed_reset_scex()",
         "CALL embed_reset_warm_orbitals()",
         "CALL free_cp_groups()",
         "embed_teardowns = embed_teardowns + 1",
         "embed_teardown.mod.F90",
         "IF (ALLOCATED(crge%f)) DEALLOCATE(crge%f)",
         "IF (ALLOCATED(eigr)) DEALLOCATE(eigr)",
+        "geo_iter=embed_scf_calls",
+        "wannier_center_utils.mod.F90",
     ):
         if needle not in text:
             raise AssertionError(f"{patch.name}: missing {needle}")

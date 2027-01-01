@@ -67,23 +67,32 @@ fi
 #   friesner_utils.mod.o   opencpmd_lanczos_gzero.patch
 #   k_forces_driver.mod.o  opencpmd_free_energy.patch, which also changes
 #                          calc_alm_utils below
-#   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the 34 modules
-#   vpsi_utils.mod.o       whose first-call state the teardown resets
+#   broyden_utils.mod.o .. opencpmd_embed_teardown.patch, the modules
+#   vpsi_utils.mod.o       whose first-call or module state the teardown resets
 #   embed_teardown.mod.o   opencpmd_embed_teardown.patch (new module)
-# scex_utils.mod.o carries no patch. gfortran stores a copy of Scex_t in
-# rwfopt_utils.mod, so scex_utils.mod is written before rwfopt_utils reads
-# it. A parallel rebuild leaves the two module files naming different
-# vtable components, and the next USE rwfopt_utils stops.
+# scex_utils.mod.o carries embed_reset_scex from opencpmd_embed_teardown.patch.
+# gfortran stores a copy of Scex_t in rwfopt_utils.mod, so scex_utils.mod is
+# written before rwfopt_utils reads it. A parallel rebuild leaves the two
+# module files naming different vtable components, and the next USE
+# rwfopt_utils stops.
+# lxc_utils.mod.o precedes cp_xc_utils.mod.o (which imports lxc_func_end),
+# and vdw_utils.mod.o precedes wannier_center_utils.mod.o (which imports
+# wwannier) before ddipo_utils.mod.o and localize_utils.mod.o read it.
 # rwfopt_utils reads embed_have_orbitals from rinitwf_driver and
 # embed_write_files from embed_ctrl; initrun_driver reads both modules.
-# The teardown patch adds embed_teardowns to embed_ctrl, which its 34
-# modules read, and embed_teardown reads rwfopt_utils, so it is last.
+# The teardown patch adds embed_teardowns and embed_scf_calls to embed_ctrl,
+# which its modules read, and embed_teardown reads rwfopt_utils, cp_xc_utils,
+# and scex_utils, so it is last among them.
 objects=(
   error_handling.mod.o
   scex_utils.mod.o
   efld.mod.o
   eextern_utils.mod.o
   embed_ctrl.mod.o
+  lxc_utils.mod.o
+  cp_xc_utils.mod.o
+  vdw_utils.mod.o
+  wannier_center_utils.mod.o
   control_test_utils.mod.o
   rinitwf_driver.mod.o
   initrun_driver.mod.o
@@ -143,7 +152,6 @@ objects=(
   tauofr_utils.mod.o
   testex_utils.mod.o
   updrho_utils.mod.o
-  vdw_utils.mod.o
   vpsi_utils.mod.o
   embed_teardown.mod.o
   ovlap_utils.mod.o

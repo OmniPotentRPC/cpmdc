@@ -503,9 +503,9 @@ The vector qualifier also requires nine values and excludes ~ABSOLUTE~ and
 | ~params.inputSections.atoms.changeBonds~ | ~atoms.changeBonds~ | CHANGE BONDS lines |
 | ~params.inputSections.atoms.generate~ | ~atoms.generate~ | GENERATE COORDINATES flag |
 | ~params.inputSections.dft.hubbardU~ | ~dft.hubbardU~ | Structured HUBBARD U per-species entries |
-| ~params.inputSections.dft.hfxWfcCutoff~ | ~dft.hfxWfcCutoff~ | HFX WFC CUTOFF value |
-| ~params.inputSections.dft.hfxBlock~ | ~dft.hfxBlock~ | HFX BLOCK size |
-| ~params.inputSections.dft.hfxDistribution~ | ~dft.hfxDistribution~ | HFX DISTRIBUTION scheme |
+| ~params.inputSections.dft.hfxWfcCutoff~ | ~dft.hfxWfcCutoff~ | ~HFX SCREENING RADIUS~ value |
+| ~params.inputSections.dft.hfxBlock~ | ~dft.hfxBlock~ | ~HFX_BLOCK_SIZE~ size |
+| ~params.inputSections.dft.hfxDistribution~ | ~dft.hfxDistribution~ | ~HFX_DISTRIBUTION~ scheme (~BLOCK_CYCLIC~ or ~DYNAMIC~) |
 | ~params.inputSections.atoms.directives~ | ~atoms.directives~ | Additional non-coordinate ~&ATOMS~ keyword/value lines |
 | ~params.inputSections.set.key~ | ~set.key~ | Dotted ~SECTION.KEYWORD~ merge target |
 | ~params.inputSections.set.value~ | ~set.value~ | Optional value emitted under the dotted key |
