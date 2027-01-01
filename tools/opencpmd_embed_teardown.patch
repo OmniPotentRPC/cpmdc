@@ -2136,7 +2136,7 @@ index 5a4a95b..1111111 100644
 
  CONTAINS
 
-@@ -706,5 +708,37 @@ CONTAINS
+@@ -706,5 +708,36 @@ CONTAINS
    END SUBROUTINE scex_undo_density_scaling
    ! ==================================================================
  
