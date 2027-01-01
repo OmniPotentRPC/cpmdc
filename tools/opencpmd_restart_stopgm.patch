@@ -1,0 +1,401 @@
+diff --git a/src/initrun_driver.mod.F90 b/src/initrun_driver.mod.F90
+index a02e8a6..e267c20 100644
+--- a/src/initrun_driver.mod.F90
++++ b/src/initrun_driver.mod.F90
+@@ -52,7 +52,8 @@ MODULE initrun_driver
+   USE ropt,                            ONLY: iteropt
+   USE rrandd_utils,                    ONLY: rrandd
+   USE rrane_utils,                     ONLY: rrane
+-  USE rv30_utils,                      ONLY: zhrwf
++  USE rv30_utils,                      ONLY: zhrwf,&
++                                             zhrwf_failed
+   USE setirec_utils,                   ONLY: read_irec
+   USE setsc_utils,                     ONLY: ihmat
+   USE shop,                            ONLY: sh02
+@@ -113,6 +114,7 @@ CONTAINS
+ ! ==--------------------------------------------------------------==
+ 
+     CALL tiset(procedureN,isub)
++    zhrwf_failed=.FALSE.
+     CALL mm_dim(mm_go_mm,status)
+ 
+     IF (corel%tinlc) THEN
+@@ -183,6 +185,11 @@ CONTAINS
+        ELSE
+           CALL zhrwf(1,irec,c0,cm,nstate,eigv,tau0,velp,taup,iteropt%nfi)
+        ENDIF
++       IF (zhrwf_failed) THEN
++          CALL mm_dim(mm_revert,status)
++          CALL tihalt(procedureN,isub)
++          RETURN
++       ENDIF
+        IF (restart1%rgeo.AND.paral%io_parent) CALL geofile(tau0,velp,'READ')
+ #if defined (__GROMOS)
+        IF (cntl%tqmmm)THEN
+diff --git a/src/rv30_utils.mod.F90 b/src/rv30_utils.mod.F90
+index 1c0a3b0..84fe78c 100644
+--- a/src/rv30_utils.mod.F90
++++ b/src/rv30_utils.mod.F90
+@@ -97,6 +97,9 @@ MODULE rv30_utils
+   !public :: rd30pot
+   !public :: rd30kpnt
+   PUBLIC :: rdkpoints
++  PUBLIC :: zhrwf_failed
++
++  LOGICAL, SAVE :: zhrwf_failed = .FALSE.
+ 
+ CONTAINS
+ 
+@@ -118,9 +121,11 @@ CONTAINS
+     CHARACTER(len=20)                        :: fformat, latfile
+     CHARACTER(len=fo_fpath_max)              :: filnam
+     INTEGER                                  :: ia, ie, iostat, isub
+-    LOGICAL                                  :: fexist
++    LOGICAL                                  :: fexist, fopen
+ 
+     CALL tiset(proceduren,isub)
++    zhrwf_failed=.FALSE.
++    fopen=.FALSE.
+     ! ==--------------------------------------------------------------==
+     ! Construct the filename
+     IF (paral%io_parent) THEN
+@@ -140,9 +145,13 @@ CONTAINS
+              INQUIRE(file=latfile,exist=fexist)
+              IF (fexist) THEN
+                 OPEN(unit=nr,file=latfile,status='UNKNOWN')
+-                READ(nr,'(A)') filnam
++                READ(nr,'(A)',IOSTAT=iostat) filnam
+                 CLOSE(nr)
+-                filnam=ADJUSTL(filnam)
++                IF (iostat.NE.0) THEN
++                   filnam=fo_info%fpath(fo_info%iapath:fo_info%iepath)//filn(ia:ie)
++                ELSE
++                   filnam=ADJUSTL(filnam)
++                ENDIF
+              ELSE
+                 filnam=fo_info%fpath(fo_info%iapath:fo_info%iepath)//filn(ia:ie)
+              ENDIF
+@@ -165,11 +174,20 @@ CONTAINS
+           WRITE(6,fformat) ' ZHRWF| RESTART FILE NOT FOUND:',filnam
+           CALL stopgm('ZHRWF',' FILE NOT FOUND ',& 
+                __LINE__,__FILE__)
++       ELSE
++          CALL file_open(filnam,'UNFORMATTED','OLD','READ',&
++               cntl%is_in_stream,.FALSE.,0,nr)
++          INQUIRE(unit=nr,opened=fopen)
+        ENDIF
+ 
+-       CALL file_open(filnam,'UNFORMATTED','OLD','READ',&
+-            cntl%is_in_stream,.FALSE.,0,nr)
++    ENDIF
+ 
++    CALL mp_bcast(fopen,parai%io_source,parai%cp_grp)
++    IF (.NOT.fopen) THEN
++       irec(:)=0
++       zhrwf_failed=.TRUE.
++       CALL tihalt(proceduren,isub)
++       RETURN
+     ENDIF
+ 
+     CALL rv30(nr,irec,c0,cm,nstate,eigv,tau0,taum,taui,nfi)
+@@ -182,6 +200,11 @@ CONTAINS
+             __LINE__,__FILE__)
+     ENDIF
+ 
++    IF (zhrwf_failed) THEN
++       CALL tihalt(proceduren,isub)
++       RETURN
++    ENDIF
++
+     IF (paral%io_parent) THEN
+        CALL xstring(filnam,ia,ie)
+        IF (cntl%tpath) THEN
+@@ -215,12 +238,13 @@ CONTAINS
+     REAL(real_8), PARAMETER                  :: small = 1.e-6_real_8 
+ 
+     CHARACTER(len=80)                        :: str
+-    INTEGER :: bcast(4:17), i, ia, ibrav0, ierr, ig, ik, indpg0, info, ip, &
+-      irec0, irecord, is, j, k, l, mcnstr0, n0, na0(maxsp), nacc0, nacc1, &
++    INTEGER :: bcast(4:17), i, ia, ibrav0, ierr, ig, ik, indpg0, info, iostat, &
++      ip, irec0, irecord, is, j, k, l, mcnstr0, n0, na0(maxsp), nacc0, nacc1, &
+       nel0, ngwks0, ngwls0, nhgls0, nhgs0, nkmin, nkpts0, nmin, nr1s0, nr2s0, &
+       nr3s0, nsp0
+     INTEGER(int_8)                           :: fpos
+-    LOGICAL                                  :: dual0, tkpnt0, tlsd0, tlse0
++    LOGICAL                                  :: dual0, hdr_ok, tkpnt0, tlsd0, &
++                                                tlse0
+     REAL(real_8)                             :: buff(3), cdual0, cenew(6), &
+                                                 ecut0, &
+                                                 prngin(parai%nproc,2,3), &
+@@ -282,28 +306,39 @@ CONTAINS
+        ip=1
+     ENDIF
+     ! ==--------------------------------------------------------------==
+-    IF (paral%io_parent) REWIND (nr)
++    hdr_ok=.TRUE.
+     IF (paral%io_parent) THEN
++       REWIND (nr)
+        ! Section 1
+        IF (store1%tdebio) THEN
+           WRITE(6,*) 'READ SECTION 1'
+        ENDIF
+-       READ(nr) str
+-       IF (INDEX(str,'STUTTGART VERSION 3.0').EQ.0) THEN
++       str=' '
++       READ(nr,IOSTAT=iostat) str
++       IF (iostat.NE.0 .OR. INDEX(str,'STUTTGART VERSION 3.0').EQ.0) THEN
+           CALL m_flush(6)
+           WRITE(6,*) ' WRONG FILE FORMAT'
+           WRITE(6,'(A)') str
+           CALL stopgm(proceduren,'HEADER',& 
+                __LINE__,__FILE__)
+-       ENDIF
+-       IF (cntl%is_in_stream) THEN
++          hdr_ok=.FALSE.
++       ELSEIF (cntl%is_in_stream) THEN
+           IF (INDEX(str,'STREAM').EQ.0) THEN
+              WRITE(6,*) ' WRONG FILE FORMAT ',str
+              CALL stopgm(proceduren,'The restart file'&
+                   //' is not in STREAM format',& 
+                   __LINE__,__FILE__)
++             hdr_ok=.FALSE.
+           ENDIF
+        ENDIF
++    ENDIF
++    CALL mp_bcast(hdr_ok,parai%io_source,parai%cp_grp)
++    IF (.NOT.hdr_ok) THEN
++       irec(:)=0
++       zhrwf_failed=.TRUE.
++       RETURN
++    ENDIF
++    IF (paral%io_parent) THEN
+        ! ==------------------------------------------------------------==
+        ! Section 2
+        IF (store1%tdebio) THEN
+@@ -2435,12 +2470,12 @@ CONTAINS
+     CHARACTER(len=20)                        :: latfile
+     CHARACTER(len=80)                        :: str
+     CHARACTER(len=fo_fpath_max)              :: filnam
+-    INTEGER                                  :: ia, ie, ierr, ik, ir, &
++    INTEGER                                  :: ia, ie, ierr, ik, iostat, ir, &
+                                                 irecord, j, n0, ngwks0, &
+                                                 ngwls0, nhgls0, nhgs0, &
+                                                 nkpts0, nr
+     INTEGER(int_8)                           :: fpos
+-    LOGICAL                                  :: fexist
++    LOGICAL                                  :: fexist, fopen
+ 
+ ! ==--------------------------------------------------------------==
+ 
+@@ -2458,8 +2493,11 @@ CONTAINS
+           INQUIRE(file=latfile,exist=fexist)
+           IF (fexist) THEN
+              OPEN(unit=nr,file=latfile,status='UNKNOWN')
+-             READ(nr,'(A)') filnam
++             READ(nr,'(A)',IOSTAT=iostat) filnam
+              CLOSE(nr)
++             IF (iostat.NE.0) THEN
++                filnam=fo_info%fpath(fo_info%iapath:fo_info%iepath)//filn(ia:ie)
++             ENDIF
+           ELSE
+              filnam=fo_info%fpath(fo_info%iapath:fo_info%iepath)//filn(ia:ie)
+           ENDIF
+@@ -2473,21 +2511,33 @@ CONTAINS
+        WRITE(6,*) ' RDKPOINTS| RESTART FILE NOT FOUND:',filnam
+        CALL stopgm('RDKPOINTS',' FILE NOT FOUND ',& 
+             __LINE__,__FILE__)
++       GOTO 900
+     ENDIF
+     ! ==--------------------------------------------------------------==
+     CALL file_open(filnam,'UNFORMATTED','OLD','READ',cntl%is_in_stream,&
+          .FALSE.,0,nr)
+-    READ(nr) str
+-    IF (INDEX(str,'STUTTGART VERSION 3.0').EQ.0) THEN
++    INQUIRE(unit=nr,opened=fopen)
++    IF (.NOT.fopen) GOTO 900
++    str=' '
++    READ(nr,IOSTAT=iostat) str
++    IF (iostat.NE.0 .OR. INDEX(str,'STUTTGART VERSION 3.0').EQ.0) THEN
+        CALL stopgm('RDKPOINTS',&
+             'NOT RESTART WITH KPOINTS WITH THIS FORMAT',& 
+             __LINE__,__FILE__)
++       CLOSE(nr)
++       GOTO 900
+     ENDIF
+     DO ir=2,7
+        IF (cntl%is_in_stream)THEN
+-          READ(nr) irecord,fpos
++          READ(nr,IOSTAT=iostat) irecord,fpos
+        ELSE
+-          READ(nr) irecord
++          READ(nr,IOSTAT=iostat) irecord
++       ENDIF
++       IF (iostat.NE.0) THEN
++          CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',&
++               __LINE__,__FILE__)
++          CLOSE(nr)
++          GOTO 900
+        ENDIF
+        IF (cntl%is_in_stream) THEN
+           CALL file_seek(nr,.FALSE.,fpos)
+@@ -2496,12 +2546,24 @@ CONTAINS
+        ENDIF
+     ENDDO
+     IF (cntl%is_in_stream)THEN
+-       READ(nr) irecord,fpos
++       READ(nr,IOSTAT=iostat) irecord,fpos
+     ELSE
+-       READ(nr) irecord
++       READ(nr,IOSTAT=iostat) irecord
++    ENDIF
++    IF (iostat.NE.0) THEN
++       CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',&
++            __LINE__,__FILE__)
++       CLOSE(nr)
++       GOTO 900
+     ENDIF
+     IF (irecord.EQ.1) THEN
+-       READ(nr) n0,nkpts0,ngwks0,ngwls0,nhgs0,nhgls0
++       READ(nr,IOSTAT=iostat) n0,nkpts0,ngwks0,ngwls0,nhgs0,nhgls0
++       IF (iostat.NE.0 .OR. nkpts0.LT.0) THEN
++          CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',&
++               __LINE__,__FILE__)
++          CLOSE(nr)
++          GOTO 900
++       ENDIF
+        IF (nkpts0.EQ.0) THEN
+           nkpt%nkpts=1
+           tkpts%tkpnt=.FALSE.
+@@ -2511,9 +2573,15 @@ CONTAINS
+        ENDIF
+        DO ir=9,20
+           IF (cntl%is_in_stream)THEN
+-             READ(nr) irecord,fpos
++             READ(nr,IOSTAT=iostat) irecord,fpos
+           ELSE
+-             READ(nr) irecord
++             READ(nr,IOSTAT=iostat) irecord
++          ENDIF
++          IF (iostat.NE.0) THEN
++             CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',&
++                  __LINE__,__FILE__)
++             CLOSE(nr)
++             GOTO 900
+           ENDIF
+           ! New format to read PW coefficients.
+           IF (irecord.LT.0) THEN
+@@ -2532,9 +2600,15 @@ CONTAINS
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+        IF (cntl%is_in_stream)THEN
+-          READ(nr) irecord,fpos
++          READ(nr,IOSTAT=iostat) irecord,fpos
+        ELSE
+-          READ(nr) irecord
++          READ(nr,IOSTAT=iostat) irecord
++       ENDIF
++       IF (iostat.NE.0) THEN
++          CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',&
++               __LINE__,__FILE__)
++          CLOSE(nr)
++          GOTO 900
+        ENDIF
+        IF (irecord.EQ.0.AND.nkpt%nkpts.EQ.1.OR.nkpts0.EQ.0) THEN
+           tkpts%tkpnt=.FALSE.
+@@ -2544,23 +2618,43 @@ CONTAINS
+           wk(1)=1._real_8
+        ELSEIF (irecord.EQ.nkpt%nkpts) THEN
+           DO ik=1,nkpt%nkpts
+-             READ(nr) (rk(j,ik),j=1,3),wk(ik)
++             READ(nr,IOSTAT=iostat) (rk(j,ik),j=1,3),wk(ik)
++             IF (iostat.NE.0) THEN
++                CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',&
++                     __LINE__,__FILE__)
++                CLOSE(nr)
++                GOTO 900
++             ENDIF
+           ENDDO
+        ELSE
+           WRITE(6,'(A)')&
+                ' RDKPOINTS| WARNING! CANNOT READ KPOINTS SECTION'
+           CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',& 
+                __LINE__,__FILE__)
++          CLOSE(nr)
++          GOTO 900
+        ENDIF
+     ELSE
+        WRITE(6,'(A)')&
+             ' RDKPOINTS| WARNING! CANNOT READ NUMBER OF KPOINTS'
+        CALL stopgm('RDKPOINTS','NOT RESTART WITH KPOINTS',& 
+             __LINE__,__FILE__)
++       CLOSE(nr)
++       GOTO 900
+     ENDIF
+     CLOSE(nr)
+     ! ==--------------------------------------------------------------==
+     RETURN
++900 CONTINUE
++    nkpt%nkpts=1
++    tkpts%tkpnt=.FALSE.
++    IF (ALLOCATED(rk)) DEALLOCATE(rk)
++    IF (ALLOCATED(wk)) DEALLOCATE(wk)
++    ALLOCATE(rk(3,1),STAT=ierr)
++    IF (ierr.EQ.0) rk=0._real_8
++    ALLOCATE(wk(1),STAT=ierr)
++    IF (ierr.EQ.0) wk=1._real_8
++    RETURN
+   END SUBROUTINE rdkpoints
+   ! ==================================================================
+ 
+diff --git a/src/rwfopt_utils.mod.F90 b/src/rwfopt_utils.mod.F90
+index 9ba491e..99e2470 100644
+--- a/src/rwfopt_utils.mod.F90
++++ b/src/rwfopt_utils.mod.F90
+@@ -74,7 +74,8 @@ MODULE rwfopt_utils
+   USE rscpot_utils,                    ONLY: give_scr_rscpot,&
+                                              rscpot
+   USE rswfmod
+-  USE rv30_utils,                      ONLY: zhrwf
++  USE rv30_utils,                      ONLY: zhrwf,&
++                                             zhrwf_failed
+   USE setirec_utils,                   ONLY: read_irec,&
+                                              write_irec
+   USE spin
+@@ -1328,6 +1329,10 @@ CONTAINS
+       c0(:, 1:SIZE(cx,2), 1:SIZE(cx,3)) = cx
+       DEALLOCATE(cx)
+     ENDIF
++    IF (zhrwf_failed) THEN
++       ropt_mod%convwf=.FALSE.
++       GOTO 150
++    ENDIF
+     ! With k points the first iteration reads the density initrun left in
+     ! rin0. A start from the partial copy ran the guess in initrun, so that
+     ! density is built again, from the restored orbitals.
+@@ -1806,6 +1811,10 @@ CONTAINS
+                 restart1%rco=.FALSE.
+                 CALL read_irec(irec)
+                 CALL zhrwf(1,irec,c0,c2,crge%n,eigv,tau0,velp,taup,iteropt%nfi)
++                IF (zhrwf_failed) THEN
++                   ropt_mod%convwf=.FALSE.
++                   EXIT
++                ENDIF
+              ELSE
+                 CALL rinitwf(c0,c2,sc0,crge%n,tau0,taup,rhoe,psi)
+              ENDIF
+@@ -1885,6 +1894,7 @@ CONTAINS
+        gnorm=0.0_real_8
+     ENDIF
+ 150 CONTINUE
++    IF (zhrwf_failed) GOTO 160
+     !
+     IF (lspin2%teprof.AND.lspin2%tlse) THEN
+        CALL lseprof(c0,rhoe,psi,tau0,fion,crge%n)
+@@ -1965,6 +1975,7 @@ CONTAINS
+       embed_store_converged = .FALSE.
+       CALL embed_break_history()
+     ENDIF
++160 CONTINUE
+     ! CB: TAUP,FION handled by BS_WFO
+     IF (.NOT.cntl%bsymm) THEN
+        DEALLOCATE(taup,STAT=ierr)

@@ -3525,6 +3525,7 @@ CONTAINS
     CHARACTER(LEN=32) :: used_opt
     INTEGER :: inwfun_deck, ibench_deck, warm_source
     INTEGER(c_int) :: scf_minimizer, scf_steps, first_minimizer, first_steps
+    INTEGER(c_int) :: wf_stopped
     REAL(c_double) :: scf_gemax_final
     REAL(real64) :: warm_dist, warm_cell(9)
     INTEGER(SELECTED_INT_KIND(18)) :: warm_donor
@@ -3533,6 +3534,11 @@ CONTAINS
         IMPORT :: c_int
         INTEGER(c_int) :: code
       END FUNCTION cpmdc_stop_code
+      FUNCTION cpmdc_agree_cold_stop() BIND(C, NAME='cpmdc_agree_cold_stop') &
+          RESULT(flag)
+        IMPORT :: c_int
+        INTEGER(c_int) :: flag
+      END FUNCTION cpmdc_agree_cold_stop
     END INTERFACE
     ok = 0_c_int
     converged = .FALSE.
@@ -3681,6 +3687,11 @@ CONTAINS
     CALL embed_set_warm_orbitals(.TRUE.)
     CALL wfopts
     CALL note_scf_steps(iteropt%nfi)
+    ! A stopgm inside wfopts (such as a missing RESTART file in zhrwf) runs
+    ! on io_parent only. Agree the stop across calculator ranks before the
+    ! PCG continuation so non-parent ranks do not enter a second wfopts while
+    ! io_parent skips it.
+    wf_stopped = cpmdc_agree_cold_stop()
     first_minimizer = 0_c_int
     first_steps = 0_c_int
     scf_minimizer = scf_minimizer_code()
@@ -3693,7 +3704,7 @@ CONTAINS
     ! A stopgm in the first pass leaves the CPMD state undefined, so it
     ! does not start this continuation.
     IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. .NOT. cntl%tdiag .AND. &
-        cpmdc_stop_code() == 0_c_int) THEN
+        wf_stopped == 0_c_int .AND. cpmdc_stop_code() == 0_c_int) THEN
       was_diis = cntl%diis
       was_pcg = cntl%pcg
       was_pcgmin = cntl%pcgmin
@@ -3717,6 +3728,7 @@ CONTAINS
       IF (ALLOCATED(taup)) DEALLOCATE(taup)
       CALL wfopts
       CALL note_scf_steps(iteropt%nfi)
+      wf_stopped = cpmdc_agree_cold_stop()
       first_minimizer = scf_minimizer
       first_steps = scf_steps
       scf_minimizer = scf_minimizer_code()

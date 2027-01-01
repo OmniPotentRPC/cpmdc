@@ -25,10 +25,15 @@ fi
 #                          opencpmd_embed_extrapolate.patch,
 #                          opencpmd_embed_response.patch
 #   control_test_utils.mod.o  opencpmd_embed_extrapolate.patch
+#   rv30_utils.mod.o       opencpmd_restart_stopgm.patch (exports
+#                          zhrwf_failed; initrun_driver and rwfopt_utils
+#                          read it, so it precedes both)
 #   rinitwf_driver.mod.o   opencpmd_embed_rinitwf.patch
-#   initrun_driver.mod.o   opencpmd_embed_geometry.patch
+#   initrun_driver.mod.o   opencpmd_embed_geometry.patch,
+#                          opencpmd_restart_stopgm.patch
 #   rwfopt_utils.mod.o     opencpmd_embed_rwfopt.patch,
-#                          opencpmd_embed_extrapolate.patch
+#                          opencpmd_embed_extrapolate.patch,
+#                          opencpmd_restart_stopgm.patch
 #   ddipo_utils.mod.o      opencpmd_embed_dipole.patch (adds ddipo_embed;
 #                          ddipo keeps its argument list, so proppt_utils,
 #                          prcpmd_utils, mm_mdshop_cp_utils and the other
@@ -85,6 +90,7 @@ objects=(
   eextern_utils.mod.o
   embed_ctrl.mod.o
   control_test_utils.mod.o
+  rv30_utils.mod.o
   rinitwf_driver.mod.o
   initrun_driver.mod.o
   rwfopt_utils.mod.o

@@ -112,6 +112,11 @@ PATCHES = {
         "src/k_forces_driver.mod.F90",
     ),
     "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
+    "opencpmd_restart_stopgm.patch": (
+        "src/initrun_driver.mod.F90",
+        "src/rv30_utils.mod.F90",
+        "src/rwfopt_utils.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -466,6 +471,41 @@ def assert_lanczos_gzero(patch: Path) -> None:
         raise AssertionError(f"{patch.name}: clear G=0 before the norm is taken")
 
 
+def assert_restart_stopgm(patch: Path) -> None:
+    rv30 = patched_file(patch, "src/rv30_utils.mod.F90")
+    for needle in (
+        "+  PUBLIC :: zhrwf_failed",
+        "+  LOGICAL, SAVE :: zhrwf_failed = .FALSE.",
+        "+          INQUIRE(unit=nr,opened=fopen)",
+        "+    CALL mp_bcast(fopen,parai%io_source,parai%cp_grp)",
+        "+    CALL mp_bcast(hdr_ok,parai%io_source,parai%cp_grp)",
+        "+       READ(nr,IOSTAT=iostat) str",
+        "+    READ(nr,IOSTAT=iostat) str",
+        "+900 CONTINUE",
+        "+    nkpt%nkpts=1",
+        "+    tkpts%tkpnt=.FALSE.",
+    ):
+        if needle not in rv30:
+            raise AssertionError(f"{patch.name}: rv30_utils missing {needle}")
+    initrun = patched_file(patch, "src/initrun_driver.mod.F90")
+    for needle in (
+        "+    zhrwf_failed=.FALSE.",
+        "+       IF (zhrwf_failed) THEN",
+        "+          CALL mm_dim(mm_revert,status)",
+    ):
+        if needle not in initrun:
+            raise AssertionError(f"{patch.name}: initrun_driver missing {needle}")
+    rwfopt = patched_file(patch, "src/rwfopt_utils.mod.F90")
+    for needle in (
+        "+    IF (zhrwf_failed) THEN",
+        "+       ropt_mod%convwf=.FALSE.",
+        "+    IF (zhrwf_failed) GOTO 160",
+        "+160 CONTINUE",
+    ):
+        if needle not in rwfopt:
+            raise AssertionError(f"{patch.name}: rwfopt_utils missing {needle}")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -588,13 +628,19 @@ def assert_patch_application_order(repo: Path) -> None:
     try:
         rwfopt_at = tokens.index("embed_rwfopt")
         extrap_at = tokens.index("embed_extrapolate")
+        restart_at = tokens.index("restart_stopgm")
     except ValueError as exc:
         raise AssertionError(
-            "build_opencpmd.sh: missing embed_rwfopt or embed_extrapolate in patch loop"
+            "build_opencpmd.sh: missing embed_rwfopt, embed_extrapolate, or "
+            "restart_stopgm in patch loop"
         ) from exc
     if rwfopt_at >= extrap_at:
         raise AssertionError(
             "build_opencpmd.sh: embed_rwfopt must apply before embed_extrapolate"
+        )
+    if extrap_at >= restart_at:
+        raise AssertionError(
+            "build_opencpmd.sh: embed_extrapolate must apply before restart_stopgm"
         )
     if tokens[-2:] != ["response_isolated", "embed_response"]:
         raise AssertionError(
@@ -665,6 +711,8 @@ def main() -> int:
             assert_free_energy(patch)
         elif name == "opencpmd_lanczos_gzero.patch":
             assert_lanczos_gzero(patch)
+        elif name == "opencpmd_restart_stopgm.patch":
+            assert_restart_stopgm(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

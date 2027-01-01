@@ -348,6 +348,33 @@ where ~DSYEV~ needs ~3N - 1~.
 ~DSYEV~ refused, and the eigenvalues kept whatever the array held.
 The patch passes ~3N - 1~ words.
 
+* Restart reads when ~stopgm~ returns
+Stock ~zhrwf~, ~rv30~, and ~rdkpoints~ assume ~stopgm~ ends the process.
+When ~cpmd_stopgm_hook~ catches a ~stopgm~ on a missing or corrupt ~RESTART~
+file, execution fell through to ~file_open~ and then an unguarded ~READ(nr)~ on
+unit 1.
+Because unit 1 was never opened, Fortran implicitly created ~fort.1~ and ended
+the host process with a runtime end-of-file error instead of returning an error
+to the caller.
+
+~opencpmd_restart_stopgm.patch~ exports ~zhrwf_failed~ from ~rv30_utils~.
+~zhrwf~ skips ~file_open~ when the file does not exist, checks whether unit 1
+opened, and broadcasts that status across ~parai%cp_grp~ before calling ~rv30~.
+~rv30~ guards its Section 1 header read with ~IOSTAT~ and broadcasts ~hdr_ok~
+before Section 2.
+When either check fails, ~zhrwf~ sets ~zhrwf_failed~, ~initrun~ returns before
+running ~ainitwf~ or ~rinitwf~, and ~rwfopt~ clears ~ropt_mod%convwf~ and skips
+the SCF loop and orbital save while still running its normal deallocations.
+~embed_eval_energy_grad~ agrees the stop code across calculator ranks after
+~wfopts~ so non-parent ranks cannot enter the PCG continuation after an
+~io_parent~ stop.
+~rdkpoints~ guards its file-open and unformatted reads with ~IOSTAT~ and, on
+failure, resets ~nkpt%nkpts~, ~tkpts%tkpnt~, ~rk~, and ~wk~ to a single Gamma
+point so ~setsys~ finishes its broadcasts cleanly before ~cold_setup_stopped~
+tears down the setup.
+Standalone ~cpmd.x~ keeps ~cpmd_stopgm_hook~ null, so ~stopgm~ still terminates
+it directly.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the
