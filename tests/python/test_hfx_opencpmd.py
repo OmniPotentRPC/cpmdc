@@ -9,7 +9,7 @@ Covers:
   ``stress_h_bohr3 is None`` reporting while HFX is active, periodic cell
   resize rebuilding ``scgx`` via cold teardown, and stress restoration on a
   subsequent periodic PBE session,
-- spin-polarized (LSD) open-shell OH PBE0 nuclear forces against finite
+- spin-polarized (LSD) open-shell bent H3 PBE0 nuclear forces against finite
   differences,
 - ``XC_DRIVER`` hybrid paths (``HYB_GGA_XC_PBE0`` and
   ``GGA_X_PBE GGA_C_PBE`` with ``HFX_SCALE 0.25``) plus teardown back to pure
@@ -55,11 +55,13 @@ H2O_POS = [
 ]
 H2O_Z = [8, 1, 1]
 
-OH_POS = [
-    [3.00, 3.00, 3.00],
-    [3.00, 3.00, 4.02],
+# Non-degenerate open-shell doublet (bent asymmetric H3, 2A' ground state).
+H3_POS = [
+    [3.00, 3.00, 2.55],
+    [3.00, 3.00, 3.33],
+    [3.00, 4.15, 3.70],
 ]
-OH_Z = [8, 1]
+H3_Z = [1, 1, 1]
 
 PERIODIC_H2_POS = [
     [2.75, 2.75, 2.36],
@@ -83,8 +85,8 @@ PP_PBE_OH = (
 )
 PP_BLYP_H = '( element = "H", path = "H_CVB_BLYP.psp", lmax = 0 )'
 PP_VDB_OH = (
-    '( element = "O", path = "O_VDB_BLYP.psp", lmax = 1 ), '
-    '( element = "H", path = "H_VDB_BLYP.psp", lmax = 0 )'
+    '( element = "O", path = "O_VDB_BLYP.psp FORMATTED", lmax = 1, loc = 1 ), '
+    '( element = "H", path = "H_VDB_BLYP.psp FORMATTED", lmax = 0, loc = 0 )'
 )
 
 
@@ -274,10 +276,12 @@ def _run_standalone_cpmd(
     energy = float(m_e[-1].replace("D", "E").replace("d", "e"))
 
     forces: list[list[float]] = []
+    current: list[list[float]] = []
     in_forces = False
     for line in proc.stdout.splitlines():
         if "ATOM" in line and "COORDINATES" in line and "FORCES" in line:
             in_forces = True
+            current = []
             continue
         if in_forces:
             m = re.match(
@@ -289,11 +293,15 @@ def _run_standalone_cpmd(
                 line,
             )
             if m:
-                forces.append(
+                current.append(
                     [float(m.group(i).replace("D", "E").replace("d", "e")) for i in (1, 2, 3)]
                 )
-            elif forces and line.strip().startswith("*"):
-                break
+            elif current and line.strip().startswith("*"):
+                if len(current) == len(numbers):
+                    forces = current
+                in_forces = False
+    if len(current) == len(numbers):
+        forces = current
     assert len(forces) == len(numbers), f"parsed {len(forces)} forces:\n{proc.stdout[-2000:]}"
     return energy, forces
 
@@ -414,19 +422,19 @@ def test_hfx_periodic_pbe0_hse06_forces_stress_invalid_and_cell_change():
 
 def test_hfx_lsd_open_shell_pbe0_forces_match_fd():
     p_pbe = _build_params(
-        functional="PBE", pseudopotentials=PP_PBE_OH, multiplicity=2, lsd=True
+        functional="PBE", pseudopotentials=PP_PBE_H, multiplicity=2, lsd=True
     )
     p_pbe0 = _build_params(
-        functional="PBE0", pseudopotentials=PP_PBE_OH, multiplicity=2, lsd=True
+        functional="PBE0", pseudopotentials=PP_PBE_H, multiplicity=2, lsd=True
     )
     with Session(p_pbe) as s_pbe:
-        r_pbe = s_pbe.energy_forces(OH_POS, OH_Z)
+        r_pbe = s_pbe.energy_forces(H3_POS, H3_Z)
     with Session(p_pbe0) as s_pbe0:
-        r_pbe0 = s_pbe0.energy_forces(OH_POS, OH_Z)
-        fd_z = _central_fd_force(s_pbe0, OH_POS, OH_Z, 1, 2)
+        r_pbe0 = s_pbe0.energy_forces(H3_POS, H3_Z)
+        fd_y = _central_fd_force(s_pbe0, H3_POS, H3_Z, 2, 1)
     assert abs(r_pbe0.energy_h - r_pbe.energy_h) > 1.0e-2
     assert _max_force_diff(r_pbe0.forces_h_bohr, r_pbe.forces_h_bohr) > 1.0e-3
-    assert abs(r_pbe0.forces_h_bohr[1][2] - fd_z) < 3.0e-4
+    assert abs(r_pbe0.forces_h_bohr[2][1] - fd_y) < 3.0e-4
 
 
 def test_hfx_xc_driver_hybrids_forces_and_teardown_to_pbe():
@@ -497,11 +505,14 @@ def test_hfx_screening_warm_start_teardown_and_no_wannier_file_leaks(
         r_bare = s_bare.energy_forces(H2O_POS, H2O_Z)
         r_warm = s_bare.energy_forces(moved, H2O_Z)
 
-    with Session(p_radius) as s_rad:
-        r_rad = s_rad.energy_forces(H2O_POS, H2O_Z)
-
+    # Evaluate HFX SCREENING RADIUS between p_bare and p_radius so each
+    # spelling runs from a clean cold teardown rather than reusing p_bare's
+    # warm orbitals from the displaced geometry.
     with Session(p_wfc) as s_wfc:
         r_wfc = s_wfc.energy_forces(H2O_POS, H2O_Z)
+
+    with Session(p_radius) as s_rad:
+        r_rad = s_rad.energy_forces(H2O_POS, H2O_Z)
 
     assert abs(r_bare.energy_h - r_rad.energy_h) < 1.0e-7
     assert _max_force_diff(r_bare.forces_h_bohr, r_rad.forces_h_bohr) < 1.0e-6

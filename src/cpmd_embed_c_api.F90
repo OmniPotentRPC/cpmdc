@@ -3484,6 +3484,7 @@ CONTAINS
         embed_want_hessian, embed_want_polarizability
     USE embed_response, ONLY: embed_response_refusal
     USE func, ONLY: func1
+    USE cp_xc_utils, ONLY: cp_xc_functional_env
     USE norm, ONLY: scf_gemax => gemax
     USE wfopts_utils, ONLY: wfopts, embed_set_dipole_snapshot, &
         embed_set_charges_snapshot
@@ -3600,13 +3601,14 @@ CONTAINS
     ! PEF stress: totstr fills paiu when cntl%tpres. Skip isolated/Hockney
     ! (tclust): rinitwf does tpres then newcell then gf_periodic but scg is only
     ! allocated for periodic cells in initclust -- SEGV on cluster decks.
-    ! Exact exchange (func1%mhfx /= 0) also lacks analytic HFX stress in
-    ! OpenCPMD, where totstr stops with HFX STRESS NOT IMPLEMENTED.
+    ! Exact exchange (func1%mhfx /= 0 or XC_DRIVER get_hfx) also lacks
+    ! analytic HFX stress in OpenCPMD, where totstr stops with HFX STRESS NOT
+    ! IMPLEMENTED.
     stress_computed = .NOT. isos1%tclust .AND. func1%mhfx == 0 .AND. &
-        embed_stress_wanted()
+        .NOT. cp_xc_functional_env%get_hfx .AND. embed_stress_wanted()
     IF (stress_computed) THEN
       cntl%tpres = .TRUE.
-    ELSE IF (func1%mhfx /= 0) THEN
+    ELSE IF (func1%mhfx /= 0 .OR. cp_xc_functional_env%get_hfx) THEN
       cntl%tpres = .FALSE.
     END IF
     ! Store a converged c0 for the next call. Restore does nothing until
@@ -4209,6 +4211,7 @@ CONTAINS
     USE kpts, ONLY: tkpts
     USE isos, ONLY: isos1
     USE func, ONLY: func1
+    USE cp_xc_utils, ONLY: cp_xc_functional_env
     USE system, ONLY: parm
     USE pslo, ONLY: pslo_com
     USE cnst, ONLY: fbohr
@@ -4228,7 +4231,7 @@ CONTAINS
     IF (isos1%tclust .OR. tkpts%tkpnt .OR. pslo_com%tivan) RETURN
     ! Periodic HFX builds scgx on the setup's reciprocal lattice in hf_init,
     ! so cell changes require a fresh cold setup.
-    IF (func1%mhfx /= 0) RETURN
+    IF (func1%mhfx /= 0 .OR. cp_xc_functional_env%get_hfx) RETURN
     IF (prcp_com%akin <= 0.0_real64 .OR. prcp_com%skin <= 0.0_real64) RETURN
     IF (embed_method_changed(n_atoms, z, knobs)) RETURN
     DO i = 1, 3
@@ -4426,6 +4429,8 @@ CONTAINS
     USE system, ONLY: cnts, cntl
     USE isos, ONLY: isos1
     USE func, ONLY: func1
+    USE cp_xc_utils, ONLY: cp_xc_functional_env
+    USE ions, ONLY: ions1
     USE hfxmod, ONLY: hfxc3
     USE pslo, ONLY: pslo_com
     USE metr, ONLY: metr_com
@@ -4626,12 +4631,12 @@ CONTAINS
     IF (cold_setup_stopped()) RETURN
     ! PEF stress needs cntl%tpres before dqgalloc. Isolated/Hockney (tclust)
     ! must not set tpres: rinitwf->newcell->gf_periodic needs scg, which
-    ! initclust only allocates for periodic cells. Exact exchange (mhfx /= 0)
-    ! also has no analytic HFX stress in OpenCPMD.
+    ! initclust only allocates for periodic cells. Exact exchange (mhfx /= 0
+    ! or XC_DRIVER get_hfx) also has no analytic HFX stress in OpenCPMD.
     IF (.NOT. isos1%tclust .AND. func1%mhfx == 0 .AND. &
-        embed_stress_wanted()) THEN
+        .NOT. cp_xc_functional_env%get_hfx .AND. embed_stress_wanted()) THEN
       cntl%tpres = .TRUE.
-    ELSE IF (func1%mhfx /= 0) THEN
+    ELSE IF (func1%mhfx /= 0 .OR. cp_xc_functional_env%get_hfx) THEN
       cntl%tpres = .FALSE.
     END IF
     CALL setsc
@@ -4764,7 +4769,9 @@ CONTAINS
              'Hamiltonian diagonalization'//c_null_char)
         RETURN
       END IF
-      IF (func1%mhfx /= 0 .AND. pslo_com%tivan) THEN
+      IF ((func1%mhfx /= 0 .OR. cp_xc_functional_env%get_hfx) .AND. &
+          (pslo_com%tivan .OR. &
+           (ions1%nsp > 0 .AND. ANY(pslo_com%tvan(1:ions1%nsp))))) THEN
         CALL cpmdc_note_embed_failure( &
              'exact exchange (HFX) is not implemented for ultrasoft ' // &
              '(Vanderbilt) pseudopotentials'//c_null_char)
