@@ -86,7 +86,7 @@ def _h2o_params(
   multiplicity = {multiplicity}, task = "gradient",
   inputSections = [
     ( cpmd = ( optimizeWavefunction = true, convergenceOrbitals = {conv},
-        maxSteps = 250,
+        maxIter = 250,
         directives = [ ( keyword = "CENTER MOLECULE OFF", args = [] ) ] ) ),
     ( dft = ( {dft_body} ) ),
     ( system = ( symmetry = 0, angstrom = true,
@@ -145,7 +145,7 @@ def _feo_params(
   multiplicity = 5, task = "gradient",
   inputSections = [
     ( cpmd = ( optimizeWavefunction = true, convergenceOrbitals = {conv},
-        maxSteps = 400,
+        maxIter = 400,
         directives = [
           ( keyword = "PCG MINIMIZE", args = [] ),
           ( keyword = "CENTER MOLECULE OFF", args = [] ) ] ) ),
