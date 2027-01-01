@@ -4346,15 +4346,32 @@ CONTAINS
     IF (embed_method_changed(n_atoms, z, knobs)) embed_basis_changed = .TRUE.
   END FUNCTION
 
+  LOGICAL FUNCTION cdft_species_order_changed(n_atoms, z)
+    USE system, ONLY: cntl
+    INTEGER, INTENT(IN) :: n_atoms
+    INTEGER(c_int), INTENT(IN) :: z(*)
+    INTEGER :: i
+    cdft_species_order_changed = .FALSE.
+    IF (.NOT. cntl%cdft .OR. .NOT. ALLOCATED(embed_saved_z)) RETURN
+    IF (SIZE(embed_saved_z) /= n_atoms) THEN
+      cdft_species_order_changed = .TRUE.
+      RETURN
+    END IF
+    DO i = 1, n_atoms
+      IF (INT(z(i)) /= embed_saved_z(i)) THEN
+        cdft_species_order_changed = .TRUE.
+        RETURN
+      END IF
+    END DO
+  END FUNCTION
+
   ! Every part of the basis but the cell. c0 is plane-wave coefficients,
   ! so the count of each element is the composition.
   LOGICAL FUNCTION embed_method_changed(n_atoms, z, knobs)
-    USE system, ONLY: cntl
     INTEGER, INTENT(IN) :: n_atoms
     INTEGER(c_int), INTENT(IN) :: z(*)
     TYPE(embed_knobs), INTENT(IN) :: knobs
     REAL(c_double) :: cutoff
-    INTEGER :: i
     embed_method_changed = .FALSE.
     cutoff = REAL(knobs%cutoff_ry, KIND=c_double)
     IF (ABS(cutoff - embed_saved_cutoff) > 1.0e-8_c_double) &
@@ -4379,16 +4396,7 @@ CONTAINS
     ! CDFT donor and acceptor indices address atoms in caller order (remapped
     ! to species order at cold setup). A species permutation changes which
     ! atoms carry the constraint, so force a cold setup.
-    IF (cntl%cdft .AND. ALLOCATED(embed_saved_z)) THEN
-      IF (SIZE(embed_saved_z) == n_atoms) THEN
-        DO i = 1, n_atoms
-          IF (INT(z(i)) /= embed_saved_z(i)) THEN
-            embed_method_changed = .TRUE.
-            EXIT
-          END IF
-        END DO
-      END IF
-    END IF
+    IF (cdft_species_order_changed(n_atoms, z)) embed_method_changed = .TRUE.
   END FUNCTION
 
   ! CPMDC_CELL_IN_PLACE is the largest principal strain of a cell from the
