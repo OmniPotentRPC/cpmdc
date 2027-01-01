@@ -118,7 +118,9 @@ PATCHES = {
         "src/pcgrad_driver.mod.F90",
         "src/rscpot_utils.mod.F90",
         "src/rwfopt_utils.mod.F90",
+        "src/ehpsi_utils.mod.F90",
         "src/updrho_utils.mod.F90",
+        "src/vpsi_utils.mod.F90",
     ),
 }
 
@@ -519,9 +521,26 @@ def assert_cdft_forces(patch: Path) -> None:
     ):
         if needle not in rwfopt:
             raise AssertionError(f"{patch.name}: rwfopt_utils missing {needle}")
+    ehpsi = patched_file(patch, "src/ehpsi_utils.mod.F90")
+    for needle in (
+        "+       IF (.NOT.cdftlog%tcall) THEN",
+        "+          vpot(ir,1)=EXP(-fint1%betap*(vpot(ir,1)+csmult1*wdiff(ir)))",
+        "+             vpot(ir,2)=EXP(-fint1%betap*(vpot(ir,2)+csmult2*wdiff(ir)))",
+    ):
+        if needle not in ehpsi:
+            raise AssertionError(f"{patch.name}: ehpsi_utils missing {needle}")
     updrho = patched_file(patch, "src/updrho_utils.mod.F90")
     if "+    IF (cntl%cdft.AND.tfor) CALL cdft_forces_rhoe(fion,tau0,rhoe)" not in updrho:
         raise AssertionError(f"{patch.name}: updrho_utils must call cdft_forces_rhoe")
+    vpsi = patched_file(patch, "src/vpsi_utils.mod.F90")
+    for needle in (
+        "+             vpotdg(ir,2)=vpotdg(ir,2)+csmult2*wdiff(ir)",
+        "+    IF (cntl%cdft.AND..NOT.tdgcomm%tdg) THEN",
+        "+          vpotdg(ir,1)=vpotdg(ir,1)-csmult*wdiff(ir)",
+        "+             vpotdg(ir,2)=vpotdg(ir,2)-csmult2*wdiff(ir)",
+    ):
+        if needle not in vpsi:
+            raise AssertionError(f"{patch.name}: vpsi_utils missing {needle}")
 
 
 def patched_file(patch: Path, source: str) -> str:
