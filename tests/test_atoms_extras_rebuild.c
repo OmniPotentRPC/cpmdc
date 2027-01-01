@@ -23,6 +23,7 @@ int cpmdc_embed_compose_cold_deck(int n_atoms, const double *positions_ang,
 
 static const char *g_rebuild = NULL;
 static const char *g_bad = NULL;
+static const char *g_restraints = NULL;
 
 static const char k_deck[] =
     "&DFT\n"
@@ -454,6 +455,38 @@ static void test_constraints_coninp_submodes(void **state) {
   assert_non_null(strstr(err, "CONSTRAINTS"));
 }
 
+static void test_compose_rebuilds_with_numeric_constraints(void **state) {
+  size_t n = 0;
+  unsigned char *msg;
+  char cold[CPMDC_BLOCKS];
+  int cold_len = 0;
+  /* Caller order [H, O, H] -> OpenCPMD [H(1), H(3), O(2)]. */
+  double pos[9] = {3.32, 3.09, 2.64, 2.50, 2.50, 2.50, 1.74, 3.09, 2.42};
+  int z[3] = {1, 8, 1};
+  double cell[9] = {0};
+  (void)state;
+
+  assert_non_null(g_restraints);
+  msg = read_file(g_restraints, &n);
+  assert_non_null(msg);
+  assert_int_equal(cpmdc_set_params(msg, n), 0);
+  memset(cold, 0, sizeof(cold));
+  assert_int_equal(cpmdc_embed_compose_cold_deck(3, pos, z, cell, 0, cold,
+                                                 (int)sizeof(cold), &cold_len),
+                   1);
+  assert_true(cold_len > 0);
+  /* Caller coordinates must be merged rather than leaving 0-atom species. */
+  assert_null(strstr(cold, "   0\n"));
+  assert_non_null(strstr(cold, "3.320000"));
+  assert_non_null(strstr(cold, "2.500000"));
+  assert_non_null(strstr(cold, "1.740000"));
+  /* Constraints and restraints must be remapped to OpenCPMD order. */
+  assert_non_null(strstr(cold, "3 0 1 0"));
+  assert_non_null(strstr(cold, "2 1 2"));
+  assert_non_null(strstr(cold, "DIST 1 3 1.100000 0.080000"));
+  free(msg);
+}
+
 int main(int argc, char **argv) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test(test_dropped_directive_constant),
@@ -462,10 +495,13 @@ int main(int argc, char **argv) {
       cmocka_unit_test(test_compose_keeps_rendered_directives),
       cmocka_unit_test(test_compose_rejects_index),
       cmocka_unit_test(test_constraints_coninp_submodes),
+      cmocka_unit_test(test_compose_rebuilds_with_numeric_constraints),
   };
   if (argc >= 2)
     g_rebuild = argv[1];
   if (argc >= 3)
     g_bad = argv[2];
+  if (argc >= 4)
+    g_restraints = argv[3];
   return cmocka_run_group_tests(tests, NULL, NULL);
 }

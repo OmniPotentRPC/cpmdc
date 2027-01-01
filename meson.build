@@ -3933,6 +3933,12 @@ if get_option('with_tests')
     output: 'params_atoms_extras_bad_index.bin',
     command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
   )
+  params_atoms_restraints_rebuild_bin = custom_target(
+    'params_atoms_restraints_rebuild_bin',
+    input: 'tests/params_atoms_restraints_rebuild.capnp.txt',
+    output: 'params_atoms_restraints_rebuild.bin',
+    command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+  )
 
   params_method_only_bin = custom_target(
     'params_method_only_bin',
@@ -3991,10 +3997,12 @@ if get_option('with_tests')
     args: [
       params_atoms_extras_rebuild_bin.full_path(),
       params_atoms_extras_bad_index_bin.full_path(),
+      params_atoms_restraints_rebuild_bin.full_path(),
     ],
     depends: [
       params_atoms_extras_rebuild_bin,
       params_atoms_extras_bad_index_bin,
+      params_atoms_restraints_rebuild_bin,
     ],
     suite: ['cmocka', 'params'],
   )

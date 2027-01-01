@@ -1863,11 +1863,16 @@ CONTAINS
     END SUBROUTINE
   END SUBROUTINE
 
-  ! True only when &ATOMS has a pseudopotential star and one coordinate triple
-  ! before its &END. A star with no coordinates is not a geometry.
+  ! True only when &ATOMS has a pseudopotential star and a coordinate triple
+  ! inside a species block before &END. Directive blocks such as CONSTRAINTS,
+  ! VELOCITIES, or METADYNAMICS can contain numeric tuples that are not atomic
+  ! coordinates and must not mask a method deck with zero-atom species.
   LOGICAL FUNCTION deck_has_real_atoms(d)
     CHARACTER(LEN=*), INTENT(IN) :: d
-    INTEGER :: ia, star, n, iend, ls, le
+    INTEGER :: ia, star, n, iend, ls, le, bang, j, in_block
+    LOGICAL :: in_species
+    CHARACTER(LEN=256) :: up
+    CHARACTER(LEN=1) :: first_ch
     deck_has_real_atoms = .FALSE.
     ia = INDEX(d, '&ATOMS')
     IF (ia <= 0) ia = INDEX(d, '&atoms')
@@ -1881,8 +1886,8 @@ CONTAINS
     ELSE
       n = LEN_TRIM(d)
     END IF
-    ! A coordinate line has three or more numeric tokens. '*file' lines
-    ! and option lines (LMAX=, LOC=, ...) never count.
+    in_species = .FALSE.
+    in_block = 0
     ls = ia
     DO WHILE (ls <= n)
       le = INDEX(d(ls:n), NEW_LINE('A'))
@@ -1891,13 +1896,81 @@ CONTAINS
       ELSE
         le = ls + le - 2
       END IF
-      IF (coord_line(d(ls:le))) THEN
-        deck_has_real_atoms = .TRUE.
-        RETURN
+      IF (le >= ls) THEN
+        bang = INDEX(d(ls:le), '!')
+        IF (bang > 0) THEN
+          CALL embed_upper_copy(d(ls:ls + bang - 2), up)
+        ELSE
+          CALL embed_upper_copy(d(ls:le), up)
+        END IF
+        DO j = 1, LEN_TRIM(up)
+          IF (up(j:j) == CHAR(9) .OR. up(j:j) == CHAR(13)) up(j:j) = ' '
+        END DO
+        up = ADJUSTL(up)
+        IF (LEN_TRIM(up) > 0) THEN
+          first_ch = up(1:1)
+          IF (in_block /= 0) THEN
+            IF (starts_end(up)) THEN
+              IF (in_block == 1 .AND. INDEX(up, 'CONSTRAINT') > 0) THEN
+                in_block = 0
+              ELSE IF (in_block == 2 .AND. INDEX(up, 'VELOC') > 0) THEN
+                in_block = 0
+              ELSE IF (in_block == 3 .AND. (INDEX(up, 'METADYNAM') > 0 .OR. &
+                  (INDEX(up, 'META') > 0 .AND. INDEX(up, 'DYNAM') > 0))) THEN
+                in_block = 0
+              END IF
+            END IF
+          ELSE IF (first_ch == '*') THEN
+            in_species = .TRUE.
+          ELSE IF (INDEX(up, 'CONSTRAINT') > 0) THEN
+            in_species = .FALSE.
+            in_block = 1
+          ELSE IF (INDEX(up, 'VELOC') > 0) THEN
+            in_species = .FALSE.
+            in_block = 2
+          ELSE IF (INDEX(up, 'METADYNAM') > 0 .OR. &
+              (INDEX(up, 'META') > 0 .AND. INDEX(up, 'DYNAM') > 0)) THEN
+            in_species = .FALSE.
+            in_block = 3
+          ELSE IF (is_atoms_directive(up)) THEN
+            in_species = .FALSE.
+          ELSE IF (in_species) THEN
+            IF (coord_line(TRIM(up))) THEN
+              deck_has_real_atoms = .TRUE.
+              RETURN
+            END IF
+          END IF
+        END IF
       END IF
       ls = le + 2
     END DO
   CONTAINS
+    LOGICAL FUNCTION starts_end(s)
+      CHARACTER(LEN=*), INTENT(IN) :: s
+      INTEGER :: l
+      starts_end = .FALSE.
+      l = LEN_TRIM(s)
+      IF (l < 3) RETURN
+      IF (s(1:3) /= 'END') RETURN
+      IF (l == 3) THEN
+        starts_end = .TRUE.
+      ELSE
+        starts_end = s(4:4) == ' ' .OR. s(4:4) == CHAR(9)
+      END IF
+    END FUNCTION
+
+    LOGICAL FUNCTION is_atoms_directive(s)
+      CHARACTER(LEN=*), INTENT(IN) :: s
+      is_atoms_directive = INDEX(s, 'ISOTOPE') > 0 .OR. &
+          (INDEX(s, 'DUMMY') > 0 .AND. INDEX(s, 'ATOM') > 0) .OR. &
+          (INDEX(s, 'CHANGE') > 0 .AND. INDEX(s, 'BOND') > 0) .OR. &
+          (INDEX(s, 'CONFIN') > 0 .AND. INDEX(s, 'POTENT') > 0) .OR. &
+          (INDEX(s, 'ATOMIC') > 0 .AND. INDEX(s, 'CHARGE') > 0) .OR. &
+          (INDEX(s, 'MOVIE') > 0 .AND. INDEX(s, 'TYPE') > 0) .OR. &
+          (INDEX(s, 'GENER') > 0 .AND. INDEX(s, 'COORD') > 0) .OR. &
+          (INDEX(s, 'SADDLE') > 0 .AND. INDEX(s, 'POINT') > 0)
+    END FUNCTION
+
     LOGICAL FUNCTION coord_line(line)
       CHARACTER(LEN=*), INTENT(IN) :: line
       INTEGER :: j, ntok
@@ -1915,8 +1988,12 @@ CONTAINS
         ELSE
           ch = ' '
         END IF
-        IF (ch == ' ' .OR. ch == CHAR(9) .OR. ch == ',') THEN
-          IF (in_tok .AND. tok_ok .AND. tok_digit) ntok = ntok + 1
+        IF (ch == ' ' .OR. ch == CHAR(9) .OR. ch == CHAR(13) .OR. &
+            ch == ',') THEN
+          IF (in_tok) THEN
+            IF (.NOT. (tok_ok .AND. tok_digit)) RETURN
+            ntok = ntok + 1
+          END IF
           in_tok = .FALSE.
           tok_ok = .TRUE.
           tok_digit = .FALSE.

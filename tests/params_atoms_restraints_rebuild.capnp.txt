@@ -1,0 +1,19 @@
+(
+  functional = "BLYP",
+  inputSections = [
+    ( dft = ( functional = "BLYP" ) ),
+    ( atoms = (
+        pseudopotentials = [
+          ( element = "H", path = "H_CVB_BLYP.psp", lmax = 0 ),
+          ( element = "O", path = "O_MT_BLYP.psp", lmax = 1 ) ],
+        directives = [
+          ( keyword = "CONSTRAINTS", args = [
+            " FIX COORDINATES",
+            " 1",
+            " 2 0 1 0",
+            " FIX ATOM",
+            " 2 1 3",
+            " RESTRAINTS",
+            " 1",
+            " DIST 1 2 1.100000 0.080000",
+            "END CONSTRAINTS" ] ) ] ) ) ] )
