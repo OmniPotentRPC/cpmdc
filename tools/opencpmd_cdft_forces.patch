@@ -747,9 +747,9 @@ index 2a11469..4af2ac4 100644
 -    REAL(real_8)                             :: detot, eband1, eband2, eeig1, &
 -                                                eeig2, ehfx, entropy1, &
 -                                                entropy2, vhfx
-+    REAL(real_8)                             :: c1, c2, detot, eband1, eband2, &
-+                                                ebias, eeig1, eeig2, ehfx, &
-+                                                entropy1, entropy2, vhfx
++    REAL(real_8)                             :: cdft_c1, cdft_c2, detot, eband1, &
++                                                eband2, ebias, eeig1, eeig2, &
++                                                ehfx, entropy1, entropy2, vhfx
      REAL(real_8), ALLOCATABLE                :: edav(:), focc(:,:), &
                                                  rhot(:,:), we(:,:)
      REAL(real_8), EXTERNAL                   :: dasum
@@ -767,16 +767,16 @@ index 2a11469..4af2ac4 100644
                  itaur=2
 +                IF (cntl%cdft.AND..NOT.fint1%ttrot) THEN
 +                   IF (cdftlog%tcall) THEN
-+                      c1=-2.0_real_8*cdftcom%cdft_v(2)
++                      cdft_c1=-2.0_real_8*cdftcom%cdft_v(2)
 +                   ELSE IF (cdftlog%tspinc) THEN
-+                      c1=-2.0_real_8*cdftcom%cdft_v(1)
++                      cdft_c1=-2.0_real_8*cdftcom%cdft_v(1)
 +                   ELSE
-+                      c1=0.0_real_8
++                      cdft_c1=0.0_real_8
 +                   ENDIF
-+                   IF (c1.NE.0.0_real_8) THEN
++                   IF (cdft_c1.NE.0.0_real_8) THEN
 +                      !$omp parallel do private(ir)
 +                      DO ir=1,fpar%nnr1
-+                         rhoe(ir,2)=rhoe(ir,2)+c1*wdiff(ir)
++                         rhoe(ir,2)=rhoe(ir,2)+cdft_c1*wdiff(ir)
 +                      ENDDO
 +                   ENDIF
 +                ENDIF
@@ -790,23 +790,23 @@ index 2a11469..4af2ac4 100644
 +    IF (cntl%cdft) THEN
 +       ebias=0.0_real_8
 +       IF (cdftlog%tcall) THEN
-+          c1=cdftcom%cdft_v(1)+cdftcom%cdft_v(2)
-+          c2=-2.0_real_8*cdftcom%cdft_v(2)
++          cdft_c1=cdftcom%cdft_v(1)+cdftcom%cdft_v(2)
++          cdft_c2=-2.0_real_8*cdftcom%cdft_v(2)
 +          !$omp parallel do private(ir) reduction(+:ebias)
 +          DO ir=1,fpar%nnr1
-+             ebias=ebias+(c1*rhoe(ir,1)+c2*rhoe(ir,2))*wdiff(ir)
++             ebias=ebias+(cdft_c1*rhoe(ir,1)+cdft_c2*rhoe(ir,2))*wdiff(ir)
 +          ENDDO
 +       ELSE IF (cdftlog%tspinc) THEN
-+          c1=cdftcom%cdft_v(1)
++          cdft_c1=cdftcom%cdft_v(1)
 +          !$omp parallel do private(ir) reduction(+:ebias)
 +          DO ir=1,fpar%nnr1
-+             ebias=ebias+c1*(rhoe(ir,1)-2.0_real_8*rhoe(ir,2))*wdiff(ir)
++             ebias=ebias+cdft_c1*(rhoe(ir,1)-2.0_real_8*rhoe(ir,2))*wdiff(ir)
 +          ENDDO
 +       ELSE
-+          c1=cdftcom%cdft_v(1)
++          cdft_c1=cdftcom%cdft_v(1)
 +          !$omp parallel do private(ir) reduction(+:ebias)
 +          DO ir=1,fpar%nnr1
-+             ebias=ebias+c1*rhoe(ir,1)*wdiff(ir)
++             ebias=ebias+cdft_c1*rhoe(ir,1)*wdiff(ir)
 +          ENDDO
 +       ENDIF
 +       CALL mp_sum(ebias,parai%allgrp)
