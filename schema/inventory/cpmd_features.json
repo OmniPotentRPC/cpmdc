@@ -291,6 +291,10 @@
     "cpmdc_energy_gradient",
     "cpmdc_energy",
     "cpmdc_energy_forces",
+    "cpmdc_hessian",
+    "cpmdc_dipole",
+    "cpmdc_polarizability",
+    "cpmdc_stress",
     "cpmdc_bind_calculator",
     "cpmdc_adopt_calculator_comm",
     "cpmdc_adopted_comm",
@@ -299,6 +303,7 @@
     "cpmdc_session_set_constant_cutoff",
     "cpmdc_session_set_external_charges",
     "cpmdc_session_last_external_charge_forces",
+    "cpmdc_session_reset_topology",
     "cpmdc_session_destroy",
     "cpmdc_session_clear_result_cache",
     "cpmdc_session_last_result_reused",
@@ -308,9 +313,18 @@
     "cpmdc_session_energy",
     "cpmdc_session_energy_forces",
     "cpmdc_session_hessian",
+    "cpmdc_session_dipole",
     "cpmdc_session_polarizability",
+    "cpmdc_session_stress",
+    "cpmdc_session_calculate_energy",
     "cpmdc_session_calculate_forces",
+    "cpmdc_session_calculate_gradient",
     "cpmdc_session_calculate_result",
+    "cpmdc_session_calculate_energy_result",
+    "cpmdc_session_calculate_forces_result",
+    "cpmdc_session_calculate_gradient_result",
+    "cpmdc_session_calculate_dipole_result",
+    "cpmdc_session_calculate_stress_result",
     "cpmdc_session_calculate_hessian_result",
     "cpmdc_session_calculate_polarizability_result",
     "cpmdc_session_calculate_au",
@@ -318,6 +332,12 @@
     "cpmdc_calculate_result_from_config",
     "cpmdc_potential_result_size_for_force_input",
     "cpmdc_hessian_result_size_for_force_input",
+    "cpmdc_energy_result_size_for_force_input",
+    "cpmdc_forces_result_size_for_force_input",
+    "cpmdc_gradient_result_size_for_force_input",
+    "cpmdc_dipole_result_size_for_force_input",
+    "cpmdc_polarizability_result_size_for_force_input",
+    "cpmdc_stress_result_size_for_force_input",
     "cpmdc_capabilities_result",
     "cpmdc_version",
     "cpmdc_abi_version",
@@ -11116,6 +11136,146 @@
       "feature_id": "abi.cpmdc_session_xlbomd_import",
       "kind": "abi",
       "name": "cpmdc_session_xlbomd_import",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_hessian",
+      "kind": "abi",
+      "name": "cpmdc_hessian",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_dipole",
+      "kind": "abi",
+      "name": "cpmdc_dipole",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_polarizability",
+      "kind": "abi",
+      "name": "cpmdc_polarizability",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_stress",
+      "kind": "abi",
+      "name": "cpmdc_stress",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_reset_topology",
+      "kind": "abi",
+      "name": "cpmdc_session_reset_topology",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_dipole",
+      "kind": "abi",
+      "name": "cpmdc_session_dipole",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_stress",
+      "kind": "abi",
+      "name": "cpmdc_session_stress",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_energy",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_energy",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_gradient",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_gradient",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_energy_result",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_energy_result",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_forces_result",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_forces_result",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_gradient_result",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_gradient_result",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_dipole_result",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_dipole_result",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_session_calculate_stress_result",
+      "kind": "abi",
+      "name": "cpmdc_session_calculate_stress_result",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_energy_result_size_for_force_input",
+      "kind": "abi",
+      "name": "cpmdc_energy_result_size_for_force_input",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_forces_result_size_for_force_input",
+      "kind": "abi",
+      "name": "cpmdc_forces_result_size_for_force_input",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_gradient_result_size_for_force_input",
+      "kind": "abi",
+      "name": "cpmdc_gradient_result_size_for_force_input",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_dipole_result_size_for_force_input",
+      "kind": "abi",
+      "name": "cpmdc_dipole_result_size_for_force_input",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_polarizability_result_size_for_force_input",
+      "kind": "abi",
+      "name": "cpmdc_polarizability_result_size_for_force_input",
+      "stub_applicable": true,
+      "embed_applicable": true
+    },
+    {
+      "feature_id": "abi.cpmdc_stress_result_size_for_force_input",
+      "kind": "abi",
+      "name": "cpmdc_stress_result_size_for_force_input",
       "stub_applicable": true,
       "embed_applicable": true
     }

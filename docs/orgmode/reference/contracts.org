@@ -258,6 +258,54 @@ and warm when the basis matches.
 | Python | not wrapped. |
 | Defaults | none: forces are the negative nuclear gradient |
 
+*** ~cpmdc_hessian~
+
+| Item | Description |
+|--------+--------|
+| Units | ~positions_ang~ and ~cell_ang~ in Angstrom; ~hessian_h_bohr2~ in Hartree/Bohr^2; the returned energy in Hartree. |
+| Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major, C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~cell_ang~ is NULL or nine doubles, row-major, one lattice vector per row; ~params_capnp~ is ~params_capnp_size_bytes~ bytes of one unpacked flat ~CPMDParams~ message; ~hessian_h_bohr2~ is ~(3 * n_atoms)^2~ doubles, row-major and symmetric. |
+| Ownership | The caller owns every buffer (~positions_ang~, ~atomic_numbers~, ~cell_ang~, ~params_capnp~, ~hessian_h_bohr2~) and may free all of them on return; the temporary session is destroyed before returning. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and the output array is unspecified. Carries every validation and linear-response failure of ~cpmdc_session_create()~ and ~cpmdc_session_hessian()~. |
+| Python | not wrapped. |
+| Defaults | ~cell_ang~ NULL is a step without a cell |
+
+*** ~cpmdc_dipole~
+
+| Item | Description |
+|--------+--------|
+| Units | ~positions_ang~ and ~cell_ang~ in Angstrom; ~dipole_au~ in electron Bohr; the returned energy in Hartree. |
+| Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major, C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~cell_ang~ is NULL or nine doubles, row-major, one lattice vector per row; ~params_capnp~ is ~params_capnp_size_bytes~ bytes of one unpacked flat ~CPMDParams~ message; ~dipole_au~ is three doubles (~x y z~). |
+| Ownership | The caller owns every buffer (~positions_ang~, ~atomic_numbers~, ~cell_ang~, ~params_capnp~, ~dipole_au~) and may free all of them on return; the temporary session is destroyed before returning. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and ~dipole_au~ is left untouched when the step produces no dipole. Carries every failure of ~cpmdc_session_create()~ and ~cpmdc_session_dipole()~. |
+| Python | not wrapped. |
+| Defaults | ~cell_ang~ NULL is a step without a cell |
+
+*** ~cpmdc_polarizability~
+
+| Item | Description |
+|--------+--------|
+| Units | ~positions_ang~ and ~cell_ang~ in Angstrom; ~polarizability_bohr3~ in Bohr^3; the returned energy in Hartree. |
+| Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major, C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~cell_ang~ is NULL or nine doubles, row-major, one lattice vector per row; ~params_capnp~ is ~params_capnp_size_bytes~ bytes of one unpacked flat ~CPMDParams~ message; ~polarizability_bohr3~ is nine doubles, row-major ~xx xy xz yx yy yz zx zy zz~, symmetric. |
+| Ownership | The caller owns every buffer (~positions_ang~, ~atomic_numbers~, ~cell_ang~, ~params_capnp~, ~polarizability_bohr3~) and may free all of them on return; the temporary session is destroyed before returning. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and the output array is unspecified. Carries every failure of ~cpmdc_session_create()~ and ~cpmdc_session_polarizability()~. |
+| Python | not wrapped. |
+| Defaults | ~cell_ang~ NULL is a step without a cell |
+
+*** ~cpmdc_stress~
+
+| Item | Description |
+|--------+--------|
+| Units | ~positions_ang~ and ~cell_ang~ in Angstrom; ~stress_h_bohr3~ in Hartree/Bohr^3; the returned energy in Hartree. |
+| Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major, C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~cell_ang~ is NULL or nine doubles, row-major, one lattice vector per row; ~params_capnp~ is ~params_capnp_size_bytes~ bytes of one unpacked flat ~CPMDParams~ message; ~stress_h_bohr3~ is nine doubles, row-major ~xx xy xz yx yy yz zx zy zz~. |
+| Ownership | The caller owns every buffer (~positions_ang~, ~atomic_numbers~, ~cell_ang~, ~params_capnp~, ~stress_h_bohr3~) and may free all of them on return; the temporary session is destroyed before returning. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and ~stress_h_bohr3~ is left untouched when the step produces no stress tensor. Carries every failure of ~cpmdc_session_create()~ and ~cpmdc_session_stress()~. |
+| Python | not wrapped. |
+| Defaults | ~cell_ang~ NULL is a step without a cell |
+
 ** Session lifetime and configuration
 
 A session is created by one of two functions and released by
@@ -308,6 +356,18 @@ A session is created by one of two functions and released by
 | Ownership | ~session~ stays owned by the caller; ~config_capnp~ may be freed on return. |
 | Threads and MPI | Not thread-safe: one thread at a time, and never during an evaluation. MPI: local to the rank, no communication; every rank of a calculator makes the same call before the same evaluation. |
 | Returns and errors | Returns 0 on success and -1 for a NULL session, a session that has evaluated, or any failure ~cpmdc_configure()~ reports; a failed call keeps the previous parameters and overlay, and the text is ~cpmdc_last_error()~. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_reset_topology~
+
+| Item | Description |
+|--------+--------|
+| Units | none |
+| Layout | none: the only argument is the session handle. |
+| Ownership | ~session~ stays owned by the caller. The call clears the accepted topology, stored results, cache, warm-cell state, orbital ownership, and XL-BOMD samples inside ~session~ while keeping installed parameters, overlay, constant-cutoff setting, and external charges. |
+| Threads and MPI | Not thread-safe: one thread at a time, and never during an evaluation. MPI: local to the rank, no communication; every rank of a calculator calls it together before reconfiguring or evaluating a different system. |
+| Returns and errors | Returns 0 and clears ~cpmdc_last_error()~, or -1 for a NULL session (~null session~), which writes ~cpmdc_last_error()~. The link stub returns -1. |
 | Python | not wrapped. |
 | Defaults | none |
 
@@ -601,6 +661,42 @@ in every call below, with ~CPMDC_ERROR_INVALID_ARGUMENT~ and ~energy_h~ 0; see [
 | Python | ~cpmdc.Session.polarizability~ raises ~cpmdc.CPMDCError~, and ~cpmdc.CPMDCUnsupportedResponse~ for a refused deck; the sizes, the range of the atomic numbers and the finiteness are checked first and raise ~ValueError~. |
 | Defaults | ~cell_ang~ NULL is a step without a cell |
 
+*** ~cpmdc_session_dipole~
+
+| Item | Description |
+|--------+--------|
+| Units | ~positions_ang~ and ~cell_ang~ in Angstrom; ~dipole_au~ in electron Bohr; the returned energy in Hartree. |
+| Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major, C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~cell_ang~ is NULL or nine doubles, row-major, one lattice vector per row; ~dipole_au~ is three doubles (~x y z~). |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~positions_ang~, ~atomic_numbers~, ~cell_ang~ and ~dipole_au~, and none is kept after the call. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~. Fails with ~molecular dipole was not computed for this step~ and leaves ~dipole_au~ untouched when the evaluation does not recompute a molecular dipole. A NULL session, NULL output or input array (other than ~cell_ang~), or ~n_atoms~ outside 1..INT_MAX/3 fails with ~CPMDC_ERROR_INVALID_ARGUMENT~. |
+| Python | not wrapped. |
+| Defaults | ~cell_ang~ NULL is a step without a cell |
+
+*** ~cpmdc_session_stress~
+
+| Item | Description |
+|--------+--------|
+| Units | ~positions_ang~ and ~cell_ang~ in Angstrom; ~stress_h_bohr3~ in Hartree/Bohr^3; the returned energy in Hartree. |
+| Layout | ~positions_ang~ is ~3 * n_atoms~ doubles, atom-major, C order; ~atomic_numbers~ is ~n_atoms~ ints in 1..118; ~cell_ang~ is NULL or nine doubles, row-major, one lattice vector per row; ~stress_h_bohr3~ is nine doubles, row-major ~xx xy xz yx yy yz zx zy zz~. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~positions_ang~, ~atomic_numbers~, ~cell_ang~ and ~stress_h_bohr3~, and none is kept after the call. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~. Fails with ~stress tensor was not computed for this step~ and leaves ~stress_h_bohr3~ untouched when stress was not computed. A NULL session, NULL output or input array (other than ~cell_ang~), or ~n_atoms~ outside 1..INT_MAX/3 fails with ~CPMDC_ERROR_INVALID_ARGUMENT~. |
+| Python | not wrapped. |
+| Defaults | ~cell_ang~ NULL is a step without a cell |
+
+*** ~cpmdc_session_calculate_energy~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the returned energy is always Hartree, whatever the message says. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~. Enforces every argument, message, cell, finiteness, and topology rule of ~cpmdc_session_calculate_forces()~. |
+| Python | not wrapped. |
+| Defaults | ~ForceInput~ unit strings left empty read as ~angstrom~ and ~hartree~ |
+
 *** ~cpmdc_session_calculate_forces~
 
 | Item | Description |
@@ -613,6 +709,18 @@ in every call below, with ~CPMDC_ERROR_INVALID_ARGUMENT~ and ~energy_h~ 0; see [
 | Python | ~cpmdc.Session.energy_forces~ with a cell encodes a ~ForceInput~ in process and raises ~cpmdc.CPMDCError~. |
 | Defaults | ~ForceInput~ unit strings left empty read as ~angstrom~ and ~hartree~ |
 
+*** ~cpmdc_session_calculate_gradient~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; ~gradient_h_bohr~ is always Hartree/Bohr and the returned energy Hartree, whatever the message says. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~; ~gradient_h_bohr~ holds ~gradient_len~ doubles, and ~gradient_len~ must be at least ~3 * n_atoms~, atom-major, C order. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~ and the output array ~gradient_h_bohr~. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0, ~energy_h~ is 0 and ~message~ names the reason on failure; the same text is ~cpmdc_last_error()~ and the output array is unspecified. Enforces every argument, message, cell, finiteness, buffer-length, and topology rule of ~cpmdc_session_calculate_forces()~. |
+| Python | not wrapped. |
+| Defaults | ~ForceInput~ unit strings left empty read as ~angstrom~ and ~hartree~ |
+
 *** ~cpmdc_session_calculate_result~
 
 | Item | Description |
@@ -622,6 +730,66 @@ in every call below, with ~CPMDC_ERROR_INVALID_ARGUMENT~ and ~energy_h~ 0; see [
 | Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
 | Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
 | Returns and errors | ~ok~ is 0 with ~message~ and ~cpmdc_last_error()~ naming the reason for a NULL session or buffer, an invalid message (including a ~box~ length other than 0 or 9 with ~invalid ForceInput geometry~), an atomic number outside 1..118, a non-zero ~box~ failing finiteness (~cell contains a non-finite component~), rank 3 under ~sigma_max * 3 * DBL_EPSILON~ (~cell does not have three independent vectors~), or Angstrom volume underflow (~cell volume is too small for binary64~) before topology is fixed, an isolated deck given a diagonal box with a non-positive entry, a topology change, or a failed evaluation (including ~cell volume is too large for binary64~ or ~cell volume is not representable for stress~ in the reference evaluator). An isolated deck accepts an off-diagonal box as ~CLUSTER~ with ~CELL VECTORS~. A position that is not finite fails before evaluation with ~positions contain a non-finite component~ and ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0. ~*potential_result_capnp_size_bytes~ is written before the capacity is checked: a capacity that is too small gives ~ok~ 0 with ~PotentialResult buffer too small~ and no evaluation. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_calculate_energy_result~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ energy is in ~energyUnit~, forces and gradient in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed; the returned ~energy_h~ is Hartree. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes; ~potential_result_capnp~ has room for ~potential_result_capnp_capacity_bytes~ bytes and receives one unpacked flat ~PotentialResult~; ~potential_result_capnp_size_bytes~ is one ~size_t~ that receives the byte count. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0 with ~message~ and ~cpmdc_last_error()~ naming the reason for every failure of ~cpmdc_session_calculate_result()~, with the capacity checked against ~cpmdc_energy_result_size_for_force_input()~. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_calculate_forces_result~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ energy is in ~energyUnit~, forces and gradient in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed; the returned ~energy_h~ is Hartree. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes; ~potential_result_capnp~ has room for ~potential_result_capnp_capacity_bytes~ bytes and receives one unpacked flat ~PotentialResult~; ~potential_result_capnp_size_bytes~ is one ~size_t~ that receives the byte count. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0 with ~message~ and ~cpmdc_last_error()~ naming the reason for every failure of ~cpmdc_session_calculate_result()~, with the capacity checked against ~cpmdc_forces_result_size_for_force_input()~. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_calculate_gradient_result~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ energy is in ~energyUnit~, forces and gradient in ~energyUnit~ per ~lengthUnit~, stress in ~energyUnit~ per ~lengthUnit~ cubed; the returned ~energy_h~ is Hartree. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes; ~potential_result_capnp~ has room for ~potential_result_capnp_capacity_bytes~ bytes and receives one unpacked flat ~PotentialResult~; ~potential_result_capnp_size_bytes~ is one ~size_t~ that receives the byte count. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0 with ~message~ and ~cpmdc_last_error()~ naming the reason for every failure of ~cpmdc_session_calculate_result()~, with the capacity checked against ~cpmdc_gradient_result_size_for_force_input()~. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_calculate_dipole_result~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ holds what ~cpmdc_session_calculate_result()~ writes and ~dipole~ in electron Bohr whatever the units; the returned ~energy_h~ is Hartree. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes; ~potential_result_capnp~ has room for ~potential_result_capnp_capacity_bytes~ bytes and receives one unpacked flat ~PotentialResult~; ~potential_result_capnp_size_bytes~ is one ~size_t~ that receives the byte count. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0 with ~message~ and ~cpmdc_last_error()~ naming the reason for every failure of ~cpmdc_session_calculate_result()~, with the capacity checked against ~cpmdc_dipole_result_size_for_force_input()~, and also fails with ~molecular dipole was not computed for this step~ when no molecular dipole was recomputed. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_session_calculate_stress_result~
+
+| Item | Description |
+|--------+--------|
+| Units | ~force_input_capnp~ carries its own ~lengthUnit~ and ~energyUnit~; the ~PotentialResult~ holds what ~cpmdc_session_calculate_result()~ writes and ~stress~ in ~energyUnit~ per ~lengthUnit~ cubed; the returned ~energy_h~ is Hartree. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes; ~potential_result_capnp~ has room for ~potential_result_capnp_capacity_bytes~ bytes and receives one unpacked flat ~PotentialResult~; ~potential_result_capnp_size_bytes~ is one ~size_t~ that receives the byte count. |
+| Ownership | ~session~ stays owned by the caller; the caller owns ~force_input_capnp~, ~potential_result_capnp~ and ~potential_result_capnp_size_bytes~; the written message does not alias the session. |
+| Threads and MPI | Not thread-safe: the active calculator, its stored orbitals and the OpenCPMD state are process globals, so one thread at a time. MPI: collective on the calculator communicator when OpenCPMD is linked, so every rank passes the same arguments in the same order; a reference build compiled with MPI calls ~MPI_Allreduce~ from ~rank_consensus_all~ on the session cache path when ~CPMDC_RANK_CONSENSUS~ is ~1~ and MPI is initialized. |
+| Returns and errors | ~ok~ is non-zero on success and ~cpmdc_last_error()~ is empty. ~ok~ is 0 with ~message~ and ~cpmdc_last_error()~ naming the reason for every failure of ~cpmdc_session_calculate_result()~, with the capacity checked against ~cpmdc_stress_result_size_for_force_input()~, and also fails with ~stress tensor was not computed for this step~ when no stress tensor was computed. |
 | Python | not wrapped. |
 | Defaults | none |
 
@@ -710,6 +878,78 @@ Each call creates a session, evaluates one step and destroys the session.
 | Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
 | Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
 | Returns and errors | Returns the byte count with the ~(3 * n_atoms)^2~ Hessian values; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_energy_result_size_for_force_input~
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count for ~cpmdc_session_calculate_energy_result()~; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_forces_result_size_for_force_input~
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count for ~cpmdc_session_calculate_forces_result()~; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_gradient_result_size_for_force_input~
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count for ~cpmdc_session_calculate_gradient_result()~; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_dipole_result_size_for_force_input~
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count for ~cpmdc_session_calculate_dipole_result()~; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_polarizability_result_size_for_force_input~
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count for ~cpmdc_session_calculate_polarizability_result()~; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
+| Python | not wrapped. |
+| Defaults | none |
+
+*** ~cpmdc_stress_result_size_for_force_input~
+
+| Item | Description |
+|--------+--------|
+| Units | none: a byte count. |
+| Layout | ~force_input_capnp~ is ~force_input_capnp_size_bytes~ bytes of one unpacked flat ~ForceInput~. |
+| Ownership | The caller owns ~force_input_capnp~; nothing is kept. |
+| Threads and MPI | Thread-safe for distinct inputs apart from ~cpmdc_last_error()~, which is per thread. MPI: local, no communication, no evaluation. |
+| Returns and errors | Returns the byte count for ~cpmdc_session_calculate_stress_result()~; 0 when the message is invalid or too large for the C ABI, with the reason in ~cpmdc_last_error()~. A success clears it. |
 | Python | not wrapped. |
 | Defaults | none |
 

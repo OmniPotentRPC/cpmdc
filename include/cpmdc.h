@@ -300,7 +300,17 @@ typedef struct CPMDCMethodInfo {
   int multiplicity;
 } CPMDCMethodInfo;
 
-/** Opaque handle for repeated evaluations with one Cap'n Proto parameter set. */
+/**
+ * @brief Opaque handle for repeated evaluations with one Cap'n Proto parameter set.
+ *
+ * OpenCPMD stores its runtime and plane-wave state in process-global Fortran
+ * module `SAVE` variables, and `libcpmdc` tracks the single active calculator
+ * (`g_active_session`) and orbital owner in process globals. Multiple sessions
+ * may exist concurrently, each retaining its own parameter bytes, rendered
+ * deck, cached result, and snapshots, but evaluations must be serialized on
+ * one thread at a time and switching between sessions triggers re-configuration
+ * of the process-global embed state.
+ */
 typedef struct CPMDCSession CPMDCSession;
 
 /**
@@ -476,6 +486,68 @@ CPMDC_API CPMDCResult cpmdc_energy_forces(int n_atoms, const double *positions_a
                                           double *forces_h_bohr);
 
 /**
+ * @brief One-shot Cartesian nuclear Hessian (Hartree/Bohr^2).
+ *
+ * Creates a temporary session from `params_capnp`, evaluates
+ * `cpmdc_session_hessian()`, and destroys the session before returning.
+ * `cell_ang` is `NULL` for a step without a cell, or 9 doubles in Angstrom,
+ * row-major with one lattice vector per row. `hessian_h_bohr2` receives
+ * `(3 * n_atoms)^2` doubles, row-major.
+ */
+CPMDC_API CPMDCResult cpmdc_hessian(int n_atoms, const double *positions_ang,
+                                    const int *atomic_numbers,
+                                    const double *cell_ang,
+                                    const void *params_capnp,
+                                    size_t params_capnp_size_bytes,
+                                    double *hessian_h_bohr2);
+
+/**
+ * @brief One-shot molecular electric dipole (electron Bohr).
+ *
+ * Creates a temporary session from `params_capnp`, evaluates
+ * `cpmdc_session_dipole()`, and destroys the session before returning.
+ * `cell_ang` is `NULL` or 9 doubles in Angstrom, row-major. `dipole_au`
+ * receives 3 doubles in electron Bohr.
+ */
+CPMDC_API CPMDCResult cpmdc_dipole(int n_atoms, const double *positions_ang,
+                                   const int *atomic_numbers,
+                                   const double *cell_ang,
+                                   const void *params_capnp,
+                                   size_t params_capnp_size_bytes,
+                                   double *dipole_au);
+
+/**
+ * @brief One-shot static dipole polarizability of the electrons (Bohr^3).
+ *
+ * Creates a temporary session from `params_capnp`, evaluates
+ * `cpmdc_session_polarizability()`, and destroys the session before returning.
+ * `cell_ang` is `NULL` or 9 doubles in Angstrom, row-major.
+ * `polarizability_bohr3` receives 9 doubles in Bohr^3, row-major.
+ */
+CPMDC_API CPMDCResult cpmdc_polarizability(int n_atoms,
+                                           const double *positions_ang,
+                                           const int *atomic_numbers,
+                                           const double *cell_ang,
+                                           const void *params_capnp,
+                                           size_t params_capnp_size_bytes,
+                                           double *polarizability_bohr3);
+
+/**
+ * @brief One-shot Cartesian stress tensor (Hartree/Bohr^3).
+ *
+ * Creates a temporary session from `params_capnp`, evaluates
+ * `cpmdc_session_stress()`, and destroys the session before returning.
+ * `cell_ang` is `NULL` or 9 doubles in Angstrom, row-major. `stress_h_bohr3`
+ * receives 9 doubles in Hartree/Bohr^3, row-major.
+ */
+CPMDC_API CPMDCResult cpmdc_stress(int n_atoms, const double *positions_ang,
+                                   const int *atomic_numbers,
+                                   const double *cell_ang,
+                                   const void *params_capnp,
+                                   size_t params_capnp_size_bytes,
+                                   double *stress_h_bohr3);
+
+/**
  * @brief Bind this rank to one CPMD calculator of @p ranks_per_calc ranks.
  *
  * Collective on MPI_COMM_WORLD, before the first energy call. Each group is
@@ -565,8 +637,10 @@ CPMDC_API int cpmdc_adopted_comm(void *out, size_t nbytes);
  * @brief Create a persistent evaluation session from a Cap'n Proto message.
  *
  * The session owns a copy of the serialized message so callers may release the
- * input buffer after this call returns. Returns NULL on failure; the reason
- * is `cpmdc_last_error()`.
+ * input buffer after this call returns. OpenCPMD holds its runtime state in
+ * process-global Fortran `SAVE` modules and `libcpmdc` tracks one active
+ * session per process; serialize evaluations across sessions on one thread.
+ * Returns NULL on failure; the reason is `cpmdc_last_error()`.
  */
 CPMDC_API CPMDCSession *cpmdc_session_create(const void *params_capnp,
                                              size_t params_capnp_size_bytes);
@@ -694,6 +768,20 @@ CPMDC_API CPMDCSession *cpmdc_session_create_from_config(const void *config_capn
  */
 CPMDC_API int cpmdc_session_configure(CPMDCSession *session, const void *config_capnp,
                                       size_t config_capnp_size_bytes);
+
+/**
+ * @brief Clear the accepted atom-count/species topology for a session.
+ *
+ * The installed `CPMDParams`, overlay, constant-cutoff setting, and external
+ * charges remain in place. Stored results, geometry cache, orbital ownership,
+ * warm-cell state, and XL-BOMD samples on this session are dropped so the
+ * caller may reconfigure parameters or evaluate a different atom count or
+ * species composition without destroying and recreating the session.
+ *
+ * @return 0 on success, or -1 when `session` is `NULL` (writing
+ *         `cpmdc_last_error()`).
+ */
+CPMDC_API int cpmdc_session_reset_topology(CPMDCSession *session);
 
 /** @brief Release a persistent evaluation session. */
 CPMDC_API void cpmdc_session_destroy(CPMDCSession *session);
@@ -880,6 +968,50 @@ CPMDC_API CPMDCResult cpmdc_session_polarizability(CPMDCSession *session, int n_
                                                    double *polarizability_bohr3);
 
 /**
+ * @brief Compute the molecular electric dipole for one session step.
+ *
+ * Evaluates the step and copies the recomputed Cartesian molecular dipole
+ * (`3` doubles, electron Bohr) into `dipole_au`. `cell_ang` is `NULL` for a
+ * step without a cell, or 9 doubles in Angstrom, row-major with one lattice
+ * vector per row. Fails with `ok == 0` when the evaluation does not produce a
+ * dipole (for example, an isolated deck, a k-point deck, the reference
+ * evaluator without a dipole snapshot, or a deck that does not request dipole
+ * evaluation).
+ */
+CPMDC_API CPMDCResult cpmdc_session_dipole(CPMDCSession *session, int n_atoms,
+                                           const double *positions_ang,
+                                           const int *atomic_numbers,
+                                           const double *cell_ang,
+                                           double *dipole_au);
+
+/**
+ * @brief Compute the Cartesian stress tensor for one session step.
+ *
+ * Evaluates the step and copies the 9-element row-major stress tensor
+ * (`Hartree/Bohr^3`, OpenCPMD `paiu/omega` sign `-(1/V) dE/d(strain)`) into
+ * `stress_h_bohr3`. `cell_ang` is `NULL` for a step without a cell, or 9
+ * doubles in Angstrom, row-major. Fails with `ok == 0` when stress was not
+ * computed (for example, an isolated deck or `CPMDC_STRESS=0`).
+ */
+CPMDC_API CPMDCResult cpmdc_session_stress(CPMDCSession *session, int n_atoms,
+                                           const double *positions_ang,
+                                           const int *atomic_numbers,
+                                           const double *cell_ang,
+                                           double *stress_h_bohr3);
+
+/**
+ * @brief Compute scalar energy for one Cap'n Proto `ForceInput` step.
+ *
+ * Session keeps persistent `CPMDParams`; each call supplies geometry in
+ * `ForceInput.lengthUnit`. The returned `energy_h` is always in Hartree.
+ * The same topology and stored-result rules as `cpmdc_session_calculate_forces()`
+ * apply.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_energy(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes);
+
+/**
  * @brief Compute energy and forces for one Cap'n Proto `ForceInput` step.
  *
  * Session keeps persistent `CPMDParams`; each call supplies geometry. The
@@ -895,6 +1027,20 @@ CPMDC_API CPMDCResult cpmdc_session_calculate_forces(
     CPMDCSession *session, const void *force_input_capnp,
     size_t force_input_capnp_size_bytes, double *forces_h_bohr,
     size_t forces_len);
+
+/**
+ * @brief Compute energy and nuclear gradient for one `ForceInput` step.
+ *
+ * Session keeps persistent `CPMDParams`; each call supplies geometry in
+ * `ForceInput.lengthUnit`. The returned energy and `gradient_h_bohr` use CPMD
+ * native units: Hartree and Hartree/Bohr (`dE/dR`). `gradient_h_bohr` receives
+ * `3 * n_atoms` doubles and `gradient_len` is its capacity in doubles; a
+ * `gradient_len` below `3 * n_atoms` fails with `ok == 0`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_gradient(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, double *gradient_h_bohr,
+    size_t gradient_len);
 
 /**
  * @brief Compute forces for one `ForceInput` step and write `PotentialResult`.
@@ -916,6 +1062,73 @@ CPMDC_API CPMDCResult cpmdc_session_calculate_forces(
  * That failure is reported before the property gradient snapshot limit.
  */
 CPMDC_API CPMDCResult cpmdc_session_calculate_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` energy step and write `PotentialResult`.
+ *
+ * Method-named parity entry point writing `PotentialResult` with `energy` in
+ * `ForceInput.energyUnit` and the evaluated step fields. Size the buffer with
+ * `cpmdc_energy_result_size_for_force_input()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_energy_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` forces step and write `PotentialResult`.
+ *
+ * Method-named parity entry point mirroring `Potential.calculateForces`. Size
+ * the buffer with `cpmdc_forces_result_size_for_force_input()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_forces_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` gradient step and write `PotentialResult`.
+ *
+ * Method-named parity entry point mirroring `Potential.calculateGradient`.
+ * Writes `PotentialResult.energy` and `PotentialResult.gradient` in the
+ * `ForceInput` units. Size the buffer with
+ * `cpmdc_gradient_result_size_for_force_input()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_gradient_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` dipole step and write `PotentialResult`.
+ *
+ * Evaluates the step and writes `PotentialResult` with `PotentialResult.dipole`
+ * (3 values in electron Bohr). Fails with `ok == 0` when the step does not
+ * produce a molecular dipole. Size the buffer with
+ * `cpmdc_dipole_result_size_for_force_input()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_dipole_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes);
+
+/**
+ * @brief Compute one `ForceInput` stress step and write `PotentialResult`.
+ *
+ * Evaluates the step and writes `PotentialResult` with `PotentialResult.stress`
+ * (9 row-major values in `energyUnit / lengthUnit^3`). Fails with `ok == 0`
+ * when the step does not produce a stress tensor. Size the buffer with
+ * `cpmdc_stress_result_size_for_force_input()`.
+ */
+CPMDC_API CPMDCResult cpmdc_session_calculate_stress_result(
     CPMDCSession *session, const void *force_input_capnp,
     size_t force_input_capnp_size_bytes, void *potential_result_capnp,
     size_t potential_result_capnp_capacity_bytes,
@@ -1093,6 +1306,48 @@ CPMDC_API size_t cpmdc_hessian_result_size_for_force_input(
     const void *force_input_capnp, size_t force_input_capnp_size_bytes);
 
 /**
+ * @brief Byte count needed for a `PotentialResult` from
+ *        `cpmdc_session_calculate_energy_result()`.
+ */
+CPMDC_API size_t cpmdc_energy_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
+ * @brief Byte count needed for a `PotentialResult` from
+ *        `cpmdc_session_calculate_forces_result()`.
+ */
+CPMDC_API size_t cpmdc_forces_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
+ * @brief Byte count needed for a `PotentialResult` from
+ *        `cpmdc_session_calculate_gradient_result()`.
+ */
+CPMDC_API size_t cpmdc_gradient_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
+ * @brief Byte count needed for a `PotentialResult` from
+ *        `cpmdc_session_calculate_dipole_result()`.
+ */
+CPMDC_API size_t cpmdc_dipole_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
+ * @brief Byte count needed for a `PotentialResult` from
+ *        `cpmdc_session_calculate_polarizability_result()`.
+ */
+CPMDC_API size_t cpmdc_polarizability_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
+ * @brief Byte count needed for a `PotentialResult` from
+ *        `cpmdc_session_calculate_stress_result()`.
+ */
+CPMDC_API size_t cpmdc_stress_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes);
+
+/**
  * @brief Write a Cap'n Proto `Capabilities` message describing this backend.
  *
  * Loaders negotiate against the message before dispatch: backend name and
@@ -1127,13 +1382,15 @@ CPMDC_API const char *cpmdc_version(void);
  * `cpmdc_session_create()`,
  * `cpmdc_session_set_params()`, `cpmdc_session_set_constant_cutoff()`,
  * `cpmdc_session_select_orbitals()`, `cpmdc_session_copy_orbitals()`,
- * `cpmdc_session_create_from_config()`,
- * `cpmdc_session_configure()`, `cpmdc_potential_result_size_for_force_input()`,
+ * `cpmdc_session_create_from_config()`, `cpmdc_session_configure()`,
+ * `cpmdc_session_reset_topology()`,
+ * `cpmdc_potential_result_size_for_force_input()`,
  * `cpmdc_hessian_result_size_for_force_input()`,
+ * the per-operation `*_result_size_for_force_input()` sizers,
  * and every evaluation entry point (`cpmdc_energy()`,
- * `cpmdc_energy_gradient()`, `cpmdc_energy_forces()`, the session variants,
- * `cpmdc_session_hessian()`, `cpmdc_session_polarizability()`,
- * `cpmdc_session_calculate_au()`, and the calculate-result calls). When the call returns `CPMDCResult`, the
+ * `cpmdc_energy_gradient()`, `cpmdc_energy_forces()`, `cpmdc_hessian()`,
+ * `cpmdc_dipole()`, `cpmdc_polarizability()`, `cpmdc_stress()`, the session
+ * variants, `cpmdc_session_calculate_au()`, and the calculate-result calls). When the call returns `CPMDCResult`, the
  * text matches `message`, including a missing pseudopotential directory.
  * Empty after a successful call.
  *

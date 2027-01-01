@@ -2963,6 +2963,77 @@ CPMDCResult cpmdc_energy_forces(int n_atoms, const double *positions_ang,
   return r;
 }
 
+static CPMDCResult oneshot_session_array(
+    int n_atoms, const double *positions_ang, const int *atomic_numbers,
+    const double *cell_ang, const void *params_capnp,
+    size_t params_capnp_size_bytes, double *out,
+    CPMDCResult (*op)(CPMDCSession *, int, const double *, const int *,
+                      const double *, double *)) {
+  const char *err = NULL;
+  CPMDCSession *session = NULL;
+  if (!params_capnp || params_capnp_size_bytes == 0 || !out ||
+      grad_len_from_atoms(n_atoms, NULL) != 0 || !positions_ang ||
+      !atomic_numbers)
+    err = "invalid arguments";
+  if (!err)
+    session = cpmdc_session_create(params_capnp, params_capnp_size_bytes);
+  if (!err && !session) {
+    err = cpmdc_last_error();
+    if (!err || err[0] == '\0')
+      err = "embed config failed";
+  }
+  err = collective_call_gate(err);
+  if (err) {
+    cpmdc_session_destroy(session);
+    return fail_msg(err);
+  }
+  CPMDCResult r = op(session, n_atoms, positions_ang, atomic_numbers, cell_ang,
+                     out);
+  cpmdc_session_destroy(session);
+  return r;
+}
+
+CPMDCResult cpmdc_hessian(int n_atoms, const double *positions_ang,
+                          const int *atomic_numbers, const double *cell_ang,
+                          const void *params_capnp,
+                          size_t params_capnp_size_bytes,
+                          double *hessian_h_bohr2) {
+  return oneshot_session_array(n_atoms, positions_ang, atomic_numbers, cell_ang,
+                               params_capnp, params_capnp_size_bytes,
+                               hessian_h_bohr2, cpmdc_session_hessian);
+}
+
+CPMDCResult cpmdc_dipole(int n_atoms, const double *positions_ang,
+                         const int *atomic_numbers, const double *cell_ang,
+                         const void *params_capnp,
+                         size_t params_capnp_size_bytes, double *dipole_au) {
+  return oneshot_session_array(n_atoms, positions_ang, atomic_numbers, cell_ang,
+                               params_capnp, params_capnp_size_bytes, dipole_au,
+                               cpmdc_session_dipole);
+}
+
+CPMDCResult cpmdc_polarizability(int n_atoms, const double *positions_ang,
+                                 const int *atomic_numbers,
+                                 const double *cell_ang,
+                                 const void *params_capnp,
+                                 size_t params_capnp_size_bytes,
+                                 double *polarizability_bohr3) {
+  return oneshot_session_array(n_atoms, positions_ang, atomic_numbers, cell_ang,
+                               params_capnp, params_capnp_size_bytes,
+                               polarizability_bohr3,
+                               cpmdc_session_polarizability);
+}
+
+CPMDCResult cpmdc_stress(int n_atoms, const double *positions_ang,
+                         const int *atomic_numbers, const double *cell_ang,
+                         const void *params_capnp,
+                         size_t params_capnp_size_bytes,
+                         double *stress_h_bohr3) {
+  return oneshot_session_array(n_atoms, positions_ang, atomic_numbers, cell_ang,
+                               params_capnp, params_capnp_size_bytes,
+                               stress_h_bohr3, cpmdc_session_stress);
+}
+
 static int session_reserve_step_atoms(CPMDCSession *session, size_t n_atoms) {
   if (!session)
     return -1;
@@ -3578,6 +3649,39 @@ int cpmdc_session_last_external_charge_forces(
   return 0;
 }
 
+int cpmdc_session_reset_topology(CPMDCSession *session) {
+  if (!session) {
+    cpmdc_store_error("null session");
+    return -1;
+  }
+  session->topology_fixed = 0;
+  session->fixed_n_atoms = 0;
+  free(session->fixed_atomic_numbers);
+  session->fixed_atomic_numbers = NULL;
+  session_drop_results(session);
+  session->last_result_reused = 0;
+  memset(&session->image.warm_cell, 0, sizeof(session->image.warm_cell));
+  session->image.warm_cell_set = 0;
+  session->image.warm_has_cell = 0;
+  session->image.cfg_warm_steps = 0;
+  memset(&session->image.wf_optimiser, 0, sizeof(session->image.wf_optimiser));
+  session->embed_configured = 0;
+  if (g_orbital_owner == session) {
+    xlbomd_bind(session->xl);
+    cpmdc_orbital_clear_key(1);
+    cpmdc_orbital_ledger_reset();
+    xlbomd_bind(NULL);
+    g_orbital_owner = NULL;
+  }
+  if (g_active_session == session)
+    g_active_session = NULL;
+  xlbomd_store_reset(session->xl);
+  session->xl_scf_steps = 0;
+  session->xl_propagated = -1;
+  cpmdc_store_error("");
+  return 0;
+}
+
 void cpmdc_session_destroy(CPMDCSession *session) {
   if (!session)
     return;
@@ -3893,6 +3997,79 @@ CPMDCResult cpmdc_session_polarizability(CPMDCSession *session, int n_atoms,
                                  polarizability_bohr3);
 }
 
+static CPMDCResult session_property_arrays(
+    CPMDCSession *session, int n_atoms, const double *positions_ang,
+    const int *atomic_numbers, const double *cell_ang, int want_stress,
+    double *output) {
+  CPMDCResult r;
+  size_t n3 = 0;
+  double *grad = NULL;
+  const char *err = NULL;
+  const char *prop_err = NULL;
+  if (!session)
+    err = "null session";
+  else if (!output || grad_len_from_atoms(n_atoms, &n3) != 0)
+    err = "invalid arguments";
+  else {
+    grad = test_fault("session-response-allocation")
+               ? NULL
+               : (double *)malloc(n3 * sizeof(*grad));
+    if (!grad)
+      err = "out of memory";
+  }
+  err = collective_call_gate(err);
+  if (err) {
+    free(grad);
+    session_drop_results(session);
+    return fail_msg(err);
+  }
+  r = session_energy_gradient_cell(session, n_atoms, positions_ang,
+                                   atomic_numbers, cell_ang, cell_ang != NULL,
+                                   grad);
+  free(grad);
+  prop_err = r.ok ? NULL : r.message;
+  if (r.ok) {
+    if (want_stress) {
+      if (!session->image.stress.valid)
+        prop_err = "stress tensor was not computed for this step";
+    } else {
+      if (!session->image.prop.valid || session->image.prop.dipole_count != 3)
+        prop_err = "molecular dipole was not computed for this step";
+    }
+  }
+  prop_err = collective_call_gate(prop_err);
+  if (!r.ok)
+    return r;
+  if (prop_err) {
+    session_drop_results(session);
+    return fail_msg(prop_err);
+  }
+  if (want_stress)
+    memcpy(output, session->image.stress.values,
+           sizeof(session->image.stress.values));
+  else
+    memcpy(output, session->image.prop.dipole,
+           sizeof(session->image.prop.dipole));
+  return r;
+}
+
+CPMDCResult cpmdc_session_dipole(CPMDCSession *session, int n_atoms,
+                                 const double *positions_ang,
+                                 const int *atomic_numbers,
+                                 const double *cell_ang, double *dipole_au) {
+  return session_property_arrays(session, n_atoms, positions_ang,
+                                 atomic_numbers, cell_ang, 0, dipole_au);
+}
+
+CPMDCResult cpmdc_session_stress(CPMDCSession *session, int n_atoms,
+                                 const double *positions_ang,
+                                 const int *atomic_numbers,
+                                 const double *cell_ang,
+                                 double *stress_h_bohr3) {
+  return session_property_arrays(session, n_atoms, positions_ang,
+                                 atomic_numbers, cell_ang, 1, stress_h_bohr3);
+}
+
 int cpmdc_session_clear_result_cache(CPMDCSession *session) {
   if (!session) {
     cpmdc_store_error("null session");
@@ -4032,10 +4209,10 @@ CPMDCResult cpmdc_session_energy_forces(CPMDCSession *session, int n_atoms,
   return r;
 }
 
-CPMDCResult cpmdc_session_calculate_forces(
+static CPMDCResult session_calculate_force_input_vector(
     CPMDCSession *session, const void *force_input_capnp,
-    size_t force_input_capnp_size_bytes, double *forces_h_bohr,
-    size_t forces_len) {
+    size_t force_input_capnp_size_bytes, double *out_h_bohr, size_t out_len,
+    int want_out, int negate_to_forces) {
   CPMDCResult r;
   const char *err = NULL;
   int arena_open = 0;
@@ -4044,8 +4221,9 @@ CPMDCResult cpmdc_session_calculate_forces(
   size_t n_atoms = 0;
   int has_cell = 0;
   double cell_ang[9] = {0};
+  double *scratch_grad = NULL;
   if (!session || !force_input_capnp || force_input_capnp_size_bytes == 0 ||
-      !forces_h_bohr)
+      (want_out && !out_h_bohr))
     err = "invalid arguments";
   else if (cpmdc_force_input_root(force_input_capnp,
                                   force_input_capnp_size_bytes, &arena,
@@ -4057,7 +4235,7 @@ CPMDCResult cpmdc_session_calculate_forces(
   if (!err &&
       (cpmdc_force_input_atom_count(force_input, &n_atoms, &has_cell) != 0 ||
        n_atoms == 0 || n_atoms > (size_t)(INT_MAX / 3) ||
-       forces_len < n_atoms * 3u))
+       (want_out && out_len < n_atoms * 3u)))
     err = "invalid ForceInput geometry";
   if (!err &&
       (test_fault("calculate-forces-reserve") ||
@@ -4071,20 +4249,52 @@ CPMDCResult cpmdc_session_calculate_forces(
     err = "invalid ForceInput geometry";
   if (arena_open)
     cpmdc_params_release(&arena);
+  if (!err && !want_out) {
+    scratch_grad = (double *)malloc(n_atoms * 3u * sizeof(*scratch_grad));
+    if (!scratch_grad)
+      err = "out of memory";
+  }
   err = collective_call_gate(err);
   if (err) {
+    free(scratch_grad);
     session_drop_results(session);
     return fail_msg(err);
   }
   r = session_energy_gradient_cell(session, (int)n_atoms,
                                    session->step_positions_ang,
                                    session->step_atomic_numbers, cell_ang,
-                                   has_cell, forces_h_bohr);
-  if (r.ok) {
+                                   has_cell, want_out ? out_h_bohr : scratch_grad);
+  free(scratch_grad);
+  if (r.ok && want_out && negate_to_forces) {
     for (size_t i = 0; i < n_atoms * 3u; ++i)
-      forces_h_bohr[i] = -forces_h_bohr[i];
+      out_h_bohr[i] = -out_h_bohr[i];
   }
   return r;
+}
+
+CPMDCResult cpmdc_session_calculate_energy(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes) {
+  return session_calculate_force_input_vector(
+      session, force_input_capnp, force_input_capnp_size_bytes, NULL, 0, 0, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_forces(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, double *forces_h_bohr,
+    size_t forces_len) {
+  return session_calculate_force_input_vector(
+      session, force_input_capnp, force_input_capnp_size_bytes, forces_h_bohr,
+      forces_len, 1, 1);
+}
+
+CPMDCResult cpmdc_session_calculate_gradient(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, double *gradient_h_bohr,
+    size_t gradient_len) {
+  return session_calculate_force_input_vector(
+      session, force_input_capnp, force_input_capnp_size_bytes, gradient_h_bohr,
+      gradient_len, 1, 0);
 }
 
 static CPMDCResult session_calculate_result(
@@ -4092,7 +4302,7 @@ static CPMDCResult session_calculate_result(
     size_t force_input_capnp_size_bytes, void *potential_result_capnp,
     size_t potential_result_capnp_capacity_bytes,
     size_t *potential_result_capnp_size_bytes, int want_polarizability,
-    int want_hessian) {
+    int want_hessian, int require_dipole, int require_stress) {
   CPMDCResult r;
   const char *err = NULL;
   int arena_open = 0;
@@ -4178,24 +4388,29 @@ static CPMDCResult session_calculate_result(
     r = fail_msg("embedded energy gradient failed");
   write_err = r.ok ? NULL : r.message;
   if (r.ok) {
-    for (size_t i = 0; i < force_count; ++i)
-      forces[i] = -forces[i] * force_factor;
-    /* force_factor is energyUnit / lengthUnit per Hartree/Bohr, so its square
-     * over energy_factor is energyUnit / lengthUnit^2. */
-    if (test_fault("potential-result-write") ||
-        cpmdc_hessian_result_write(
-            r.energy_h * energy_factor, forces, force_count, stress_factor,
-            hessian, force_factor * force_factor / energy_factor,
-            &session->image, potential_result_capnp,
-            potential_result_capnp_capacity_bytes,
-            potential_result_capnp_size_bytes) != 0)
-      write_err = "PotentialResult write failed";
+    if (require_dipole && (!session->image.prop.valid ||
+                           session->image.prop.dipole_count != 3)) {
+      write_err = "molecular dipole was not computed for this step";
+    } else if (require_stress && !session->image.stress.valid) {
+      write_err = "stress tensor was not computed for this step";
+    } else {
+      for (size_t i = 0; i < force_count; ++i)
+        forces[i] = -forces[i] * force_factor;
+      /* force_factor is energyUnit / lengthUnit per Hartree/Bohr, so its square
+       * over energy_factor is energyUnit / lengthUnit^2. */
+      if (test_fault("potential-result-write") ||
+          cpmdc_hessian_result_write(
+              r.energy_h * energy_factor, forces, force_count, stress_factor,
+              hessian, force_factor * force_factor / energy_factor,
+              &session->image, potential_result_capnp,
+              potential_result_capnp_capacity_bytes,
+              potential_result_capnp_size_bytes) != 0)
+        write_err = "PotentialResult write failed";
+    }
   }
   write_err = collective_call_gate(write_err);
   if (r.ok && write_err) {
-    r.ok = 0;
-    snprintf(r.message, sizeof(r.message), "%s", write_err);
-    cpmdc_store_error(r.message);
+    r = fail_msg(write_err);
   }
   if (!r.ok)
     session_drop_results(session);
@@ -4212,7 +4427,62 @@ CPMDCResult cpmdc_session_calculate_result(
   return session_calculate_result(
       session, force_input_capnp, force_input_capnp_size_bytes,
       potential_result_capnp, potential_result_capnp_capacity_bytes,
-      potential_result_capnp_size_bytes, 0, 0);
+      potential_result_capnp_size_bytes, 0, 0, 0, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_energy_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 0, 0, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_forces_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 0, 0, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_gradient_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 0, 0, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_dipole_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 0, 1, 0);
+}
+
+CPMDCResult cpmdc_session_calculate_stress_result(
+    CPMDCSession *session, const void *force_input_capnp,
+    size_t force_input_capnp_size_bytes, void *potential_result_capnp,
+    size_t potential_result_capnp_capacity_bytes,
+    size_t *potential_result_capnp_size_bytes) {
+  return session_calculate_result(
+      session, force_input_capnp, force_input_capnp_size_bytes,
+      potential_result_capnp, potential_result_capnp_capacity_bytes,
+      potential_result_capnp_size_bytes, 0, 0, 0, 1);
 }
 
 CPMDCResult cpmdc_session_calculate_hessian_result(
@@ -4223,7 +4493,7 @@ CPMDCResult cpmdc_session_calculate_hessian_result(
   return session_calculate_result(
       session, force_input_capnp, force_input_capnp_size_bytes,
       potential_result_capnp, potential_result_capnp_capacity_bytes,
-      potential_result_capnp_size_bytes, 0, 1);
+      potential_result_capnp_size_bytes, 0, 1, 0, 0);
 }
 
 CPMDCResult cpmdc_session_calculate_polarizability_result(
@@ -4234,7 +4504,7 @@ CPMDCResult cpmdc_session_calculate_polarizability_result(
   return session_calculate_result(
       session, force_input_capnp, force_input_capnp_size_bytes,
       potential_result_capnp, potential_result_capnp_capacity_bytes,
-      potential_result_capnp_size_bytes, 1, 0);
+      potential_result_capnp_size_bytes, 1, 0, 0, 0);
 }
 
 /* Positions and the cell go to Angstrom with the factor a ForceInput in
@@ -4702,6 +4972,48 @@ size_t cpmdc_hessian_result_size_for_force_input(
   return result_size_for_force_input(force_input_capnp,
                                      force_input_capnp_size_bytes,
                                      cpmdc_hessian_result_flat_size);
+}
+
+size_t cpmdc_energy_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
+}
+
+size_t cpmdc_forces_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
+}
+
+size_t cpmdc_gradient_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
+}
+
+size_t cpmdc_dipole_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
+}
+
+size_t cpmdc_polarizability_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
+}
+
+size_t cpmdc_stress_result_size_for_force_input(
+    const void *force_input_capnp, size_t force_input_capnp_size_bytes) {
+  return result_size_for_force_input(force_input_capnp,
+                                     force_input_capnp_size_bytes,
+                                     cpmdc_potential_result_flat_size);
 }
 
 const char *cpmdc_version(void) { return "cpmdc/" CPMDC_VERSION_STRING; }

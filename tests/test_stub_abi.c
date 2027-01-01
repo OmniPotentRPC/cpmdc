@@ -14,6 +14,10 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_energy_gradient",
     "abi.cpmdc_energy",
     "abi.cpmdc_energy_forces",
+    "abi.cpmdc_hessian",
+    "abi.cpmdc_dipole",
+    "abi.cpmdc_polarizability",
+    "abi.cpmdc_stress",
     "abi.cpmdc_bind_calculator",
     "abi.cpmdc_adopt_calculator_comm",
     "abi.cpmdc_adopted_comm",
@@ -22,6 +26,7 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_session_set_constant_cutoff",
     "abi.cpmdc_session_set_external_charges",
     "abi.cpmdc_session_last_external_charge_forces",
+    "abi.cpmdc_session_reset_topology",
     "abi.cpmdc_session_destroy",
     "abi.cpmdc_session_select_orbitals",
     "abi.cpmdc_session_copy_orbitals",
@@ -29,7 +34,9 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_session_energy",
     "abi.cpmdc_session_energy_forces",
     "abi.cpmdc_session_hessian",
+    "abi.cpmdc_session_dipole",
     "abi.cpmdc_session_polarizability",
+    "abi.cpmdc_session_stress",
     "abi.cpmdc_last_energy_components",
     "abi.cpmdc_last_property_snapshot",
     "abi.cpmdc_last_gradient",
@@ -53,8 +60,15 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_session_last_result_reused",
     "abi.cpmdc_last_wavefunction_optimiser",
     "abi.cpmdc_session_last_wavefunction_optimiser",
+    "abi.cpmdc_session_calculate_energy",
     "abi.cpmdc_session_calculate_forces",
+    "abi.cpmdc_session_calculate_gradient",
     "abi.cpmdc_session_calculate_result",
+    "abi.cpmdc_session_calculate_energy_result",
+    "abi.cpmdc_session_calculate_forces_result",
+    "abi.cpmdc_session_calculate_gradient_result",
+    "abi.cpmdc_session_calculate_dipole_result",
+    "abi.cpmdc_session_calculate_stress_result",
     "abi.cpmdc_session_calculate_hessian_result",
     "abi.cpmdc_session_calculate_polarizability_result",
     "abi.cpmdc_session_calculate_au",
@@ -62,6 +76,12 @@ static const char *const required_abi_features[] = {
     "abi.cpmdc_calculate_result_from_config",
     "abi.cpmdc_potential_result_size_for_force_input",
     "abi.cpmdc_hessian_result_size_for_force_input",
+    "abi.cpmdc_energy_result_size_for_force_input",
+    "abi.cpmdc_forces_result_size_for_force_input",
+    "abi.cpmdc_gradient_result_size_for_force_input",
+    "abi.cpmdc_dipole_result_size_for_force_input",
+    "abi.cpmdc_polarizability_result_size_for_force_input",
+    "abi.cpmdc_stress_result_size_for_force_input",
     "abi.cpmdc_capabilities_result",
     "abi.cpmdc_version",
     "abi.cpmdc_abi_version",
@@ -106,6 +126,11 @@ static void test_stub_reports_unavailable(void **state) {
   assert_int_equal(result.ok, 0);
   CPMDCResult forces_result = cpmdc_energy_forces(0, NULL, NULL, NULL, 0, NULL);
   assert_int_equal(forces_result.ok, 0);
+  assert_int_equal(cpmdc_hessian(0, NULL, NULL, NULL, NULL, 0, NULL).ok, 0);
+  assert_int_equal(cpmdc_dipole(0, NULL, NULL, NULL, NULL, 0, NULL).ok, 0);
+  assert_int_equal(cpmdc_polarizability(0, NULL, NULL, NULL, NULL, 0, NULL).ok,
+                   0);
+  assert_int_equal(cpmdc_stress(0, NULL, NULL, NULL, NULL, 0, NULL).ok, 0);
   assert_int_equal(cpmdc_bind_calculator(1), -1);
   assert_int_equal(cpmdc_adopt_calculator_comm(NULL, 0, 1), -1);
   assert_int_equal(cpmdc_adopted_comm(NULL, 0), -1);
@@ -115,6 +140,7 @@ static void test_stub_reports_unavailable(void **state) {
       cpmdc_session_set_external_charges(NULL, 0, NULL, NULL, NULL), 0);
   assert_int_not_equal(
       cpmdc_session_last_external_charge_forces(NULL, NULL, 0), 0);
+  assert_int_equal(cpmdc_session_reset_topology(NULL), -1);
   (void)cpmdc_last_error_code();
   cpmdc_session_destroy(NULL);
   assert_int_equal(cpmdc_session_select_orbitals(NULL, 0), -1);
@@ -127,12 +153,30 @@ static void test_stub_reports_unavailable(void **state) {
   CPMDCResult session_forces =
       cpmdc_session_energy_forces(NULL, 0, NULL, NULL, NULL);
   assert_int_equal(session_forces.ok, 0);
+  assert_int_equal(cpmdc_session_calculate_energy(NULL, NULL, 0).ok, 0);
   CPMDCResult session_step =
       cpmdc_session_calculate_forces(NULL, NULL, 0, NULL, 0);
   assert_int_equal(session_step.ok, 0);
+  assert_int_equal(cpmdc_session_calculate_gradient(NULL, NULL, 0, NULL, 0).ok,
+                   0);
   CPMDCResult session_result =
       cpmdc_session_calculate_result(NULL, NULL, 0, NULL, 0, NULL);
   assert_int_equal(session_result.ok, 0);
+  assert_int_equal(
+      cpmdc_session_calculate_energy_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  assert_int_equal(
+      cpmdc_session_calculate_forces_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  assert_int_equal(
+      cpmdc_session_calculate_gradient_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  assert_int_equal(
+      cpmdc_session_calculate_dipole_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  assert_int_equal(
+      cpmdc_session_calculate_stress_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
   assert_int_equal(
       cpmdc_session_calculate_au(NULL, 0, NULL, NULL, NULL, NULL, NULL, NULL),
       -1);
@@ -144,10 +188,19 @@ static void test_stub_reports_unavailable(void **state) {
   assert_int_equal(one_shot_config.ok, 0);
   assert_int_equal(cpmdc_potential_result_size_for_force_input(NULL, 0), 0);
   assert_int_equal(cpmdc_hessian_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_energy_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_forces_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_gradient_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_dipole_result_size_for_force_input(NULL, 0), 0);
+  assert_int_equal(cpmdc_polarizability_result_size_for_force_input(NULL, 0),
+                   0);
+  assert_int_equal(cpmdc_stress_result_size_for_force_input(NULL, 0), 0);
   assert_int_equal(cpmdc_session_hessian(NULL, 0, NULL, NULL, NULL, NULL).ok,
                    0);
+  assert_int_equal(cpmdc_session_dipole(NULL, 0, NULL, NULL, NULL, NULL).ok, 0);
   assert_int_equal(
       cpmdc_session_polarizability(NULL, 0, NULL, NULL, NULL, NULL).ok, 0);
+  assert_int_equal(cpmdc_session_stress(NULL, 0, NULL, NULL, NULL, NULL).ok, 0);
   assert_int_equal(
       cpmdc_session_calculate_hessian_result(NULL, NULL, 0, NULL, 0, NULL).ok,
       0);
@@ -225,6 +278,21 @@ static void test_stub_failing_calls_set_last_error(void **state) {
   expect_stub_entry("cpmdc_potential_result_size_for_force_input");
   assert_int_equal(cpmdc_hessian_result_size_for_force_input(NULL, 0), 0);
   expect_stub_entry("cpmdc_hessian_result_size_for_force_input");
+  assert_int_equal(cpmdc_energy_result_size_for_force_input(NULL, 0), 0);
+  expect_stub_entry("cpmdc_energy_result_size_for_force_input");
+  assert_int_equal(cpmdc_forces_result_size_for_force_input(NULL, 0), 0);
+  expect_stub_entry("cpmdc_forces_result_size_for_force_input");
+  assert_int_equal(cpmdc_gradient_result_size_for_force_input(NULL, 0), 0);
+  expect_stub_entry("cpmdc_gradient_result_size_for_force_input");
+  assert_int_equal(cpmdc_dipole_result_size_for_force_input(NULL, 0), 0);
+  expect_stub_entry("cpmdc_dipole_result_size_for_force_input");
+  assert_int_equal(cpmdc_polarizability_result_size_for_force_input(NULL, 0),
+                   0);
+  expect_stub_entry("cpmdc_polarizability_result_size_for_force_input");
+  assert_int_equal(cpmdc_stress_result_size_for_force_input(NULL, 0), 0);
+  expect_stub_entry("cpmdc_stress_result_size_for_force_input");
+  assert_int_equal(cpmdc_session_reset_topology(NULL), -1);
+  expect_stub_entry("cpmdc_session_reset_topology");
 
   CPMDCResult energy = cpmdc_energy(0, NULL, NULL, NULL, 0);
   assert_int_equal(energy.ok, 0);
@@ -236,6 +304,15 @@ static void test_stub_failing_calls_set_last_error(void **state) {
   CPMDCResult forces = cpmdc_energy_forces(0, NULL, NULL, NULL, 0, NULL);
   assert_int_equal(forces.ok, 0);
   expect_stub_entry("cpmdc_energy_forces");
+  assert_int_equal(cpmdc_hessian(0, NULL, NULL, NULL, NULL, 0, NULL).ok, 0);
+  expect_stub_entry("cpmdc_hessian");
+  assert_int_equal(cpmdc_dipole(0, NULL, NULL, NULL, NULL, 0, NULL).ok, 0);
+  expect_stub_entry("cpmdc_dipole");
+  assert_int_equal(cpmdc_polarizability(0, NULL, NULL, NULL, NULL, 0, NULL).ok,
+                   0);
+  expect_stub_entry("cpmdc_polarizability");
+  assert_int_equal(cpmdc_stress(0, NULL, NULL, NULL, NULL, 0, NULL).ok, 0);
+  expect_stub_entry("cpmdc_stress");
   CPMDCResult session_energy = cpmdc_session_energy(NULL, 0, NULL, NULL);
   assert_int_equal(session_energy.ok, 0);
   expect_stub_entry("cpmdc_session_energy");
@@ -247,18 +324,45 @@ static void test_stub_failing_calls_set_last_error(void **state) {
       cpmdc_session_energy_forces(NULL, 0, NULL, NULL, NULL);
   assert_int_equal(session_forces.ok, 0);
   expect_stub_entry("cpmdc_session_energy_forces");
+  assert_int_equal(cpmdc_session_calculate_energy(NULL, NULL, 0).ok, 0);
+  expect_stub_entry("cpmdc_session_calculate_energy");
   CPMDCResult session_step =
       cpmdc_session_calculate_forces(NULL, NULL, 0, NULL, 0);
   assert_int_equal(session_step.ok, 0);
   expect_stub_entry("cpmdc_session_calculate_forces");
+  assert_int_equal(cpmdc_session_calculate_gradient(NULL, NULL, 0, NULL, 0).ok,
+                   0);
+  expect_stub_entry("cpmdc_session_calculate_gradient");
   CPMDCResult session_result =
       cpmdc_session_calculate_result(NULL, NULL, 0, NULL, 0, NULL);
   assert_int_equal(session_result.ok, 0);
   expect_stub_entry("cpmdc_session_calculate_result");
+  assert_int_equal(
+      cpmdc_session_calculate_energy_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  expect_stub_entry("cpmdc_session_calculate_energy_result");
+  assert_int_equal(
+      cpmdc_session_calculate_forces_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  expect_stub_entry("cpmdc_session_calculate_forces_result");
+  assert_int_equal(
+      cpmdc_session_calculate_gradient_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  expect_stub_entry("cpmdc_session_calculate_gradient_result");
+  assert_int_equal(
+      cpmdc_session_calculate_dipole_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  expect_stub_entry("cpmdc_session_calculate_dipole_result");
+  assert_int_equal(
+      cpmdc_session_calculate_stress_result(NULL, NULL, 0, NULL, 0, NULL).ok,
+      0);
+  expect_stub_entry("cpmdc_session_calculate_stress_result");
   /* A refused response leaves the caller's array alone. */
-  double hessian[9], polarizability[9], untouched[9];
+  double hessian[9], polarizability[9], dipole[3], stress_out[9], untouched[9];
   memset(hessian, 0xab, sizeof(hessian));
   memset(polarizability, 0xab, sizeof(polarizability));
+  memset(dipole, 0xab, sizeof(dipole));
+  memset(stress_out, 0xab, sizeof(stress_out));
   memset(untouched, 0xab, sizeof(untouched));
   CPMDCResult session_hessian =
       cpmdc_session_hessian(NULL, 1, NULL, NULL, NULL, hessian);
@@ -266,11 +370,21 @@ static void test_stub_failing_calls_set_last_error(void **state) {
   expect_stub_entry("cpmdc_session_hessian");
   assert_string_equal(cpmdc_last_error(), session_hessian.message);
   assert_memory_equal(hessian, untouched, sizeof(hessian));
+  CPMDCResult session_dipole =
+      cpmdc_session_dipole(NULL, 1, NULL, NULL, NULL, dipole);
+  assert_int_equal(session_dipole.ok, 0);
+  expect_stub_entry("cpmdc_session_dipole");
+  assert_memory_equal(dipole, untouched, sizeof(dipole));
   CPMDCResult session_polarizability =
       cpmdc_session_polarizability(NULL, 1, NULL, NULL, NULL, polarizability);
   assert_int_equal(session_polarizability.ok, 0);
   expect_stub_entry("cpmdc_session_polarizability");
   assert_memory_equal(polarizability, untouched, sizeof(polarizability));
+  CPMDCResult session_stress =
+      cpmdc_session_stress(NULL, 1, NULL, NULL, NULL, stress_out);
+  assert_int_equal(session_stress.ok, 0);
+  expect_stub_entry("cpmdc_session_stress");
+  assert_memory_equal(stress_out, untouched, sizeof(stress_out));
   CPMDCResult hessian_result =
       cpmdc_session_calculate_hessian_result(NULL, NULL, 0, NULL, 0, NULL);
   assert_int_equal(hessian_result.ok, 0);
