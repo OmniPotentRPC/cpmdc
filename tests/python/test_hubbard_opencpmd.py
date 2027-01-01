@@ -242,7 +242,7 @@ def test_lsd_feo_3d_hubbard_forces_match_fd_and_reordering():
 
     with Session(_feo_params(fe_rel, o_rel)) as s0:
         r0 = s0.energy_forces(FEO_POS, FEO_Z)
-    with Session(_feo_params(fe_rel, o_rel, hubbard_u=[("Fe", 2, 4.0)])) as su:
+    with Session(_feo_params(fe_rel, o_rel, hubbard_u=[("Fe", 2, 5.0)])) as su:
         ru = su.energy_forces(FEO_POS, FEO_Z)
         fd_fex = _central_fd_force(su, FEO_POS, FEO_Z, 0, 0)
 
@@ -251,7 +251,7 @@ def test_lsd_feo_3d_hubbard_forces_match_fd_and_reordering():
     assert abs(ru.forces_h_bohr[0][0] - fd_fex) < 5.0e-4
 
     with Session(
-        _feo_params(fe_rel, o_rel, raw_hubbard=["1 4.000000 0.0 1", "3 2"])
+        _feo_params(fe_rel, o_rel, raw_hubbard=["1 5.000000 0.0 1", "3 2"])
     ) as s_raw:
         r_raw = s_raw.energy_forces(FEO_POS, FEO_Z)
     assert abs(ru.energy_h - r_raw.energy_h) < 1.0e-7
@@ -259,7 +259,7 @@ def test_lsd_feo_3d_hubbard_forces_match_fd_and_reordering():
 
     reordered_pos = [FEO_POS[1], FEO_POS[0]]
     reordered_z = [8, 26]
-    with Session(_feo_params(fe_rel, o_rel, hubbard_u=[("Fe", 2, 4.0)])) as s_reord:
+    with Session(_feo_params(fe_rel, o_rel, hubbard_u=[("Fe", 2, 5.0)])) as s_reord:
         r_reord = s_reord.energy_forces(reordered_pos, reordered_z)
     assert abs(r_reord.energy_h - ru.energy_h) < 1.0e-7
     mapped = [r_reord.forces_h_bohr[1], r_reord.forces_h_bohr[0]]
