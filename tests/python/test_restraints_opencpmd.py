@@ -330,14 +330,19 @@ def test_free_energy_tdiag_restraint_and_fix_atom():
             f" DIST 1 2 {r0_ang:.6f} {k_au:.6f}",
         ]
     )
-    # OpenCPMD's Bogoliubov correction adds ener_com%ebogo to etot without a
-    # nuclear gradient term in updrho. Disable it so the Trotter free energy is
-    # strictly variational for central finite-difference force verification.
-    variational_fe = (
-        FREE_ENERGY,
-        '( keyword = "BOGOLIUBOV CORRECTION OFF" )',
+    # OpenCPMD's default FREE ENERGY FUNCTIONAL uses Trotter factorisation
+    # (fint1%ttrot=.TRUE., betap=0.001), whose Trotter splitting error makes
+    # etot differ from the exact Kohn-Sham Hellmann-Feynman force in updrho
+    # by ~1.5e-4 Ha/Bohr regardless of tbogo. FIXRHO UPWFN keeps cntl%tdiag
+    # and cntl%tfint active with fint1%ttrot=.FALSE. for strictly variational
+    # central finite-difference force verification.
+    variational_tdiag = (
+        '( keyword = "FIXRHO UPWFN" )',
+        '( keyword = "TEMPERATURE ELECTRON", args = ["1000"] )',
     )
-    with _session(cpmd_directives=variational_fe, atoms_extra=atoms_extra) as session:
+    with _session(
+        cpmd_directives=variational_tdiag, atoms_extra=atoms_extra
+    ) as session:
         res = session.energy_forces(H2O_POS, H2O_Z)
         ec = _energy_components(session)
         r_ang = math.dist(H2O_POS[0], H2O_POS[1])
