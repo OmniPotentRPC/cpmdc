@@ -227,7 +227,7 @@ def test_sin_periodic_deck_renders_orthorhombic_strasbourg_pp(
         pass
     deck = deck_file.read_text(encoding="utf-8")
     _assert_periodic_sin_deck(deck)
-    m = re.search(r"CELL\s+([^\n]+)", deck.upper())
+    m = re.search(r"(?m)^\s*CELL\s*\n\s*([^\n]+)", deck.upper())
     assert m is not None, f"CELL directive missing:\n{deck}"
     cell_vals = [float(tok) for tok in m.group(1).split()]
     assert cell_vals == pytest.approx([4.6, 1.0, 1.5, 0.0, 0.0, 0.0], abs=1.0e-12)
