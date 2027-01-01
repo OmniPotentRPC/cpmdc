@@ -348,6 +348,30 @@ where ~DSYEV~ needs ~3N - 1~.
 ~DSYEV~ refused, and the eigenvalues kept whatever the array held.
 The patch passes ~3N - 1~ words.
 
+* DFT+U nuclear forces and teardown
+OpenCPMD computes Hubbard projector derivatives in ~domdr~ and accumulates the
+resulting ionic forces in ~HUBBE~.
+Stock ~domdr~ switches to spin channel 2 whenever ~ISTATE > spin_mod%nsup~, even
+on a closed-shell calculation where ~cntl%tlsd~ is false and ~nsup~ is 0.
+That routes every closed-shell state into ~FOMI(2, ...)~, while ~HUBBE~ reads
+only ~FOMI(1, ...)~, so the closed-shell Hubbard nuclear force vanishes while
+the energy and orbital gradients keep their Hubbard contribution.
+~opencpmd_embed_hubbard.patch~ guards that spin switch with ~cntl%tlsd~.
+
+The same patch indexes ~HUBBE~ directly by ~hubbu%uatm(IUATM)~ and ~IATPT~ so
+unsorted or multi-channel entries add to the right ion.
+In ~dftuinit~, shell ~0~ resolves to the first projector shell with matching
+angular momentum ~L~, and every requested ~(IUATM, IHUBL)~ pair must match
+before ~LOADUPROJ~ runs.
+~PRINT_OCCMAT~ returns early when ~embed_write_files~ and ~hubbu%uverb~ are
+both false so no ~OCCMAT~ file leaks into the host directory.
+~LOADUPROJ~ closes its unit, broadcasts read errors across MPI ranks for a
+clean ~STOPGM~ return, and resets its first-call flag when ~embed_teardowns~
+advances.
+~embed_teardown_state~ resets ~hubbu~ together with its five defaultless
+logical flags.
+~cpmd.x~ leaves ~embed_write_files~ true and ~embed_teardowns~ at zero.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the

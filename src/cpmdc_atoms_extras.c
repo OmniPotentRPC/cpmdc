@@ -1,6 +1,7 @@
 #include "cpmdc_atoms_extras.h"
 
 #include <limits.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -630,6 +631,419 @@ int cpmdc_atoms_extras_keep(const char *deck, int deck_len, const int *z,
   memcpy(out, g.data, (size_t)g.len);
   out[g.len] = '\0';
   *out_len = g.len;
+  free(g.data);
+  if (err && err_cap > 0)
+    err[0] = '\0';
+  return 0;
+}
+
+#define HUBBARD_MAXUATM 150
+
+struct hubbard_spec {
+  int z;
+  int l;
+  double u;
+};
+
+static int hubbard_element_z(const char *sym, int len) {
+  static const char *const symbols[] = {
+      "H",  "HE", "LI", "BE", "B",  "C",  "N",  "O",  "F",  "NE",
+      "NA", "MG", "AL", "SI", "P",  "S",  "CL", "AR", "K",  "CA",
+      "SC", "TI", "V",  "CR", "MN", "FE", "CO", "NI", "CU", "ZN",
+      "GA", "GE", "AS", "SE", "BR", "KR", "RB", "SR", "Y",  "ZR",
+      "NB", "MO", "TC", "RU", "RH", "PD", "AG", "CD", "IN", "SN",
+      "SB", "TE", "I",  "XE", "CS", "BA", "LA", "CE", "PR", "ND",
+      "PM", "SM", "EU", "GD", "TB", "DY", "HO", "ER", "TM", "YB",
+      "LU", "HF", "TA", "W",  "RE", "OS", "IR", "PT", "AU", "HG",
+      "TL", "PB", "BI", "PO", "AT", "RN", "FR", "RA", "AC", "TH",
+      "PA", "U",  "NP", "PU", "AM", "CM", "BK", "CF", "ES", "FM",
+      "MD", "NO", "LR", "RF", "DB", "SG", "BH", "HS", "MT", "DS",
+      "RG", "CN", "NH", "FL", "MC", "LV", "TS", "OG",
+  };
+  char norm[3] = {'\0', '\0', '\0'};
+  int used = 0;
+  int i;
+  if (!sym || len <= 0)
+    return -1;
+  for (i = 0; i < len; ++i) {
+    char c = fold(sym[i]);
+    if (c < 'A' || c > 'Z' || used >= 2)
+      return -1;
+    norm[used++] = c;
+  }
+  if (used == 0)
+    return -1;
+  for (i = 0; i < (int)(sizeof(symbols) / sizeof(symbols[0])); ++i) {
+    if (strcmp(norm, symbols[i]) == 0)
+      return i + 1;
+  }
+  return -1;
+}
+
+static int parse_hubbard_marker(const char *s, int n,
+                                struct hubbard_spec *spec, char *err,
+                                int err_cap) {
+  int i = 0;
+  int start;
+  int zz;
+  int lval = 0;
+  char ubuf[64];
+  int ulen;
+  char *endptr = NULL;
+  double uval;
+  while (i < n && (s[i] == ' ' || s[i] == '\t'))
+    i++;
+  if (n - i < 16)
+    return set_err(err, err_cap, "malformed !HUBBARD_SPECIES marker");
+  i += 16; /* strlen("!HUBBARD_SPECIES") */
+  while (i < n && (s[i] == ' ' || s[i] == '\t'))
+    i++;
+  start = i;
+  while (i < n && s[i] != ' ' && s[i] != '\t')
+    i++;
+  zz = hubbard_element_z(s + start, i - start);
+  if (zz < 1)
+    return set_err(err, err_cap, "HUBBARD species element is not recognized");
+  while (i < n && (s[i] == ' ' || s[i] == '\t'))
+    i++;
+  start = i;
+  while (i < n && s[i] != ' ' && s[i] != '\t')
+    i++;
+  if (!parse_u32(s + start, i - start, &lval) || lval < 0 || lval > 3)
+    return set_err(err, err_cap,
+                   "HUBBARD angular momentum l must be in 0..3");
+  while (i < n && (s[i] == ' ' || s[i] == '\t'))
+    i++;
+  start = i;
+  while (i < n && s[i] != ' ' && s[i] != '\t')
+    i++;
+  ulen = i - start;
+  if (ulen <= 0 || ulen >= (int)sizeof(ubuf))
+    return set_err(err, err_cap, "HUBBARD U value is missing or too long");
+  memcpy(ubuf, s + start, (size_t)ulen);
+  ubuf[ulen] = '\0';
+  uval = strtod(ubuf, &endptr);
+  if (!endptr || *endptr != '\0' || !isfinite(uval))
+    return set_err(err, err_cap, "HUBBARD U value must be finite");
+  while (i < n && (s[i] == ' ' || s[i] == '\t'))
+    i++;
+  if (i < n)
+    return set_err(err, err_cap, "unexpected trailing token on HUBBARD marker");
+  spec->z = zz;
+  spec->l = lval;
+  spec->u = uval;
+  return 0;
+}
+
+static int parse_nuatm_line(const char *s, int n) {
+  int i;
+  int val = 0;
+  for (i = 0; i + 6 <= n; ++i) {
+    if (fold(s[i]) == 'N' && fold(s[i + 1]) == 'U' && fold(s[i + 2]) == 'A' &&
+        fold(s[i + 3]) == 'T' && fold(s[i + 4]) == 'M' && s[i + 5] == '=') {
+      int j = i + 6;
+      int start = j;
+      while (j < n && s[j] >= '0' && s[j] <= '9')
+        j++;
+      if (parse_u32(s + start, j - start, &val) && val >= 0)
+        return val;
+    }
+  }
+  return 1;
+}
+
+static int fourth_token_nl(const char *s, int n) {
+  int i = 0;
+  int tok = 0;
+  while (i < n) {
+    int start;
+    while (i < n && (s[i] == ' ' || s[i] == '\t'))
+      i++;
+    if (i >= n)
+      break;
+    start = i;
+    while (i < n && s[i] != ' ' && s[i] != '\t')
+      i++;
+    tok++;
+    if (tok == 4) {
+      int nl = 0;
+      if (parse_u32(s + start, i - start, &nl) && nl >= 0)
+        return nl;
+      return 1;
+    }
+  }
+  return 1;
+}
+
+static int emit_expanded_hubbard(struct grow *g,
+                                 const struct hubbard_spec *specs, int nspec,
+                                 const int *ordered_z, int n_atoms, char *err,
+                                 int err_cap) {
+  int total = 0;
+  int a, e;
+  char buf[96];
+  int m;
+  for (a = 0; a < n_atoms; ++a) {
+    for (e = 0; e < nspec; ++e) {
+      if (ordered_z[a] == specs[e].z)
+        total++;
+    }
+  }
+  if (total > HUBBARD_MAXUATM)
+    return set_err(err, err_cap,
+                   "HUBBARD expansion exceeds OpenCPMD MAXUATM (150)");
+  if (total == 0)
+    return 0;
+  m = snprintf(buf, sizeof(buf), " HUBBARD NUATM=%d\n", total);
+  if (m < 0 || grow_add(g, buf, m) != 0)
+    return set_err(err, err_cap, "out of memory");
+  for (a = 0; a < n_atoms; ++a) {
+    for (e = 0; e < nspec; ++e) {
+      if (ordered_z[a] != specs[e].z)
+        continue;
+      m = snprintf(buf, sizeof(buf), "  %d %.6f 0.0 1\n  0 %d\n", a + 1,
+                   specs[e].u, specs[e].l);
+      if (m < 0 || grow_add(g, buf, m) != 0)
+        return set_err(err, err_cap, "out of memory");
+    }
+  }
+  return 0;
+}
+
+static int build_ordered_z(const int *z, int n_atoms, int *ordered_z,
+                           char *err, int err_cap) {
+  unsigned char seen[121];
+  int next = 0;
+  int i, j, zz;
+  memset(seen, 0, sizeof(seen));
+  for (i = 0; i < n_atoms; ++i) {
+    zz = z[i];
+    if (zz < 1 || zz > 120)
+      return set_err(err, err_cap, "atomic number is outside 1..120");
+    if (seen[zz])
+      continue;
+    seen[zz] = 1;
+    for (j = 0; j < n_atoms; ++j) {
+      if (z[j] == zz)
+        ordered_z[next++] = zz;
+    }
+  }
+  if (next != n_atoms)
+    return set_err(err, err_cap, "atomic numbers do not cover the step");
+  return 0;
+}
+
+static int dft_has_hubbard_markers(const char *deck, int start, int end) {
+  int pos = start;
+  while (pos < end) {
+    int lb = 0, le = 0;
+    int next = take_line(deck, end, pos, &lb, &le);
+    if (next <= pos)
+      break;
+    if (starts_ci(deck + lb, le - lb, "!HUBBARD_SPECIES"))
+      return 1;
+    pos = next;
+  }
+  return 0;
+}
+
+static int expand_dft_section(struct grow *g, const char *deck, int sec_start,
+                              int sec_end, const int *ordered_z, int n_atoms,
+                              char *err, int err_cap) {
+  struct hubbard_spec *specs = NULL;
+  int nspec = 0;
+  int scap = 0;
+  int pos = sec_start;
+  int emitted = 0;
+
+  while (pos < sec_end) {
+    int lb = 0, le = 0;
+    int next = take_line(deck, sec_end, pos, &lb, &le);
+    if (next <= pos)
+      break;
+    if (starts_ci(deck + lb, le - lb, "!HUBBARD_SPECIES")) {
+      struct hubbard_spec sp;
+      if (parse_hubbard_marker(deck + lb, le - lb, &sp, err, err_cap) != 0) {
+        free(specs);
+        return -1;
+      }
+      if (nspec >= scap) {
+        int newcap = scap > 0 ? scap * 2 : 8;
+        struct hubbard_spec *p = (struct hubbard_spec *)realloc(
+            specs, (size_t)newcap * sizeof(*specs));
+        if (!p) {
+          free(specs);
+          return set_err(err, err_cap, "out of memory");
+        }
+        specs = p;
+        scap = newcap;
+      }
+      specs[nspec++] = sp;
+    }
+    pos = next;
+  }
+
+  pos = sec_start;
+  while (pos < sec_end) {
+    int lb = 0, le = 0;
+    int next = take_line(deck, sec_end, pos, &lb, &le);
+    const char *line;
+    int n;
+    if (next <= pos)
+      break;
+    line = deck + lb;
+    n = le - lb;
+    if (starts_ci(line, n, "!HUBBARD_SPECIES")) {
+      pos = next;
+      continue;
+    }
+    if (!emitted && starts_ci(line, n, "HUBBARD")) {
+      int nuatm = parse_nuatm_line(line, n);
+      int k;
+      pos = next;
+      for (k = 0; k < nuatm && pos < sec_end; ++k) {
+        int alb = 0, ale = 0;
+        int anext = take_line(deck, sec_end, pos, &alb, &ale);
+        int nl, s;
+        if (anext <= pos)
+          break;
+        nl = fourth_token_nl(deck + alb, ale - alb);
+        pos = anext;
+        for (s = 0; s < nl && pos < sec_end; ++s) {
+          int slb = 0, sle = 0;
+          int snext = take_line(deck, sec_end, pos, &slb, &sle);
+          if (snext <= pos)
+            break;
+          pos = snext;
+        }
+      }
+      if (emit_expanded_hubbard(g, specs, nspec, ordered_z, n_atoms, err,
+                                err_cap) != 0) {
+        free(specs);
+        return -1;
+      }
+      emitted = 1;
+      continue;
+    }
+    if (grow_add(g, deck + pos, next - pos) != 0) {
+      free(specs);
+      return set_err(err, err_cap, "out of memory");
+    }
+    pos = next;
+  }
+
+  if (!emitted) {
+    if (emit_expanded_hubbard(g, specs, nspec, ordered_z, n_atoms, err,
+                              err_cap) != 0) {
+      free(specs);
+      return -1;
+    }
+  }
+  free(specs);
+  return 0;
+}
+
+int cpmdc_hubbard_expand(const char *deck, int deck_len, const int *z,
+                         int n_atoms, char *out, int out_cap, int *out_len,
+                         char *err, int err_cap) {
+  int from = 0;
+  int has_any = 0;
+  struct grow g;
+  int *ordered_z = NULL;
+
+  if (out_len)
+    *out_len = 0;
+  if (!deck || deck_len < 0 || n_atoms < 0 || !out_len)
+    return set_err(err, err_cap, "invalid hubbard expand arguments");
+  if (n_atoms > 0 && !z)
+    return set_err(err, err_cap, "atomic numbers are missing");
+
+  while (from < deck_len) {
+    int dft = find_section_line(deck, deck_len, from, "&DFT");
+    int end;
+    if (dft < 0)
+      break;
+    end = find_section_line(deck, deck_len, dft + 4, "&END");
+    if (end < 0)
+      end = deck_len;
+    if (dft_has_hubbard_markers(deck, dft + 4, end)) {
+      has_any = 1;
+      break;
+    }
+    from = end < deck_len ? end + 4 : deck_len;
+  }
+
+  if (!has_any) {
+    *out_len = deck_len;
+    if (!out || out_cap < deck_len + 1)
+      return set_err(err, err_cap, "expanded deck does not fit");
+    if (deck_len > 0)
+      memcpy(out, deck, (size_t)deck_len);
+    out[deck_len] = '\0';
+    if (err && err_cap > 0)
+      err[0] = '\0';
+    return 0;
+  }
+
+  if (n_atoms > 0) {
+    ordered_z = (int *)calloc((size_t)n_atoms, sizeof(int));
+    if (!ordered_z)
+      return set_err(err, err_cap, "out of memory");
+    if (build_ordered_z(z, n_atoms, ordered_z, err, err_cap) != 0) {
+      free(ordered_z);
+      return -1;
+    }
+  }
+
+  memset(&g, 0, sizeof(g));
+  from = 0;
+  while (from < deck_len) {
+    int dft = find_section_line(deck, deck_len, from, "&DFT");
+    int lb = 0, le = 0, body_start, end;
+    if (dft < 0) {
+      if (grow_add(&g, deck + from, deck_len - from) != 0) {
+        free(ordered_z);
+        free(g.data);
+        return set_err(err, err_cap, "out of memory");
+      }
+      break;
+    }
+    body_start = take_line(deck, deck_len, dft, &lb, &le);
+    end = find_section_line(deck, deck_len, body_start, "&END");
+    if (end < 0)
+      end = deck_len;
+    if (grow_add(&g, deck + from, body_start - from) != 0) {
+      free(ordered_z);
+      free(g.data);
+      return set_err(err, err_cap, "out of memory");
+    }
+    if (dft_has_hubbard_markers(deck, body_start, end)) {
+      if (expand_dft_section(&g, deck, body_start, end, ordered_z, n_atoms,
+                             err, err_cap) != 0) {
+        free(ordered_z);
+        free(g.data);
+        *out_len = 0;
+        return -1;
+      }
+    } else {
+      if (grow_add(&g, deck + body_start, end - body_start) != 0) {
+        free(ordered_z);
+        free(g.data);
+        return set_err(err, err_cap, "out of memory");
+      }
+    }
+    from = end;
+  }
+
+  free(ordered_z);
+  *out_len = g.len;
+  if (!out || out_cap < g.len + 1) {
+    free(g.data);
+    return set_err(err, err_cap, "expanded deck does not fit");
+  }
+  if (g.len > 0)
+    memcpy(out, g.data, (size_t)g.len);
+  out[g.len] = '\0';
   free(g.data);
   if (err && err_cap > 0)
     err[0] = '\0';

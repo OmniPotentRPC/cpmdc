@@ -3940,10 +3940,39 @@ static int render_cpmd_section(char *dst, size_t dst_size, size_t *used,
   return append_text(dst, dst_size, used, "&END\n\n");
 }
 
+static int element_z(const char *sym, size_t len);
+static const char *element_symbol_from_z(int z);
+
+struct RenderHubbardGeom {
+  int n_atoms;
+  int *atom_z;
+};
+
+static int hubbard_element_z_exact(const char *sym, size_t len) {
+  if (!sym || len == 0)
+    return -1;
+  size_t start = 0;
+  size_t end = len;
+  while (start < end && isspace((unsigned char)sym[start]))
+    ++start;
+  while (end > start &&
+         (sym[end - 1] == '\0' || isspace((unsigned char)sym[end - 1])))
+    --end;
+  size_t trimmed = end - start;
+  if (trimmed == 0 || trimmed > 2)
+    return -1;
+  for (size_t i = 0; i < trimmed; ++i) {
+    if (!isalpha((unsigned char)sym[start + i]))
+      return -1;
+  }
+  return element_z(sym + start, trimmed);
+}
+
 static int render_dft_section(char *dst, size_t dst_size, size_t *used,
                               const struct CPMDDftSection *dft,
                               const char *functional,
-                              struct RenderSetList *sets) {
+                              struct RenderSetList *sets,
+                              const struct RenderHubbardGeom *hub_geom) {
   /* The FUNCTIONAL line below is the resolved functional the configuration
    * records. A second FUNCTIONAL from the directives or a set directive
    * would follow it in the same section. */
@@ -4080,22 +4109,99 @@ static int render_dft_section(char *dst, size_t dst_size, size_t *used,
   if (nhub < 0)
     return -1;
   if (nhub > 0) {
-    /* OpenCPMD &DFT: HUBBARD [NUATM=n] then n blocks of
-     *   uatm U alpha nl
-     *   shell l   (nl lines)
-     * Cap'n stores element/L/U only; emit NUATM and best-effort atom index i+1. */
-    if (append_fmt(dst, dst_size, used, " HUBBARD NUATM=%d\n", nhub) != 0)
+    if (dft->hubbard.str && dft->hubbard.len > 0) {
+      g_render_reason = "dft.hubbard and dft.hubbardU cannot both be set";
+      return -1;
+    }
+    int *entry_z = (int *)malloc((size_t)nhub * sizeof(*entry_z));
+    if (!entry_z)
       return -1;
     for (int i = 0; i < nhub; ++i) {
       struct CPMDHubbardU hub;
       get_CPMDHubbardU(&hub, dft->hubbardU, i);
-      /* uatm U alpha nl — alpha default 0; one projector shell with given l. */
-      if (append_fmt(dst, dst_size, used, "  %d %.6f 0.0 1\n", i + 1, hub.u) !=
-          0)
+      int zz =
+          hubbard_element_z_exact(hub.element.str, (size_t)hub.element.len);
+      if (zz < 1) {
+        free(entry_z);
+        g_render_reason = "dft.hubbardU entry has unrecognized element";
         return -1;
-      if (append_fmt(dst, dst_size, used, "  1 %d\n", hub.l) != 0)
+      }
+      if (hub.l < 0 || hub.l > 3) {
+        free(entry_z);
+        g_render_reason = "dft.hubbardU angular momentum l must be in 0..3";
         return -1;
+      }
+      if (!isfinite(hub.u)) {
+        free(entry_z);
+        g_render_reason = "dft.hubbardU value u must be finite";
+        return -1;
+      }
+      entry_z[i] = zz;
     }
+    if (hub_geom && hub_geom->atom_z && hub_geom->n_atoms > 0) {
+      int total = 0;
+      for (int a = 0; a < hub_geom->n_atoms; ++a) {
+        for (int i = 0; i < nhub; ++i) {
+          if (hub_geom->atom_z[a] == entry_z[i])
+            ++total;
+        }
+      }
+      if (total > 150) {
+        free(entry_z);
+        g_render_reason =
+            "dft.hubbardU expansion exceeds OpenCPMD MAXUATM (150)";
+        return -1;
+      }
+      if (total > 0) {
+        if (append_fmt(dst, dst_size, used, " HUBBARD NUATM=%d\n", total) !=
+            0) {
+          free(entry_z);
+          return -1;
+        }
+        for (int a = 0; a < hub_geom->n_atoms; ++a) {
+          for (int i = 0; i < nhub; ++i) {
+            if (hub_geom->atom_z[a] != entry_z[i])
+              continue;
+            struct CPMDHubbardU hub;
+            get_CPMDHubbardU(&hub, dft->hubbardU, i);
+            /* uatm U alpha nl; shell 0 resolves the first projector with l. */
+            if (append_fmt(dst, dst_size, used, "  %d %.6f 0.0 1\n  0 %d\n",
+                           a + 1, hub.u, hub.l) != 0) {
+              free(entry_z);
+              return -1;
+            }
+          }
+        }
+      }
+    } else {
+      /* Without geometry, emit per-species markers for cold-deck merge and a
+       * placeholder HUBBARD block for static deck renders. */
+      for (int i = 0; i < nhub; ++i) {
+        struct CPMDHubbardU hub;
+        get_CPMDHubbardU(&hub, dft->hubbardU, i);
+        const char *sym = element_symbol_from_z(entry_z[i]);
+        if (!sym ||
+            append_fmt(dst, dst_size, used, "!HUBBARD_SPECIES %s %d %.6f\n",
+                       sym, hub.l, hub.u) != 0) {
+          free(entry_z);
+          return -1;
+        }
+      }
+      if (append_fmt(dst, dst_size, used, " HUBBARD NUATM=%d\n", nhub) != 0) {
+        free(entry_z);
+        return -1;
+      }
+      for (int i = 0; i < nhub; ++i) {
+        struct CPMDHubbardU hub;
+        get_CPMDHubbardU(&hub, dft->hubbardU, i);
+        if (append_fmt(dst, dst_size, used, "  %d %.6f 0.0 1\n  0 %d\n", i + 1,
+                       hub.u, hub.l) != 0) {
+          free(entry_z);
+          return -1;
+        }
+      }
+    }
+    free(entry_z);
   }
   if (dft->hfxWfcCutoff > 0.0) {
     /* OpenCPMD has no separate HFX WFC CUTOFF keyword in dftin; keep as
@@ -5197,8 +5303,8 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
       struct CPMDDftSection body;
       read_CPMDDftSection(&body, sec.dft);
       has_dft = 1;
-      if (render_dft_section(dst, dst_size, &used, &body, functional, &sets) !=
-          0)
+      if (render_dft_section(dst, dst_size, &used, &body, functional, &sets,
+                             NULL) != 0)
         return -1;
       break;
     }
@@ -5346,7 +5452,8 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
   if (!has_dft) {
     struct CPMDDftSection def;
     memset(&def, 0, sizeof(def));
-    if (render_dft_section(dst, dst_size, &used, &def, functional, &sets) != 0)
+    if (render_dft_section(dst, dst_size, &used, &def, functional, &sets,
+                           NULL) != 0)
       return -1;
   }
   if (!has_atoms) {
@@ -5363,23 +5470,30 @@ int cpmdc_params_render_input_deck_ov(CPMDParams_ptr params,
   return 0;
 }
 
+static const char *const k_element_symbols[118] = {
+    "H",  "HE", "LI", "BE", "B",  "C",  "N",  "O",  "F",  "NE",
+    "NA", "MG", "AL", "SI", "P",  "S",  "CL", "AR", "K",  "CA",
+    "SC", "TI", "V",  "CR", "MN", "FE", "CO", "NI", "CU", "ZN",
+    "GA", "GE", "AS", "SE", "BR", "KR", "RB", "SR", "Y",  "ZR",
+    "NB", "MO", "TC", "RU", "RH", "PD", "AG", "CD", "IN", "SN",
+    "SB", "TE", "I",  "XE", "CS", "BA", "LA", "CE", "PR", "ND",
+    "PM", "SM", "EU", "GD", "TB", "DY", "HO", "ER", "TM", "YB",
+    "LU", "HF", "TA", "W",  "RE", "OS", "IR", "PT", "AU", "HG",
+    "TL", "PB", "BI", "PO", "AT", "RN", "FR", "RA", "AC", "TH",
+    "PA", "U",  "NP", "PU", "AM", "CM", "BK", "CF", "ES", "FM",
+    "MD", "NO", "LR", "RF", "DB", "SG", "BH", "HS", "MT", "DS",
+    "RG", "CN", "NH", "FL", "MC", "LV", "TS", "OG",
+};
+
+static const char *element_symbol_from_z(int z) {
+  if (z < 1 || z > (int)(sizeof(k_element_symbols) / sizeof(k_element_symbols[0])))
+    return NULL;
+  return k_element_symbols[z - 1];
+}
+
 static int element_z(const char *sym, size_t len) {
   if (!sym || len == 0)
     return -1;
-  static const char *const symbols[] = {
-      "H",  "HE", "LI", "BE", "B",  "C",  "N",  "O",  "F",  "NE",
-      "NA", "MG", "AL", "SI", "P",  "S",  "CL", "AR", "K",  "CA",
-      "SC", "TI", "V",  "CR", "MN", "FE", "CO", "NI", "CU", "ZN",
-      "GA", "GE", "AS", "SE", "BR", "KR", "RB", "SR", "Y",  "ZR",
-      "NB", "MO", "TC", "RU", "RH", "PD", "AG", "CD", "IN", "SN",
-      "SB", "TE", "I",  "XE", "CS", "BA", "LA", "CE", "PR", "ND",
-      "PM", "SM", "EU", "GD", "TB", "DY", "HO", "ER", "TM", "YB",
-      "LU", "HF", "TA", "W",  "RE", "OS", "IR", "PT", "AU", "HG",
-      "TL", "PB", "BI", "PO", "AT", "RN", "FR", "RA", "AC", "TH",
-      "PA", "U",  "NP", "PU", "AM", "CM", "BK", "CF", "ES", "FM",
-      "MD", "NO", "LR", "RF", "DB", "SG", "BH", "HS", "MT", "DS",
-      "RG", "CN", "NH", "FL", "MC", "LV", "TS", "OG",
-  };
   char normalized[3] = {'\0', '\0', '\0'};
   size_t used = 0;
   for (size_t i = 0; i < len && used < 2; ++i) {
@@ -5392,11 +5506,73 @@ static int element_z(const char *sym, size_t len) {
   }
   if (used == 0)
     return -1;
-  for (size_t i = 0; i < sizeof(symbols) / sizeof(symbols[0]); ++i) {
-    if (strcmp(normalized, symbols[i]) == 0)
+  for (size_t i = 0;
+       i < sizeof(k_element_symbols) / sizeof(k_element_symbols[0]); ++i) {
+    if (strcmp(normalized, k_element_symbols[i]) == 0)
       return (int)i + 1;
   }
   return -1;
+}
+
+static int build_hubbard_geom(const struct CPMDAtomsSection *atoms, int n_atoms,
+                              const int *z, struct RenderHubbardGeom *out) {
+  out->n_atoms = 0;
+  out->atom_z = NULL;
+  if (n_atoms <= 0 || !z)
+    return -1;
+  int *ordered = (int *)malloc((size_t)n_atoms * sizeof(*ordered));
+  if (!ordered)
+    return -1;
+  int npsp = 0;
+  if (atoms) {
+    capn_ptr psp_ptr = atoms->pseudopotentials.p;
+    npsp = struct_list_len(&psp_ptr);
+    if (npsp < 0) {
+      free(ordered);
+      return -1;
+    }
+  }
+  int covered = 0;
+  if (npsp == 0) {
+    static const int def_z[] = {8, 1};
+    for (size_t d = 0; d < sizeof(def_z) / sizeof(def_z[0]); ++d) {
+      for (int j = 0; j < n_atoms; ++j) {
+        if (z[j] != def_z[d])
+          continue;
+        if (covered >= n_atoms) {
+          free(ordered);
+          return -1;
+        }
+        ordered[covered++] = z[j];
+      }
+    }
+  } else {
+    for (int i = 0; i < npsp; ++i) {
+      struct CPMDAtomsPseudopotential psp;
+      get_CPMDAtomsPseudopotential(&psp, atoms->pseudopotentials, i);
+      int zz = element_z(psp.element.str, (size_t)psp.element.len);
+      if (zz < 0) {
+        free(ordered);
+        return -1;
+      }
+      for (int j = 0; j < n_atoms; ++j) {
+        if (z[j] != zz)
+          continue;
+        if (covered >= n_atoms) {
+          free(ordered);
+          return -1;
+        }
+        ordered[covered++] = z[j];
+      }
+    }
+  }
+  if (covered != n_atoms) {
+    free(ordered);
+    return -1;
+  }
+  out->n_atoms = n_atoms;
+  out->atom_z = ordered;
+  return 0;
 }
 
 static int render_atoms_with_geometry(char *dst, size_t dst_size, size_t *used,
@@ -5517,10 +5693,11 @@ int cpmdc_params_render_deck_with_geometry(
       dst, dst_size);
 }
 
-int cpmdc_params_render_deck_with_geometry_ov(
+static int render_deck_with_geometry_body(
     CPMDParams_ptr params, const CPMDCScalarOverrides *overrides, int n_atoms,
     const double *positions_ang, const int *atomic_numbers,
-    const double *cell_ang, int has_cell, char *dst, size_t dst_size) {
+    const double *cell_ang, int has_cell, char *dst, size_t dst_size,
+    const struct RenderHubbardGeom *hub_geom) {
   g_deck_overflow = 0;
   g_render_reason = NULL;
   struct ConstantCutoffRequest cc = constant_cutoff_request(overrides);
@@ -5635,8 +5812,8 @@ int cpmdc_params_render_deck_with_geometry_ov(
       struct CPMDDftSection body;
       read_CPMDDftSection(&body, sec.dft);
       has_dft = 1;
-      if (render_dft_section(dst, dst_size, &used, &body, functional, &sets) !=
-          0)
+      if (render_dft_section(dst, dst_size, &used, &body, functional, &sets,
+                             hub_geom) != 0)
         return -1;
       break;
     }
@@ -5797,7 +5974,8 @@ int cpmdc_params_render_deck_with_geometry_ov(
   if (!has_dft) {
     struct CPMDDftSection def;
     memset(&def, 0, sizeof(def));
-    if (render_dft_section(dst, dst_size, &used, &def, functional, &sets) != 0)
+    if (render_dft_section(dst, dst_size, &used, &def, functional, &sets,
+                           hub_geom) != 0)
       return -1;
   }
   if (!has_atoms) {
@@ -5810,6 +5988,71 @@ int cpmdc_params_render_deck_with_geometry_ov(
   if (constant_cutoff_unplaced(&cc))
     return -1;
   return 0;
+}
+
+int cpmdc_params_render_deck_with_geometry_ov(
+    CPMDParams_ptr params, const CPMDCScalarOverrides *overrides, int n_atoms,
+    const double *positions_ang, const int *atomic_numbers,
+    const double *cell_ang, int has_cell, char *dst, size_t dst_size) {
+  g_deck_overflow = 0;
+  g_render_reason = NULL;
+  struct RenderHubbardGeom hub_geom = {0, NULL};
+  const struct RenderHubbardGeom *hub_ptr = NULL;
+  if (params.p.type != CAPN_NULL && n_atoms > 0 && atomic_numbers) {
+    struct CPMDParams view;
+    read_CPMDParams(&view, params);
+    int has_hubbard_u = 0;
+    int has_typed_atoms = 0;
+    int has_raw_atoms = 0;
+    int dummy_s = 0, dummy_c = 0, dummy_d = 0;
+    struct CPMDAtomsSection pre_atoms;
+    memset(&pre_atoms, 0, sizeof(pre_atoms));
+    int nblocks = pointer_list_len(&view.inputBlocks);
+    if (nblocks < 0)
+      return -1;
+    for (int i = 0; i < nblocks; ++i) {
+      capn_text block = capn_get_text(view.inputBlocks, i, empty_text);
+      note_capn_sections(block, &dummy_s, &dummy_c, &dummy_d, &has_raw_atoms);
+    }
+    int nsec = struct_list_len(&view.inputSections.p);
+    if (nsec < 0)
+      return -1;
+    for (int i = 0; i < nsec; ++i) {
+      struct CPMDInputSection sec;
+      get_CPMDInputSection(&sec, view.inputSections, i);
+      if (sec.which == CPMDInputSection_dft) {
+        struct CPMDDftSection body;
+        read_CPMDDftSection(&body, sec.dft);
+        capn_ptr hp = body.hubbardU.p;
+        int nhub = struct_list_len(&hp);
+        if (nhub < 0)
+          return -1;
+        if (nhub > 0)
+          has_hubbard_u = 1;
+      } else if (sec.which == CPMDInputSection_atoms) {
+        read_CPMDAtomsSection(&pre_atoms, sec.atoms);
+        has_typed_atoms = 1;
+      } else if (sec.which == CPMDInputSection_raw) {
+        note_capn_sections(sec.raw, &dummy_s, &dummy_c, &dummy_d,
+                           &has_raw_atoms);
+      }
+    }
+    if (has_hubbard_u && (has_typed_atoms || !has_raw_atoms)) {
+      if (build_hubbard_geom(has_typed_atoms ? &pre_atoms : NULL, n_atoms,
+                             atomic_numbers, &hub_geom) != 0) {
+        g_render_reason =
+            "dft.hubbardU geometry does not match &ATOMS pseudopotentials";
+        return -1;
+      }
+      hub_ptr = &hub_geom;
+    }
+  }
+  int rc = render_deck_with_geometry_body(params, overrides, n_atoms,
+                                          positions_ang, atomic_numbers,
+                                          cell_ang, has_cell, dst, dst_size,
+                                          hub_ptr);
+  free(hub_geom.atom_z);
+  return rc;
 }
 
 static int force_input_length_factor(capn_text unit, double *factor) {

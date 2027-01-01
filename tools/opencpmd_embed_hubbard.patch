@@ -1,0 +1,293 @@
+diff --git a/src/domdr_utils.mod.F90 b/src/domdr_utils.mod.F90
+index f17d751..986cf47 100644
+--- a/src/domdr_utils.mod.F90
++++ b/src/domdr_utils.mod.F90
+@@ -225,7 +225,7 @@ CONTAINS
+                 MM2=OFFSET(IUATM)+M20
+                 DO ISTATE=1,NSTATE
+                    ISPIN=1
+-                   IF(ISTATE.GT.spin_mod%nsup)ISPIN=2
++                   IF(cntl%tlsd.AND.(ISTATE.GT.spin_mod%nsup))ISPIN=2
+                       FOMI(ISPIN,IUATM,M10,M20,K)=&
+                       FOMI(ISPIN,IUATM,M10,M20,K)+&
+                       crge%f(ISTATE,1)*(DC0XCA(ISTATE,M10,IUATM,K)*&
+diff --git a/src/embed_teardown.mod.F90 b/src/embed_teardown.mod.F90
+index 2f0ab5e..c8e0772 100644
+--- a/src/embed_teardown.mod.F90
++++ b/src/embed_teardown.mod.F90
+@@ -988,7 +988,7 @@ CONTAINS
+     END BLOCK
+     BLOCK
+       USE hubbardu, ONLY: atrg_u, atwfr_u, c2u0, cat_u, fion_om, fomi, &
+-           mycatom, mycatom0, om
++           hubbu, hubbu_t, mycatom, mycatom0, om
+       IF (ALLOCATED(om)) DEALLOCATE(om)
+       IF (ALLOCATED(fomi)) DEALLOCATE(fomi)
+       IF (ALLOCATED(mycatom)) DEALLOCATE(mycatom)
+@@ -998,6 +998,12 @@ CONTAINS
+       IF (ALLOCATED(atrg_u)) DEALLOCATE(atrg_u)
+       IF (ALLOCATED(atwfr_u)) DEALLOCATE(atwfr_u)
+       IF (ALLOCATED(cat_u)) DEALLOCATE(cat_u)
++      hubbu = hubbu_t()
++      hubbu%debug = .FALSE.
++      hubbu%uverb = .FALSE.
++      hubbu%tpom = .FALSE.
++      hubbu%portho = .FALSE.
++      hubbu%pnorm = .FALSE.
+     END BLOCK
+     BLOCK
+       USE hubbardu_utils, ONLY: c0xca, is_u_at, is_u_sp
+diff --git a/src/hubbardu_utils.mod.F90 b/src/hubbardu_utils.mod.F90
+index 05ea113..22666a4 100644
+--- a/src/hubbardu_utils.mod.F90
++++ b/src/hubbardu_utils.mod.F90
+@@ -12,6 +12,8 @@ USE cvan,                           ONLy: qq
+ USE hubbardu
+ USE domdr_utils,                    ONLY: domdr
+ USE elct,                           ONLY: crge
++USE embed_ctrl,                     ONLY: embed_teardowns,&
++                                          embed_write_files
+ USE error_handling,                 ONLY: stopgm
+ USE fileopenmod,                    ONLY: fo_app
+ USE fileopen_utils,                 ONLY: fileclose,&
+@@ -119,8 +121,12 @@ USE zeroing_utils,                  ONLY: zeroing
+           IF(hubbu%firstcall.EQ.0)CALL dftuinit(nstate)
+           hubbu%firstcall=hubbu%firstcall+1
+     !
+-          IF(hubbu%nuproj.EQ.0)CALL STOPGM(procedureN,&
++          IF(hubbu%nuproj.EQ.0)THEN
++            CALL STOPGM(procedureN,&
+                 'hubbu%nuproj CANNOT BE ZERO', __LINE__,__FILE__)
++            CALL TIHALT(procedureN,ISUB)
++            RETURN
++          END IF
+     !
+     ! Memory allocations
+           allocate(mycatom(ncpw%ngw,hubbu%nuproj),STAT=ierr)
+@@ -175,7 +181,8 @@ USE zeroing_utils,                  ONLY: zeroing
+     !
+           INTEGER                   ::  iorb_min,iorb_max,is,iat,jat,ish,l,&
+                                         lmin,lmax,iuatm,ihubl
+-          LOGICAL                   ::  found_ls,read_proj_log(maxsys%nsx)
++          LOGICAL                   ::  found_ls,read_proj_log(maxsys%nsx),&
++                                        found_entry(maxuatm,maxluatm)
+           INTEGER                   ::  isub, ierr
+     !
+           CALL tiset(procedureN,isub)
+@@ -208,6 +215,8 @@ USE zeroing_utils,                  ONLY: zeroing
+           IORB_MAX=0
+           hubbu%nuproj=0
+           FOUND_LS=.FALSE.
++          read_proj_log=.FALSE.
++          found_entry=.FALSE.
+           DO IS=1,ions1%nsp
+             IS_U_SP(IS)=.FALSE.
+             DO IAT=1,ions0%na(IS)
+@@ -224,9 +233,14 @@ USE zeroing_utils,                  ONLY: zeroing
+                        IS_U_AT(JAT)=.TRUE.
+                        IS_U_SP(IS)=.TRUE.
+                        DO IHUBL=1,hubbu%nl(IUATM)
++                          IF(hubbu%s(IUATM,IHUBL).EQ.0.AND.&
++                             L.EQ.hubbu%l(IUATM,IHUBL))THEN
++                             hubbu%s(IUATM,IHUBL)=ISH
++                          END IF
+                           IF(ISH.EQ.hubbu%s(IUATM,IHUBL).AND.&
+                              L.EQ.hubbu%l(IUATM,IHUBL))THEN
+                              FOUND_LS=.TRUE.
++                             found_entry(IUATM,IHUBL)=.TRUE.
+                              hubbu%muatm(1,1,IUATM)=IORB_MIN
+                              hubbu%muatm(2,1,IUATM)=IORB_MIN
+                              hubbu%muatm(1,2,IUATM)=IORB_MAX
+@@ -239,14 +253,27 @@ USE zeroing_utils,                  ONLY: zeroing
+               END DO
+             END DO
+           END DO
+-          IF(.NOT.FOUND_LS) &
++          DO IUATM=1,hubbu%nuatm
++            DO IHUBL=1,hubbu%nl(IUATM)
++              IF(.NOT.found_entry(IUATM,IHUBL)) FOUND_LS=.FALSE.
++            END DO
++          END DO
++          IF(.NOT.FOUND_LS)THEN
++            hubbu%nuproj=0
+             CALL STOPGM(procedureN,'ORBITALS FOR PROJECTION NOT FOUND!', __LINE__,&
+              __FILE__)
++            CALL TIHALT(procedureN,ISUB)
++            RETURN
++          END IF
+     !dbg
+     !
+     !  Load the corresponding the atomic orbitals (projectors)
+           DO IUATM=1,hubbu%nuatm
+             CALL LOADUPROJ(hubbu%uatm(IUATM),READ_PROJ_LOG)
++            IF(hubbu%nuproj.EQ.0)THEN
++              CALL TIHALT(procedureN,ISUB)
++              RETURN
++            END IF
+           END DO
+           IF(paral%io_parent)THEN
+             WRITE(6,*)'== DFT+U PROJECTORS =='
+@@ -535,6 +562,7 @@ USE zeroing_utils,                  ONLY: zeroing
+       SAVE       ICALL
+ !
+       IF(.NOT.TPRIOC)RETURN
++      IF(.NOT.hubbu%uverb.AND..NOT.embed_write_files)RETURN
+ !
+       CALL TISET(procedureN,ISUB)
+ !
+@@ -640,47 +668,42 @@ USE zeroing_utils,                  ONLY: zeroing
+ !     Forces
+       IF(TFOR)THEN
+         CALL zeroing(FION_OM)
+-        IUATM=0
+-        IAT=0
+-        DO IS=1,ions1%nsp
+-          DO IA=1,ions0%na(IS)
+-            IAT=IAT+1
+-            IF(IS_U_AT(IAT))THEN
+-              IUATM=IUATM+1
+-              M0=hubbu%muatm(1,1,IUATM)-1
+-              CALL zeroing(FUI)!,3)
+-              DO ISPIN=1,N_SPIN
+-                DO M1=hubbu%muatm(1,1,IUATM),hubbu%muatm(1,2,IUATM)
+-                  M10=M1-M0
+-                  DO K=1,3
+-                    FOM1M1(K)=FOMI(ISPIN,IUATM,M10,M10,K)
+-                  END DO
+-                  CALL zeroing(FOMSUMM2)!,3)
+-                  DO M2=hubbu%muatm(1,1,IUATM),hubbu%muatm(1,2,IUATM)
+-                     M20=M2-M0
+-                     OM1M2=OM(ISPIN,IUATM,M10,M20)
+-                     OM2M1=OM(ISPIN,IUATM,M20,M10)
+-                     DO K=1,3
+-                       FOM1M2(K)=FOMI(ISPIN,IUATM,M10,M20,K)
+-                       FOM2M1(K)=FOMI(ISPIN,IUATM,M20,M10,K)
+-                       FOMSUMM2(K)=FOMSUMM2(K)+&
+-                                   FOM1M2(K)*OM2M1+OM1M2*FOM2M1(K)
+-                     END DO
+-                  END DO
+-                  DO K=1,3
+-                    FUI(K)=FUI(K)+(FOM1M1(K)-FOMSUMM2(K))&
+-                                 *0.5d0*hubbu%u(IUATM)+&
+-                                  FOM1M1(K)*hubbu%a(IUATM)
+-                  END DO
+-                END DO
++        DO IUATM=1,hubbu%nuatm
++          IAT=hubbu%uatm(IUATM)
++          IS=IATPT(2,IAT)
++          IA=IATPT(1,IAT)
++          M0=hubbu%muatm(1,1,IUATM)-1
++          CALL zeroing(FUI)!,3)
++          DO ISPIN=1,N_SPIN
++            DO M1=hubbu%muatm(1,1,IUATM),hubbu%muatm(1,2,IUATM)
++              M10=M1-M0
++              DO K=1,3
++                FOM1M1(K)=FOMI(ISPIN,IUATM,M10,M10,K)
++              END DO
++              CALL zeroing(FOMSUMM2)!,3)
++              DO M2=hubbu%muatm(1,1,IUATM),hubbu%muatm(1,2,IUATM)
++                 M20=M2-M0
++                 OM1M2=OM(ISPIN,IUATM,M10,M20)
++                 OM2M1=OM(ISPIN,IUATM,M20,M10)
++                 DO K=1,3
++                   FOM1M2(K)=FOMI(ISPIN,IUATM,M10,M20,K)
++                   FOM2M1(K)=FOMI(ISPIN,IUATM,M20,M10,K)
++                   FOMSUMM2(K)=FOMSUMM2(K)+&
++                               FOM1M2(K)*OM2M1+OM1M2*FOM2M1(K)
++                 END DO
+               END DO
+               DO K=1,3
+-                FION_OM(K,IA,IS)=FUI(K)
+-                IF(paral%io_parent)FION(K,IA,IS)=FION(K,IA,IS)-FION_OM(K,IA,IS)
++                FUI(K)=FUI(K)+(FOM1M1(K)-FOMSUMM2(K))&
++                             *0.5d0*hubbu%u(IUATM)+&
++                              FOM1M1(K)*hubbu%a(IUATM)
+               END DO
+-            END IF
++            END DO
+           END DO
+-        END DO 
++          DO K=1,3
++            FION_OM(K,IA,IS)=FION_OM(K,IA,IS)+FUI(K)
++            IF(paral%io_parent)FION(K,IA,IS)=FION(K,IA,IS)-FUI(K)
++          END DO
++        END DO
+       END IF
+ !
+ ! H^U|psi> ...the gradients on the wavefunction 
+@@ -836,11 +859,16 @@ USE zeroing_utils,                  ONLY: zeroing
+                                        GG(:)
+       COMPLEX(real_8), allocatable ::  WORK(:,:)
+       LOGICAL                      ::  SAVED
++      INTEGER, SAVE                ::  embed_seen = 0
+       DATA FIRSTCALL /0/
+       SAVE FIRSTCALL
+ !
+       IS=cpsp(NAT_grm(IA))
+ !
++      IF(embed_seen.NE.embed_teardowns)THEN
++        FIRSTCALL=0
++        embed_seen=embed_teardowns
++      END IF
+       IF(FIRSTCALL.EQ.0)THEN
+         FIRSTCALL=FIRSTCALL+1
+         DO I=1,ions1%nsp
+@@ -856,6 +884,7 @@ USE zeroing_utils,                  ONLY: zeroing
+       allocate(temp(maxsys%mmaxx,3),STAT=ierr)
+       IF(ierr/=0) CALL stopgm(procedureN,'allocation problem', &
+              __LINE__,__FILE__)
++      IERR=0
+ !     Vanderbilt PPs
+       IF(paral%io_parent)THEN
+         IF(pslo_com%tvan(IS))THEN
+@@ -870,19 +899,31 @@ USE zeroing_utils,                  ONLY: zeroing
+         ELSE
+           FNAMES=ECPFILES(IS)
+           CALL XSTRING(FNAMES,ISTR1,ISTR2)
+-          OPEN(UNIT=IFNUM,FILE=FNAMES(ISTR1:ISTR2),STATUS='UNKNOWN')
++          OPEN(UNIT=IFNUM,FILE=FNAMES(ISTR1:ISTR2),STATUS='OLD',IOSTAT=IERR)
++          IF(IERR.EQ.0)THEN
+             IERR=INSCAN(IFNUM,'&WAVEFUNCTION')
+-          IF(IERR.NE.0)&
+-            CALL STOPGM(procedureN,&
+-              'READING PROJECTORS FROM PP FILE', __LINE__,&
+-              __FILE__)
+-          READ(IFNUM,*) NPOINT
+-          DO IR=1,NPOINT
+-             READ(IFNUM,ERR=99,FMT=*) ATRG_U(IR,IS),&
+-                 (ATWFR_U(IR,IL,IS),IL=1,atwf_mod%nshell(IS))
+-          ENDDO
++            IF(IERR.EQ.0) READ(IFNUM,*,IOSTAT=IERR) NPOINT
++            IF(IERR.EQ.0)THEN
++              DO IR=1,NPOINT
++                 READ(IFNUM,IOSTAT=IERR,FMT=*) ATRG_U(IR,IS),&
++                     (ATWFR_U(IR,IL,IS),IL=1,atwf_mod%nshell(IS))
++                 IF(IERR.NE.0) EXIT
++              ENDDO
++            END IF
++            CLOSE(IFNUM)
++          END IF
+         END IF
+       END IF
++      CALL mp_bcast(IERR,parai%source,parai%allgrp)
++      IF(IERR.NE.0)THEN
++        READ_PROJ_LOG(IS)=.FALSE.
++        hubbu%nuproj=0
++        deallocate(RP,STAT=IERR)
++        deallocate(TEMP,STAT=IERR)
++        CALL STOPGM(procedureN,&
++          'READING PROJECTORS FROM PP FILE', __LINE__,__FILE__)
++        RETURN
++      END IF
+ !
+       CALL mp_bcast(ATWFR_U,maxsys%mmaxx*maxsys%nsx*M1SHLX ,parai%source,parai%allgrp)
+       CALL mp_bcast(ATRG_U,maxsys%mmaxx*maxsys%nsx,parai%source,parai%allgrp)
+@@ -963,8 +1004,6 @@ USE zeroing_utils,                  ONLY: zeroing
+       IF(ierr/=0) CALL stopgm(procedureN,'deallocation problem', &
+              __LINE__,__FILE__)
+       RETURN
+-99    CONTINUE
+-      CALL STOPGM(procedureN,'ERROR READING PP FILE', __LINE__,__FILE__)
+       END SUBROUTINE LOADUPROJ
+ !
+ !     ==================================================================

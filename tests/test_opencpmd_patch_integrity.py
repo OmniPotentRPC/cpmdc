@@ -112,6 +112,11 @@ PATCHES = {
         "src/k_forces_driver.mod.F90",
     ),
     "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
+    "opencpmd_embed_hubbard.patch": (
+        "src/domdr_utils.mod.F90",
+        "src/embed_teardown.mod.F90",
+        "src/hubbardu_utils.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -579,6 +584,34 @@ def assert_embed_response(patch: Path) -> None:
         raise AssertionError(f"{patch.name}: defaults_only must be optional")
 
 
+def assert_embed_hubbard(patch: Path) -> None:
+    domdr = patched_file(patch, "src/domdr_utils.mod.F90")
+    if "+                   IF(cntl%tlsd.AND.(ISTATE.GT.spin_mod%nsup))ISPIN=2" not in domdr:
+        raise AssertionError(f"{patch.name}: domdr must guard ISPIN=2 with cntl%tlsd")
+    hubb = patched_file(patch, "src/hubbardu_utils.mod.F90")
+    for needle in (
+        "+USE embed_ctrl,                     ONLY: embed_teardowns,&",
+        "+                          IF(hubbu%s(IUATM,IHUBL).EQ.0.AND.&",
+        "+      IF(.NOT.hubbu%uverb.AND..NOT.embed_write_files)RETURN",
+        "+        DO IUATM=1,hubbu%nuatm",
+        "+      IF(embed_seen.NE.embed_teardowns)THEN",
+        "+            CLOSE(IFNUM)",
+    ):
+        if needle not in hubb:
+            raise AssertionError(f"{patch.name}: missing {needle}")
+    td = patched_file(patch, "src/embed_teardown.mod.F90")
+    for needle in (
+        "+      hubbu = hubbu_t()",
+        "+      hubbu%debug = .FALSE.",
+        "+      hubbu%uverb = .FALSE.",
+        "+      hubbu%tpom = .FALSE.",
+        "+      hubbu%portho = .FALSE.",
+        "+      hubbu%pnorm = .FALSE.",
+    ):
+        if needle not in td:
+            raise AssertionError(f"{patch.name}: teardown missing {needle}")
+
+
 def assert_patch_application_order(repo: Path) -> None:
     script = (repo / "scripts" / "ci" / "build_opencpmd.sh").read_text(encoding="utf-8")
     match = re.search(r"for p in(.*?); do", script, flags=re.S)
@@ -599,6 +632,12 @@ def assert_patch_application_order(repo: Path) -> None:
     if tokens[-2:] != ["response_isolated", "embed_response"]:
         raise AssertionError(
             "build_opencpmd.sh: response_isolated and then embed_response apply last"
+        )
+    if "embed_hubbard" not in tokens or tokens.index("embed_teardown") >= tokens.index(
+        "embed_hubbard"
+    ):
+        raise AssertionError(
+            "build_opencpmd.sh: embed_hubbard must apply after embed_teardown"
         )
     extrap = (repo / "tools" / "opencpmd_embed_extrapolate.patch").read_text(
         encoding="utf-8"
@@ -665,6 +704,8 @@ def main() -> int:
             assert_free_energy(patch)
         elif name == "opencpmd_lanczos_gzero.patch":
             assert_lanczos_gzero(patch)
+        elif name == "opencpmd_embed_hubbard.patch":
+            assert_embed_hubbard(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

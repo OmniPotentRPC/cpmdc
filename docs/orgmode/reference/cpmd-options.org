@@ -502,7 +502,7 @@ The vector qualifier also requires nine values and excludes ~ABSOLUTE~ and
 | ~params.inputSections.atoms.dummyAtoms~ | ~atoms.dummyAtoms~ | DUMMY ATOMS entries (types 1-4) |
 | ~params.inputSections.atoms.changeBonds~ | ~atoms.changeBonds~ | CHANGE BONDS lines |
 | ~params.inputSections.atoms.generate~ | ~atoms.generate~ | GENERATE COORDINATES flag |
-| ~params.inputSections.dft.hubbardU~ | ~dft.hubbardU~ | Structured HUBBARD U per-species entries |
+| ~params.inputSections.dft.hubbardU~ | ~dft.hubbardU~ | Structured HUBBARD U per-species entries expanded across matching atoms in ~&ATOMS~ species order (shell ~0~ auto-resolves angular momentum ~l~) |
 | ~params.inputSections.dft.hfxWfcCutoff~ | ~dft.hfxWfcCutoff~ | HFX WFC CUTOFF value |
 | ~params.inputSections.dft.hfxBlock~ | ~dft.hfxBlock~ | HFX BLOCK size |
 | ~params.inputSections.dft.hfxDistribution~ | ~dft.hfxDistribution~ | HFX DISTRIBUTION scheme |

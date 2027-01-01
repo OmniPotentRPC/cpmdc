@@ -328,6 +328,135 @@ static void test_compose_rejects_index(void **state) {
   free(msg);
 }
 
+static void test_hubbard_expand_multiatom_and_passthrough(void **state) {
+  int z[] = {8, 26, 8, 26};
+  int z_h2o[] = {8, 1, 1};
+  char out[4096];
+  char err[192];
+  int out_len = -1;
+  const char *marker_deck =
+      "&DFT\n"
+      " FUNCTIONAL PBE\n"
+      "!HUBBARD_SPECIES FE 2 4.000000\n"
+      "!HUBBARD_SPECIES O 1 2.500000\n"
+      " HUBBARD NUATM=2\n"
+      "  1 4.000000 0.0 1\n"
+      "  0 2\n"
+      "  2 2.500000 0.0 1\n"
+      "  0 1\n"
+      "&END\n";
+  const char *unmatched_deck =
+      "&DFT\n"
+      " FUNCTIONAL BLYP\n"
+      "!HUBBARD_SPECIES CU 2 5.000000\n"
+      " HUBBARD NUATM=1\n"
+      "  1 5.000000 0.0 1\n"
+      "  0 2\n"
+      "&END\n";
+  const char *raw_deck =
+      "&DFT\n"
+      " FUNCTIONAL PBE\n"
+      " HUBBARD NUATM=1\n"
+      "  2 4.000000 0.0 1\n"
+      "  3 2\n"
+      "&END\n";
+  (void)state;
+
+  assert_int_equal(cpmdc_hubbard_expand(marker_deck, (int)strlen(marker_deck),
+                                        z, 4, out, (int)sizeof(out), &out_len,
+                                        err, (int)sizeof(err)),
+                   0);
+  assert_true(out_len > 0);
+  assert_null(strstr(out, "!HUBBARD_SPECIES"));
+  assert_non_null(strstr(out, " HUBBARD NUATM=4\n"));
+  /* First-seen Z order for {8, 26, 8, 26} is {8, 8, 26, 26}. */
+  assert_non_null(strstr(out,
+                         " HUBBARD NUATM=4\n"
+                         "  1 2.500000 0.0 1\n"
+                         "  0 1\n"
+                         "  2 2.500000 0.0 1\n"
+                         "  0 1\n"
+                         "  3 4.000000 0.0 1\n"
+                         "  0 2\n"
+                         "  4 4.000000 0.0 1\n"
+                         "  0 2\n"));
+
+  /* Unmatched species omits HUBBARD cleanly. */
+  assert_int_equal(
+      cpmdc_hubbard_expand(unmatched_deck, (int)strlen(unmatched_deck), z_h2o,
+                           3, out, (int)sizeof(out), &out_len, err,
+                           (int)sizeof(err)),
+      0);
+  assert_null(strstr(out, "HUBBARD"));
+
+  /* Raw HUBBARD deck without markers passes through byte-for-byte. */
+  assert_int_equal(cpmdc_hubbard_expand(raw_deck, (int)strlen(raw_deck), z, 4,
+                                        out, (int)sizeof(out), &out_len, err,
+                                        (int)sizeof(err)),
+                   0);
+  assert_int_equal(out_len, (int)strlen(raw_deck));
+  assert_memory_equal(out, raw_deck, (size_t)out_len);
+}
+
+static void test_hubbard_expand_rejections(void **state) {
+  int z[] = {26, 8};
+  int many_fe[151];
+  char out[4096];
+  char err[192];
+  int out_len = 0;
+  int i;
+  const char *bad_elem =
+      "&DFT\n"
+      "!HUBBARD_SPECIES Xx 2 4.000000\n"
+      " HUBBARD NUATM=1\n"
+      "  1 4.000000 0.0 1\n"
+      "  0 2\n"
+      "&END\n";
+  const char *bad_l =
+      "&DFT\n"
+      "!HUBBARD_SPECIES FE 4 4.000000\n"
+      " HUBBARD NUATM=1\n"
+      "  1 4.000000 0.0 1\n"
+      "  0 4\n"
+      "&END\n";
+  const char *bad_u =
+      "&DFT\n"
+      "!HUBBARD_SPECIES FE 2 nan\n"
+      " HUBBARD NUATM=1\n"
+      "  1 nan 0.0 1\n"
+      "  0 2\n"
+      "&END\n";
+  const char *fe_marker =
+      "&DFT\n"
+      "!HUBBARD_SPECIES FE 2 4.000000\n"
+      " HUBBARD NUATM=1\n"
+      "  1 4.000000 0.0 1\n"
+      "  0 2\n"
+      "&END\n";
+  (void)state;
+
+  assert_int_equal(cpmdc_hubbard_expand(bad_elem, (int)strlen(bad_elem), z, 2,
+                                        out, (int)sizeof(out), &out_len, err,
+                                        (int)sizeof(err)),
+                   -1);
+  assert_int_equal(cpmdc_hubbard_expand(bad_l, (int)strlen(bad_l), z, 2, out,
+                                        (int)sizeof(out), &out_len, err,
+                                        (int)sizeof(err)),
+                   -1);
+  assert_int_equal(cpmdc_hubbard_expand(bad_u, (int)strlen(bad_u), z, 2, out,
+                                        (int)sizeof(out), &out_len, err,
+                                        (int)sizeof(err)),
+                   -1);
+  for (i = 0; i < 151; ++i)
+    many_fe[i] = 26;
+  err[0] = '\0';
+  assert_int_equal(cpmdc_hubbard_expand(fe_marker, (int)strlen(fe_marker),
+                                        many_fe, 151, out, (int)sizeof(out),
+                                        &out_len, err, (int)sizeof(err)),
+                   -1);
+  assert_non_null(strstr(err, "MAXUATM"));
+}
+
 int main(int argc, char **argv) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test(test_dropped_directive_constant),
@@ -335,6 +464,8 @@ int main(int argc, char **argv) {
       cmocka_unit_test(test_identity_order_and_rejection),
       cmocka_unit_test(test_compose_keeps_rendered_directives),
       cmocka_unit_test(test_compose_rejects_index),
+      cmocka_unit_test(test_hubbard_expand_multiatom_and_passthrough),
+      cmocka_unit_test(test_hubbard_expand_rejections),
   };
   if (argc >= 2)
     g_rebuild = argv[1];

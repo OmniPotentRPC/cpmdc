@@ -1,5 +1,6 @@
 #include "cpmdc_params.h"
 #include "cpmdc_features.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1056,6 +1057,156 @@ static int fixture_path(const char *dir, const char *name, char *path,
   return 0;
 }
 
+static capn_text hub_text_of(const char *s) {
+  capn_text t;
+  t.str = s;
+  t.len = s ? (int)strlen(s) : 0;
+  t.seg = NULL;
+  return t;
+}
+
+static int check_hubbard_geometry_render(void) {
+  struct capn arena;
+  capn_init_malloc(&arena);
+  capn_ptr root = capn_root(&arena);
+  CPMDParams_ptr ptr = new_CPMDParams(root.seg);
+  struct CPMDParams view;
+  memset(&view, 0, sizeof(view));
+  view.functional = hub_text_of("PBE");
+  view.cutOffRy = 70.0;
+  view.multiplicity = 1;
+  view.task = hub_text_of("gradient");
+
+  CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 2);
+
+  /* Place &DFT before &ATOMS so the pre-scan must resolve species order. */
+  struct CPMDDftSection dft;
+  memset(&dft, 0, sizeof(dft));
+  dft.functional = hub_text_of("PBE");
+  CPMDHubbardU_list hlist = new_CPMDHubbardU_list(root.seg, 2);
+  struct CPMDHubbardU h0, h1;
+  memset(&h0, 0, sizeof(h0));
+  memset(&h1, 0, sizeof(h1));
+  h0.element = hub_text_of("Fe");
+  h0.l = 2;
+  h0.u = 4.0;
+  h1.element = hub_text_of("O");
+  h1.l = 1;
+  h1.u = 2.0;
+  set_CPMDHubbardU(&h0, hlist, 0);
+  set_CPMDHubbardU(&h1, hlist, 1);
+  dft.hubbardU = hlist;
+  CPMDDftSection_ptr dp = new_CPMDDftSection(root.seg);
+  write_CPMDDftSection(&dft, dp);
+  struct CPMDInputSection sec0;
+  memset(&sec0, 0, sizeof(sec0));
+  sec0.which = CPMDInputSection_dft;
+  sec0.dft = dp;
+  set_CPMDInputSection(&sec0, secs, 0);
+
+  struct CPMDAtomsSection atoms;
+  memset(&atoms, 0, sizeof(atoms));
+  CPMDAtomsPseudopotential_list plist =
+      new_CPMDAtomsPseudopotential_list(root.seg, 2);
+  struct CPMDAtomsPseudopotential p0, p1;
+  memset(&p0, 0, sizeof(p0));
+  memset(&p1, 0, sizeof(p1));
+  p0.element = hub_text_of("O");
+  p0.path = hub_text_of("O_MT_PBE.psp");
+  p0.lmax = 1;
+  p0.loc = -1;
+  p0.skip = -1;
+  p1.element = hub_text_of("Fe");
+  p1.path = hub_text_of("Fe_MT_revPBE_SEMI.psp");
+  p1.lmax = 3;
+  p1.loc = -1;
+  p1.skip = -1;
+  set_CPMDAtomsPseudopotential(&p0, plist, 0);
+  set_CPMDAtomsPseudopotential(&p1, plist, 1);
+  atoms.pseudopotentials = plist;
+  CPMDAtomsSection_ptr ap = new_CPMDAtomsSection(root.seg);
+  write_CPMDAtomsSection(&atoms, ap);
+  struct CPMDInputSection sec1;
+  memset(&sec1, 0, sizeof(sec1));
+  sec1.which = CPMDInputSection_atoms;
+  sec1.atoms = ap;
+  set_CPMDInputSection(&sec1, secs, 1);
+
+  view.inputSections = secs;
+  write_CPMDParams(&view, ptr);
+
+  char deck[CPMDC_BLOCKS];
+  if (cpmdc_params_render_input_deck(ptr, deck, sizeof(deck)) != 0) {
+    fprintf(stderr, "hubbard input_deck render failed: %s\n",
+            cpmdc_params_render_reason());
+    capn_free(&arena);
+    return -1;
+  }
+  if (!strstr(deck, "!HUBBARD_SPECIES FE 2 4.000000\n") ||
+      !strstr(deck, "!HUBBARD_SPECIES O 1 2.000000\n") ||
+      !strstr(deck, " HUBBARD NUATM=2\n")) {
+    fprintf(stderr, "missing hubbard markers in input_deck:\n%s\n", deck);
+    capn_free(&arena);
+    return -1;
+  }
+
+  /* Input geometry is {Fe, O, Fe}; &ATOMS order is O (1) then Fe (2, 3). */
+  double pos[9] = {0.0, 0.0, 0.0, 1.8, 0.0, 0.0, 3.6, 0.0, 0.0};
+  int z[3] = {26, 8, 26};
+  double cell[9] = {10.0, 0.0, 0.0, 0.0, 10.0, 0.0, 0.0, 0.0, 10.0};
+  if (cpmdc_params_render_deck_with_geometry(ptr, 3, pos, z, cell, 1, deck,
+                                             sizeof(deck)) != 0) {
+    fprintf(stderr, "hubbard geometry render failed: %s\n",
+            cpmdc_params_render_reason());
+    capn_free(&arena);
+    return -1;
+  }
+  if (strstr(deck, "!HUBBARD_SPECIES") != NULL ||
+      !strstr(deck,
+              " HUBBARD NUATM=3\n"
+              "  1 2.000000 0.0 1\n"
+              "  0 1\n"
+              "  2 4.000000 0.0 1\n"
+              "  0 2\n"
+              "  3 4.000000 0.0 1\n"
+              "  0 2\n")) {
+    fprintf(stderr, "unexpected hubbard geometry expansion:\n%s\n", deck);
+    capn_free(&arena);
+    return -1;
+  }
+
+  /* Invalid element, out-of-range l, and NaN u must fail with a reason. */
+  h0.element = hub_text_of("FeX");
+  set_CPMDHubbardU(&h0, hlist, 0);
+  if (cpmdc_params_render_input_deck(ptr, deck, sizeof(deck)) == 0 ||
+      cpmdc_params_render_reason()[0] == '\0') {
+    fprintf(stderr, "expected invalid hubbard element to fail\n");
+    capn_free(&arena);
+    return -1;
+  }
+  h0.element = hub_text_of("Fe");
+  h0.l = 4;
+  set_CPMDHubbardU(&h0, hlist, 0);
+  if (cpmdc_params_render_input_deck(ptr, deck, sizeof(deck)) == 0 ||
+      cpmdc_params_render_reason()[0] == '\0') {
+    fprintf(stderr, "expected out-of-range hubbard l to fail\n");
+    capn_free(&arena);
+    return -1;
+  }
+  h0.l = 2;
+  h0.u = NAN;
+  set_CPMDHubbardU(&h0, hlist, 0);
+  if (cpmdc_params_render_input_deck(ptr, deck, sizeof(deck)) == 0 ||
+      cpmdc_params_render_reason()[0] == '\0') {
+    fprintf(stderr, "expected NaN hubbard u to fail\n");
+    capn_free(&arena);
+    return -1;
+  }
+
+  capn_free(&arena);
+  return 0;
+}
+
 int main(int argc, char **argv) {
   if (argc != 2) {
     fprintf(stderr, "usage: %s FIXTURE_DIR\n", argv[0]);
@@ -1493,6 +1644,8 @@ int main(int argc, char **argv) {
   for (int i = 0; i < 17; ++i)
     free(decks[i]);
   if (coverage_rc != 0)
+    return 1;
+  if (check_hubbard_geometry_render() != 0)
     return 1;
   printf("OK cp_md, dft_multi, cpmd_geometry, dft_scalars, cpmd_dynamics, cpmd_misc, long_tail_sections, vdw_controls, system_controls, system_monkhorst, system_kpoint_bands, system_cdft_acceptor_wmult, system_couplings_prod, system_couplings_linres, system_couplings_lists, system_cell_qualifiers, system_cell_vectors, and system_multiplicity render + inventory finds\n");
   return 0;
