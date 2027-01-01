@@ -70,8 +70,8 @@ F = F_true - 2 (F_true · tangent) tangent
 #+end_example
 
 With images at 0, 1, and 3 along the first coordinate, energies 0, 1, and 2, a
-true force
-component of -4, and both spring constants 2, the projected component is 2.
+true force component of -4, and both spring constants 2, the projected component
+is 2.
 The same inputs with climbing set to 1 write 4.
 The library draws no random numbers, moves no coordinate, and does not change
 the cell.

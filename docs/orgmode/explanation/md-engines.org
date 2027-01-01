@@ -218,13 +218,14 @@ control:
 | 900-1000 | 2.1017 | 912.7 | -14 |
 
 The classical box has settled: over 1 ns its pressure, -13 +- 26 bar, matches
-the 1 bar of the barostat, and its density, 918.5 +- 3.4
-kg/m^3, is that of this flexible TIP3P with 0.55 nm cut-offs in a 64-water box. Its blocking error still grows from 20 to 82 ps blocks, so that error is a lower
+the 1 bar of the barostat, and its density, 918.5 +- 3.4 kg/m^3, is that of this
+flexible TIP3P with 0.55 nm cut-offs in a 64-water box.
+Its blocking error still grows from 20 to 82 ps blocks, so that error is a lower
 bound too; it puts the statistical inefficiency of the volume at 7.2 ps, and the
 volume of 64 waters fluctuates by 0.09 nm^3, so a 15 ps run contains few
-independent samples. The 15 ps control, 906.3 +- 7.7 kg/m^3,
-is 1.5 errors from it; its 1 ps window means of the volume span 0.20 nm^3 from 2
-ps on.
+independent samples.
+The 15 ps control, 906.3 +- 7.7 kg/m^3, is 1.5 errors from it; its 1 ps window
+means of the volume span 0.20 nm^3 from 2 ps on.
 
 The QM run, 931.4 +- 7.3 kg/m^3, is 1.6 combined errors above the 1 ns control.
 From 2 ps on its 1 ps window means of the volume span 0.17 nm^3, 1.99 to 2.16

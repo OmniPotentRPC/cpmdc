@@ -78,15 +78,15 @@ Later ~CHARGE~ or ~MULTIPLICITY~ lines do not override the first occurrence,
 whether inside or outside ~&DFT~, though every ~CHARGE~ or ~MULTIPLICITY~ line
 must carry a single value and a non-integer first value is refused.
 That includes a ~CHARGE~ or ~MULTIPLICITY~ line inside ~&CPMDC~: GROMACS still
-reads it even though ~&CPMDC~ defines no such key, and ~qmi_input()~ writes ~&CPMDC~ before
-~&DFT~, so such a line comes first and is the value compared.
+reads it even though ~&CPMDC~ defines no such key, and ~qmi_input()~ writes
+~&CPMDC~ before ~&DFT~, so such a line comes first and is the value compared.
 A disagreement names both values, for example
 ~&DFT CHARGE 1 disagrees with &CPMDC PARAMS charge 0~.
 The disagreement message says ~&DFT~ whichever section the line sat in; a
 non-integer value outside ~&DFT~ is reported as ~input CHARGE~ or
 ~input MULTIPLICITY~.
-The ~&XC_FUNCTIONAL~ of the file is not compared, since CP2K writes a
-functional as nested sections as well as a name; the deck sets the functional.
+The ~&XC_FUNCTIONAL~ of the file is not compared, since CP2K writes a functional
+as nested sections as well as a name; the deck sets the functional.
 A link hydrogen is not part of that comparison.
 The values are the effective charge and multiplicity of the deck, which
 describes the QM atoms, and not a recount of the capped region.
@@ -157,11 +157,12 @@ generated input and beside ~&CPMDC~ in a ~-qmi~ file:
 | ~LINK_TYPE IMOMM~ | the only scheme implemented; any other value is refused |
 
 Any other key, a ~QM_INDEX~ pointing outside the PDB QM set, an ~MM_INDEX~
-pointing outside the MM set, an atom number outside the system, and a repeated pair
-stop ~mdrun~ with the reason.
+pointing outside the MM set, an atom number outside the system, and a repeated
+pair stop ~mdrun~ with the reason.
 GROMACS writes no ~ALPHA_IMOMM~, so a generated input uses 1.38; an input of
 ~-qmi~ may set it for each bond.
-One QM atom can carry multiple links, and one MM atom can terminate more than one.
+One QM atom can carry multiple links, and one MM atom can terminate more than
+one.
 
 Each link adds a hydrogen to the atoms of ~cpmdc_session_calculate_au()~, after
 the QM atoms, at the IMOMM position of CP2K,
@@ -211,9 +212,8 @@ configurable Gaussian kernel above.
 The returned QM energy includes electron--MM and ion--MM terms, and the adapter
 returns forces on the QM atoms and every MM charge.
 
-Electrostatic embedding requires ~CELL NONE~; ~CELL PERIODIC~ is
-refused, and a periodic deck is rejected with
-~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~.
+Electrostatic embedding requires ~CELL NONE~; ~CELL PERIODIC~ is refused, and a
+periodic deck is rejected with ~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~.
 The GROMACS shim places every MM charge at its nearest image relative to the
 first QM atom before passing the resulting isolated cluster to cpmdc.
 It applies no cutoff; one nearest image of every MM charge contributes.
@@ -373,8 +373,8 @@ GROMACS is built with, and then:
   and broadcasts rank 0's energy and forces.
 
 The forces GROMACS reads are therefore identical on every rank, and domain
-decomposition changes only which rank applies a force while keeping its value fixed, including for
-QM molecules whose atoms sit in different domains.
+decomposition changes only which rank applies a force while keeping its value
+fixed, including for QM molecules whose atoms sit in different domains.
 With ~QM_RANKS 1~, or the reference evaluator, the QM forces are those of a
 one-rank run; with OpenCPMD on multiple ranks they differ from them by the order
 of its parallel sums (see [[file:../explanation/md-engines.org][the OpenCPMD runs]]).

@@ -298,8 +298,8 @@ in one step.
 Both runs made one force call before the first iteration and two per iteration.
 
 ** Default build
-The default build of ~libcpmdc~ produces energies from the reference
-well with no physical meaning, as in the [[file:first-energy.org][first tutorial]].
+The default build of ~libcpmdc~ produces energies from the reference well with
+no physical meaning, as in the [[file:first-energy.org][first tutorial]].
 The minimisation converged in 39 CG steps and 79 force calls.
 The step stayed at the 0.2 Angstrom limit for the first 37 steps.
 The sed command printed:
@@ -394,8 +394,7 @@ hydrogens at x = 7.0541, z = 6.6675, with y = 7.0874 and 7.0208, to four
 decimals.
 
 ** OpenCPMD build
-The OpenCPMD build of ~libcpmdc~ uses the BLYP method of the first
-tutorial.
+The OpenCPMD build of ~libcpmdc~ uses the BLYP method of the first tutorial.
 The minimisation converged in 3 CG steps and made 7 force calls.
 The ~grep~ command printed:
 
@@ -462,8 +461,8 @@ In ~min.con~ the oxygen sits at z = 5.1332 Angstrom and the hydrogens at y =
 
 ** What to expect
 - Default build: the run is deterministic arithmetic.
-  Expect ~GOOD~, 39 CG steps, 79 force calls, and a final energy within 1e-6
-  eV of 10.63288405405.
+  Expect ~GOOD~, 39 CG steps, 79 force calls, and a final energy within 1e-6 eV
+  of 10.63288405405.
 - OpenCPMD build: expect ~GOOD~, a final force norm below 0.01 eV/Angstrom, and
   a final energy within 1e-4 eV of -464.1301944953.
   The test below does not compare SCF iteration counts or timings.

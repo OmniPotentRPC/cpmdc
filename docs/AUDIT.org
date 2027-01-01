@@ -142,8 +142,8 @@ declares 0.3.0.
 :CUSTOM_ID: ranked-gaps
 :END:
 This section lists the gaps from most to least urgent.
-The tutorial comes first; One Good Tutorial treats it as the item new users
-need most.
+The tutorial comes first; One Good Tutorial treats it as the item new users need
+most.
 A reader who follows it at =cf75065= stops at the link step of the first
 program.
 Missing items come next, then the other partial items, then the remaining
@@ -223,15 +223,16 @@ eight.
 Quickstart still sits among the tutorials, and its move stays deferred.
 =tutorials/eon-rgpot.org= still shows no =results.dat= or final energy; no run
 of eOn through rgpot is on record.
-The README tables stay since =tools/check_feature_inventory.py= and
-=tests/test_inventory_docs.py= require the README to list each ABI symbol, the
-feature ID namespaces, and the inventory tests.
+The README tables stay since
+=tools/check_feature_inventory.py= and =tests/test_inventory_docs.py= require
+the README to list each ABI symbol, the feature ID namespaces, and the inventory
+tests.
 A change that replaces them with links has to move those checks to the reference
 pages first.
 
 =pixi run lychee= now reads =.lychee.toml= and checks 71 links.
-The two links to =CITATION.cff= on the =main= branch fail until that file
-merges there.
+The two links to =CITATION.cff= on the =main= branch fail until that file merges
+there.
 
 *** Gaps seven and eight
 :PROPERTIES:
@@ -534,8 +535,7 @@ statement, and the licensing statement pass.
 It does not rank integrators.
 The ionic white-noise Langevin step is the propagator ASE documents as equation
 23 of Vanden-Eijnden and Ciccotti, Chem. Phys. Lett. 429, 310-316 (2006).
-=libcpmdc_langevin= implements that step, distinct from the generalized Langevin
-propagator in =libcpmdc_gle=.
+=libcpmdc_langevin= implements that step, distinct from the generalized Langevin propagator in =libcpmdc_gle=.
 A session does not call it, so a default energy and force are unchanged.
 =friction= is the ASE inverse-time coefficient.
 LAMMPS =fix langevin= =damp= is the reciprocal of that coefficient; its

@@ -99,8 +99,8 @@ The inventory files belong to the public compatibility contract as well as
 generated lookup data.
 ~schema/inventory/cpmd_cp_keywords.txt~ lists base ~&CPMD~ controls that must
 exist as normalized ~catalog.cpmd.*~ feature rows.
-Punctuation and spaces normalize to ~_~ characters, so ~FREE-ENERGY~ maps to
-~catalog.cpmd.FREE_ENERGY~.
+Punctuation and spaces normalize to
+~_~ characters, so ~FREE-ENERGY~ maps to ~catalog.cpmd.FREE_ENERGY~.
 The JSON inventory carries both ~opencpmd_inscan_sections~ and ~cpmd_sections~;
 they must describe the same OpenCPMD parser section set.
 ~catalog.section.*~

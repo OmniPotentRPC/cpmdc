@@ -3,8 +3,9 @@
 
 The fixed-cell ionic BAOAB step is declared in
 ~include/cpmdc_baoab.h~ and implemented in ~src/cpmdc_baoab.c~.
-Meson compiles it as a separate static library, ~libcpmdc_baoab~, distinct from
-~libcpmdc~, ~libcpmdc_langevin~, and ~libcpmdc_gle~.
+Meson compiles it as a separate static library,
+~libcpmdc_baoab~, distinct from ~libcpmdc~, ~libcpmdc_langevin~, and
+~libcpmdc_gle~.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The splitting is the one Leimkuhler and Matthews name BAOAB in J. Chem. Phys.

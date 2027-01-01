@@ -53,8 +53,8 @@
 - DFT :: Density functional theory.
 
 * E
-- ~ener_com~ :: The OpenCPMD module that stores the energy terms of the last SCF;
-                ~cpmdc_last_energy_components()~ copies it.
+- ~ener_com~ :: The OpenCPMD module that stores the energy terms of the last
+                SCF; ~cpmdc_last_energy_components()~ copies it.
 
 * F
 - Feature ID :: A stable string naming a capability, such as

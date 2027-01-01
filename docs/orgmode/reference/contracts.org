@@ -536,8 +536,8 @@ fixed.
 A position that is not finite fails that preflight first, with
 ~positions contain a non-finite component~ and
 ~CPMDC_ERROR_INVALID_ARGUMENT~, and ~energy_h~ stays 0.
-A session already bound to another system reports the topology change instead
-of the atom limit.
+A session already bound to another system reports the topology change instead of
+the atom limit.
 An OpenCPMD build refuses a multiplicity that the electron count does not allow
 in every call below, with ~CPMDC_ERROR_INVALID_ARGUMENT~ and ~energy_h~ 0; see [[file:c-abi.org::*Multiplicity and the electron count][Multiplicity and the electron count]].
 

@@ -78,8 +78,8 @@ so ~get_forces~ after ~get_potential_energy~ does not evaluate again:
 ~free_energy~ equals the potential energy of the step; the library does not
 separate an electronic entropy.
 The library returns no atomic energies or magnetic moments.
-~implemented_properties~ lists ~dipole~ and ~charges~, which linked OpenCPMD
-can return.
+~implemented_properties~ lists ~dipole~ and ~charges~, which linked OpenCPMD can
+return.
 It raises ~PropertyNotImplementedError~ when the current step cannot.
 Hirshfeld charges are ~q = Z_v - n~, in the caller's atom order.
 OpenCPMD stores them after a converged Gamma-point SCF that is not broken
@@ -95,8 +95,8 @@ deck with ~DIPOLE DYNAMICS~ or ~PROP / DIPOLE MOMENT BERRY~.
 The reference evaluator, isolated and k-point decks, and decks without either
 request do not return a dipole.
 A deck combining ~DIPOLE DYNAMICS~ with ~KPOINTS~ is rejected when the
-calculator opens it, with an error naming both; OpenCPMD stops in
-~localize2~ on that combination.
+calculator opens it, with an error naming both; OpenCPMD stops in ~localize2~ on
+that combination.
 The calculator reports those cases as unavailable instead of returning zero or
 state left by an earlier step.
 
@@ -276,8 +276,8 @@ A change of ~pbc~ always evaluates again.
 A change of ~initial_charges~ or ~initial_magmoms~ evaluates the structure
 again, as the calculator reads both; the next section explains how.
 A change of ~tags~, ~momenta~, ~info~, or a constraint reuses the step as well,
-as none of them is a system change: ASE applies a constraint to the forces
-after the calculator returns them.
+as none of them is a system change: ASE applies a constraint to the forces after
+the calculator returns them.
 An equal copy of the ~Atoms~ gets the stored step from ~get_property~.
 ~calc.reset()~ clears the stored step and keeps the session open.
 Calling ~calc.calculate(atoms)~ yourself evaluates the structure whatever is

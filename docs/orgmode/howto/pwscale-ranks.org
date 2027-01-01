@@ -66,8 +66,8 @@ A bound call runs one ~MPI_Allgather~ of each rank's energy, forces, visit
 counts, and return code.
 Every rank then sums the partials in rank order, the order rank 0 used before.
 So every rank receives the same energy and forces, the bytes repeat from run to
-run for a given rank count, and they match the gather and broadcast that the call
-used before.
+run for a given rank count, and they match the gather and broadcast that the
+call used before.
 They do not depend on how MPI moves the data.
 A different rank count sums different partials, so it agrees with the serial
 loop to ~CPMDC_PWSCALE_RTOL~ and not bitwise.
