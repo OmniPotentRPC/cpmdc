@@ -40,6 +40,18 @@ index 13962e0..30c62f7 100644
      call pbcedisp(max_elem, maxc, natom, coords, izp, this%c6ab, this%mxc, &
          & r2r4, this%r0ab, rcov, rs6, rs8, alp6, alp8, &
          & this%version, this%noabc, e6, e8, e10, e12, e6abc, latvecs, &
+diff --git a/src/dftd3_driver.mod.F90 b/src/dftd3_driver.mod.F90
+--- a/src/dftd3_driver.mod.F90
++++ b/src/dftd3_driver.mod.F90
+@@ -104,7 +104,7 @@ CONTAINS
+     ! Stress tensor
+     IF (.NOT.(ANY(alpha==0).OR.ANY(beta==0))) THEN
+        DO i=1,6
+-          devdw(i)=stress(alpha(i),beta(i))
++          devdw(i)=-stress(alpha(i),beta(i))*parm%omega
+        ENDDO
+     ENDIF
+ 
 diff --git a/src/embed_teardown.mod.F90 b/src/embed_teardown.mod.F90
 index 2f0ab5e..d344ec7 100644
 --- a/src/embed_teardown.mod.F90

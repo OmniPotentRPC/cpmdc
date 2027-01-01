@@ -71,6 +71,7 @@ fi
 #   vpsi_utils.mod.o       whose first-call state the teardown resets
 #   dcacp_utils.mod.o      opencpmd_embed_vdw.patch (dcacp_reset,
 #   dftd3_api.utils.mod.o  periodic DFT-D3 default VDW-CELL=0 replication,
+#   dftd3_driver.mod.o     DFT-D3 devdw virial sign and volume scaling,
 #   wannier_center_utils.mod.o  Wannier file guard, updrho vdW broadcast)
 #   embed_teardown.mod.o   opencpmd_embed_teardown.patch (new module) and
 #                          opencpmd_embed_vdw.patch; reads dcacp_utils and dftd3_api
@@ -147,9 +148,10 @@ objects=(
   tauofr_utils.mod.o
   testex_utils.mod.o
   updrho_utils.mod.o
-  vdw_utils.mod.o
   dcacp_utils.mod.o
   dftd3_api.utils.mod.o
+  dftd3_driver.mod.o
+  vdw_utils.mod.o
   wannier_center_utils.mod.o
   vpsi_utils.mod.o
   embed_teardown.mod.o

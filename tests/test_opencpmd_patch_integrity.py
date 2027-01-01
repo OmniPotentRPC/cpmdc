@@ -115,6 +115,7 @@ PATCHES = {
     "opencpmd_embed_vdw.patch": (
         "src/dcacp_utils.mod.F90",
         "src/dftd3_api.utils.mod.F90",
+        "src/dftd3_driver.mod.F90",
         "src/embed_teardown.mod.F90",
         "src/updrho_utils.mod.F90",
         "src/vdw_utils.mod.F90",
@@ -490,6 +491,11 @@ def assert_embed_vdw(patch: Path) -> None:
     ):
         if needle not in dftd3:
             raise AssertionError(f"{patch.name}: dftd3_api missing {needle}")
+    dftd3_driver = patched_file(patch, "src/dftd3_driver.mod.F90")
+    if "+          devdw(i)=-stress(alpha(i),beta(i))*parm%omega" not in dftd3_driver:
+        raise AssertionError(
+            f"{patch.name}: dftd3_driver missing virial scaling -stress*parm%omega"
+        )
     teardown = patched_file(patch, "src/embed_teardown.mod.F90")
     for needle in (
         "+    CALL reset_vdw_state()",
