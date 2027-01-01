@@ -43,6 +43,7 @@ def main() -> int:
             "initrun_driver.mod.o",
             "rwfopt_utils.mod.o",
             "ddipo_utils.mod.o",
+            "efield_utils.mod.o",
             "atomc_utils.mod.o",
             "v1ofrho_p_utils.mod.o",
             "d_mat_p_utils.mod.o",

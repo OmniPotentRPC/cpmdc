@@ -112,6 +112,12 @@ PATCHES = {
         "src/k_forces_driver.mod.F90",
     ),
     "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
+    "opencpmd_embed_extfield.patch": (
+        "src/ddipo_utils.mod.F90",
+        "src/efield_utils.mod.F90",
+        "src/embed_teardown.mod.F90",
+        "src/pcgrad_driver.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -466,6 +472,50 @@ def assert_lanczos_gzero(patch: Path) -> None:
         raise AssertionError(f"{patch.name}: clear G=0 before the norm is taken")
 
 
+def assert_embed_extfield(patch: Path) -> None:
+    ddipo = patched_file(patch, "src/ddipo_utils.mod.F90")
+    for needle in (
+        "+  USE cell,                            ONLY: cell_com,&",
+        "+       IF (lcell%tcellrefvec) THEN",
+        "+          CALL recips(parm%alat,cell_com%ar1,cell_com%ar2,cell_com%ar3,&",
+    ):
+        if needle not in ddipo:
+            raise AssertionError(f"{patch.name}: ddipo_utils missing {needle}")
+    efield = patched_file(patch, "src/efield_utils.mod.F90")
+    for needle in (
+        "+  USE embed_ctrl,                      ONLY: embed_teardowns",
+        "+    INTEGER, SAVE                            :: embed_seen = 0, ifirst = 0",
+        "+    IF (embed_seen /= embed_teardowns) THEN",
+        "+       IF (ALLOCATED(mapful)) DEALLOCATE(mapful)",
+        "+       ifirst = 0",
+        "+       embed_seen = embed_teardowns",
+        "+    afield(1)=pin*(aifield(1)*parm%a1(1)+aifield(2)*parm%a1(2)&",
+    ):
+        if needle not in efield:
+            raise AssertionError(f"{patch.name}: efield_utils missing {needle}")
+    td = patched_file(patch, "src/embed_teardown.mod.F90")
+    for needle in (
+        "+        IF (ASSOCIATED(extf, extpot)) NULLIFY(extf)",
+        "+      textfld = .FALSE.",
+        "+      afield = 0.0_real_8",
+        "+      aifield = 0.0_real_8",
+        "+      ener_com%eefield = 0.0_real_8",
+        "+      ener_com%eext = 0.0_real_8",
+    ):
+        if needle not in td:
+            raise AssertionError(f"{patch.name}: embed_teardown missing {needle}")
+    pcgrad = patched_file(patch, "src/pcgrad_driver.mod.F90")
+    for needle in (
+        "+         .OR.textfld.OR.cntl%tfield.OR.cntl%texpot) THEN",
+        "+       beefield=ener_com%eefield",
+        "+       beext=ener_com%eext",
+        "+       ener_com%eefield=beefield",
+        "+       ener_com%eext=beext",
+    ):
+        if needle not in pcgrad:
+            raise AssertionError(f"{patch.name}: pcgrad_driver missing {needle}")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -600,6 +650,17 @@ def assert_patch_application_order(repo: Path) -> None:
         raise AssertionError(
             "build_opencpmd.sh: response_isolated and then embed_response apply last"
         )
+    try:
+        extchg_at = tokens.index("external_charges")
+        extfld_at = tokens.index("embed_extfield")
+    except ValueError as exc:
+        raise AssertionError(
+            "build_opencpmd.sh: missing external_charges or embed_extfield in patch loop"
+        ) from exc
+    if extchg_at >= extfld_at:
+        raise AssertionError(
+            "build_opencpmd.sh: external_charges must apply before embed_extfield"
+        )
     extrap = (repo / "tools" / "opencpmd_embed_extrapolate.patch").read_text(
         encoding="utf-8"
     )
@@ -665,6 +726,8 @@ def main() -> int:
             assert_free_energy(patch)
         elif name == "opencpmd_lanczos_gzero.patch":
             assert_lanczos_gzero(patch)
+        elif name == "opencpmd_embed_extfield.patch":
+            assert_embed_extfield(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

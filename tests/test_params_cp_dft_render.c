@@ -1,5 +1,6 @@
 #include "cpmdc_params.h"
 #include "cpmdc_features.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1477,6 +1478,78 @@ int main(int argc, char **argv) {
       fprintf(stderr, "expected effective charge 0, got rc=%d charge=%d\n", rc,
               eff_charge);
       return 1;
+    }
+  }
+  {
+    /* system.externalField renders EXTERNAL FIELD only for 3 finite entries,
+     * omits it when empty, and rejects wrong length or non-finite values. */
+    const double valid_field[3] = {0.001, -0.002, 0.003};
+    const double short_field[2] = {0.001, -0.002};
+    const double nan_field[3] = {0.001, NAN, 0.003};
+    const double inf_field[3] = {0.001, 0.0, INFINITY};
+    struct {
+      const double *vals;
+      int n;
+      int expect_ok;
+      const char *must_contain;
+      const char *must_not_contain;
+    } cases[] = {
+        {NULL, 0, 1, "&SYSTEM", "EXTERNAL FIELD"},
+        {valid_field, 3, 1, " EXTERNAL FIELD\n  0.001 -0.002 0.003\n", NULL},
+        {short_field, 2, 0, NULL, NULL},
+        {nan_field, 3, 0, NULL, NULL},
+        {inf_field, 3, 0, NULL, NULL},
+    };
+    for (size_t c = 0; c < sizeof(cases) / sizeof(cases[0]); ++c) {
+      struct capn arena;
+      capn_init_malloc(&arena);
+      capn_ptr root = capn_root(&arena);
+      CPMDParams_ptr ptr = new_CPMDParams(root.seg);
+      struct CPMDParams view;
+      CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 1);
+      struct CPMDSystemSection sys;
+      CPMDSystemSection_ptr sp = new_CPMDSystemSection(root.seg);
+      struct CPMDInputSection sec;
+      char deck[CPMDC_BLOCKS];
+
+      memset(&view, 0, sizeof(view));
+      view.task = (capn_text){8, "gradient", NULL};
+      view.functional = (capn_text){4, "BLYP", NULL};
+      view.cutOffRy = 50.0;
+      view.multiplicity = 1;
+      memset(&sys, 0, sizeof(sys));
+      sys.symmetry = 1;
+      if (cases[c].n > 0) {
+        capn_list64 fl = capn_new_list64(root.seg, cases[c].n);
+        for (int i = 0; i < cases[c].n; ++i)
+          capn_set64(fl, i, capn_from_f64(cases[c].vals[i]));
+        sys.externalField = fl;
+      }
+      write_CPMDSystemSection(&sys, sp);
+      memset(&sec, 0, sizeof(sec));
+      sec.which = CPMDInputSection_system;
+      sec.system = sp;
+      set_CPMDInputSection(&sec, secs, 0);
+      view.inputSections = secs;
+      write_CPMDParams(&view, ptr);
+      int rc = cpmdc_params_render_input_deck(ptr, deck, sizeof(deck));
+      capn_free(&arena);
+      if ((rc == 0) != cases[c].expect_ok) {
+        fprintf(stderr, "externalField case %zu: got rc=%d expected ok=%d\n", c,
+                rc, cases[c].expect_ok);
+        return 1;
+      }
+      if (cases[c].must_contain && !strstr(deck, cases[c].must_contain)) {
+        fprintf(stderr, "externalField case %zu: missing [%s] in:\n%s\n", c,
+                cases[c].must_contain, deck);
+        return 1;
+      }
+      if (cases[c].must_not_contain &&
+          strstr(deck, cases[c].must_not_contain)) {
+        fprintf(stderr, "externalField case %zu: unexpected [%s] in:\n%s\n", c,
+                cases[c].must_not_contain, deck);
+        return 1;
+      }
     }
   }
   char *decks[17] = {0};

@@ -32,7 +32,11 @@ fi
 #   ddipo_utils.mod.o      opencpmd_embed_dipole.patch (adds ddipo_embed;
 #                          ddipo keeps its argument list, so proppt_utils,
 #                          prcpmd_utils, mm_mdshop_cp_utils and the other
-#                          callers keep their objects)
+#                          callers keep their objects) and
+#                          opencpmd_embed_extfield.patch (setdip uses
+#                          cell_com%ar1..ar3 for CELL VECTORS under tpres)
+#   efield_utils.mod.o     opencpmd_embed_extfield.patch (resets SAVE arrays
+#                          on teardown and updates afield for cell moves)
 #   atomc_utils.mod.o      opencpmd_embed_charges.patch (resets the first-call
 #                          spline tables when the embed teardown counter moves)
 #   v1ofrho_p_utils.mod.o  opencpmd_response_isolated.patch
@@ -61,7 +65,8 @@ fi
 #                          atomwf uses gsortho, so gsortho is first
 #   ovlap_utils.mod.o      opencpmd_ovlap_lsd.patch
 #   k290_2_utils.mod.o     opencpmd_bzdefi_planes.patch
-#   pcgrad_driver.mod.o    opencpmd_external_charges.patch and
+#   pcgrad_driver.mod.o    opencpmd_external_charges.patch,
+#                          opencpmd_embed_extfield.patch, and
 #                          opencpmd_pcg_step.patch; reads efld
 #   adjmu_utils.mod.o      opencpmd_free_energy.patch
 #   friesner_utils.mod.o   opencpmd_lanczos_gzero.patch
@@ -89,6 +94,7 @@ objects=(
   initrun_driver.mod.o
   rwfopt_utils.mod.o
   ddipo_utils.mod.o
+  efield_utils.mod.o
   atomc_utils.mod.o
   v1ofrho_p_utils.mod.o
   d_mat_p_utils.mod.o

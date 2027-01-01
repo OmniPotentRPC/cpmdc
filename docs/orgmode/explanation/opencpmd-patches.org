@@ -277,6 +277,44 @@ The external-charge patch selects the branch that locates the minimum from the
 orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
 external potential acts.
 
+* External homogeneous electric fields
+OpenCPMD applies a static homogeneous electric field (~&SYSTEM EXTERNAL FIELD~)
+through the Berry-phase electric enthalpy in ~extfield~, which adds the ionic
+field force to ~fion~, adds the electronic Berry-phase force to ~c2~, and folds
+~ener_com%eefield~ into ~ener_com%etot~.
+Static magnetic fields are not implemented on OpenCPMD's ground-state SCF
+nuclear-force path (NMR and EPR shifts belong to the linear-response modules,
+and ~GAUGEFIELD~ and ~GAUGEPULSE~ belong to real-time TDDFT propagation).
+
+~opencpmd_embed_extfield.patch~ keeps that path consistent across repeated
+in-process evaluations:
+
+1. ~extfield~ holds its plane-wave maps and work buffers in ~SAVE~ arrays behind
+   ~ifirst~.
+   The patch frees those arrays and resets ~ifirst~ whenever ~embed_teardowns~
+   moves, and recomputes the lattice-frame field ~afield~ on every call so
+   in-place cell moves update ~afield~ alongside ~parm%a1..a3~.
+2. ~setdip~ constructs the reciprocal lattice vectors for the plane-wave map.
+   Under ~cntl%tpres~, which ~cpmdc~ enables for periodic stress export,
+   ~setdip~ called ~latgen~ even when ~CELL VECTORS~ (~lcell%tcellrefvec~) gave
+   rotated or tilted vectors.
+   The patch calls ~recips~ on ~cell_com%ar1..ar3~ when ~lcell%tcellrefvec~ is
+   set, matching ~setsc~ and ~numpw~.
+3. ~xetot~ in ~pcgrad_driver~ calls ~rscpot~ alone and omits both ~eefield~ and
+   ~eext~ from ~etot~.
+   The patch extends the force-based line-search condition to ~cntl%tfield~ and
+   ~cntl%texpot~, and saves and restores ~ener_com%eefield~ and ~ener_com%eext~
+   in ~eback~.
+4. ~embed_teardown_state~ nullifies ~extf~ when it aliases ~extpot~ before
+   deallocating ~extpot~, and resets ~textfld~, the ~ddip~ field scalars,
+   ~ener_com%eefield~, and ~ener_com%eext~.
+
+The Fortran bridge copies ~ener_com%eefield~ into
+~CPMDCEnergyComponents.eefield~ when ~cntl%tfield~ is set (leaving it zero when
+no field acts, without changing the field-off export path) and refuses
+unsupported ~EXTERNAL FIELD~ combinations with k points, diagonalization
+(~FREE ENERGY FUNCTIONAL~), or non-orthogonal orbitals before the SCF starts.
+
 * Randomized orbitals at k points
 The k-point orthogonalization patch fixes two heap buffer overflows when
 ~atomwf~ initializes a k-point calculation with more electronic states than

@@ -1202,6 +1202,12 @@ static int render_system_section_with_cell(
   if (n_external_field < 0)
     return -1;
   if (n_external_field > 0) {
+    if (n_external_field != 3)
+      return -1;
+    for (int i = 0; i < 3; ++i) {
+      if (!isfinite(capn_to_f64(capn_get64(sys->externalField, i))))
+        return -1;
+    }
     if (append_text(dst, dst_size, used, " EXTERNAL FIELD\n") != 0)
       return -1;
     if (append_f64_list_line(dst, dst_size, used, &sys->externalField, 3) != 0)

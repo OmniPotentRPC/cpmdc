@@ -393,7 +393,7 @@ The vector qualifier also requires nine values and excludes ~ABSOLUTE~ and
 | ~params.inputSections.system.states~ | ~system.states~ | ~&SYSTEM STATES~ |
 | ~params.inputSections.system.occupation~ | ~system.occupation~ | ~&SYSTEM OCCUPATION~ values |
 | ~params.inputSections.system.occupationFixed~ | ~system.occupationFixed~ | Add ~FIXED~ to ~&SYSTEM OCCUPATION~ |
-| ~params.inputSections.system.externalField~ | ~system.externalField~ | ~&SYSTEM EXTERNAL FIELD~ |
+| ~params.inputSections.system.externalField~ | ~system.externalField~ | ~&SYSTEM EXTERNAL FIELD~ (three finite atomic-unit electric field components; orthogonal Gamma-point SCF only; OpenCPMD has no static magnetic field on the ground-state nuclear-force path) |
 | ~params.inputSections.system.wCut~ | ~system.wCut~ | ~&SYSTEM WCUT~ |
 | ~params.inputSections.system.wGauss~ | ~system.wGauss~ | ~&SYSTEM WGAUSS~ sigma values |
 | ~params.inputSections.system.couplingsFiniteDifference~ | ~system.couplingsFiniteDifference~ | Add ~FD~ to ~&SYSTEM COUPLINGS~ |

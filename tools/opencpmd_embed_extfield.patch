@@ -1,0 +1,185 @@
+diff --git a/src/ddipo_utils.mod.F90 b/src/ddipo_utils.mod.F90
+index 8ca23ab..e39b647 100644
+--- a/src/ddipo_utils.mod.F90
++++ b/src/ddipo_utils.mod.F90
+@@ -1,6 +1,8 @@
+ MODULE ddipo_utils
+   USE atwf,                            ONLY: atwp,&
+                                              loadc_foc_array_size
++  USE cell,                            ONLY: cell_com,&
++                                             lcell
+   USE ddip,                            ONLY: ngg1,&
+                                              ngg2,&
+                                              ngg3,&
+@@ -565,8 +567,13 @@ CONTAINS
+     CALL my_concat(iscr,mapcol,blklen,parai%allgrp)
+     ! ..construction of g-vectors
+     IF (cntl%tprcp.OR.cntl%tpres) THEN   ! variable cell case or stress tensor
+-       CALL latgen(parm%ibrav,prcp_com%cellrf,aux1,aux2,aux3,omegan)
+-       CALL recips(parm%alat,aux1,aux2,aux3,bax1,bax2,bax3)
++       IF (lcell%tcellrefvec) THEN
++          CALL recips(parm%alat,cell_com%ar1,cell_com%ar2,cell_com%ar3,&
++               bax1,bax2,bax3)
++       ELSE
++          CALL latgen(parm%ibrav,prcp_com%cellrf,aux1,aux2,aux3,omegan)
++          CALL recips(parm%alat,aux1,aux2,aux3,bax1,bax2,bax3)
++       ENDIF
+     ELSE                      ! fixed cell case
+        bax1(1)=gvec_com%b1(1)
+        bax1(2)=gvec_com%b1(2)
+diff --git a/src/efield_utils.mod.F90 b/src/efield_utils.mod.F90
+index a61a3f8..f4d32a6 100644
+--- a/src/efield_utils.mod.F90
++++ b/src/efield_utils.mod.F90
+@@ -4,6 +4,7 @@ MODULE efield_utils
+                                              lenbk,&
+                                              ngwmax
+   USE ddipo_utils,                     ONLY: setdip
++  USE embed_ctrl,                      ONLY: embed_teardowns
+   USE ener,                            ONLY: ener_com
+   USE error_handling,                  ONLY: stopgm
+   USE geq0mod,                         ONLY: geq0
+@@ -58,13 +59,24 @@ CONTAINS
+                                                 nop1, nop2, nop3, nxx
+     INTEGER, ALLOCATABLE                     :: ipiv(:)
+     INTEGER, ALLOCATABLE, SAVE               :: mapcol(:), mapful(:)
+-    INTEGER, SAVE                            :: ifirst = 0
++    INTEGER, SAVE                            :: embed_seen = 0, ifirst = 0
+     REAL(real_8)                             :: a, b, c, d, fac, p(3), &
+                                                 phase1, phase2, phase3, pin, &
+                                                 ufg, zvtot
+ 
+ ! ==--------------------------------------------------------------==
+ 
++    IF (embed_seen /= embed_teardowns) THEN
++       IF (ALLOCATED(cw)) DEALLOCATE(cw)
++       IF (ALLOCATED(cwork)) DEALLOCATE(cwork)
++       IF (ALLOCATED(ffield)) DEALLOCATE(ffield)
++       IF (ALLOCATED(sc0)) DEALLOCATE(sc0)
++       IF (ALLOCATED(mapcol)) DEALLOCATE(mapcol)
++       IF (ALLOCATED(mapful)) DEALLOCATE(mapful)
++       ifirst = 0
++       embed_seen = embed_teardowns
++    ENDIF
++
+     CALL tiset('    EFIELD',isub)
+     ! ..initialization on first call to subroutine
+     IF (ifirst.EQ.0) THEN
+@@ -95,21 +107,21 @@ CONTAINS
+        ALLOCATE(cw(ncpw%ngw,nxx/ncpw%ngw),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ! ..electric field in lattice frame
+-       IF (cntl%tlsd) THEN
+-          fac=1._real_8
+-       ELSE
+-          fac=2._real_8
+-       ENDIF
+-       pin=fac*0.5_real_8/ACOS(-1._real_8)
+-       afield(1)=pin*(aifield(1)*parm%a1(1)+aifield(2)*parm%a1(2)&
+-            +AIFIELD(3)*parm%a1(3))
+-       afield(2)=pin*(aifield(1)*parm%a2(1)+aifield(2)*parm%a2(2)&
+-            +AIFIELD(3)*parm%a2(3))
+-       afield(3)=pin*(aifield(1)*parm%a3(1)+aifield(2)*parm%a3(2)&
+-            +AIFIELD(3)*parm%a3(3))
+        ifirst=1
+     ENDIF
++    ! ..electric field in lattice frame (updated for in-place cell moves too)
++    IF (cntl%tlsd) THEN
++       fac=1._real_8
++    ELSE
++       fac=2._real_8
++    ENDIF
++    pin=fac*0.5_real_8/ACOS(-1._real_8)
++    afield(1)=pin*(aifield(1)*parm%a1(1)+aifield(2)*parm%a1(2)&
++         +AIFIELD(3)*parm%a1(3))
++    afield(2)=pin*(aifield(1)*parm%a2(1)+aifield(2)*parm%a2(2)&
++         +AIFIELD(3)*parm%a2(3))
++    afield(3)=pin*(aifield(1)*parm%a3(1)+aifield(2)*parm%a3(2)&
++         +AIFIELD(3)*parm%a3(3))
+     ALLOCATE(ddmat_e(nstate,nstate),STAT=ierr)
+     IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+          __LINE__,__FILE__)
+diff --git a/src/embed_teardown.mod.F90 b/src/embed_teardown.mod.F90
+index 2f0ab5e..7d47294 100644
+--- a/src/embed_teardown.mod.F90
++++ b/src/embed_teardown.mod.F90
+@@ -446,8 +446,27 @@ CONTAINS
+       IF (ALLOCATED(cnl)) DEALLOCATE(cnl)
+     END BLOCK
+     BLOCK
++      USE ddip, ONLY: afield, aifield, lenbk, ngg1, ngg2, ngg3, ngwmax, &
++           pdipole, pdipolt
++      USE efld, ONLY: extf, textfld
++      USE ener, ONLY: ener_com
+       USE extpotmod, ONLY: extpot
+-      IF (ALLOCATED(extpot)) DEALLOCATE(extpot)
++      IF (ALLOCATED(extpot)) THEN
++        IF (ASSOCIATED(extf, extpot)) NULLIFY(extf)
++        DEALLOCATE(extpot)
++      END IF
++      textfld = .FALSE.
++      afield = 0.0_real_8
++      aifield = 0.0_real_8
++      pdipole = 0.0_real_8
++      pdipolt = 0.0_real_8
++      ngwmax = 0
++      ngg1 = 0
++      ngg2 = 0
++      ngg3 = 0
++      lenbk = 0
++      ener_com%eefield = 0.0_real_8
++      ener_com%eext = 0.0_real_8
+     END BLOCK
+     BLOCK
+       USE pimd, ONLY: fcorr, fionks, ifcorr, ircorr, pc_grp, pi_egle, &
+diff --git a/src/pcgrad_driver.mod.F90 b/src/pcgrad_driver.mod.F90
+index bd30640..d1b37ce 100644
+--- a/src/pcgrad_driver.mod.F90
++++ b/src/pcgrad_driver.mod.F90
+@@ -360,10 +360,11 @@ CONTAINS
+     CALL dscal(2*ncpw%ngw*nstate,fac,p,1)
+     ! AK  XETOT does not account for QM/MM, so we have to always do it expensively.
+     ! VW  ... for HFX.
+-    ! An external potential acts on the orbitals, but its energy EEXT is not in
+-    ! ETOT, so only the forces locate the minimum.
++    ! An external potential or Berry-phase electric field acts on the orbitals,
++    ! but xetot omits EEXT and EEFIELD from ETOT, so only the forces locate the
++    ! minimum.
+     IF (cnorm.LT.1.0e-5_real_8.OR.cntl%tinter.OR.lqmmm%qmmm.OR.func1%mhfx.NE.0&
+-         .OR.textfld) THEN
++         .OR.textfld.OR.cntl%tfield.OR.cntl%texpot) THEN
+        ! The norm is small.
+        ! To avoid the error between forces and energies
+        ! We use forces for each point to interpolate the new one.
+@@ -569,9 +570,9 @@ CONTAINS
+     ! ==--------------------------------------------------------------==
+     INTEGER                                  :: mode
+ 
+-    REAL(real_8), SAVE :: bbc(4), bcas(21), bcsumg, bcsumr, becnstr, begc, &
+-      behee, behep, behii, beht, bekin, benl, bepseu, berestr, beself, besr, &
+-      betot, bevdw, bexc, bvxc, behub
++    REAL(real_8), SAVE :: bbc(4), bcas(21), bcsumg, bcsumr, becnstr, &
++      beefield, beext, begc, behee, behep, behii, beht, bekin, benl, bepseu, &
++      berestr, beself, besr, betot, bevdw, bexc, bvxc, behub
+ 
+     IF (mode.EQ.0) THEN
+        betot=ener_com%etot
+@@ -588,6 +589,8 @@ CONTAINS
+        besr=ener_com%esr
+        begc=ener_com%egc
+        becnstr=ener_com%ecnstr
++       beefield=ener_com%eefield
++       beext=ener_com%eext
+        berestr=ener_com%erestr
+        bevdw=vdwr%evdw
+        bcsumg=chrg%csumg
+@@ -612,6 +615,8 @@ CONTAINS
+        ener_com%esr=besr
+        ener_com%egc=begc
+        ener_com%ecnstr=becnstr
++       ener_com%eefield=beefield
++       ener_com%eext=beext
+        ener_com%erestr=berestr
+        vdwr%evdw=bevdw
+        chrg%csumg=bcsumg

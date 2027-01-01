@@ -3761,6 +3761,12 @@ CONTAINS
     image%energy%eht = REAL(ener_com%eht, KIND=c_double)
     image%energy%exc = REAL(ener_com%exc, KIND=c_double)
     image%energy%eext = REAL(ener_com%eext, KIND=c_double)
+    ! extfield already adds ener_com%eefield to ener_com%etot inside forces.
+    IF (cntl%tfield) THEN
+      image%energy%eefield = REAL(ener_com%eefield, KIND=c_double)
+    ELSE
+      image%energy%eefield = 0.0_c_double
+    END IF
     image%energy%valid = 1_c_int
     image%charge%csumg = REAL(chrg%csumg, KIND=c_double)
     image%charge%csumr = REAL(chrg%csumr, KIND=c_double)
@@ -4639,6 +4645,8 @@ CONTAINS
     IF (cold_setup_stopped()) RETURN
     CALL refuse_impossible_spin
     IF (cold_setup_stopped()) RETURN
+    CALL refuse_unsupported_extfield
+    IF (cold_setup_stopped()) RETURN
     CALL setsys
     IF (cold_setup_stopped()) RETURN
     CALL New(bicanonicalCpmdConfig, bicanonicalCpmdInputConfig)
@@ -4727,6 +4735,29 @@ CONTAINS
            REAL(crge%nel - crge%charge, KIND=c_double), &
            REAL(crge%charge, KIND=c_double), multiplicity)
     END SUBROUTINE refuse_impossible_spin
+
+    ! OpenCPMD's Berry-phase electric field (extfield) runs only inside the
+    ! orthogonal Gamma-point forces driver. With k points it reads Gamma ngw
+    ! and repeats the ionic force on every k point; diagonalization and
+    ! non-orthogonal orbital paths never call extfield and would silently drop
+    ! the field. Refuse those combinations before the SCF runs.
+    SUBROUTINE refuse_unsupported_extfield
+      USE kpts, ONLY: tkpts
+      IF (.NOT. paral%io_parent) RETURN
+      IF (.NOT. cntl%tfield) RETURN
+      IF (tkpts%tkpnt) THEN
+        CALL cpmdc_note_embed_failure( &
+             'EXTERNAL FIELD is not implemented with k points'//c_null_char)
+      ELSE IF (cntl%tdiag .OR. cntl%tfint) THEN
+        CALL cpmdc_note_embed_failure( &
+             'EXTERNAL FIELD is not implemented with diagonalization or FREE ENERGY FUNCTIONAL'// &
+             c_null_char)
+      ELSE IF (cntl%nonort) THEN
+        CALL cpmdc_note_embed_failure( &
+             'EXTERNAL FIELD is not implemented with non-orthogonal orbitals'// &
+             c_null_char)
+      END IF
+    END SUBROUTINE refuse_unsupported_extfield
 
     INTEGER FUNCTION close_cold_deck()
       USE, INTRINSIC :: iso_c_binding, ONLY: c_int

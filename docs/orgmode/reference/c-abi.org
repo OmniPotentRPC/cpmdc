@@ -215,7 +215,8 @@ Fields of ~CPMDCMethodInfo~:
 | ~multiplicity~ | ~int~ | effective spin multiplicity, ~2S + 1~ |
 
 With OpenCPMD linked, ~CPMDCEnergyComponents~ fills ~etot~, ~ekin~, ~epseu~,
-~enl~, ~eht~, and ~exc~; the other fields stay zero.
+~enl~, ~eht~, ~exc~, ~eext~, and ~eefield~ (when ~EXTERNAL FIELD~ is active);
+the other fields stay zero.
 The reference evaluator fills ~etot~ only.
 ~EKINC~, the fictitious electronic kinetic energy, is zero for a wavefunction
 optimisation.

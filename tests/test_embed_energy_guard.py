@@ -72,7 +72,25 @@ def main() -> int:
         raise SystemExit(
             "ener_com%eext is not copied into the energy-component snapshot"
         )
-    print("embed_eval_energy_grad guards the eext sum")
+    if any(
+        re.search(r"ener_com%etot\s*=\s*ener_com%etot\s*\+", line, re.I)
+        and re.search(r"ener_com%eefield", line, re.I)
+        for line in lines
+    ):
+        raise SystemExit(
+            "ener_com%eefield must not be added to etot in embed_eval_energy_grad: "
+            "extfield already adds it inside forces"
+        )
+    if not any(
+        re.search(
+            r"image%energy%eefield\s*=\s*REAL\(ener_com%eefield", line, re.I
+        )
+        for line in lines
+    ):
+        raise SystemExit(
+            "ener_com%eefield is not copied into the energy-component snapshot"
+        )
+    print("embed_eval_energy_grad guards the eext and eefield sums")
     return 0
 
 
