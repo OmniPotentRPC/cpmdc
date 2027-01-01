@@ -1471,7 +1471,7 @@ int main(int argc, char **argv) {
       memset(&vdw, 0, sizeof(vdw));
       vdw.empiricalCorrection = 1;
       vdw.grimme = (capn_text){(int)strlen(vdw_cases[ci].grimme),
-                               vdw_cases[ci].grimme, root.seg};
+                               vdw_cases[ci].grimme, NULL};
       vdw.s6 = vdw_cases[ci].s6;
       CPMDVdwSection_ptr vdw_ptr = new_CPMDVdwSection(root.seg);
       write_CPMDVdwSection(&vdw, vdw_ptr);
@@ -1484,7 +1484,7 @@ int main(int argc, char **argv) {
       struct CPMDParams params;
       memset(&params, 0, sizeof(params));
       params.functional = (capn_text){(int)strlen(vdw_cases[ci].functional),
-                                      vdw_cases[ci].functional, root.seg};
+                                      vdw_cases[ci].functional, NULL};
       params.cutOffRy = 70.0;
       params.inputSections = secs;
       CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
@@ -1520,7 +1520,7 @@ int main(int argc, char **argv) {
       struct CPMDGenericSection sub;
       memset(&sub, 0, sizeof(sub));
       const char *sub_name = "WANNIER CORRECTION";
-      sub.name = (capn_text){(int)strlen(sub_name), sub_name, root.seg};
+      sub.name = (capn_text){(int)strlen(sub_name), sub_name, NULL};
       CPMDGenericSection_list subs = new_CPMDGenericSection_list(root.seg, 1);
       set_CPMDGenericSection(&sub, subs, 0);
       struct CPMDDirectiveSection vdw;
@@ -1536,7 +1536,7 @@ int main(int argc, char **argv) {
       set_CPMDInputSection(&sec, secs, 0);
       struct CPMDParams params;
       memset(&params, 0, sizeof(params));
-      params.functional = (capn_text){4, "BLYP", root.seg};
+      params.functional = (capn_text){4, "BLYP", NULL};
       params.cutOffRy = 70.0;
       params.inputSections = secs;
       CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
@@ -1561,7 +1561,7 @@ int main(int argc, char **argv) {
       memset(&cpmd, 0, sizeof(cpmd));
       cpmd.optimizeWavefunction = 1;
       if (mode == 0)
-        cpmd.vdwCorrection = (capn_text){3, "OFF", root.seg};
+        cpmd.vdwCorrection = (capn_text){3, "OFF", NULL};
       else
         cpmd.dcacp = 1;
       CPMDCpmdSection_ptr cpmd_ptr = new_CPMDCpmdSection(root.seg);
@@ -1569,7 +1569,7 @@ int main(int argc, char **argv) {
       struct CPMDVdwSection vdw;
       memset(&vdw, 0, sizeof(vdw));
       vdw.empiricalCorrection = 1;
-      vdw.grimme = (capn_text){2, "D2", root.seg};
+      vdw.grimme = (capn_text){2, "D2", NULL};
       CPMDVdwSection_ptr vdw_ptr = new_CPMDVdwSection(root.seg);
       write_CPMDVdwSection(&vdw, vdw_ptr);
       CPMDInputSection_list secs = new_CPMDInputSection_list(root.seg, 2);
@@ -1584,7 +1584,7 @@ int main(int argc, char **argv) {
       set_CPMDInputSection(&s1, secs, 1);
       struct CPMDParams params;
       memset(&params, 0, sizeof(params));
-      params.functional = (capn_text){4, "BLYP", root.seg};
+      params.functional = (capn_text){4, "BLYP", NULL};
       params.cutOffRy = 70.0;
       params.inputSections = secs;
       CPMDParams_ptr p_ptr = new_CPMDParams(root.seg);
