@@ -138,7 +138,7 @@ index afd8b54..d86377e 100644
      IF (symmi%indpg.EQ.0) RETURN
      IF (paral%io_parent)&
 diff --git a/src/cp_xc_utils.mod.F90 b/src/cp_xc_utils.mod.F90
-index 0000000..1111111 100644
+index 59f0ff7..a1b2c3d 100644
 --- a/src/cp_xc_utils.mod.F90
 +++ b/src/cp_xc_utils.mod.F90
 @@ -80,6 +80,7 @@ MODULE cp_xc_utils
@@ -148,6 +148,7 @@ index 0000000..1111111 100644
                                               lxc_func_get_info,&
                                               lxc_func_init,&
                                               lxc_functional_get_number,&
+                                              xc_f03_func_info_t,&
 @@ -332,6 +333,8 @@ MODULE cp_xc_utils
    TYPE(cp_xc_t), SAVE, TARGET,  PUBLIC :: cp_xc_mts_low_func
    TYPE(cp_xc_t), SAVE, TARGET,  PUBLIC :: cp_xc_kernel
@@ -157,7 +158,7 @@ index 0000000..1111111 100644
  
    PRIVATE :: cp_xc_env_report
    PRIVATE :: cp_xc_env_get_pseudo_code
-@@ -2918,5 +2921,55 @@ CONTAINS
+@@ -2918,5 +2921,51 @@ CONTAINS
  
      ! ==--------------------------------------------------------------==
    END SUBROUTINE get_dgga_spin_scratch
@@ -1628,7 +1629,7 @@ index 3ed757a..b65db5e 100644
      w_opt_tmp=wanni%w_opt
      IF(MOD(i_comp,wan05%loc_relocalize_every)==0.AND.wan05%loc_relocalize) wanni%w_opt=2
 diff --git a/src/lxc_utils.mod.F90 b/src/lxc_utils.mod.F90
-index 0000000..1111111 100644
+index f0f2cbf..1111111 100644
 --- a/src/lxc_utils.mod.F90
 +++ b/src/lxc_utils.mod.F90
 @@ -10,9 +10,10 @@ MODULE lxc_utils
@@ -1652,10 +1653,10 @@ index 0000000..1111111 100644
    PUBLIC :: lxc_lda_exc_vxc
    PUBLIC :: lxc_func_info_get_family
    PUBLIC :: lxc_functional_get_number
-@@ -188,5 +190,17 @@ CONTAINS
- 
+@@ -188,5 +190,16 @@ CONTAINS
+
    END FUNCTION lxc_func_info_get_family
- 
+
 +  SUBROUTINE lxc_func_end(p)
 +    TYPE(xc_f03_func_t), INTENT(inout)       :: p
 +
@@ -2123,19 +2124,19 @@ index e7a8d6a..294071a 100644
    line=tag(1:i1)
    IF (i_first.EQ.0) THEN
 diff --git a/src/scex_utils.mod.F90 b/src/scex_utils.mod.F90
-index 0000000..1111111 100644
+index 5a4a95b..1111111 100644
 --- a/src/scex_utils.mod.F90
 +++ b/src/scex_utils.mod.F90
 @@ -99,6 +99,8 @@ MODULE scex_utils
    END TYPE scex_t
- 
+
    TYPE(scex_t), PUBLIC, SAVE  :: scex
 +
 +  PUBLIC :: embed_reset_scex
- 
+
  CONTAINS
- 
-@@ -706,5 +708,36 @@ CONTAINS
+
+@@ -706,5 +708,37 @@ CONTAINS
    END SUBROUTINE scex_undo_density_scaling
    ! ==================================================================
  
@@ -2418,7 +2419,7 @@ index 4bd2e80..4730f0d 100644
      __NVTX_TIMER_START ( procedureN )
      __NVTX_TIMER_START ( procedureN//'_a' )
 diff --git a/src/wannier_center_utils.mod.F90 b/src/wannier_center_utils.mod.F90
-index 0000000..1111111 100644
+index 7df7112..1111111 100644
 --- a/src/wannier_center_utils.mod.F90
 +++ b/src/wannier_center_utils.mod.F90
 @@ -3,6 +3,8 @@ MODULE wannier_center_utils
