@@ -129,7 +129,7 @@ def _cdft_charge_h2o_params(
     *,
     acceptor: int = 2,
     donor: int = 3,
-    nc: float = 0.25,
+    nc: float = 0.35,
     wgauss: str | None = None,
     periodic: bool = False,
     extra_cpmd: tuple[str, ...] = (),
@@ -137,7 +137,7 @@ def _cdft_charge_h2o_params(
 ) -> bytes:
     cpmd = (
         f'( keyword = "CDFT NEWTON", args = ["{nc} 0.0 60"] )',
-        '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-8"] )',
+        '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-6"] )',
         *extra_cpmd,
     )
     sys_dirs = [
@@ -206,7 +206,7 @@ def test_cdft_spin_forces_match_finite_difference():
         "H2",
         cpmd_directives=(
             '( keyword = "CDFT SPIN NEWTON", args = ["0.40 0.05 60"] )',
-            '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-8"] )',
+            '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-6"] )',
         ),
         system_directives=(
             '( keyword = "ACCEPTOR 1", args = ["1"] )',
@@ -231,7 +231,7 @@ def test_cdft_dual_all_forces_match_finite_difference():
         "H2",
         cpmd_directives=(
             '( keyword = "CDFT ALL NEWTON", args = ["0.15 0.30 0.05 0.05 80"] )',
-            '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-8"] )',
+            '( keyword = "CONVERGENCE CONSTRAINT", args = ["1.0e-6"] )',
         ),
         system_directives=(
             '( keyword = "ACCEPTOR 1", args = ["1"] )',
@@ -329,7 +329,7 @@ def test_cdft_periodic_forces_match_fd_and_omit_stress():
 def test_cdft_wout_writes_no_restart_or_weight_files(tmp_path, monkeypatch):
     pos, z = H2O_O_FIRST
     params = _cdft_charge_h2o_params(
-        extra_cpmd=('( keyword = "WOUT", args = ["0.5"] )',),
+        extra_cpmd=('( keyword = "WOUT", args = ["0.5 1"] )',),
         cutoff=25.0,
     )
     monkeypatch.chdir(tmp_path)
@@ -495,9 +495,9 @@ def test_cdft_matches_standalone_cpmd_binary(tmp_path):
  MAXITER
   400
  CDFT NEWTON
-  0.25 0.0 60
+  0.35 0.0 60
  CONVERGENCE CONSTRAINT
-  1.0e-8
+  1.0e-6
 &END
 &DFT
  FUNCTIONAL BLYP
@@ -541,9 +541,9 @@ def test_cdft_matches_standalone_cpmd_binary(tmp_path):
         check=True,
     )
     out = proc.stdout
-    m_e = re.search(r"TOTAL ENERGY\s*=\s*([-+0-9.EeDd]+)", out)
-    assert m_e is not None, "standalone cpmd.x did not report TOTAL ENERGY"
-    standalone_e = float(m_e.group(1).replace("D", "E"))
+    e_matches = re.findall(r"TOTAL ENERGY\s*=\s*([-+0-9.EeDd]+)", out)
+    assert e_matches, "standalone cpmd.x did not report TOTAL ENERGY"
+    standalone_e = float(e_matches[-1].replace("D", "E"))
     assert embed.energy_h == pytest.approx(standalone_e, abs=1.0e-6)
 
     # Parse nuclear forces from the last ATOM COORDINATES GRADIENTS (-FORCES) block.

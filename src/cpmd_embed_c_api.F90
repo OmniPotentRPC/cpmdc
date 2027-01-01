@@ -3727,6 +3727,7 @@ CONTAINS
     USE kpts, ONLY: tkpts
     USE ropt, ONLY: ropt_mod, iteropt
     USE parac, ONLY: paral
+    USE cdftmod, ONLY: cdftci, cdftcom, cdftlog
     TYPE(cpmdc_embed_image), INTENT(INOUT) :: image
     INTEGER, INTENT(IN) :: n_atoms
     REAL(c_double), INTENT(IN) :: pos(*), external_pos(*), external_q(*)
@@ -3748,6 +3749,8 @@ CONTAINS
     LOGICAL :: want_polarizability, want_hessian
     CHARACTER(LEN=120) :: refusal
     CHARACTER(LEN=32) :: used_opt
+    CHARACTER(LEN=256) :: cdft_msg
+    REAL(real64) :: vgrad_norm
     INTEGER :: inwfun_deck, ibench_deck, warm_source
     INTEGER(c_int) :: scf_minimizer, scf_steps, first_minimizer, first_steps
     REAL(c_double) :: scf_gemax_final
@@ -4065,10 +4068,26 @@ CONTAINS
       END IF
     END IF
     IF (.NOT. ropt_mod%convwf) THEN
-      IF (cpmdc_stop_code() == 0_c_int) &
+      IF (cpmdc_stop_code() == 0_c_int) THEN
+        IF (cntl%cdft .AND. &
+            scf_gemax_final <= REAL(cntr%tolog, KIND=c_double)) THEN
+          IF (cdftlog%tcall) THEN
+            vgrad_norm = SQRT(cdftcom%vgrad(1)**2 + cdftcom%vgrad(2)**2)
+          ELSE
+            vgrad_norm = ABS(cdftcom%vgrad(1))
+          END IF
+          WRITE (cdft_msg, '(A,I0,A,ES10.3,A,ES10.3,A)') &
+               'CPMD CDFT constraint did not converge after ', &
+               cdftci%cdft_end, ' outer steps: |vgrad| ', vgrad_norm, &
+               ' above CONVERGENCE CONSTRAINT ', cdftcom%vccon, &
+               ' (tighten CONVERGENCE ORBITALS below CONVERGENCE CONSTRAINT)'
+          CALL cpmdc_note_embed_failure(TRIM(cdft_msg)//c_null_char)
+        ELSE
           CALL cpmdc_note_scf_unconverged(scf_minimizer, scf_steps, &
-          INT(cnti%nomore_iter, KIND=c_int), scf_gemax_final, &
-          REAL(cntr%tolog, KIND=c_double), first_minimizer, first_steps)
+               INT(cnti%nomore_iter, KIND=c_int), scf_gemax_final, &
+               REAL(cntr%tolog, KIND=c_double), first_minimizer, first_steps)
+        END IF
+      END IF
     END IF
   END SUBROUTINE
 
