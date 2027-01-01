@@ -288,6 +288,7 @@ static void test_oneshot_property_wrappers(void **state) {
       "molecular dipole was not computed for this step",
       CPMDC_ERROR_EVALUATION_FAILED);
 
+  assert_int_equal(cpmdc_session_clear_result_cache(iso), 0);
   assert_int_equal(setenv("CPMDC_TEST_FAULT", "charge-snapshot", 1), 0);
   CPMDCResult rd_ses = cpmdc_session_dipole(iso, ATOMS, k_pos, k_z, NULL, d_ses);
   CPMDCResult rd_one =
