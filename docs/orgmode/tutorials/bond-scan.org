@@ -114,7 +114,7 @@ scan r_oh=1.000 energy_h=-17.05528930 f_bond=-0.020279
 scan r_oh=1.150 energy_h=-17.02320094 f_bond=-0.079972
 #+end_src
 
-Each line is one call on the same session; ~scan.csv~ beside the figures holds
+Each line is one call on the same session; ~scan.csv~ beside the figures records
 all 13.
 ~grep cpmdc_ scan.log~ shows the SCF behind each call, in the same order.
 The first two calls are:
@@ -159,7 +159,8 @@ OMP_NUM_THREADS=1 CPMDC_SCF_STEPS=1 CPMDC_WARM_RMSD=0 ./scan_bond \
 #+CAPTION: SCF iterations per geometry, from the guess or stored orbitals.
 [[file:../../figures/bond-scan/scf-steps.png]]
 
-From the deck's guess, each geometry takes 12 to 15 iterations, 172 in all.
+From the deck's guess, each geometry takes between 12 and 15 SCF steps, 172 in
+all.
 With the stored orbitals, the first call still takes 12 and the other twelve
 take 9 or 10, 129 in all.
 The two scans give the same energy at every length to within 6.0e-08 Hartree:

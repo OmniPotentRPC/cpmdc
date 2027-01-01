@@ -18,7 +18,7 @@ An unversioned selector has a different calling convention and cannot be
 substituted, even if a newer module file is supplied beside it.
 A missing versioned symbol requires rebuilding the patched archive; copying
 module files alone is insufficient.
-The geometry patch adds ~embed_ctrl~, which holds ~embed_write_files~ (default
+The geometry patch adds ~embed_ctrl~, which stores ~embed_write_files~ (default
 true).
 Setting it false skips ~geofile~ in ~initrun~ and the ~zhwwf~ and ~geofile~
 writes in ~rwfopt~.
@@ -236,18 +236,18 @@ points, ultrasoft pseudopotentials, nonlinear core corrections, exact exchange,
 a meta-GGA, a Hubbard term, partly filled orbitals, and the others in its list.
 ~libcpmdc~ asks before the SCF, so such a request costs no SCF and does not
 reach the ~stopgm~ calls of ~do_perturbation~.
-A response whose orbitals stop short of their tolerance is reported as a failed
-request and returns no tensor.
+When response orbitals stop short of their tolerance, the call fails and returns
+no tensor.
 
 Four response routines allocate work arrays on their first call.
 They compare the count they last saw with
 ~embed_responses~, which ~embed_run_response~ moves before each response, and
-start again when it changed, because another basis can have come between two
-requests.
+start again when it changed so a new basis between two requests reinitializes
+the work arrays.
 ~cpmd.x~ leaves the requests false and the count at zero.
 
 The isolated-cell patch changes the response itself, for ~cpmd.x~ too.
-~do_perturbation~ stopped for ~POISSON SOLVER HOCKNEY~, because it multiplies
+~do_perturbation~ stopped for ~POISSON SOLVER HOCKNEY~ when it multiplied
 densities by the Coulomb kernel ~scg~, which that solver does not have.
 ~hartree_p~ applies the kernel of the solver in use, for Hockney the two parts
 ~hipz~ and ~hip~ of the ground state, and the first-order potential, the
@@ -271,8 +271,8 @@ Its energy ~eext~ is kept apart from ~etot~, and ~cpmdc~ adds it after the SCF.
 ~linesr~ of ~pcgrad_driver~ compares three values of ~etot~ along the search
 direction until the gradient is small, so next to charges it minimised an energy
 that did not belong to its gradient.
-A cold SCF then took the smallest step again and again and could stop improving
-above the target.
+A cold SCF then took the smallest step repeatedly and could stop improving above
+the target.
 The external-charge patch selects the branch that locates the minimum from the
 orbital forces, which OpenCPMD already uses for its QM/MM interface, whenever an
 external potential acts.
@@ -386,8 +386,8 @@ new ~ForceInput~ positions):
 cold or warm.
 
 * Why the MPI sentinels stay exported
-The export list hides every other symbol of the archives except the MPI Fortran
-sentinels: ~USE mpi~ gives OpenCPMD's objects the COMMON blocks behind
+The export list conceals every other symbol of the archives except the MPI
+Fortran sentinels: ~USE mpi~ gives OpenCPMD's objects the COMMON blocks behind
 ~MPI_IN_PLACE~, ~MPI_BOTTOM~, and ~MPI_STATUS_IGNORE~ (~mpi_fortran_*_~ in Open
 MPI, ~mpipriv1_~ and its siblings in MPICH), and the MPI library recognizes a
 sentinel by the address of its own block.

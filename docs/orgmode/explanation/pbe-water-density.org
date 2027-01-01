@@ -21,7 +21,7 @@ with PBE, orbitals expanded to 85 Ry, and norm-conserving pseudopotentials for
 which they cite Troullier and Martins (reference 2); the paper does not name the
 files.
 The nuclei are classical and move by the Beeman algorithm in 0.48 fs steps, and
-a Parrinello-Rahman barostat holds a cubic cell at zero pressure.
+a Parrinello-Rahman barostat maintains a cubic cell at zero pressure.
 Each run starts from a configuration of classical NVT dynamics at 1 g/cm^3 and
 300 K and equilibrates for about 5 ps at 350 K under a velocity rescaling that
 acts only when the cumulative mean temperature leaves 350 +- 20 K. During the
@@ -63,7 +63,7 @@ gives:
 | on2 | yes | 26 | 5.552 | 8.81 | 2.5e-04 |
 
 ~base30~ and ~keep30~ ran on the ~libcpmdc~ that this series starts from, with
-OpenCPMD on its shipped FFT, without and with ~--rs-wfn-keep~, which sets REAL
+OpenCPMD on its stock FFT, without and with ~--rs-wfn-keep~, which sets REAL
 SPACE WFN KEEP.
 Keeping the orbitals in real space between the SCF iterations takes a step from
 7.66 to 6.65 s, and the energies of the 30 steps stay the same to the 1e-6 eV of
@@ -74,7 +74,7 @@ and took 5.552 to 5.826 s a step, 12.3% to 16.5% below ~keep30~'s 6.646 s in
 ~bench/results/pbe_water_cost.org~.
 ~bench/cpmd_pwcount.py~ reads the 1139.60 Angstrom^3 cell of the 840 kg/m^3 rows
 in ~bench/results/pbe_water_pressure.org~ and at 100 Ry prints 65002 plane
-waves, a mesh of 128 on the shipped FFT, and a mesh of 126 on FFTW.
+waves, a mesh of 128 on the stock FFT, and a mesh of 126 on FFTW.
 That build also carried a change to OpenCPMD that this series leaves out, which
 computes the forces in the SCF iteration that converges; ~off~ and ~off2~ ran
 with it switched off and ~on~ and ~on2~ with it on.
@@ -88,7 +88,7 @@ evaluation, and ~bench/cpmd_timing.py~ takes the cost of each routine per
 evaluation between the tables after the 10th and the 20th evaluation of runs of
 20 steps with the same settings.
 ~base~ and ~keep~ ran on the commit of this series that adds
-~CPMDC_TIPRI_EVERY~, on the shipped FFT, without and with ~--rs-wfn-keep~, and
+~CPMDC_TIPRI_EVERY~, on the stock FFT, without and with ~--rs-wfn-keep~, and
 ~fftw~ on this series with OpenCPMD on FFTW 3, with it;
 ~bench/results/pbe_water_profile.org~ gives the calls of each routine and its
 seconds, with those of the routines that it calls:
@@ -323,8 +323,8 @@ At a constant cutoff the molecular pressure converges with both pairs, within
 85 to 170 Ry with the FHI files, and the two pairs differ by 0.47 kbar at E0 =
 136 Ry.
 
-The same molecules scaled rigidly to 870
-kg/m^3 (~--density 870~), where a fixed 77.46 Ry holds the plane waves of 85 Ry at 1000 kg/m^3:
+The same molecules scaled rigidly to 870 kg/m^3 (~--density 870~), where a fixed
+77.46 Ry matches the plane-wave count of 85 Ry at 1000 kg/m^3:
 
 | Cutoff, Ry | E0, Ry | A, Ry | sigma, Ry | Energy, eV | Atomic pressure, kbar | Molecular pressure, kbar | Wall, s |
 |------------+--------+-------+-----------+------------+-----------------------+--------------------------+---------|
@@ -390,7 +390,7 @@ runs of Miceli et al., whose effective cutoff falls as the cell grows.
 cube at 40 Ry: at the setup cell the energy and pressure equal those of a plain
 40 Ry setup within 2e-6 eV and 1e-4 kbar, and in the cell stretched by 5% in
 place the 14336 plane waves of the setup give the energy and pressure of a new
-setup at 40/1.05^2 = 36.28 Ry, which holds the same 14336, within 3e-6 eV and
+setup at 40/1.05^2 = 36.28 Ry, which contains the same 14336, within 3e-6 eV and
 2e-4 kbar.
 No run here uses that basis.
 
@@ -406,7 +406,7 @@ molecular pressure 1.039 +- 0.017 kbar below that of E0 = 136 Ry, from 0.93 to
 
 * Where the gap goes
 A setup whose molecular pressure lies dP above that of another on the same
-configurations holds the liquid less dense at 1 bar, by dP times the 48.6 +- 9.5
+configurations keeps the liquid less dense at 1 bar, by dP times the 48.6 +- 9.5
 kg/m^3 per kbar of ~long32~.
 On the states of ~long32~, taking the converged FHI files as the middle ground:
 
@@ -435,7 +435,7 @@ Left open by this page:
 - 32 waters against 64;
 - 345 K against 349 K;
 - the statistical error of Miceli et al., which the paper does not give;
-- whether the linear response holds over the 1.6 kbar of the last row.
+- whether the linear response remains valid over the 1.6 kbar of the last row.
 
 The two changes of setup that this page measures move the density by 28.0 and
 50.5
@@ -536,8 +536,8 @@ and the plateau test (reference 5) is
 | long32 | Density, kg/m^3 | none up to 0.128 |  |  |  |
 
 so 13.41 kg/m^3 is a lower bound.
-The state of this 1.86 ps trajectory is not in the repository, so those prefix
-discards are not generated here.
+The state of this 1.86 ps trajectory stays outside the repository, leaving those
+prefix discards uncomputed.
 Production is 1.36 ps, short of the 40 ps the protocol asks for after the start,
 and the blocking curve is still rising.
 The mean is an average over a trajectory that has not levelled off.
@@ -665,7 +665,7 @@ meson compile -C build-fftw
 #+end_src
 
 The runs, with ~capnp~ on ~PATH~, on the 8 ranks of one node; ~build-base~ is
-the ~libcpmdc~ of the commit this series starts from, on the shipped FFT of
+the ~libcpmdc~ of the commit this series starts from, on the stock FFT of
 OpenCPMD, and ~build-timer~ that of the commit that adds ~CPMDC_TIPRI_EVERY~, on
 the same FFT:
 

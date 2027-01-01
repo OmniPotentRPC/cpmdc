@@ -34,7 +34,7 @@ This call uses the same test.
 The step is ~-V((V^T g)/abs(omega))~.
 Divide each component of the projected gradient by the absolute value of its
 eigenvalue.
-~V~ holds the eigenvectors, ~omega~ the eigenvalues, and ~g~ the gradient.
+~V~ contains the eigenvectors, ~omega~ the eigenvalues, and ~g~ the gradient.
 ASE takes the absolute value in ~BFGSMethod.compute_step~.
 The whole step is then scaled when the largest per-atom Euclidean length is
 greater than or equal to ~max_step~, so that length becomes ~max_step~.

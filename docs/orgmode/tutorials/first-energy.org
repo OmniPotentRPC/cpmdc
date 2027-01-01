@@ -216,7 +216,7 @@ force[2] =  -0.006749  -0.005727  -0.006116
 
 ~available=0~ means this library is not linked to OpenCPMD.
 The energy in that transcript is the reference spring, a harmonic function of
-the positions, and it is not a plane-wave total energy.
+the positions, rather than a plane-wave total energy.
 
 ~cpmdc_session_calculate_forces()~ returns the energy in Hartree and the forces
 in Hartree/Bohr, whatever units the ~ForceInput~ names; the units of the message
@@ -319,4 +319,4 @@ distance rule, including when the atomic numbers are reordered.
 geometries and plots the result.
 The [[file:eon-rgpot.org][eOn tutorial]] drives exactly that loop from a
 minimiser, and [[file:../howto/mpi.org][running under mpirun]] spreads each SCF
-over several ranks.
+over multiple ranks.

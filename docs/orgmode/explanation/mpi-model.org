@@ -41,7 +41,7 @@ and a second bind does not split again.
 It returns ~world_rank / ranks_per_calc~ for its own value, or -1 when that
 value does not divide the world size or is above it, and the communicator
 already stored stays as it was.
-A host that already holds the calculator communicator calls
+A host that already has the calculator communicator calls
 ~cpmdc_adopt_calculator_comm~ instead.
 That call reads rank and size from the adopted communicator, copies it into
 ~mp_comm_world~ on an OpenCPMD build, and does not call
@@ -52,8 +52,8 @@ positive, MPI that has not been initialised, or a build without MPI returns -1.
 The text is ~cpmdc_last_error()~.
 A later adopt replaces the communicator when no live ~CPMDCSession~ has started
 an evaluation.
-A session that was created but has not evaluated holds no CPMD state, so it does
-not block the adopt.
+A session that was created but has not evaluated carries no CPMD state, so it
+does not block the adopt.
 If any rank of the group has a live session that has evaluated, every rank
 returns -1 and leaves the handle alone.
 
@@ -90,7 +90,8 @@ split follows the rank count, and OpenMP ~REDUCTION~ clauses run inside the
 archive).
 A single point at one rank and at two ranks can be compared by the maximum
 absolute deviation of the energy and of the forces.
-That comparison is a report, not a bitwise claim.
+That comparison reports the numeric difference rather than claiming bitwise
+identity.
 
 | Adopted size | ~ranks_per_calc~ | Result |
 |--------------+------------------+--------|
@@ -111,7 +112,7 @@ They agreed with the parent in a 4-rank water single point.
 Over the many steps of a search they need not: in a 4-rank dimer search where
 every rank also ran the host's optimiser, the ranks' paths diverged, and only
 rank 0's results matched the file route.
-The robust rule is that the host takes the parent's result and broadcasts it, so
+The safe rule is that the host takes the parent's result and broadcasts it, so
 every rank's optimiser steps from the same numbers.
 The MPI standard gives the same advice: an application that needs a reproducible
 result computes it at one process and broadcasts it
@@ -123,8 +124,8 @@ and result snapshots to the other ranks of that communicator.
 ~cpmdc_last_rank_spread()~ reports how far the other ranks were from those
 values, which is the size of the disagreement the broadcast removed.
 A host that needs every calculator's result on every world rank still broadcasts
-across calculators, because only the host knows which of its communicators
-should receive them.
+across calculators; only the host knows which of its communicators should
+receive them.
 
 * One session per calculator
 CPMD's module state and the stored orbitals live in the process, one set per

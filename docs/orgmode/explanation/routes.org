@@ -1,7 +1,7 @@
 #+TITLE: File, in-process, RPC, and protocol routes
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
 
-A host can reach CPMD through several layers.
+A host can reach CPMD through multiple layers.
 The default local interface is the in-process session API:
 =Session.calculate_au()= for atomic-unit arrays, or =cpmdc_session_calculate_result()=
 for Cap'n Proto messages.
@@ -56,8 +56,8 @@ rank and starts the next SCF from them.
 
 The two policies behave differently in a nudged elastic band.
 There eOn gives each image its own file-route potential, so the nearest pooled
-geometry is usually the same image one band step earlier, a few hundredths of an
-Angstrom away.
+geometry is in most steps the same image one band step earlier, a few hundredths
+of an Angstrom away.
 The in-process client evaluates the images one after another, so each call
 starts from the previous image, a neighbour along the path.
 
@@ -106,5 +106,5 @@ Every energy compared across the two routes and the two optimisers agreed within
 the orbital convergence tolerance.
 A 4-rank in-process single point of the cluster's reference geometry gave
 -1396.269515581643 eV on all four ranks.
-The optimiser and the warm-start policy change the path to the converged
-wavefunction, not the converged state.
+The optimiser and the warm-start policy change only the path to the converged
+wavefunction while reaching the same converged state.

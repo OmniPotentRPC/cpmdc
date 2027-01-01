@@ -95,11 +95,11 @@ Examples:
 | ~&VDW~ with nested ~EMPIRICAL CORRECTION~ | ~vdw.directives~ and ~vdw.subsections~ | ~catalog.section.VDW~ |
 
 * Inventory guardrails
-The inventory files are part of the public compatibility contract, not only
+The inventory files belong to the public compatibility contract as well as
 generated lookup data.
 ~schema/inventory/cpmd_cp_keywords.txt~ lists base ~&CPMD~ controls that must
 exist as normalized ~catalog.cpmd.*~ feature rows.
-Punctuation and spaces normalize to underscores, so ~FREE-ENERGY~ maps to
+Punctuation and spaces normalize to ~_~ characters, so ~FREE-ENERGY~ maps to
 ~catalog.cpmd.FREE_ENERGY~.
 The JSON inventory carries both ~opencpmd_inscan_sections~ and ~cpmd_sections~;
 they must describe the same OpenCPMD parser section set.
@@ -125,12 +125,12 @@ meson test -C build \
 feature table, the C ABI reference, and this reference page.
 When ~CPMD_ROOT~ points at an OpenCPMD tree, it also compares parser
 ~inscan('&SECTION')~ calls with the checked-in section inventory.
-~cpmd-base-keyword-inventory~ proves the base keyword list cannot drop a
-~catalog.cpmd.*~ row silently.
+~cpmd-base-keyword-inventory~ verifies that the base keyword list cannot drop a
+~catalog.cpmd.*~ row unnoticed.
 ~cpmd-params-field-inventory~ requires every top-level ~CPMDParams~ schema field
 to keep a ~params.*~ feature row.
 It rejects duplicate inventory IDs/lists and C feature table duplicates before
-set comparisons can hide them.
+set comparisons can mask them.
 ~cpmd-public-abi-inventory~ requires every public
 ~cpmdc_*~ header function to resolve through ~abi_symbols~ and the feature
 table, then verifies the native
@@ -157,8 +157,8 @@ page.
 | Kind | Cap'n Proto type | Deck effect |
 |------+------------------+-------------|
 | ~atom~ | ~CPMDDirectiveSection~ | ~&ATOM~ keyword/value lines and nested subsections |
-| ~cpmd~ | ~CPMDCpmdSection~ | ~&CPMD~ (wavefunction/geometry optimization, MD, isolated/centered molecule controls, convergence, iteration limits, timestep, electron mass, …) |
-| ~system~ | ~CPMDSystemSection~ | ~&SYSTEM~ (symmetry, cell/reference/classical cell, cutoff/grid/mesh controls, state occupation, external fields, CDFT Gaussian controls, pressure/stress controls, Poisson solver, surface/polymer/cluster, charge, …) |
+| ~cpmd~ | ~CPMDCpmdSection~ | ~&CPMD~ (wavefunction/geometry optimization, MD, isolated/centered molecule controls, convergence, iteration limits, timestep, electron mass, ...) |
+| ~system~ | ~CPMDSystemSection~ | ~&SYSTEM~ (symmetry, cell/reference/classical cell, cutoff/grid/mesh controls, state occupation, external fields, CDFT Gaussian controls, pressure/stress controls, Poisson solver, surface/polymer/cluster, charge, ...) |
 | ~dft~ | ~CPMDDftSection~ | ~&DFT~ (functional, LSD, GC cutoff, XC driver, hybrid/Hubbard scalars, extra directives) |
 | ~atoms~ | ~CPMDAtomsSection~ | ~&ATOMS~ (pseudopotential lines; coordinates come from ~ForceInput~) |
 | ~basis~ | ~CPMDDirectiveSection~ | ~&BASIS~ keyword/value lines and nested subsections |
@@ -181,7 +181,7 @@ page.
 | ~vdw~ | ~CPMDDirectiveSection~ | ~&VDW~ keyword/value lines and nested subsections such as ~EMPIRICAL CORRECTION~ |
 | ~vectors~ | ~CPMDDirectiveSection~ | ~&VECTORS~ keyword/value lines and nested subsections |
 | ~wavefunction~ | ~CPMDDirectiveSection~ | ~&WAVEFUNCTION~ keyword/value lines and nested subsections |
-| ~generic~ | ~CPMDGenericSection~ | Arbitrary ~&NAME~ … ~&END~ |
+| ~generic~ | ~CPMDGenericSection~ | Arbitrary ~&NAME~ ... ~&END~ |
 | ~set~ | ~CPMDSetDirective~ | Embed-path logical ~SECTION.KEYWORD~ merged into the section |
 | ~raw~ | ~Text~ | Full section text inserted as-is |
 
@@ -206,7 +206,7 @@ carrier check runs for every set overlay field of a ~common~ overlay, whether or
 not a typed field also sets it, including zero ~charge~ with ~hasCharge~ ~true~,
 and a carrier of the same setting rejects that field.
 A ~FUNCTIONAL~ directive in a typed ~dft~ section or a ~DFT.FUNCTIONAL~ set
-directive is rejected when the deck is rendered, because the rendered ~&DFT~
+directive is rejected when the deck is rendered, since the rendered ~&DFT~
 section already carries the functional.
 The same render rejects a ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~ directive in the
 typed ~system~ section, and a ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or
@@ -224,7 +224,7 @@ The render does not keep one and drop the other.
 A section value that differs from the schema default (functional ~BLYP~, cutoff
 70 Ry, charge 0 with ~hasCharge~ ~false~, multiplicity 1) beats the top-level
 field.
-A method field in a typed ~dft~ or ~system~ section that is omitted or holds its
+A method field in a typed ~dft~ or ~system~ section that is omitted or keeps its
 schema default is unset and does not replace the top-level arm or overlay value,
 so a typed ~system~ charge of 0 with ~hasCharge~ ~false~ is also unset, while
 zero ~system.charge~ with ~system.hasCharge~ ~true~ is explicit.
@@ -1182,6 +1182,6 @@ the catalog ID without a dedicated scalar field.
 | ~catalog.dft.FUNCTIONAL_GLLB~ | ~GLLB~ |
 
 * ~PotentialConfig~
-For rgpot / multi-backend configure RPCs, ~PotentialConfig~ is a tagged union
+For rgpot / multi-backend configure calls, ~PotentialConfig~ is a tagged union
 with ~cpmd @2 :CPMDParams~ (ordinal aligned with the shared schema; ~nwchem @1~
 is reserved void in this package).

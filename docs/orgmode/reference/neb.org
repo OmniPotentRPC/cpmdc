@@ -36,7 +36,7 @@ The larger of the two absolute energy gaps weights
 otherwise, and the smaller gap weights the other displacement.
 The unit tangent is the raw tangent divided by its Euclidean norm.
 That norm scales each component by the largest absolute component before it sums
-squares, so a tiny raw tangent keeps its direction.
+squares, so a small raw tangent keeps its direction.
 A zero norm writes a zero tangent.
 The call does not apply a minimum image.
 The host passes coordinates whose differences are the displacements it wants.
@@ -69,7 +69,8 @@ F = F_true - 2 (F_true · tangent) tangent
                                          when climbing is 1
 #+end_example
 
-With images at 0, 1, and 3 on the first axis, energies 0, 1, and 2, a true force
+With images at 0, 1, and 3 along the first coordinate, energies 0, 1, and 2, a
+true force
 component of -4, and both spring constants 2, the projected component is 2.
 The same inputs with climbing set to 1 write 4.
 The library draws no random numbers, moves no coordinate, and does not change

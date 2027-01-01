@@ -22,7 +22,7 @@ thermochemical calorie, 4.184 J, for ~real~):
 | ~real~ | ~BOHR_TO_ANGSTROM~ Angstrom | ~HARTREE_TO_KCAL_PER_MOL~ kcal/mol | kcal/(mol Angstrom) | kcal/mol | atm |
 | ~electron~ | 1 Bohr | 1 Hartree | Hartree/Bohr | Hartree | Pa |
 
-Any other unit style is refused before the first step with an error that names
+Any other unit style is refused before the first step with an error listing
 the three; ~FixExternal~ raises ~ValueError~.
 LAMMPS converts the virial to pressure with its own ~nktv2p~.
 
@@ -42,9 +42,9 @@ The positions are LAMMPS' Cartesian coordinates unwrapped with the image flags,
 ~x + ix a + iy b + iz c~, so each atom follows a continuous path across the
 boundaries and wavefunction extrapolation sees smooth steps.
 The box origin ~(xlo, ylo, zlo)~ is not subtracted.
-A box with all three axes periodic sends the cell; a box with none sends no
-cell, and the ~CPMDParams~ deck sets the box.
-A box with some axes periodic and others not is refused; ~FixExternal~ raises
+A box periodic along all three directions sends the cell; one periodic along
+none sends no cell, and the ~CPMDParams~ deck sets the box.
+Mixed periodic and non-periodic boundaries are refused; ~FixExternal~ raises
 ~ValueError~.
 
 * Atom IDs
@@ -71,7 +71,7 @@ For the plugin, write ~NULL~ for each MM type, for example
 Element entries are QM and ~NULL~ entries use the per-atom charge.
 The energy includes the QM--MM electrostatic coupling and forces are returned to
 both groups.
-Electrostatic embedding is currently isolated only; a periodic box is rejected
+Electrostatic embedding is isolated only; a periodic box is rejected
 instead of using an incomplete image convention, so the virial
 \(-dE/d(\mathrm{strain})\), which needs a cell, is zero on both routes.
 ~qm_types~ must name at least one type, and ~mm_width_angstrom~ and the plugin's
@@ -112,16 +112,16 @@ driver is built, from the unit factors of rgpot and of this page:
 - Forces and virial are views of one buffer, so one finiteness test covers both
   and the energy.
   Only after that test fails does the adapter test each array to name the one
-  that holds the non-finite value; the message is
+  containing the non-finite value; the message is
   ~the library returned a non-finite energy~, ~forces~, or ~virial~.
 - The composition guard compares the sorted atomic numbers as plain integers.
   A changed composition closes the session and opens a new one, as above.
 - The stress rgpot expects is ~-W / V~ in the energy factor.
-  ~V~ is the absolute determinant of the 3 by 3 cell, written out as its six
-  products, not a linear algebra call.
-  In ~metal~ units the virial agrees with the earlier route to round-off, not
-  bit for bit, because rgpot multiplies the stress by its own determinant of the
-  cell.
+  ~V~ is the absolute determinant of the 3 by 3 cell, expanded directly into its
+  six products instead of calling a linear algebra routine.
+  In ~metal~ units the virial agrees with the earlier route to round-off rather
+  than bit for bit, since rgpot multiplies the stress by its own cell
+  determinant.
 
 rgpot may do per-step work of its own on its side of this protocol.
 The adapter does not depend on it, and any ~rgpot.lammps~ that provides
@@ -132,11 +132,12 @@ Forces are per atom, and both routes return them for every atom.
 The energy and the virial are totals of the whole system, and ~pair_style cpmdc~
 splits neither:
 
-- A density functional energy is a functional of the electron density, not a sum
-  of terms that belong to atoms, so any per-atom share of it would be a choice
-  of partition, not a result of cpmdc.
+- A density functional energy is a functional of the electron density rather
+  than a sum of atomic terms, so any per-atom share of it would depend on an
+  arbitrary partitioning scheme outside cpmdc.
 - The virial ~-dE/d(strain)~ is a derivative with respect to the cell.
-  It holds kinetic, Hartree, exchange-correlation, and basis-set (Pulay) parts
+  It combines kinetic, Hartree, exchange-correlation, and basis-set (Pulay)
+  parts
   that are not ~sum r f~ over atoms, so it has no per-atom form that adds up to
   the pressure.
 
@@ -158,8 +159,8 @@ Per-atom forces work with every compute, for example
 mdi/qm]], [[https://docs.lammps.org/Howto_mdi.html][Using LAMMPS with the MDI
 library]]).
 LAMMPS integrates.
-The engine is one separate process, not a plugin, and it does not answer
-~fix mdi/qmmm~.
+The engine runs as a separate process rather than a plugin, and it does not
+answer ~fix mdi/qmmm~.
 Build it with the MDI library, as [[file:../howto/lammps.org][Run LAMMPS on cpmdc forces]]
 shows.
 The ~mdi-qm~ test checks this contract on the reference evaluator and does not
@@ -183,7 +184,7 @@ a ~metal~ energy from this route is not bit-identical to ~FixExternal~.
 | ~>TYPES~ | no ~elements~ keyword | accepted as atomic numbers, so the LAMMPS types must already be atomic numbers |
 | ~>COORDS~ | every evaluation | ~3N~ Bohr coordinates, Cartesian, each atom remapped into the box |
 | ~<PE~, ~<ENERGY~ | every evaluation | cpmdc total energy, Hartree |
-| ~<KE_ELEC~ | every evaluation, because the engine registers it | 0. The electronic kinetic energy is already inside ~<PE~. LAMMPS adds ~<PE~ and ~<KE_ELEC~ and does not also read ~<ENERGY~ when both exist |
+| ~<KE_ELEC~ | every evaluation, since the engine registers it | 0. The electronic kinetic energy is already inside ~<PE~. LAMMPS adds ~<PE~ and ~<KE_ELEC~ and does not also read ~<ENERGY~ when both exist |
 | ~<FORCES~ | every evaluation | Hartree/Bohr, ~-dE/dR~, in ~>COORDS~ order |
 | ~<STRESS~ | ~virial yes~ | nine Hartree/Bohr^3 components, row-major ~xx xy xz yx yy yz zx zy zz~ |
 

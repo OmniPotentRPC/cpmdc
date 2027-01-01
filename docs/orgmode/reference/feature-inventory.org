@@ -5,7 +5,7 @@
 ~cpmdc~ keeps its capability list twice.
 ~src/cpmdc_features.c~ compiles it into the library, where ~cpmdc_feature_count()~, ~cpmdc_feature_table()~, and ~cpmdc_feature_find()~
 serve it at run time.
-~schema/inventory/cpmd_features.json~ holds the same rows with metadata for the
+~schema/inventory/cpmd_features.json~ stores the same rows with metadata for the
 checks.
 The Meson suite fails when the two copies, the schema, the headers, or the docs
 drift apart.
@@ -30,7 +30,7 @@ capabilities.
 | ~catalog.dft.*~ | ~CPMDC_FEATURE_KEYWORD~ | ~catalog.dft.PCGC~ | a ~&DFT~ keyword |
 | ~section.*~ | inventory only | ~section.generic~ | a ~CPMDInputSection~ union arm |
 
-A ~params.*~ row names a field you can write.
+A ~params.*~ row names a writable schema field.
 A ~catalog.*~ row says that the renderer can emit a keyword or section, often
 through a text field of a typed section rather than a field of its own.
 ~stub_applicable~ and ~embed_applicable~ say whether the stub build and the
@@ -51,7 +51,7 @@ for (size_t i = 0; i < cpmdc_feature_count(); ++i) {
 * The inventory file
 Top-level keys of ~schema/inventory/cpmd_features.json~:
 
-| Key | Holds |
+| Key | Contents |
 |-----+-------|
 | ~version~ | inventory format version |
 | ~schema~ | the schema file it describes |
@@ -112,7 +112,7 @@ A passing live probe prints ~probed /path/to/opencpmd: 25 inscan sections~.
 Without ~CPMD_ROOT~ the test prints a warning and skips that part.
 
 * Reader token snapshot
-~schema/inventory/opencpmd_reader_tokens.json~ holds the keyword literals
+~schema/inventory/opencpmd_reader_tokens.json~ stores the keyword literals
 OpenCPMD ~062582b7cfd832d36f88f504cd08e4ead42eb404~ tests in each input section.
 For every section the extractor finds the procedure that calls
 ~inscan('&SECTION')~ and the readers that procedure calls.
