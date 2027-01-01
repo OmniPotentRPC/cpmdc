@@ -1,0 +1,1 @@
+Added `cpmdc.vibrations` for harmonic vibrational frequency analysis, Eckart translational/rotational projection, normal modes, harmonic zero-point energy, central-difference numerical Hessians (`numeric_hessian`), and automatic analytic-to-numeric fallback (`session_vibrational_analysis`), with live OpenCPMD DFPT Hessian verification.

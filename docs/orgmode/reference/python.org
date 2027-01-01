@@ -150,6 +150,28 @@ shows a call.
 This step is not the generalized Langevin propagator in ~libcpmdc_gle~.
 A session does not call this step.
 
+* Vibrational frequencies
+~cpmdc.vibrations~ turns a Cartesian nuclear Hessian in Hartree/Bohr^2 (from
+~Session.hessian~ or ~cpmdc.vibrations.numeric_hessian~) into harmonic
+wavenumbers, normal modes, and zero-point energy.
+~cpmdc.vibrations.CM1_PER_HARTREE~ converts Hartree into inverse centimetres.
+~cpmdc.vibrations.atomic_mass_amu~ returns the IUPAC standard atomic weight in
+amu for atomic numbers 1..118.
+~cpmdc.vibrations.vibrational_analysis~ projects out rigid-body motions in
+mass-weighted Eckart coordinates (~"tr"~ removes 5 modes for linear molecules, 6
+for nonlinear molecules, and 3 for a single atom; ~"t"~ removes the 3
+translations for periodic cells; ~"none"~ leaves all ~3 N~ modes unprojected)
+and returns a frozen ~cpmdc.vibrations.VibrationalAnalysis~.
+Its fields are
+~cpmdc.vibrations.VibrationalAnalysis.frequencies_cm1~, ~cpmdc.vibrations.VibrationalAnalysis.all_frequencies_cm1~, ~cpmdc.vibrations.VibrationalAnalysis.eigenvalues_h_bohr2_amu~,
+~cpmdc.vibrations.VibrationalAnalysis.normal_modes~, ~cpmdc.vibrations.VibrationalAnalysis.projected_count~,
+~cpmdc.vibrations.VibrationalAnalysis.imaginary_count~, ~cpmdc.vibrations.VibrationalAnalysis.zpe_h~,
+and ~cpmdc.vibrations.VibrationalAnalysis.asymmetry_max_h_bohr2~.
+~cpmdc.vibrations.numeric_hessian~ computes a symmetrized central-difference Hessian from ~Session.energy_forces~.
+~cpmdc.vibrations.session_vibrational_analysis~ runs ~Session.hessian~ and, with
+~method="auto"~, falls back to ~cpmdc.vibrations.numeric_hessian~ only on
+~CPMDCUnsupportedResponse~.
+
 * Errors
 
 | Condition | Raised |

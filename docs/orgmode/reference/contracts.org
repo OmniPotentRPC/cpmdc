@@ -3023,6 +3023,164 @@ The ~fix external~ driver for LAMMPS.
 | Raises | ~TypeError~ when an array is not a float64 ndarray, including a supplied ~rnd_vel~ that is a list when ~friction~ is zero, or when ~timestep~ or ~friction~ is a boolean or not a real number. ~ValueError~ when a shape, an atom count, a contiguous layout, a writable flag, a sign, or a finite check fails, including a supplied ~rnd_vel~ that is not finite when ~friction~ is zero, before any write. ~ValueError~ when forces or masses overlap velocities, or, whenever ~rnd_vel~ is supplied, including when ~friction~ is zero, when forces overlap the velocity noise or velocities overlap the velocity noise, before any write. ~CPMDCError~ when the shared library is missing, lacks the Langevin symbols, or the C call returns -1. |
 | Defaults | none |
 
+** ~cpmdc.vibrations~
+
+Harmonic vibrational frequencies, normal modes, and central-difference Hessians.
+
+*** ~cpmdc.vibrations.CM1_PER_HARTREE~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~CM1_PER_HARTREE = 219474.6313632~ |
+| Units | Inverse centimetres (cm^-1) per Hartree. |
+| Shape and dtype | scalar ~float~. |
+| Ownership and threads | Immutable module constant, readable from any thread. |
+| Raises | none |
+| Defaults | CODATA 2018 Hartree energy in inverse centimetres, 219474.6313632. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~VibrationalAnalysis(frequencies_cm1, all_frequencies_cm1, eigenvalues_h_bohr2_amu, normal_modes, projected_count, imaginary_count, zpe_h, asymmetry_max_h_bohr2)~ |
+| Units | Hartree for ~zpe_h~, Hartree/Bohr^2 per amu for ~eigenvalues_h_bohr2_amu~, Hartree/Bohr^2 for ~asymmetry_max_h_bohr2~, cm^-1 for frequencies, and dimensionless unit-norm Cartesian displacements for ~normal_modes~. |
+| Shape and dtype | Frozen dataclass of eight fields: three ~tuple[float, ...]~ sequences, one nested ~tuple[tuple[tuple[float, float, float], ...], ...]~ of shape ~(n_modes, N, 3)~, two ~int~ counts, and two ~float~ scalars. |
+| Ownership and threads | Immutable value owned by the caller; thread-safe. |
+| Raises | none |
+| Defaults | none: all eight fields are required. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.all_frequencies_cm1~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~all_frequencies_cm1 (attribute)~ |
+| Units | Inverse centimetres (cm^-1), converted from Hartree and Bohr (atomic units). |
+| Shape and dtype | ~tuple[float, ...]~ of length ~3 N~, sorted ascending, negative for imaginary modes. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.asymmetry_max_h_bohr2~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~asymmetry_max_h_bohr2 (attribute)~ |
+| Units | Hartree/Bohr^2. |
+| Shape and dtype | scalar ~float~, ~max |H - H^T|~ before symmetrization. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.eigenvalues_h_bohr2_amu~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~eigenvalues_h_bohr2_amu (attribute)~ |
+| Units | Hartree/Bohr^2 per atomic mass unit (amu). |
+| Shape and dtype | ~tuple[float, ...]~ of length ~3 N - projected_count~, sorted ascending. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.frequencies_cm1~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~frequencies_cm1 (attribute)~ |
+| Units | Inverse centimetres (cm^-1), converted from Hartree and Bohr (atomic units). |
+| Shape and dtype | ~tuple[float, ...]~ of length ~3 N - projected_count~, sorted ascending, negative for imaginary modes. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.imaginary_count~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~imaginary_count (attribute)~ |
+| Units | none: a dimensionless count of imaginary internal modes. |
+| Shape and dtype | scalar ~int~. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.normal_modes~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~normal_modes (attribute)~ |
+| Units | Dimensionless unit-norm Cartesian displacement vectors. |
+| Shape and dtype | Nested ~tuple~ of shape ~(3 N - projected_count, N, 3)~ of ~float~ values. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.projected_count~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~projected_count (attribute)~ |
+| Units | none: a dimensionless count of projected rigid-body degrees of freedom. |
+| Shape and dtype | scalar ~int~ (0, 3, 5, or 6). |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.VibrationalAnalysis.zpe_h~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~zpe_h (attribute)~ |
+| Units | Hartree. |
+| Shape and dtype | scalar ~float~, harmonic zero-point energy over strictly positive internal modes. |
+| Ownership and threads | Immutable attribute of ~VibrationalAnalysis~. |
+| Raises | none |
+| Defaults | No default. |
+
+*** ~cpmdc.vibrations.atomic_mass_amu~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~atomic_mass_amu(atomic_number)~ |
+| Units | Atomic mass units (amu), dimensionless relative to 1/12 of carbon-12; ~atomic_number~ is dimensionless. |
+| Shape and dtype | Takes an integer in 1..118; returns a scalar ~float~. |
+| Ownership and threads | Stateless pure function: thread-safe, keeps nothing. |
+| Raises | ~TypeError~ when ~atomic_number~ is a ~bool~ or not an integer; ~ValueError~ when ~atomic_number~ is a non-whole float or outside 1..118. |
+| Defaults | none: ~atomic_number~ is required. |
+
+*** ~cpmdc.vibrations.numeric_hessian~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~numeric_hessian(session, positions, atomic_numbers, cell=None, *, step_ang=0.005)~ |
+| Units | ~positions~, ~cell~, and ~step_ang~ in Angstrom; returns Hartree/Bohr^2. |
+| Shape and dtype | ~session~ a ~cpmdc.Session~; ~positions~ N rows of three finite floats; ~atomic_numbers~ N integers in 1..118; ~cell~ a 3 by 3 matrix, nine floats, or ~None~; ~step_ang~ a positive finite float. Returns ~3 N~ lists of ~3 N~ floats. |
+| Ownership and threads | Borrows ~session~ and returns new lists; not thread-safe because ~Session.energy_forces~ shares the library's process-global calculator. |
+| Raises | ~TypeError~ when ~session~ is not a ~cpmdc.Session~ or a coordinate, ~step_ang~, or atomic number has the wrong type; ~ValueError~ when ~step_ang~ is not finite and positive, ~positions~ is empty or ragged, ~atomic_numbers~ has the wrong length or an entry outside 1..118, or ~cell~ is malformed; ~CPMDCError~ from ~Session.energy_forces~. |
+| Defaults | ~cell~ is ~None~ and ~step_ang~ is ~0.005~ Angstrom. |
+
+*** ~cpmdc.vibrations.session_vibrational_analysis~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~session_vibrational_analysis(session, positions, atomic_numbers, cell=None, *, method='auto', step_ang=0.005, masses_amu=None, projection=None, imaginary_cutoff_cm1=0.0)~ |
+| Units | ~positions~, ~cell~, and ~step_ang~ in Angstrom; ~masses_amu~ in amu; ~imaginary_cutoff_cm1~ in cm^-1; returns ~VibrationalAnalysis~ in cm^-1, Hartree/Bohr^2 per amu, Hartree/Bohr^2, and Hartree. |
+| Shape and dtype | ~session~ a ~cpmdc.Session~; ~positions~, ~atomic_numbers~, and ~cell~ as for ~Session.hessian~; ~method~ one of ~'auto'~, ~'analytic'~, or ~'numeric'~; ~step_ang~ a positive finite float; ~masses_amu~ N positive finite floats or ~None~; ~projection~ one of ~'tr'~, ~'t'~, ~'none'~, or ~None~; ~imaginary_cutoff_cm1~ a non-negative finite float. Returns a frozen ~VibrationalAnalysis~. |
+| Ownership and threads | Borrows ~session~ and returns a new immutable ~VibrationalAnalysis~; not thread-safe because ~Session~ shares the library's process-global calculator. |
+| Raises | ~TypeError~ when ~session~ is not a ~cpmdc.Session~, ~method~ or ~projection~ is not a string, or numeric inputs have the wrong type; ~ValueError~ for an unknown ~method~ or ~projection~, a negative or non-finite ~imaginary_cutoff_cm1~, a non-positive ~step_ang~, or invalid ~positions~, ~atomic_numbers~, ~masses_amu~, or ~cell~; ~CPMDCUnsupportedResponse~ when ~method='analytic'~ is used on an unsupported deck; ~CPMDCError~ from ~Session.hessian~ or ~Session.energy_forces~. |
+| Defaults | ~cell~ is ~None~, ~method~ is ~'auto'~, ~step_ang~ is ~0.005~ Angstrom, ~masses_amu~ is ~None~ (IUPAC standard weights), ~projection~ is ~None~ (~'tr'~ without a cell and ~'t'~ with a cell), and ~imaginary_cutoff_cm1~ is ~0.0~. |
+
+*** ~cpmdc.vibrations.vibrational_analysis~
+
+| Item | Description |
+|--------+--------|
+| Signature | ~vibrational_analysis(hessian_h_bohr2, positions, atomic_numbers, *, masses_amu=None, projection='tr', imaginary_cutoff_cm1=0.0)~ |
+| Units | ~hessian_h_bohr2~ in Hartree/Bohr^2, ~positions~ in Angstrom, ~masses_amu~ in amu, ~imaginary_cutoff_cm1~ in cm^-1; returns ~VibrationalAnalysis~ in cm^-1, Hartree/Bohr^2 per amu, Hartree/Bohr^2, and Hartree. |
+| Shape and dtype | ~hessian_h_bohr2~ a ~3 N~ by ~3 N~ matrix of finite floats; ~positions~ N rows of three finite floats; ~atomic_numbers~ N integers in 1..118; ~masses_amu~ N positive finite floats or ~None~; ~projection~ one of ~'tr'~, ~'t'~, or ~'none'~; ~imaginary_cutoff_cm1~ a non-negative finite float. Returns a frozen ~VibrationalAnalysis~. |
+| Ownership and threads | Stateless pure function: thread-safe, retains no inputs, and returns a new immutable ~VibrationalAnalysis~. |
+| Raises | ~TypeError~ when ~projection~ is not a string or a numeric input has the wrong type; ~ValueError~ for an unknown ~projection~, a negative or non-finite ~imaginary_cutoff_cm1~, empty or ragged ~positions~, mismatched ~atomic_numbers~ or ~masses_amu~, non-positive ~masses_amu~, or a Hessian whose shape is not ~(3 N, 3 N)~ or contains non-finite values. |
+| Defaults | ~masses_amu~ is ~None~ (IUPAC standard atomic weights), ~projection~ is ~'tr'~, and ~imaginary_cutoff_cm1~ is ~0.0~. |
+
 * ASE properties
 
 The properties ~CPMDCCalculator~ implements, in ASE units.

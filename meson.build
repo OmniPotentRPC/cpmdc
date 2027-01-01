@@ -635,6 +635,7 @@ if get_option('with_python')
     'python/cpmdc/lammps.py',
     'python/cpmdc/csvr.py',
     'python/cpmdc/langevin.py',
+    'python/cpmdc/vibrations.py',
     'python/cpmdc/py.typed',
     subdir: 'cpmdc',
   )
