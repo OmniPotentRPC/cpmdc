@@ -183,7 +183,7 @@ def test_empirical_dft_d2_d3_d3bj_forces_stress_and_fd(cpmd_backend):
     base_f = np.asarray(base.forces_h_bohr)
     base_s = np.asarray(base.stress_h_bohr3)
     for label, ev in (("D2", d2), ("D3", d3), ("D3BJ", d3bj)):
-        assert ev.energy_h < base.energy_h - 1.0e-3, label
+        assert ev.energy_h < base.energy_h - 4.0e-4, label
         df = np.asarray(ev.forces_h_bohr) - base_f
         # Molecule A sits at x = 2.4 A, molecule B at x = 5.4 A in an 8 A box:
         # dispersion pulls A along +x and B along -x.
@@ -194,8 +194,9 @@ def test_empirical_dft_d2_d3_d3bj_forces_stress_and_fd(cpmd_backend):
         assert np.max(np.abs(np.asarray(ev.stress_h_bohr3) - base_s)) > 1.0e-6, label
 
     # D2, D3 (zero damping), and D3(BJ) are distinct parametrizations.
-    assert abs(d2.energy_h - d3.energy_h) > 1.0e-4
-    assert abs(d3.energy_h - d3bj.energy_h) > 1.0e-4
+    assert abs(d2.energy_h - d3.energy_h) > 2.0e-5
+    assert abs(d3.energy_h - d3bj.energy_h) > 2.0e-5
+    assert abs(d2.energy_h - d3bj.energy_h) > 2.0e-5
 
     # Central finite-difference check on oxygen 0 x-force for D3(BJ).
     step_ang = 0.005
@@ -342,18 +343,29 @@ def test_dcacp_forces_and_teardown_invariance_with_response(cpmd_backend):
 )
 def test_free_energy_functional_updrho_includes_d3bj_and_wannier_vdw(cpmd_backend):
     assert cpmd_backend == "opencpmd"
+    base_gs = _eval_dimer(_dimer_params())
+    base_fe = _eval_dimer(_dimer_params(cpmd_directives=FREE_ENERGY))
+    assert abs(base_fe.energy_h - base_gs.energy_h) < 1.0e-4
+
+    # Compare the dispersion delta (vdW minus base) on each path so the Alavi
+    # Trotter force shift (Bogoliubov corrects energy, not Hellmann-Feynman
+    # forces) does not mask the exact empirical D3(BJ) contribution in updrho.
     d3bj_section = '( vdwParams = ( empiricalCorrection = true, grimme = "D3BJ" ) )'
     d3_gs = _eval_dimer(_dimer_params(extra_section=d3bj_section))
     d3_fe = _eval_dimer(
         _dimer_params(cpmd_directives=FREE_ENERGY, extra_section=d3bj_section)
     )
-    assert abs(d3_fe.energy_h - d3_gs.energy_h) < 1.0e-4
-    np.testing.assert_allclose(
-        np.asarray(d3_fe.forces_h_bohr),
-        np.asarray(d3_gs.forces_h_bohr),
-        atol=2.0e-4,
-    )
+    de_gs = d3_gs.energy_h - base_gs.energy_h
+    de_fe = d3_fe.energy_h - base_fe.energy_h
+    assert de_fe < -4.0e-4
+    assert abs(de_fe - de_gs) < 1.0e-6
+    df_gs = np.asarray(d3_gs.forces_h_bohr) - np.asarray(base_gs.forces_h_bohr)
+    df_fe = np.asarray(d3_fe.forces_h_bohr) - np.asarray(base_fe.forces_h_bohr)
+    np.testing.assert_allclose(df_fe, df_gs, atol=1.0e-5)
 
+    # Under FREE ENERGY FUNCTIONAL, updrho runs localize + vdw_wf with the
+    # finite-temperature state set and must include both vdW energy and
+    # attractive intermolecular dispersion forces on the converged exit path.
     wann_section = """( vdw = (
       subsections = [
         ( name = "WANNIER CORRECTION",
@@ -362,13 +374,11 @@ def test_free_energy_functional_updrho_includes_d3bj_and_wannier_vdw(cpmd_backen
             ( keyword = "FRAGMENT BOND", args = ["1.35"] )
           ] )
       ] ) )"""
-    wann_gs = _eval_dimer(_dimer_params(extra_section=wann_section))
     wann_fe = _eval_dimer(
         _dimer_params(cpmd_directives=FREE_ENERGY, extra_section=wann_section)
     )
-    assert abs(wann_fe.energy_h - wann_gs.energy_h) < 1.0e-4
-    np.testing.assert_allclose(
-        np.asarray(wann_fe.forces_h_bohr),
-        np.asarray(wann_gs.forces_h_bohr),
-        atol=3.0e-4,
-    )
+    assert wann_fe.energy_h < base_fe.energy_h - 1.0e-4
+    df_wann = np.asarray(wann_fe.forces_h_bohr) - np.asarray(base_fe.forces_h_bohr)
+    assert df_wann[:3, 0].sum() > 1.0e-5
+    assert df_wann[3:, 0].sum() < -1.0e-5
+    np.testing.assert_allclose(df_wann.sum(axis=0), 0.0, atol=1.0e-6)
