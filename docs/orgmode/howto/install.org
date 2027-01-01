@@ -101,6 +101,9 @@ meson subprojects download
 #+end_src
 
 * Install Pixi
+Pixi is the supported install for building ~cpmdc~ from source, using the
+checked-in ~pixi.toml~ manifest; no other package channel is published for the
+native library.
 Pixi reads ~pixi.toml~ and installs Meson, the compilers, Cap'n Proto, and Open
 MPI into one environment.
 A login node does not have the ~pixi~ command until you install it.
