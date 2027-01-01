@@ -415,11 +415,11 @@ The overlay field is rejected when ~inputBlocks~, a raw section, or a generic
 section opens the owning section (~&DFT~ for ~xcFunctionals~, ~&SYSTEM~ for the
 cutoff, charge, and multiplicity), when a set directive names ~DFT.FUNCTIONAL~,
 ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or ~SYSTEM.MULTIPLICITY~, or when the
-~directives~ list of the typed ~dft~ section contains ~FUNCTIONAL~ or that of the
-typed ~system~ section contains ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~.
+~directives~ list of the typed ~dft~ section contains ~FUNCTIONAL~ or that of
+the typed ~system~ section contains ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~.
 Without an overlay, a ~FUNCTIONAL~ directive in the typed ~dft~ section or a
-~DFT.FUNCTIONAL~ set directive is rejected when the deck is rendered, since
-the rendered ~&DFT~ section already carries the functional.
+~DFT.FUNCTIONAL~ set directive is rejected when the deck is rendered, since the
+rendered ~&DFT~ section already carries the functional.
 The same render rejects a ~CUTOFF~, ~CHARGE~, or ~MULTIPLICITY~ directive in the
 typed ~system~ section, and a ~SYSTEM.CUTOFF~, ~SYSTEM.CHARGE~, or
 ~SYSTEM.MULTIPLICITY~ set directive.
@@ -565,9 +565,9 @@ External charges contribute \(-q\,\mathrm{erf}(r/(\sqrt{2}\sigma))/r\) to the
 electronic potential.
 For \(r/\sigma > 1/8\) the closed form is used.
 At or below that ratio the potential and the force coefficient are evaluated
-from their Taylor series in \((r/\sigma)^2\) through \((r/\sigma)^{14}\),
-since the closed force coefficient subtracts two terms of size \(O(1/r^2)\)
-and loses digits to that cancellation as \(r\) shrinks.
+from their Taylor series in \((r/\sigma)^2\) through \((r/\sigma)^{14}\), since
+the closed force coefficient subtracts two terms of size \(O(1/r^2)\) and loses
+digits to that cancellation as \(r\) shrinks.
 The series is continuous with the closed form at the switch, finite at
 \(r = 0\), and keeps the force on a charge that sits on an ion.
 No term is dropped and nothing is clamped to the origin.
@@ -583,8 +583,8 @@ External charges use the isolated Gaussian kernel unless
 ~CPMDC_PERIODIC_EMBEDDING~ is ~1~ on a reference build.
 With the variable unset, or set to any other value, a step with a periodic cell
 (a non-zero cell on a deck that leaves periodicity unset), or a step on a
-non-isolated deck (a ~SYMMETRY~ above 0, a ~SURFACE~ or ~POLYMER~
-deck, or ~CELL VECTORS~ without an isolated keyword), fails with
+non-isolated deck (a ~SYMMETRY~ above 0, a ~SURFACE~ or ~POLYMER~ deck, or
+~CELL VECTORS~ without an isolated keyword), fails with
 ~CPMDC_ERROR_UNSUPPORTED_PERIODIC_EMBEDDING~ on every evaluation path, including
 ~cpmdc_session_energy_gradient()~.
 An OpenCPMD build ignores the variable and still fails, since the real-space
@@ -626,9 +626,9 @@ Inside the cap, with no split, it is
 \(d\) the Bohr vector from the charge to the centre.
 The induction energy is \(-\frac{1}{2} \alpha |E|^2\) with \(\alpha = 0.20 Z\).
 The QM forces and the MM forces from that energy are both ~-dE/dR~.
-The reference stress snapshot stays invalid on these steps, since that tensor
-is the strain derivative of the harmonic reference energy and does not include
-this induction.
+The reference stress snapshot stays invalid on these steps, since that tensor is
+the strain derivative of the harmonic reference energy and does not include this
+induction.
 GROMACS and LAMMPS still refuse a periodic electrostatic embedding before they
 reach this path.
 An isolated or cluster deck (~SYMMETRY 0~, ~SYMMETRY ISOLATED~,
@@ -677,8 +677,7 @@ lattice vector per row, with the rules of ~ForceInput.box~ above.
 With OpenCPMD linked, both are analytic.
 The call converges the orbitals and then their first-order response to each
 nuclear displacement, or to a field along each Cartesian direction (Putrino,
-Sebastiani, and
-Parrinello, J. Chem. Phys. 113, 7102 (2000), [[https://doi.org/10.1063/1.1312830][doi:10.1063/1.1312830]]).
+Sebastiani, and Parrinello, J. Chem. Phys. 113, 7102 (2000), [[https://doi.org/10.1063/1.1312830][doi:10.1063/1.1312830]]).
 ~do_perturbation~ of OpenCPMD runs, the code behind ~LINEAR RESPONSE~ with
 ~PHONON~ and ~RAMAN~ in ~&RESP~.
 The response stops at ~CONVERGENCE ORBITALS~ of the deck or at 1e-5, whichever
@@ -802,8 +801,8 @@ with the opposite sign, so a compressed cell whose energy falls on expansion has
 a positive diagonal.
 It equals ~|det(cell)|~ times the stress of ~cpmdc_session_last_stress()~ and of
 ~PotentialResult.stress~, which is ~-(1/V) dE/d(strain)~ in Hartree/Bohr^3.
-~virial_h~ contains zeros when the cell is ~NULL~ and when the evaluation produced
-no stress, for example for an isolated deck or a cell of zeros.
+~virial_h~ contains zeros when the cell is ~NULL~ and when the evaluation
+produced no stress, for example for an isolated deck or a cell of zeros.
 ASE's stress is ~-W/V~ and i-PI's virial is ~W~.
 
 Energy, forces, and stress are bit-for-bit those of
@@ -850,8 +849,7 @@ A one-shot call reuses the stored orbitals when its basis matches the previous
 call in the process.
 The first call of the process is cold.
 Use a session for more than one step.
-A non-finite position fails with
-~positions contain a non-finite component~.
+A non-finite position fails with ~positions contain a non-finite component~.
 A non-finite cell fails with ~cell contains a non-finite component~.
 Both leave ~energy_h~ at 0 and set ~CPMDC_ERROR_INVALID_ARGUMENT~.
 

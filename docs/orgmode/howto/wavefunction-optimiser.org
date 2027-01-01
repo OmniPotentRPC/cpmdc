@@ -89,8 +89,8 @@ The first pass of a call is one ~wfopts~ with the optimiser chosen above.
 when that pass leaves the orbitals unconverged, DIIS is selected, and ~stopgm~
 has not fired.
 An ~ODIIS~ line selects DIIS.
-So does a wavefunction optimisation naming no wavefunction optimiser:
-OpenCPMD then uses preconditioned DIIS with 10 vectors.
+So does a wavefunction optimisation naming no wavefunction optimiser: OpenCPMD
+then uses preconditioned DIIS with 10 vectors.
 A ~PCG~ line, or electronic steepest descent (~TSDE~ or
 ~STEEPEST DESCENT ELECTRONS~), with no ~ODIIS~ line, leaves DIIS unselected, so
 that pass does not continue.

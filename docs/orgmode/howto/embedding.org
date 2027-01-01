@@ -275,7 +275,8 @@ Choose the least lossy structured carrier:
 
 On a standalone geometry render outside the OpenCPMD merge, typed ~atoms~
 sections must cover every element present in the step, and a missing ~atoms~
-section covers H and O only ([[file:../reference/cpmd-options.org][CPMD option mapping]]).
+section covers H and O only
+([[file:../reference/cpmd-options.org][CPMD option mapping]]).
 On the OpenCPMD path the ~&ATOMS~ block is rebuilt from each step: elements in
 ~atoms.pseudopotentials~ supply the file, ~LMAX~, ~LOC~, ~KLEINMAN-BYLANDER~,
 ~RAGGIO~, ~NLCC~, and ~UPF~, a path ending in ~.upf~ gains ~UPF~ when that token

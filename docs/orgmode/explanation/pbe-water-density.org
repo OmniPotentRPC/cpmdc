@@ -323,8 +323,8 @@ At a constant cutoff the molecular pressure converges with both pairs, within
 85 to 170 Ry with the FHI files, and the two pairs differ by 0.47 kbar at E0 =
 136 Ry.
 
-The same molecules scaled rigidly to 870 kg/m^3 (~--density 870~), where a fixed
-77.46 Ry matches the plane-wave count of 85 Ry at 1000 kg/m^3:
+The same molecules scaled rigidly to 870
+kg/m^3 (~--density 870~), where a fixed 77.46 Ry matches the plane-wave count of 85 Ry at 1000 kg/m^3:
 
 | Cutoff, Ry | E0, Ry | A, Ry | sigma, Ry | Energy, eV | Atomic pressure, kbar | Molecular pressure, kbar | Wall, s |
 |------------+--------+-------+-----------+------------+-----------------------+--------------------------+---------|

@@ -3,8 +3,8 @@
 
 The ionic Langevin step is declared in
 ~include/cpmdc_langevin.h~ and implemented in ~src/cpmdc_langevin.c~.
-Meson compiles it as a standalone library, ~libcpmdc_langevin~, separate from
-both ~libcpmdc~ and the generalized Langevin propagator in ~libcpmdc_gle~.
+Meson compiles it as a standalone library,
+~libcpmdc_langevin~, separate from both ~libcpmdc~ and the generalized Langevin propagator in ~libcpmdc_gle~.
 A session never calls it.
 Leaving it out of a calculation leaves energies and forces unchanged.
 The step is the quasi-symplectic propagator that the ASE Langevin integrator
@@ -110,8 +110,8 @@ checks that array before it writes.
 A list raises ~TypeError~.
 A non-finite value raises ~ValueError~.
 The C call skips that finite check when it leaves ~rnd_vel~ unread.
-When ~friction~ is zero, a non-overlapping non-finite buffer is accepted
-and the velocity Verlet step is written.
+When ~friction~ is zero, a non-overlapping non-finite buffer is accepted and the
+velocity Verlet step is written.
 Python raises ~ValueError~ for that buffer and leaves the velocities unchanged.
 An overlapping ~rnd_vel~ is rejected by the C call and raises ~ValueError~ from
 Python, and both leave the velocities unchanged.

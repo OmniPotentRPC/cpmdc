@@ -280,7 +280,7 @@ for the CPU it is running on.
 A build without ~DYNAMIC_ARCH~ can contain one microarchitecture and fault on a
 CPU that lacks it.
 Check FFTW in the build's ~config.log~ or the package recipe.
-Runtime selection is on when multiple SIMD codelet options were enabled together,
-for example ~--enable-sse2~, ~--enable-avx~, ~--enable-avx2~, ~--enable-avx512~,
-or ~--enable-neon~.
+Runtime selection is on when multiple SIMD codelet options were enabled
+together, for example ~--enable-sse2~, ~--enable-avx~, ~--enable-avx2~,
+~--enable-avx512~, or ~--enable-neon~.
 A library built with only one of those runs only that set.

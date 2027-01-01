@@ -128,8 +128,8 @@ periodic cell, and in relaxations, and lists its properties, units, caching
 rules, working directory, and errors.
 
 * Measure the client overhead
-~bench/client_overhead.py~ times what one call costs in Python, with
-the SCF out of the measurement, for N atoms in a cubic cell.
+~bench/client_overhead.py~ times what one call costs in Python, with the SCF out
+of the measurement, for N atoms in a cubic cell.
 The script compiles a mock ~libcpmdc~ from ~bench/client_overhead_mock.c~ that
 does one pass over the positions and one over the forces, and, given a stub
 build, it also runs the reference evaluator.
@@ -156,5 +156,5 @@ call.
 A ring of four geometries is cycled, so the session never answers from its last
 geometry.
 The tables give the median over the runs, the quartiles, and the extremes.
-~bench/results/client_overhead.org~ records the base and tip tables of the change
-that packs inputs with ~array~ and ~memoryview~.
+~bench/results/client_overhead.org~ records the base and tip tables of the
+change that packs inputs with ~array~ and ~memoryview~.

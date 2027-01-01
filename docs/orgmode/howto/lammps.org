@@ -79,7 +79,8 @@ Any ~run~ or ~minimize~ works: ~minimize~ uses the cpmdc energy through
 Meson builds ~cpmdcplugin.so~ when a C++ compiler, MPI for C++, and the LAMMPS
 headers are found.
 The headers come from ~-Dlammps_include=DIR~, or from the ~include/lammps~
-directory of an importable ~lammps~ Python package, which the pip wheel includes:
+directory of an importable ~lammps~ Python package, which the pip wheel
+includes:
 
 #+begin_src bash
 meson setup build -Dwith_lammps_plugin=enabled
@@ -239,9 +240,9 @@ the single steps show that both routes pass the same numbers.
 The plain-deck virial is the derivative of the energy at a fixed set of plane
 waves.
 Each strained cell is a new setup at the deck's 40 Ry, so a central difference
-preserves the basis only while no plane wave crosses that sphere: on the triclinic
-cell a strain of 1e-5 keeps all of them, and at 3e-5 the difference misses by
-1.8 times the largest component.
+preserves the basis only while no plane wave crosses that sphere: on the
+triclinic cell a strain of 1e-5 keeps all of them, and at 3e-5 the difference
+misses by 1.8 times the largest component.
 At the deck's own orbital threshold the 1e-5 difference misses by 1.1e-3, the
 SCF error over the step; at 1e-7 it meets the virial to 2.5e-7.
 With ~CPMDC_CELL_IN_PLACE=0.01~ a constant-cutoff deck keeps the plane waves of

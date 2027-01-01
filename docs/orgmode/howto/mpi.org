@@ -2,9 +2,9 @@
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:t
 
 * Goal
-Run a host that embeds ~cpmdc~ on multiple MPI (Message Passing Interface) ranks,
-so that CPMD parallelises each self-consistent field (SCF) calculation over the
-ranks, and keep every rank's view of the result consistent.
+Run a host that embeds ~cpmdc~ on multiple MPI (Message Passing Interface)
+ranks, so that CPMD parallelises each self-consistent field (SCF) calculation
+over the ranks, and keep every rank's view of the result consistent.
 This page needs an OpenCPMD build of ~cpmdc~; the default build runs the
 reference evaluator on each rank independently.
 
@@ -191,8 +191,8 @@ if (world_rank == 0) {
 MPI_Bcast(buf, 1 + 3 * N_ATOMS, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 #+end_src
 
-With multiple calculators, each group's parent broadcasts inside its group, and a
-host that needs every group's result on every rank broadcasts once per group
+With multiple calculators, each group's parent broadcasts inside its group, and
+a host that needs every group's result on every rank broadcasts once per group
 over ~MPI_COMM_WORLD~.
 An optimizer that runs on every rank must step from the broadcast values; ranks
 that step from their own copies drift apart after the first step.

@@ -13,9 +13,9 @@ and the stress is the derivative of the energy at the plane waves of that setup.
 A larger cell contains more plane waves at the same cutoff, so the energy of the
 setups falls with the volume faster than that stress says.
 The difference is the Pulay stress.
-The barostat keeps the stress at the target pressure, which keeps -dE/dV of the
-setups above the target by the Pulay stress, so the liquid settles denser than
-the volume where -dE/dV is the target.
+The barostat keeps the stress at the target pressure, which keeps
+-dE/dV of the setups above the target by the Pulay stress, so the liquid settles denser than the volume where -dE/dV
+is the target.
 A basis that keeps its plane waves as the cell moves, as Parrinello-Rahman
 dynamics in a plane-wave code does, has a stress that follows its energy, but
 its effective cutoff falls as the cell grows, which raises the energy of the
@@ -163,9 +163,9 @@ kbar at E0 = 102 Ry, -25.7 kbar at a fixed 100 Ry, and -11.5 kbar at a fixed 120
 Ry.
 At the same deck cutoff, the barostat of the run without the functional pulls
 the cell in by the Pulay stress, on top of the swing that all four runs share:
-at 40 fs, near the top of that swing, off100 sits 289 kg/m^3 (35%) above cc100b
-at 1117 kg/m^3, and the compression has heated it to 507 K by 50 fs, while
-off120 sits 50 kg/m^3 (6%) above cc120.
+at 40 fs, near the top of that swing, off100 sits 289
+kg/m^3 (35%) above cc100b at 1117 kg/m^3, and the compression has heated it to
+507 K by 50 fs, while off120 sits 50 kg/m^3 (6%) above cc120.
 The static compressibility of ~cc100~ turns the 2.9 kbar Pulay stress of 120 Ry
 into a density 7% higher; 50 fs show the start of that shift, not where a run
 settles.

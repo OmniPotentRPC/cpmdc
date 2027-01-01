@@ -43,7 +43,7 @@ The energies are 0, 1, and 2.
 The true force component is -4 and both spring constants are 2.
 The projected component is then 2.
 The same call with the climbing argument set to 1 writes 4.
-Images at 1e308 and -1e308 with spring constants 1e308 return -1; a gap
-length times its constant is not finite.
+Images at 1e308 and -1e308 with spring constants 1e308 return -1; a gap length
+times its constant is not finite.
 Link the program with ~-lcpmdc_neb~ and ~-lm~.
 The cell is not updated.
