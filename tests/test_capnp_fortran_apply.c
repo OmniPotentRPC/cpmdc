@@ -205,10 +205,12 @@ static void test_set_params_stores_typed_section_deck(void **state) {
   assert_non_null(strstr(deck, "NEWORTHO"));
   assert_non_null(strstr(deck, "OVERLAP"));
 
-  /* wdwj: real-PP applied deck survives compose (geometry merge must not run). */
+  /* Method-only typed &ATOMS (0-atom PP stub + VELOCITIES/CONSTRAINTS) must
+   * merge caller geometry rather than leaving a 0-atom species block, while
+   * preserving the message's O_MT_BLYP.psp, long-tail sections, and extras. */
   {
     double pos[6] = {0.0, 0.0, 0.0, 0.74, 0.0, 0.0};
-    int z[2] = {1, 1};
+    int z[2] = {8, 8};
     double cell[9] = {0};
     char cold[16384];
     int cold_len = 0;
@@ -218,9 +220,13 @@ static void test_set_params_stores_typed_section_deck(void **state) {
                      1);
     assert_true(cold_len > 0);
     assert_non_null(strstr(cold, "O_MT_BLYP.psp") || strstr(cold, "*O"));
+    assert_non_null(strstr(cold, "0.740000"));
+    assert_null(strstr(cold, "   0\n"));
     assert_non_null(strstr(cold, "EMPIRICAL CORRECTION"));
     assert_non_null(strstr(cold, "DIPOLE MOMENT"));
-    /* Must not replace real PP deck with H-only geometry merge. */
+    assert_non_null(strstr(cold, "CONSTRAINTS"));
+    assert_null(strstr(cold, "VELOCITIES"));
+    /* Caller is O2: must keep the message's O PP and not emit H_CVB_BLYP.psp. */
     assert_null(strstr(cold, "H_CVB_BLYP.psp"));
   }
   free(msg);
