@@ -112,6 +112,12 @@ PATCHES = {
         "src/k_forces_driver.mod.F90",
     ),
     "opencpmd_lanczos_gzero.patch": "src/friesner_utils.mod.F90",
+    "opencpmd_embed_restraints.patch": (
+        "src/detdof_utils.mod.F90",
+        "src/embed_teardown.mod.F90",
+        "src/rwfopt_utils.mod.F90",
+        "src/setsys_utils.mod.F90",
+    ),
 }
 
 # The stopgm patch only inserts cpmd_stopgm_hook. It deletes no upstream line.
@@ -466,6 +472,46 @@ def assert_lanczos_gzero(patch: Path) -> None:
         raise AssertionError(f"{patch.name}: clear G=0 before the norm is taken")
 
 
+def assert_embed_restraints(patch: Path) -> None:
+    detdof = patched_file(patch, "src/detdof_utils.mod.F90")
+    for needle in (
+        "+          ifix=lskcor(1,iat)+lskcor(2,iat)+lskcor(3,iat)",
+        "+       ALLOCATE(fc(MAX(cotc0%nodim,cotc0%mcnstr)),STAT=ierr)",
+        "+       ALLOCATE(resc(MAX(cotc0%nodim,cotr007%mrestr)),STAT=ierr)",
+        "+       ALLOCATE(resv(MAX(cotc0%nodim,cotr007%mrestr)),STAT=ierr)",
+    ):
+        if needle not in detdof:
+            raise AssertionError(f"{patch.name}: detdof missing {needle}")
+    teardown = patched_file(patch, "src/embed_teardown.mod.F90")
+    for needle in (
+        "+      cotc0%mcnstr = 0",
+        "+      cotr007%mrestr = 0",
+        "+      ener_com%ecnstr = 0.0_real_8",
+        "+      ener_com%erestr = 0.0_real_8",
+    ):
+        if needle not in teardown:
+            raise AssertionError(f"{patch.name}: teardown missing {needle}")
+    rwfopt = patched_file(patch, "src/rwfopt_utils.mod.F90")
+    for needle in (
+        "+  USE cnstfc_utils,                    ONLY: restfc",
+        "+  USE puttau_utils,                    ONLY: taucl",
+        "+             IF (cntl%tdiag.OR.tkpts%tkpnt) THEN",
+        "+                IF (paral%parent) CALL restfc(tau0,fion)",
+        "+             CALL mp_bcast(ener_com%erestr,parai%io_source,parai%cp_grp)",
+        "+          CALL taucl(fion)",
+    ):
+        if needle not in rwfopt:
+            raise AssertionError(f"{patch.name}: rwfopt missing {needle}")
+    setsys = patched_file(patch, "src/setsys_utils.mod.F90")
+    for needle in (
+        "+             IF (ntrest(1,i).EQ.13) THEN",
+        "+                respos(1,i)=respos(1,i)*fbohr",
+        "+                IF (resval(i).NE.-999._real_8) resval(i)=resval(i)*fbohr",
+    ):
+        if needle not in setsys:
+            raise AssertionError(f"{patch.name}: setsys missing {needle}")
+
+
 def patched_file(patch: Path, source: str) -> str:
     """Return the part of a patch that changes one source file."""
     parts = patch.read_text(encoding="utf-8").split(f"diff --git a/{source} ", 1)
@@ -665,6 +711,8 @@ def main() -> int:
             assert_free_energy(patch)
         elif name == "opencpmd_lanczos_gzero.patch":
             assert_lanczos_gzero(patch)
+        elif name == "opencpmd_embed_restraints.patch":
+            assert_embed_restraints(patch)
         elif name == "opencpmd_constant_cutoff_precon.patch":
             if removed <= 0:
                 raise AssertionError(f"{name}: patch must replace upstream code")

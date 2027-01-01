@@ -1,0 +1,153 @@
+diff --git a/src/detdof_utils.mod.F90 b/src/detdof_utils.mod.F90
+index e8f34b3..932ac24 100644
+--- a/src/detdof_utils.mod.F90
++++ b/src/detdof_utils.mod.F90
+@@ -161,7 +161,7 @@ CONTAINS
+     DO is=1,ions1%nsp
+        DO ia=1,ions0%na(is)
+           iat=iat+1
+-          ifix=lskcor(1,iat)+lskcor(1,iat)+lskcor(1,iat)
++          ifix=lskcor(1,iat)+lskcor(2,iat)+lskcor(3,iat)
+           IF (ifix.NE.3) THEN
+              pmall(iat)=0.0_real_8
+           ELSE
+@@ -192,19 +192,19 @@ CONTAINS
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+ 
+-       ALLOCATE(fc(cotc0%nodim),STAT=ierr)
++       ALLOCATE(fc(MAX(cotc0%nodim,cotc0%mcnstr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(fv(cotc0%nodim),STAT=ierr)
++       ALLOCATE(fv(MAX(cotc0%nodim,cotc0%mcnstr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(csigm(cotc0%nodim),STAT=ierr)
++       ALLOCATE(csigm(MAX(cotc0%nodim,cotc0%mcnstr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(xlagr(cotc0%nodim),STAT=ierr)
++       ALLOCATE(xlagr(MAX(cotc0%nodim,cotc0%mcnstr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(ylagr(cotc0%nodim),STAT=ierr)
++       ALLOCATE(ylagr(MAX(cotc0%nodim,cotc0%mcnstr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+        CALL zeroing(askel)!,12*cotc0%nodim*cotc0%mcnstr)
+@@ -245,10 +245,10 @@ CONTAINS
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+        CALL zeroing(rskel)!,12*cotc0%nodim*cotr007%mrestr)
+-       ALLOCATE(resc(cotc0%nodim),STAT=ierr)
++       ALLOCATE(resc(MAX(cotc0%nodim,cotr007%mrestr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+-       ALLOCATE(resv(cotc0%nodim),STAT=ierr)
++       ALLOCATE(resv(MAX(cotc0%nodim,cotr007%mrestr)),STAT=ierr)
+        IF(ierr/=0) CALL stopgm(procedureN,'allocation problem',&
+             __LINE__,__FILE__)
+        ALLOCATE(resm(cotr007%mrestr,cotr007%mrestr),STAT=ierr)
+diff --git a/src/embed_teardown.mod.F90 b/src/embed_teardown.mod.F90
+index 2f0ab5e..2bc3e75 100644
+--- a/src/embed_teardown.mod.F90
++++ b/src/embed_teardown.mod.F90
+@@ -147,7 +147,8 @@ CONTAINS
+       IF (ALLOCATED(lvelini)) DEALLOCATE(lvelini)
+     END BLOCK
+     BLOCK
+-      USE cotr, ONLY: anorm, askel, boad, cnpar, cnsval, cnsval_dest, csigm, &
++      USE cotr, ONLY: anorm, askel, boad, cnpar, cnsval, cnsval_dest, cotc0, &
++           cotr007, csigm, &
+            dtm, fc, fcstr, fv, grate, gsrate, hess, kshove, lskcor, lskptr, &
+            mm_askel, ntcnst, ntrest, pmall, pxpar, resc, resfdiff, resfor, &
+            resm, respar, respos, resv, resval, resval_dest, rskel, rsmass, &
+@@ -187,6 +188,18 @@ CONTAINS
+       IF (ALLOCATED(rsmass)) DEALLOCATE(rsmass)
+       IF (ALLOCATED(respar)) DEALLOCATE(respar)
+       IF (ALLOCATED(pxpar)) DEALLOCATE(pxpar)
++      cotc0%lfcom = .FALSE.
++      cotc0%lshove = .FALSE.
++      cotc0%nodim = 0
++      cotc0%nboad = 0
++      cotc0%mcnstr = 0
++      cotr007%mrestr = 0
++      cotr007%lhyperplane = .FALSE.
++    END BLOCK
++    BLOCK
++      USE ener, ONLY: ener_com
++      ener_com%ecnstr = 0.0_real_8
++      ener_com%erestr = 0.0_real_8
+     END BLOCK
+     BLOCK
+       USE cppt, ONLY: gk, gl, hg, hgpot, hipz, igl, indz, indzs, inyh, isptr, &
+diff --git a/src/rwfopt_utils.mod.F90 b/src/rwfopt_utils.mod.F90
+index 9ba491e..0841cc6 100644
+--- a/src/rwfopt_utils.mod.F90
++++ b/src/rwfopt_utils.mod.F90
+@@ -11,7 +11,9 @@ MODULE rwfopt_utils
+   USE cdftmod,                         ONLY: &
+        cdftci, cdftcom, cdfthda, cdftlog, cdftpi, sccomm, wd, wdiff, wgaussl
+   USE cnst
++  USE cnstfc_utils,                    ONLY: restfc
+   USE coor
++  USE cotr,                            ONLY: cotr007
+   USE cplngs_utils,                    ONLY: cplngs,&
+                                              give_scr_cplngs,&
+                                              prcplngs
+@@ -64,6 +66,7 @@ MODULE rwfopt_utils
+                                              paral
+   USE poin
+   USE prmem_utils,                     ONLY: prmem
++  USE puttau_utils,                    ONLY: taucl
+   USE rhoofr_c_utils,                  ONLY: rhoofr_c
+   USE rhoofr_utils,                    ONLY: rhoofr
+   USE rhopri_utils,                    ONLY: give_scr_rhopri,&
+@@ -1875,6 +1878,20 @@ CONTAINS
+                   rhoe,psi,crge%n,.TRUE.,update_pot)
+           ENDIF
+        ENDIF
++       IF (tfor) THEN
++          IF (cotr007%mrestr.GT.0) THEN
++             IF (cntl%tdiag.OR.tkpts%tkpnt) THEN
++                CALL mm_dim(mm_go_mm,statusdummy)
++                IF (paral%parent) CALL restfc(tau0,fion)
++                CALL mm_dim(mm_go_qm,statusdummy)
++                CALL mp_bcast(fion,3*maxsys%nax*maxsys%nsx,parai%io_source,parai%cp_grp)
++             ENDIF
++             CALL mp_bcast(ener_com%erestr,parai%io_source,parai%cp_grp)
++          ELSE
++             ener_com%erestr=0.0_real_8
++          ENDIF
++          CALL taucl(fion)
++       ENDIF
+        ! Calculate norm of nuclear gradient
+        CALL gsize(fion,gnmax,gnorm)
+        IF (cntl%tpres) THEN
+diff --git a/src/setsys_utils.mod.F90 b/src/setsys_utils.mod.F90
+index e5974f8..2f1d0e7 100644
+--- a/src/setsys_utils.mod.F90
++++ b/src/setsys_utils.mod.F90
+@@ -28,7 +28,7 @@ MODULE setsys_utils
+                                              velp
+   USE cotr,                            ONLY: &
+        cnpar, cnsval, cnsval_dest, cotc0, cotr007, duat, grate, gsrate, &
+-       lskcor, ntcnst, ntrest, respar, resval, resval_dest
++       lskcor, ntcnst, ntrest, respar, respos, resval, resval_dest
+   USE cplngs_utils,                    ONLY: cpl_para
+   USE dpot,                            ONLY: dpot_mod
+   USE elct,                            ONLY: crge
+@@ -250,6 +250,12 @@ CONTAINS
+                 IF (resval_dest(i).NE.-999._real_8)&
+                      resval_dest(i)=resval_dest(i)*fbohr
+              ENDIF
++             IF (ntrest(1,i).EQ.13) THEN
++                respos(1,i)=respos(1,i)*fbohr
++                respos(2,i)=respos(2,i)*fbohr
++                respos(3,i)=respos(3,i)*fbohr
++                IF (resval(i).NE.-999._real_8) resval(i)=resval(i)*fbohr
++             ENDIF
+              IF (ntrest(1,i).EQ.6 .OR. ntrest(1,i).EQ.8 .OR.&
+                   ntrest(1,i).EQ.9 .OR. ntrest(1,i).EQ.10) THEN
+                 IF (ntrest(1,i).EQ.6 .OR. ntrest(1,i).EQ.8)THEN

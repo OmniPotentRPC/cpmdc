@@ -3167,6 +3167,46 @@ CONTAINS
   ! atoms. CPMDC_RECENTER_MARGIN (Angstrom, default 0) is the least
   ! distance an atom may keep from a face of the box after the shift; a
   ! closer atom fails the call. A negative margin turns the check off.
+  LOGICAL FUNCTION embed_has_fixed_or_respos()
+    USE cotr, ONLY: cotr007, lskcor, ntrest
+    USE ions, ONLY: ions1
+    embed_has_fixed_or_respos = .FALSE.
+    IF (ALLOCATED(lskcor) .AND. ions1%nat > 0) THEN
+      IF (SIZE(lskcor, 1) >= 3 .AND. SIZE(lskcor, 2) >= ions1%nat) THEN
+        IF (ANY(lskcor(1:3, 1:ions1%nat) == 0)) THEN
+          embed_has_fixed_or_respos = .TRUE.
+          RETURN
+        END IF
+      END IF
+    END IF
+    IF (cotr007%mrestr > 0 .AND. ALLOCATED(ntrest)) THEN
+      IF (SIZE(ntrest, 2) >= cotr007%mrestr) THEN
+        IF (ANY(ntrest(1, 1:cotr007%mrestr) == 13)) THEN
+          embed_has_fixed_or_respos = .TRUE.
+          RETURN
+        END IF
+      END IF
+    END IF
+  END FUNCTION
+
+  LOGICAL FUNCTION embed_has_atom_indexed_restraints()
+    USE cotr, ONLY: cotc0, cotr007, lskcor
+    USE ions, ONLY: ions1
+    embed_has_atom_indexed_restraints = .FALSE.
+    IF (cotr007%mrestr > 0 .OR. cotc0%mcnstr > 0) THEN
+      embed_has_atom_indexed_restraints = .TRUE.
+      RETURN
+    END IF
+    IF (ALLOCATED(lskcor) .AND. ions1%nat > 0) THEN
+      IF (SIZE(lskcor, 1) >= 3 .AND. SIZE(lskcor, 2) >= ions1%nat) THEN
+        IF (ANY(lskcor(1:3, 1:ions1%nat) == 0)) THEN
+          embed_has_atom_indexed_restraints = .TRUE.
+          RETURN
+        END IF
+      END IF
+    END IF
+  END FUNCTION
+
   SUBROUTINE embed_recentre_cluster(n_atoms, origin, recentre, ierr)
     USE cpmdc_embed_host_iface, ONLY: cpmdc_note_embed_failure
     USE coor, ONLY: tau0
@@ -3203,6 +3243,9 @@ CONTAINS
       free_axis = .FALSE.
       free_axis(isos3%snormal) = .TRUE.
     END IF
+    ! Fixed nuclei and absolute-position RESPOS anchors break translation
+    ! invariance, so skip the rigid shift while keeping the cell-margin check.
+    IF (embed_has_fixed_or_respos()) policy = 0
     IF (policy > 0) THEN
       ALLOCATE(recentre%weights(n_atoms), STAT=astat)
       IF (astat /= 0) THEN
@@ -3493,6 +3536,8 @@ CONTAINS
     USE cnst, ONLY: fbohr
     USE ener, ONLY: ener_com, chrg, ener_c, ener_d
     USE coor, ONLY: tau0, fion, taup
+    USE cotr, ONLY: cotr007, lskcor
+    USE puttau_utils, ONLY: taucl
     USE ions, ONLY: ions0, ions1
     USE store_types, ONLY: cprint, iprint_force, restart1
     USE system, ONLY: cnti, cntl, cntr, parm
@@ -3599,7 +3644,10 @@ CONTAINS
     ! PEF stress: totstr fills paiu when cntl%tpres. Skip isolated/Hockney
     ! (tclust): rinitwf does tpres then newcell then gf_periodic but scg is only
     ! allocated for periodic cells in initclust — SEGV on cluster decks.
-    stress_computed = .NOT. isos1%tclust .AND. embed_stress_wanted()
+    ! Also omit stress snapshots while geometric restraints are active because
+    ! OpenCPMD totstr does not include restraint virials.
+    stress_computed = .NOT. isos1%tclust .AND. cotr007%mrestr == 0 .AND. &
+        embed_stress_wanted()
     IF (stress_computed) cntl%tpres = .TRUE.
     ! Store a converged c0 for the next call. Restore does nothing until
     ! that store exists, and an unconverged SCF leaves the previous
@@ -3749,6 +3797,11 @@ CONTAINS
       ener_com%etot = ener_com%etot + ener_com%eext + external_ion_energy
       ener_com%eext = ener_com%eext + external_ion_energy
     END IF
+    IF (ropt_mod%convwf .AND. cotr007%mrestr > 0) THEN
+      ener_com%etot = ener_com%etot + ener_com%erestr
+    ELSE IF (.NOT. ropt_mod%convwf .OR. cotr007%mrestr == 0) THEN
+      ener_com%erestr = 0.0_real64
+    END IF
     DO i = 1, 3 * n_external
       external_force(i) = REAL(embed_external_force(1 + MOD(i - 1, 3), &
            1 + (i - 1) / 3), KIND=c_double)
@@ -3760,7 +3813,9 @@ CONTAINS
     image%energy%enl = REAL(ener_com%enl, KIND=c_double)
     image%energy%eht = REAL(ener_com%eht, KIND=c_double)
     image%energy%exc = REAL(ener_com%exc, KIND=c_double)
+    image%energy%ecnstr = REAL(ener_com%ecnstr, KIND=c_double)
     image%energy%eext = REAL(ener_com%eext, KIND=c_double)
+    image%energy%erestr = REAL(ener_com%erestr, KIND=c_double)
     image%energy%valid = 1_c_int
     image%charge%csumg = REAL(chrg%csumg, KIND=c_double)
     image%charge%csumr = REAL(chrg%csumr, KIND=c_double)
@@ -3788,6 +3843,11 @@ CONTAINS
     species_grad = 0.0_c_double
     IF (ALLOCATED(fion)) THEN
       IF (SIZE(fion, 1) >= 3 .AND. SIZE(fion, 2) >= 1 .AND. SIZE(fion, 3) >= ions1%nsp) THEN
+        IF (ALLOCATED(lskcor)) THEN
+          IF (SIZE(lskcor, 1) >= 3 .AND. SIZE(lskcor, 2) >= ions1%nat) THEN
+            CALL taucl(fion)
+          END IF
+        END IF
         slot = 0
         DO is = 1, ions1%nsp
           DO ia = 1, ions0%na(is)
@@ -4091,6 +4151,19 @@ CONTAINS
     same_element_counts = .TRUE.
   END FUNCTION
 
+  LOGICAL FUNCTION same_element_order(n_atoms, z)
+    INTEGER, INTENT(IN) :: n_atoms
+    INTEGER(c_int), INTENT(IN) :: z(*)
+    INTEGER :: i
+    same_element_order = .FALSE.
+    IF (.NOT. ALLOCATED(embed_saved_z)) RETURN
+    IF (SIZE(embed_saved_z) /= n_atoms) RETURN
+    DO i = 1, n_atoms
+      IF (embed_saved_z(i) /= INT(z(i))) RETURN
+    END DO
+    same_element_order = .TRUE.
+  END FUNCTION
+
   LOGICAL FUNCTION embed_basis_changed(image, n_atoms, z, cell, has_cell, knobs)
     TYPE(cpmdc_embed_image), INTENT(IN) :: image
     INTEGER, INTENT(IN) :: n_atoms, has_cell
@@ -4143,9 +4216,12 @@ CONTAINS
       embed_method_changed = .TRUE.
     END IF
     ! c0 is plane-wave coefficients, so the count of each element is the
-    ! composition.
+    ! composition. Active constraints or restraints index atoms in the deck
+    ! built for the caller's order, so an order change forces a cold setup.
     IF (n_atoms /= embed_saved_natoms) embed_method_changed = .TRUE.
     IF (.NOT. same_element_counts(n_atoms, z)) embed_method_changed = .TRUE.
+    IF (embed_has_atom_indexed_restraints() .AND. &
+        .NOT. same_element_order(n_atoms, z)) embed_method_changed = .TRUE.
   END FUNCTION
 
   ! CPMDC_CELL_IN_PLACE is the largest principal strain of a cell from the

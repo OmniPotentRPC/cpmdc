@@ -328,6 +328,132 @@ static void test_compose_rejects_index(void **state) {
   free(msg);
 }
 
+static void test_constraints_coninp_submodes(void **state) {
+  /* Caller order: 1:H, 2:O, 3:H, 4:C -> OpenCPMD order: 1:H(1), 2:H(3), 3:O(2), 4:C(4) */
+  int z[] = {1, 8, 1, 6};
+  char out[4096];
+  char err[192];
+  int out_len = 0;
+  const char *deck =
+      "&ATOMS\n"
+      " CONSTRAINTS\n"
+      "  FIX ATOM\n"
+      "  2 2 4\n"
+      "  FIX ATOM\n"
+      "  2\n"
+      "  1 2\n"
+      "  FIX COORDINATES\n"
+      "  2\n"
+      "  2 0 1 0\n"
+      "  3 1 0 1\n"
+      "  FIX ELEMENT\n"
+      "  8\n"
+      "  FIX SEQUENCE\n"
+      "  1 2\n"
+      "  FIX ELEMENT SEQUENCE\n"
+      "  8 1 3\n"
+      "  FIX PPTYPE SEQUENCE\n"
+      "  2 1 4\n"
+      "  FIX COM\n"
+      "  PENALTY\n"
+      "  10 20 30\n"
+      "  RESTRAINTS\n"
+      "  9\n"
+      "  DIST 1 2 2 10\n"
+      "  STRETCH 2 3 1 5\n"
+      "  BEND 1 2 3 105 5\n"
+      "  DIFFER 1 2 3 0 10\n"
+      "  TORSION 1 2 3 4 180 5\n"
+      "  DISAXIS 2 4 3 2 10\n"
+      "  RESPOS 2 3 3 3 0 10\n"
+      "  COORD 2 1 2 1 10\n"
+      "  TOT_COOR 1 2 6 12 2.0 1 10\n"
+      "  FIX STRUCTURE\n"
+      "  1\n"
+      "  RIGID 3 2 3\n"
+      "  4\n"
+      " END CONSTRAINTS\n"
+      "&END\n";
+  const char *bad_fix_atom =
+      "&ATOMS\n"
+      " CONSTRAINTS\n"
+      "  FIX ATOM\n"
+      "  2 9 1\n"
+      " END CONSTRAINTS\n"
+      "&END\n";
+  const char *bad_fix_coor =
+      "&ATOMS\n"
+      " CONSTRAINTS\n"
+      "  FIX COORDINATES\n"
+      "  1\n"
+      "  9 0 0 0\n"
+      " END CONSTRAINTS\n"
+      "&END\n";
+  const char *bad_fix_seq =
+      "&ATOMS\n"
+      " CONSTRAINTS\n"
+      "  FIX SEQUENCE\n"
+      "  1 9\n"
+      " END CONSTRAINTS\n"
+      "&END\n";
+  const char *bad_restr =
+      "&ATOMS\n"
+      " CONSTRAINTS\n"
+      "  RESTRAINTS\n"
+      "  1\n"
+      "  DIST 1 9 1.0 10.0\n"
+      " END CONSTRAINTS\n"
+      "&END\n";
+  (void)state;
+
+  assert_int_equal(keep(deck, z, 4, out, (int)sizeof(out), &out_len, err,
+                        (int)sizeof(err)),
+                   0);
+  /* FIX ATOM single-line & multi-line: counts preserved, atoms remapped. */
+  assert_non_null(strstr(out, "  FIX ATOM\n  2 3 4\n"));
+  assert_non_null(strstr(out, "  FIX ATOM\n  2\n  1 3\n"));
+  /* FIX COORDINATES: atom remapped, 0/1 flags untouched. */
+  assert_non_null(strstr(out, "  FIX COORDINATES\n  2\n  3 0 1 0\n  2 1 0 1\n"));
+  /* FIX ELEMENT: atomic number 8 preserved verbatim (not rejected as >4). */
+  assert_non_null(strstr(out, "  FIX ELEMENT\n  8\n"));
+  /* FIX SEQUENCE 1..2 expands to FIX ATOM 2 1 3; ELEMENT/PPTYPE SEQ -> FIX ATOM 1 3. */
+  assert_non_null(strstr(out, "  FIX ATOM\n  2 1 3\n"));
+  assert_non_null(strstr(out, "  FIX ATOM\n  1 3\n"));
+  /* FIX COM & PENALTY preserved verbatim. */
+  assert_non_null(strstr(out, "  FIX COM\n"));
+  assert_non_null(strstr(out, "  PENALTY\n  10 20 30\n"));
+  /* RESTRAINTS: only atom indices remapped; integer targets/k/axis/exponents untouched. */
+  assert_non_null(strstr(out, "  DIST 1 3 2 10\n"));
+  assert_non_null(strstr(out, "  STRETCH 3 2 1 5\n"));
+  assert_non_null(strstr(out, "  BEND 1 3 2 105 5\n"));
+  assert_non_null(strstr(out, "  DIFFER 1 3 2 0 10\n"));
+  assert_non_null(strstr(out, "  TORSION 1 3 2 4 180 5\n"));
+  assert_non_null(strstr(out, "  DISAXIS 3 4 3 2 10\n"));
+  assert_non_null(strstr(out, "  RESPOS 3 3 3 3 0 10\n"));
+  assert_non_null(strstr(out, "  COORD 3 1 2 1 10\n"));
+  assert_non_null(strstr(out, "  TOT_COOR 1 2 6 12 2.0 1 10\n"));
+  /* RIGID with continuation line: count 3 preserved, atoms 2 3 4 -> 3 2 4. */
+  assert_non_null(strstr(out, "  RIGID 3 3 2\n  4\n"));
+
+  /* Out-of-range atom indices rejected in each sub-block. */
+  assert_int_equal(keep(bad_fix_atom, z, 4, out, (int)sizeof(out), &out_len,
+                        err, (int)sizeof(err)),
+                   -1);
+  assert_non_null(strstr(err, "CONSTRAINTS"));
+  assert_int_equal(keep(bad_fix_coor, z, 4, out, (int)sizeof(out), &out_len,
+                        err, (int)sizeof(err)),
+                   -1);
+  assert_non_null(strstr(err, "CONSTRAINTS"));
+  assert_int_equal(keep(bad_fix_seq, z, 4, out, (int)sizeof(out), &out_len, err,
+                        (int)sizeof(err)),
+                   -1);
+  assert_non_null(strstr(err, "CONSTRAINTS"));
+  assert_int_equal(keep(bad_restr, z, 4, out, (int)sizeof(out), &out_len, err,
+                        (int)sizeof(err)),
+                   -1);
+  assert_non_null(strstr(err, "CONSTRAINTS"));
+}
+
 int main(int argc, char **argv) {
   const struct CMUnitTest tests[] = {
       cmocka_unit_test(test_dropped_directive_constant),
@@ -335,6 +461,7 @@ int main(int argc, char **argv) {
       cmocka_unit_test(test_identity_order_and_rejection),
       cmocka_unit_test(test_compose_keeps_rendered_directives),
       cmocka_unit_test(test_compose_rejects_index),
+      cmocka_unit_test(test_constraints_coninp_submodes),
   };
   if (argc >= 2)
     g_rebuild = argv[1];

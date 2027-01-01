@@ -348,6 +348,47 @@ where ~DSYEV~ needs ~3N - 1~.
 ~DSYEV~ refused, and the eigenvalues kept whatever the array held.
 The patch passes ~3N - 1~ words.
 
+* Geometric restraints and fixed nuclei on the PEF path
+OpenCPMD parses ~CONSTRAINTS ... END CONSTRAINTS~ in ~&ATOMS~ through ~coninp~,
+populating the coordinate mask ~lskcor(3, nat)~ and the harmonic restraint
+tables (~cotr007%mrestr~, ~ntrest~, ~resval~, ~resfor~, ~respos~).
+On the stock wavefunction-optimisation path, Gamma-point ODIIS and PCG call
+~restfc(tau0, fion)~ inside ~forcedr~ on the parent rank and broadcast ~fion~,
+but leave ~ener_com%erestr~ unbroadcast to worker ranks.
+The k-point driver (~k_forces~) calls ~taucl(fion)~ without calling ~restfc~,
+and diagonalisation (~updrho~, used by ~FREE ENERGY FUNCTIONAL~, ~LANCZOS~, and
+~DAVIDSON~) calls neither ~restfc~ nor ~taucl~.
+
+~opencpmd_embed_restraints.patch~ closes those gaps on the PEF path: ~rwfopt~
+calls ~restfc~ and broadcasts ~fion~ when ~cotr007%mrestr > 0~ on ~cntl%tdiag~
+or k-point paths, always broadcasts ~ener_com%erestr~ across ~parai%cp_grp~
+(zeroing it when ~mrestr == 0~), and calls ~taucl(fion)~ unconditionally when
+~tfor~ is set.
+In ~setsys~, ~RESPOS~ (~ntrest(1,i) == 13~) reference coordinates and target
+radii are converted to Bohr when the deck uses ~ANGSTROM~.
+In ~detdof~, ~ifix~ sums all three components ~lskcor(1:3, iat)~ instead of
+tripling the x component, and ~fc~, ~fv~, ~csigm~, ~xlagr~, ~ylagr~, ~resc~, and
+~resv~ are allocated to at least ~mcnstr~ or ~mrestr~ so small or heavily fixed
+systems do not overrun those arrays.
+~embed_teardown~ resets ~cotc0~, ~cotr007~, ~ener_com%ecnstr~, and
+~ener_com%erestr~ so subsequent unconstrained setups carry no stale restraint
+state.
+
+In ~libcpmdc~, ~embed_eval_energy_grad~ adds ~ener_com%erestr~ to
+~ener_com%etot~ when the SCF converges with active restraints.
+That keeps reported total energies consistent with restrained nuclear forces.
+It exports ~ener_com%erestr~ and ~ener_com%ecnstr~ in ~CPMDCEnergyComponents~,
+re-applies ~taucl(fion)~ after external-charge ion forces, disables cluster
+recentering whenever any atom or coordinate is fixed or a ~RESPOS~ anchor is
+active, omits periodic stress snapshots while restraints are active, and forces
+a cold setup when caller atom ordering changes under active constraints or
+restraints.
+~cpmdc_atoms_extras_keep~ parses ~CONSTRAINTS~ sub-blocks faithfully to
+~coninp~, remapping only the atom-index slots of ~FIX ATOM~, ~FIX COORDINATES~,
+~FIX SEQUENCE~, ~FIX ELEMENT SEQUENCE~, ~FIX PPTYPE SEQUENCE~, ~FIX STRUCTURE~,
+and ~RESTRAINTS~ while keeping counts, atomic numbers, species indices, axes,
+and numeric targets intact.
+
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
 (~OPTIMIZE WAVEFUNCTION~) and then exports nuclear forces from ~coor%fion~, the

@@ -4188,6 +4188,17 @@ static int append_star_options(char *dst, size_t dst_size, size_t *used,
   return 0;
 }
 
+static int text_eq_ci_lit(capn_text t, const char *lit) {
+  size_t m = strlen(lit);
+  if (!t.str || (size_t)t.len != m)
+    return 0;
+  for (size_t i = 0; i < m; ++i) {
+    if (toupper((unsigned char)t.str[i]) != toupper((unsigned char)lit[i]))
+      return 0;
+  }
+  return 1;
+}
+
 /* Typed &ATOMS blocks beyond pseudopotentials: constraints, isotopes,
  * velocities, dummy atoms, change-bonds, generate. Shared by the plain and
  * geometry-merged renderers. */
@@ -4202,24 +4213,44 @@ static int append_atoms_extras(char *dst, size_t dst_size, size_t *used,
     for (int i = 0; i < ncon; ++i) {
       struct CPMDAtomConstraint con;
       get_CPMDAtomConstraint(&con, atoms->constraints, i);
+      int nat = list32_len(&con.atoms);
+      if (nat < 0)
+        return -1;
       if (append_text(dst, dst_size, used, "  ") != 0)
         return -1;
       if (append_capn_text(dst, dst_size, used, con.kind) != 0)
         return -1;
-      if (append_text(dst, dst_size, used, "\n  ") != 0)
-        return -1;
-      if (append_i32_list_inline(dst, dst_size, used, &con.atoms) != 0)
-        return -1;
-      if (con.target != 0.0) {
-        if (append_fmt(dst, dst_size, used, " %.6f", con.target) != 0)
+      if (text_eq_ci_lit(con.kind, "FIX ATOM") && nat > 0) {
+        if (append_fmt(dst, dst_size, used, "\n  %d ", nat) != 0)
+          return -1;
+        if (append_i32_list_inline(dst, dst_size, used, &con.atoms) != 0)
+          return -1;
+        if (append_text(dst, dst_size, used, "\n") != 0)
+          return -1;
+      } else if (nat == 0 && con.target == 0.0 && con.growth == 0.0 &&
+                 (text_eq_ci_lit(con.kind, "FIX ALL") ||
+                  text_eq_ci_lit(con.kind, "FIX QM") ||
+                  text_eq_ci_lit(con.kind, "FIX MM") ||
+                  text_eq_ci_lit(con.kind, "FIX SOLUTE") ||
+                  text_eq_ci_lit(con.kind, "FIX COM"))) {
+        if (append_text(dst, dst_size, used, "\n") != 0)
+          return -1;
+      } else {
+        if (append_text(dst, dst_size, used, "\n  ") != 0)
+          return -1;
+        if (append_i32_list_inline(dst, dst_size, used, &con.atoms) != 0)
+          return -1;
+        if (con.target != 0.0) {
+          if (append_fmt(dst, dst_size, used, " %.6f", con.target) != 0)
+            return -1;
+        }
+        if (con.growth != 0.0) {
+          if (append_fmt(dst, dst_size, used, " GROWTH %.6f", con.growth) != 0)
+            return -1;
+        }
+        if (append_text(dst, dst_size, used, "\n") != 0)
           return -1;
       }
-      if (con.growth != 0.0) {
-        if (append_fmt(dst, dst_size, used, " GROWTH %.6f", con.growth) != 0)
-          return -1;
-      }
-      if (append_text(dst, dst_size, used, "\n") != 0)
-        return -1;
     }
     if (append_text(dst, dst_size, used, " END CONSTRAINTS\n") != 0)
       return -1;

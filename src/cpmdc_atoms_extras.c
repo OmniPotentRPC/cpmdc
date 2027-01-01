@@ -52,20 +52,24 @@ static char fold(char c) {
   return c;
 }
 
-static int ci_contains(const char *s, int n, const char *lit) {
+static int ci_find(const char *s, int n, const char *lit) {
   int m = (int)strlen(lit);
   int i, k;
   if (m <= 0 || m > n)
-    return 0;
+    return -1;
   for (i = 0; i + m <= n; ++i) {
     for (k = 0; k < m; ++k) {
       if (fold(s[i + k]) != fold(lit[k]))
         break;
     }
     if (k == m)
-      return 1;
+      return i;
   }
-  return 0;
+  return -1;
+}
+
+static int ci_contains(const char *s, int n, const char *lit) {
+  return ci_find(s, n, lit) >= 0;
 }
 
 static int starts_ci(const char *s, int n, const char *lit) {
@@ -410,15 +414,427 @@ static int emit_indexed(struct grow *g, const char *s, int n, const int *map,
   return 0;
 }
 
+enum con_state {
+  CON_TOP = 0,
+  CON_RAW_ONE,
+  CON_FIX_SEQ,
+  CON_FIX_ELEM_SEQ,
+  CON_FIX_PPTY_SEQ,
+  CON_FIX_ATOM,
+  CON_FIX_COOR_CNT,
+  CON_FIX_COOR_ROWS,
+  CON_STRUCT_CNT,
+  CON_STRUCT_ROWS,
+  CON_RIGID_CONT
+};
+
+struct con_parser {
+  int state;
+  int rows_left;
+  int atom_have_count;
+  int atom_left;
+  int next_lone_is_count;
+};
+
+static int is_sep(char c) { return c == ' ' || c == '\t' || c == ','; }
+
+static int species_id_for_atom(const int *z, int n_atoms, int target_idx) {
+  unsigned char seen[121];
+  int sp = 0;
+  int i;
+  if (!z || target_idx < 0 || target_idx >= n_atoms)
+    return 0;
+  memset(seen, 0, sizeof(seen));
+  for (i = 0; i < n_atoms; ++i) {
+    int zz = z[i];
+    if (zz < 1 || zz > 120)
+      return 0;
+    if (!seen[zz]) {
+      sp++;
+      seen[zz] = (unsigned char)sp;
+    }
+    if (i == target_idx)
+      return (int)seen[zz];
+  }
+  return 0;
+}
+
+static int remap_atom_token(struct grow *g, const char *tok, int tok_len,
+                            const int *map, int n_atoms, const char *directive,
+                            char *err, int err_cap) {
+  int value = 0;
+  int neu;
+  char num[16];
+  int m;
+  if (!parse_u32(tok, tok_len, &value) || value < 1 || value > n_atoms) {
+    char msg[128];
+    snprintf(msg, sizeof(msg), "%s atom index is outside the rebuilt order",
+             directive);
+    return set_err(err, err_cap, msg);
+  }
+  neu = map[value - 1];
+  if (neu < 1) {
+    char msg[128];
+    snprintf(msg, sizeof(msg), "%s atom index is outside the rebuilt order",
+             directive);
+    return set_err(err, err_cap, msg);
+  }
+  m = snprintf(num, sizeof(num), "%d", neu);
+  if (m < 0 || grow_add(g, num, m) != 0)
+    return set_err(err, err_cap, "out of memory");
+  return 0;
+}
+
+static int parse_first_u32(const char *s, int n, int *value) {
+  int i = 0;
+  int start;
+  while (i < n && is_sep(s[i]))
+    i++;
+  start = i;
+  while (i < n && !is_sep(s[i]))
+    i++;
+  if (i <= start)
+    return 0;
+  return parse_u32(s + start, i - start, value);
+}
+
+static int emit_first_n_atoms(struct grow *g, const char *s, int n,
+                              int start_pos, int n_remap, const int *map,
+                              int n_atoms, const char *directive, char *err,
+                              int err_cap) {
+  int i = start_pos;
+  int done = 0;
+  if (start_pos > 0 && grow_add(g, s, start_pos) != 0)
+    return set_err(err, err_cap, "out of memory");
+  while (i < n && done < n_remap) {
+    int tok_start;
+    while (i < n && is_sep(s[i])) {
+      if (grow_add(g, s + i, 1) != 0)
+        return set_err(err, err_cap, "out of memory");
+      i++;
+    }
+    if (i >= n || s[i] == '!')
+      break;
+    tok_start = i;
+    while (i < n && !is_sep(s[i]) && s[i] != '!')
+      i++;
+    if (remap_atom_token(g, s + tok_start, i - tok_start, map, n_atoms,
+                         directive, err, err_cap) != 0)
+      return -1;
+    done++;
+  }
+  if (i < n && grow_add(g, s + i, n - i) != 0)
+    return set_err(err, err_cap, "out of memory");
+  if (grow_add(g, "\n", 1) != 0)
+    return set_err(err, err_cap, "out of memory");
+  return 0;
+}
+
+static int emit_fix_sequence(struct grow *g, const char *s, int n, int mode,
+                             const int *z, const int *map, int n_atoms,
+                             const char *directive, char *err, int err_cap) {
+  int vals[3] = {0, 0, 0};
+  int need = mode == 0 ? 2 : 3;
+  int got = 0;
+  int i = 0;
+  int filter, ifirst, ilast, k, count = 0;
+  char num[32];
+  int m;
+  while (i < n && got < need) {
+    int start;
+    while (i < n && is_sep(s[i]))
+      i++;
+    if (i >= n || s[i] == '!')
+      break;
+    start = i;
+    while (i < n && !is_sep(s[i]) && s[i] != '!')
+      i++;
+    if (!parse_u32(s + start, i - start, &vals[got])) {
+      char msg[128];
+      snprintf(msg, sizeof(msg), "%s atom index is outside the rebuilt order",
+               directive);
+      return set_err(err, err_cap, msg);
+    }
+    got++;
+  }
+  if (got < need)
+    return set_err(err, err_cap, "CONSTRAINTS sequence directive is incomplete");
+  filter = mode == 0 ? 0 : vals[0];
+  ifirst = mode == 0 ? vals[0] : vals[1];
+  ilast = mode == 0 ? vals[1] : vals[2];
+  if (ifirst < 1 || ilast < 1 || ifirst > n_atoms || ilast > n_atoms) {
+    char msg[128];
+    snprintf(msg, sizeof(msg), "%s atom index is outside the rebuilt order",
+             directive);
+    return set_err(err, err_cap, msg);
+  }
+  for (k = ifirst; k <= ilast; ++k) {
+    if (mode == 0 || (mode == 1 && z[k - 1] == filter) ||
+        (mode == 2 && species_id_for_atom(z, n_atoms, k - 1) == filter))
+      count++;
+  }
+  if (count == 0)
+    return 0;
+  m = snprintf(num, sizeof(num), "  FIX ATOM\n  %d", count);
+  if (m < 0 || grow_add(g, num, m) != 0)
+    return set_err(err, err_cap, "out of memory");
+  for (k = ifirst; k <= ilast; ++k) {
+    if (mode == 0 || (mode == 1 && z[k - 1] == filter) ||
+        (mode == 2 && species_id_for_atom(z, n_atoms, k - 1) == filter)) {
+      if (map[k - 1] < 1) {
+        char msg[128];
+        snprintf(msg, sizeof(msg), "%s atom index is outside the rebuilt order",
+                 directive);
+        return set_err(err, err_cap, msg);
+      }
+      m = snprintf(num, sizeof(num), " %d", map[k - 1]);
+      if (m < 0 || grow_add(g, num, m) != 0)
+        return set_err(err, err_cap, "out of memory");
+    }
+  }
+  if (grow_add(g, "\n", 1) != 0)
+    return set_err(err, err_cap, "out of memory");
+  return 0;
+}
+
+static int emit_count_then_atoms(struct grow *g, const char *s, int n,
+                                 int start_pos, int *have_count, int *left,
+                                 const int *map, int n_atoms,
+                                 const char *directive, char *err,
+                                 int err_cap) {
+  int i = start_pos;
+  if (start_pos > 0 && grow_add(g, s, start_pos) != 0)
+    return set_err(err, err_cap, "out of memory");
+  while (i < n) {
+    int tok_start;
+    while (i < n && is_sep(s[i])) {
+      if (grow_add(g, s + i, 1) != 0)
+        return set_err(err, err_cap, "out of memory");
+      i++;
+    }
+    if (i >= n)
+      break;
+    if (s[i] == '!' || (*have_count && *left <= 0)) {
+      if (grow_add(g, s + i, n - i) != 0)
+        return set_err(err, err_cap, "out of memory");
+      break;
+    }
+    tok_start = i;
+    while (i < n && !is_sep(s[i]) && s[i] != '!')
+      i++;
+    if (!*have_count) {
+      int cnt = 0;
+      if (!parse_u32(s + tok_start, i - tok_start, &cnt))
+        return set_err(err, err_cap, "CONSTRAINTS count is invalid");
+      if (grow_add(g, s + tok_start, i - tok_start) != 0)
+        return set_err(err, err_cap, "out of memory");
+      *have_count = 1;
+      *left = cnt;
+    } else {
+      if (remap_atom_token(g, s + tok_start, i - tok_start, map, n_atoms,
+                           directive, err, err_cap) != 0)
+        return -1;
+      (*left)--;
+    }
+  }
+  if (grow_add(g, "\n", 1) != 0)
+    return set_err(err, err_cap, "out of memory");
+  return 0;
+}
+
+/* OpenCPMD coninp_utils.mod.F90 sub-block parser inside CONSTRAINTS.
+ * Remaps only the atom-index slots of each coninp sub-directive so counts,
+ * atomic numbers, species indices, axis indices, exponents, targets, and
+ * force constants are preserved verbatim. Unknown top-level lines fall back
+ * to emit_indexed for legacy synthetic forms. */
+static int emit_constraints_line(struct grow *g, const char *s, int n,
+                                 const int *z, const int *map, int n_atoms,
+                                 const char *directive, struct con_parser *cp,
+                                 char *err, int err_cap) {
+  int pos;
+  if (is_comment_line(s, n) || line_empty(s, n))
+    return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+
+  if (cp->state == CON_RAW_ONE) {
+    cp->state = CON_TOP;
+    return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+  }
+  if (cp->state == CON_FIX_SEQ || cp->state == CON_FIX_ELEM_SEQ ||
+      cp->state == CON_FIX_PPTY_SEQ) {
+    int mode = cp->state == CON_FIX_SEQ ? 0
+               : cp->state == CON_FIX_ELEM_SEQ ? 1
+                                               : 2;
+    cp->state = CON_TOP;
+    return emit_fix_sequence(g, s, n, mode, z, map, n_atoms, directive, err,
+                             err_cap);
+  }
+  if (cp->state == CON_FIX_ATOM) {
+    if (emit_count_then_atoms(g, s, n, 0, &cp->atom_have_count, &cp->atom_left,
+                              map, n_atoms, directive, err, err_cap) != 0)
+      return -1;
+    if (cp->atom_have_count && cp->atom_left <= 0)
+      cp->state = CON_TOP;
+    return 0;
+  }
+  if (cp->state == CON_FIX_COOR_CNT) {
+    int cnt = 0;
+    if (emit_raw(g, s, n) != 0)
+      return set_err(err, err_cap, "out of memory");
+    if (parse_first_u32(s, n, &cnt) && cnt > 0) {
+      cp->rows_left = cnt;
+      cp->state = CON_FIX_COOR_ROWS;
+    } else {
+      cp->state = CON_TOP;
+    }
+    return 0;
+  }
+  if (cp->state == CON_FIX_COOR_ROWS) {
+    if (emit_first_n_atoms(g, s, n, 0, 1, map, n_atoms, directive, err,
+                           err_cap) != 0)
+      return -1;
+    cp->rows_left--;
+    if (cp->rows_left <= 0)
+      cp->state = CON_TOP;
+    return 0;
+  }
+  if (cp->state == CON_STRUCT_CNT) {
+    int cnt = 0;
+    if (emit_raw(g, s, n) != 0)
+      return set_err(err, err_cap, "out of memory");
+    if (parse_first_u32(s, n, &cnt) && cnt > 0) {
+      cp->rows_left = cnt;
+      cp->state = CON_STRUCT_ROWS;
+    } else {
+      cp->state = CON_TOP;
+    }
+    return 0;
+  }
+  if (cp->state == CON_RIGID_CONT) {
+    if (emit_count_then_atoms(g, s, n, 0, &cp->atom_have_count, &cp->atom_left,
+                              map, n_atoms, directive, err, err_cap) != 0)
+      return -1;
+    if (cp->atom_left <= 0)
+      cp->state = cp->rows_left > 0 ? CON_STRUCT_ROWS : CON_TOP;
+    return 0;
+  }
+  if (cp->state == CON_STRUCT_ROWS) {
+    static const struct {
+      const char *kw;
+      int kw_len;
+      int natoms;
+    } kws[] = {
+        {"DISAXIS", 7, 2},  {"DIST", 4, 2},    {"STRETCH", 7, 2},
+        {"DIFFER", 6, 3},   {"BEND", 4, 3},    {"TORSION", 7, 4},
+        {"OUTP", 4, 4},     {"RESPOS", 6, 1},  {"COOR_RF", 7, 1},
+        {"COORSP", 6, 1},   {"COORD", 5, 1},   {"BNSWT", 5, 2},
+        {"TOT_COOR", 8, 0}, {"MMFIELD", 7, 0},
+    };
+    int k;
+    cp->rows_left--;
+    pos = ci_find(s, n, "RIGID");
+    if (pos >= 0) {
+      cp->atom_have_count = 0;
+      cp->atom_left = 0;
+      if (emit_count_then_atoms(g, s, n, pos + 5, &cp->atom_have_count,
+                                &cp->atom_left, map, n_atoms, directive, err,
+                                err_cap) != 0)
+        return -1;
+      if (!cp->atom_have_count || cp->atom_left > 0)
+        cp->state = CON_RIGID_CONT;
+      else if (cp->rows_left <= 0)
+        cp->state = CON_TOP;
+      return 0;
+    }
+    for (k = 0; k < (int)(sizeof(kws) / sizeof(kws[0])); ++k) {
+      pos = ci_find(s, n, kws[k].kw);
+      if (pos >= 0) {
+        if (kws[k].natoms > 0) {
+          if (emit_first_n_atoms(g, s, n, pos + kws[k].kw_len, kws[k].natoms,
+                                 map, n_atoms, directive, err, err_cap) != 0)
+            return -1;
+        } else if (emit_raw(g, s, n) != 0) {
+          return set_err(err, err_cap, "out of memory");
+        }
+        if (cp->rows_left <= 0)
+          cp->state = CON_TOP;
+        return 0;
+      }
+    }
+    if (emit_raw(g, s, n) != 0)
+      return set_err(err, err_cap, "out of memory");
+    if (cp->rows_left <= 0)
+      cp->state = CON_TOP;
+    return 0;
+  }
+
+  /* CON_TOP */
+  if (ci_contains(s, n, "FIX")) {
+    if (ci_contains(s, n, "ALL") || ci_contains(s, n, "QM") ||
+        ci_contains(s, n, "MM") || ci_contains(s, n, "SOLU") ||
+        ci_contains(s, n, "COM")) {
+      cp->next_lone_is_count = 1;
+      return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+    }
+    if (ci_contains(s, n, "ELEM")) {
+      if (ci_contains(s, n, "SEQ")) {
+        cp->state = CON_FIX_ELEM_SEQ;
+        return 0;
+      }
+      cp->state = CON_RAW_ONE;
+      return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+    }
+    if (ci_contains(s, n, "PPTY")) {
+      if (ci_contains(s, n, "SEQ")) {
+        cp->state = CON_FIX_PPTY_SEQ;
+        return 0;
+      }
+      cp->state = CON_RAW_ONE;
+      return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+    }
+    if (ci_contains(s, n, "SEQ")) {
+      cp->state = CON_FIX_SEQ;
+      return 0;
+    }
+    if (ci_contains(s, n, "ATOM")) {
+      cp->state = CON_FIX_ATOM;
+      cp->atom_have_count = 0;
+      cp->atom_left = 0;
+      return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+    }
+    if (ci_contains(s, n, "COOR")) {
+      cp->state = CON_FIX_COOR_CNT;
+      return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+    }
+    if (ci_contains(s, n, "STRU")) {
+      cp->state = CON_STRUCT_CNT;
+      return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+    }
+  }
+  if (ci_contains(s, n, "RESTRAINT")) {
+    cp->state = CON_STRUCT_CNT;
+    return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+  }
+  if (ci_contains(s, n, "PENALTY")) {
+    cp->state = CON_RAW_ONE;
+    return emit_raw(g, s, n) == 0 ? 0 : set_err(err, err_cap, "out of memory");
+  }
+
+  return emit_indexed(g, s, n, map, n_atoms, directive, &cp->next_lone_is_count,
+                      err, err_cap);
+}
+
 static int keep_block(struct grow *g, const char *deck, int from, int end,
-                      const int *map, int n_atoms, char *err, int err_cap) {
+                      const int *z, const int *map, int n_atoms, char *err,
+                      int err_cap) {
   int pos = from;
   int block = BLOCK_NONE;
   int remap = 0;
   int next_lone_is_count = 0;
+  struct con_parser cp;
   int skip_left = 0;
   int expect_count = 0;
   const char *name = "";
+  memset(&cp, 0, sizeof(cp));
   while (pos < end) {
     int lb = 0;
     int le = 0;
@@ -468,8 +884,8 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
           break;
         }
         if (remap) {
-          if (emit_indexed(g, line, n, map, n_atoms, name, &next_lone_is_count,
-                           err, err_cap) != 0)
+          if (emit_constraints_line(g, line, n, z, map, n_atoms, name, &cp, err,
+                                    err_cap) != 0)
             return -1;
         } else if (emit_raw(g, line, n) != 0) {
           return set_err(err, err_cap, "out of memory");
@@ -497,7 +913,9 @@ static int keep_block(struct grow *g, const char *deck, int from, int end,
         block = BLOCK_KEEP_END;
         remap = 1;
         name = "CONSTRAINTS";
-        next_lone_is_count = 1;
+        memset(&cp, 0, sizeof(cp));
+        cp.state = CON_TOP;
+        cp.next_lone_is_count = 1;
         expect_count = 0;
         break;
       }
@@ -603,7 +1021,7 @@ int cpmdc_atoms_extras_keep(const char *deck, int deck_len, const int *z,
     end = find_section_line(deck, deck_len, at + 6, "&END");
     if (end < 0)
       break;
-    rc = keep_block(&g, deck, at + 6, end, map, n_atoms, err, err_cap);
+    rc = keep_block(&g, deck, at + 6, end, z, map, n_atoms, err, err_cap);
     if (rc != 0) {
       free(map);
       free(g.data);

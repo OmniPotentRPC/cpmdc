@@ -28,7 +28,9 @@ fi
 #   rinitwf_driver.mod.o   opencpmd_embed_rinitwf.patch
 #   initrun_driver.mod.o   opencpmd_embed_geometry.patch
 #   rwfopt_utils.mod.o     opencpmd_embed_rwfopt.patch,
-#                          opencpmd_embed_extrapolate.patch
+#                          opencpmd_embed_extrapolate.patch,
+#                          opencpmd_embed_restraints.patch
+#   setsys_utils.mod.o     opencpmd_embed_restraints.patch
 #   ddipo_utils.mod.o      opencpmd_embed_dipole.patch (adds ddipo_embed;
 #                          ddipo keeps its argument list, so proppt_utils,
 #                          prcpmd_utils, mm_mdshop_cp_utils and the other
@@ -138,6 +140,7 @@ objects=(
   rpiiint_utils.mod.o
   rwswap_utils.mod.o
   setbasis_utils.mod.o
+  setsys_utils.mod.o
   stress_utils.mod.o
   symtrz_utils.mod.o
   tauofr_utils.mod.o
