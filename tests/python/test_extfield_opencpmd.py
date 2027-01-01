@@ -40,11 +40,14 @@ WATER_POS = [
 ]
 WATER_Z = [8, 1, 1]
 
-OH_POS = [
+# Neutral bent hydroperoxyl radical (2A'', 13 valence electrons: 7 alpha, 6 beta),
+# avoiding the cylindrical pi-orbital HOMO-LUMO degeneracy of linear OH (2Pi).
+HO2_POS = [
     [2.50, 2.50, 2.50],
-    [2.50, 2.50, 3.48],
+    [3.83, 2.50, 2.50],
+    [4.07, 3.44, 2.50],
 ]
-OH_Z = [8, 1]
+HO2_Z = [8, 8, 1]
 
 PSEUDOS_OH = (
     '( element = "O", path = "O_MT_BLYP.psp", lmax = 1 ), '
@@ -225,32 +228,58 @@ def _run_standalone_cpmd(
         text=True,
         check=True,
     )
-    m_e = re.search(r"TOTAL ENERGY\s*=\s*([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)", proc.stdout)
-    assert m_e is not None, f"TOTAL ENERGY not found in cpmd.x output:\n{proc.stdout[-2000:]}"
-    energy = float(m_e.group(1).replace("D", "E").replace("d", "e"))
+    # Take the final TOTAL ENERGY (FINAL RESULTS); earlier matches are the pre-SCF guess.
+    energy_matches = re.findall(
+        r"TOTAL ENERGY\s*=\s*([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)", proc.stdout
+    )
+    assert energy_matches, f"TOTAL ENERGY not found in cpmd.x output:\n{proc.stdout[-2000:]}"
+    energy = float(energy_matches[-1].replace("D", "E").replace("d", "e"))
 
     forces: list[list[float]] = []
-    in_forces = False
-    for line in proc.stdout.splitlines():
-        if "ATOM" in line and "COORDINATES" in line and "FORCES" in line:
-            in_forces = True
-            continue
-        if in_forces:
-            m = re.match(
-                r"^\s*\d+\s+[A-Za-z]+\s+"
-                r"[+-]?\d+\.\d+\s+[+-]?\d+\.\d+\s+[+-]?\d+\.\d+\s+"
-                r"([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)\s+"
-                r"([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)\s+"
-                r"([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)",
-                line,
-            )
-            if m:
+    geom_path = workdir / "GEOMETRY"
+    if geom_path.is_file():
+        for raw in geom_path.read_text(encoding="utf-8").splitlines():
+            parts = raw.split()
+            if len(parts) >= 6:
                 forces.append(
-                    [float(m.group(i).replace("D", "E").replace("d", "e")) for i in (1, 2, 3)]
+                    [float(parts[j].replace("D", "E").replace("d", "e")) for j in (3, 4, 5)]
                 )
-            elif forces and line.strip().startswith("*"):
-                break
-    assert len(forces) == len(WATER_Z), f"parsed {len(forces)} forces:\n{proc.stdout[-2000:]}"
+    if len(forces) != len(numbers):
+        # Fall back to the last printed nuclear-force block (FINAL RESULTS).
+        blocks: list[list[list[float]]] = []
+        current: list[list[float]] = []
+        in_forces = False
+        for line in proc.stdout.splitlines():
+            if "ATOM" in line and "COORDINATES" in line and "FORCES" in line:
+                if current:
+                    blocks.append(current)
+                current = []
+                in_forces = True
+                continue
+            if in_forces:
+                m = re.match(
+                    r"^\s*\d+\s+[A-Za-z]+\s+"
+                    r"[+-]?\d+\.\d+\s+[+-]?\d+\.\d+\s+[+-]?\d+\.\d+\s+"
+                    r"([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)\s+"
+                    r"([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)\s+"
+                    r"([+-]?\d+\.\d+(?:[EeDd][+-]?\d+)?)",
+                    line,
+                )
+                if m:
+                    current.append(
+                        [
+                            float(m.group(i).replace("D", "E").replace("d", "e"))
+                            for i in (1, 2, 3)
+                        ]
+                    )
+                elif current and line.strip().startswith("*"):
+                    blocks.append(current)
+                    current = []
+                    in_forces = False
+        if current:
+            blocks.append(current)
+        forces = blocks[-1] if blocks else []
+    assert len(forces) == len(numbers), f"parsed {len(forces)} forces:\n{proc.stdout[-2000:]}"
     return energy, forces
 
 
@@ -404,11 +433,11 @@ def test_extfield_isolated_hockney_and_lsd_forces_match_finite_difference(
         target=1.0e-7,
     )
     with Session(lsd_params) as session:
-        res = session.energy_forces(OH_POS, OH_Z, cell=PERIODIC_CELL)
+        res = session.energy_forces(HO2_POS, HO2_Z, cell=PERIODIC_CELL)
         comps = _energy_components(session)
         assert abs(comps.eefield) > 1.0e-6
-        fd_z = _central_fd_force(session, OH_POS, OH_Z, PERIODIC_CELL, 1, 2)
-        assert abs(res.forces_h_bohr[1][2] - fd_z) < 2.0e-4
+        fd_x = _central_fd_force(session, HO2_POS, HO2_Z, PERIODIC_CELL, 2, 0)
+        assert abs(res.forces_h_bohr[2][0] - fd_x) < 2.0e-4
 
 
 def test_extfield_off_export_path_unchanged_before_and_after_field_session(
