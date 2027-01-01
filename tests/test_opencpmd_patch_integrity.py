@@ -601,12 +601,8 @@ def assert_embed_hubbard(patch: Path) -> None:
             raise AssertionError(f"{patch.name}: missing {needle}")
     td = patched_file(patch, "src/embed_teardown.mod.F90")
     for needle in (
-        "+      hubbu = hubbu_t()",
-        "+      hubbu%debug = .FALSE.",
-        "+      hubbu%uverb = .FALSE.",
-        "+      hubbu%tpom = .FALSE.",
-        "+      hubbu%portho = .FALSE.",
-        "+      hubbu%pnorm = .FALSE.",
+        "+      hubbu = hubbu_t(debug=.FALSE., uverb=.FALSE., tpom=.FALSE., &",
+        "+           portho=.FALSE., pnorm=.FALSE.)",
     ):
         if needle not in td:
             raise AssertionError(f"{patch.name}: teardown missing {needle}")

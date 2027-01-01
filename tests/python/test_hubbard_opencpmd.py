@@ -69,7 +69,7 @@ def _h2o_params(
     cutoff_ry: float = 50.0,
     conv: float = 1.0e-7,
 ) -> bytes:
-    dft_parts = [f'functional = "BLYP"', f"lsd = {str(lsd).lower()}"]
+    dft_parts = ['functional = "BLYP"', f"lsd = {str(lsd).lower()}"]
     if hubbard_u:
         entries = ", ".join(
             f'( element = "{elem}", l = {l_val}, u = {u_val} )'
@@ -101,7 +101,11 @@ def _h2o_params(
 def _find_fe_and_o_pbe_pps() -> tuple[str, str] | None:
     pseudo_dir = Path(os.environ["CPMDC_PSEUDO_DIR"])
     fe_rel = None
-    for candidate in ("Fe_MT_revPBE_SEMI.psp", "pseudo/Fe_MT_revPBE_SEMI.psp"):
+    for candidate in (
+        "FE_MT_PBE_semic",
+        "Fe_MT_revPBE_SEMI.psp",
+        "pseudo/Fe_MT_revPBE_SEMI.psp",
+    ):
         if (pseudo_dir / candidate).is_file():
             fe_rel = candidate
             break

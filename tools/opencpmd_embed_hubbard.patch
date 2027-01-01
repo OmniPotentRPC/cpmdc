@@ -24,16 +24,12 @@ index 2f0ab5e..c8e0772 100644
        IF (ALLOCATED(om)) DEALLOCATE(om)
        IF (ALLOCATED(fomi)) DEALLOCATE(fomi)
        IF (ALLOCATED(mycatom)) DEALLOCATE(mycatom)
-@@ -998,6 +998,12 @@ CONTAINS
+@@ -998,6 +998,8 @@ CONTAINS
        IF (ALLOCATED(atrg_u)) DEALLOCATE(atrg_u)
        IF (ALLOCATED(atwfr_u)) DEALLOCATE(atwfr_u)
        IF (ALLOCATED(cat_u)) DEALLOCATE(cat_u)
-+      hubbu = hubbu_t()
-+      hubbu%debug = .FALSE.
-+      hubbu%uverb = .FALSE.
-+      hubbu%tpom = .FALSE.
-+      hubbu%portho = .FALSE.
-+      hubbu%pnorm = .FALSE.
++      hubbu = hubbu_t(debug=.FALSE., uverb=.FALSE., tpom=.FALSE., &
++           portho=.FALSE., pnorm=.FALSE.)
      END BLOCK
      BLOCK
        USE hubbardu_utils, ONLY: c0xca, is_u_at, is_u_sp
