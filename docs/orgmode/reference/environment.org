@@ -12,7 +12,7 @@
 | ~CPMDC_CHARGE_SNAPSHOT~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | ~0~ skips the Hirshfeld charge snapshot; any other value, or unset, requests it. ~cpmd.x~ never requests it |
 | ~CPMDC_SCF_STEPS~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | ~1~ writes ~cpmdc_warm_start~, ~cpmdc_wfn_extrapolated K~, and ~cpmdc_scf_steps N~ to the error stream |
 | ~CPMDC_WARM_RMSD~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | largest root-mean-square distance per atom, Angstrom, at which stored orbitals start the SCF on a matching basis; default 0.15, a negative value takes them at any distance, and beyond the limit the SCF starts from the deck's guess without full setup |
-| ~CPMDC_CELL_IN_PLACE~ | ~src/cpmdc_orbital_limit.c~, before each OpenCPMD evaluation or orbital copy | calculator rank 0's largest principal strain from the cell CPMD was set up at, as a fraction of a length, at which a constant-cutoff deck keeps its plane waves and stored orbitals; unset, 0, a negative value, or a value that does not parse sets CPMD up again for every new cell |
+| ~CPMDC_CELL_IN_PLACE~ | ~src/cpmdc_orbital_limit.c~, before each OpenCPMD evaluation or orbital copy | calculator rank 0's largest principal strain from the cell CPMD was set up at, expressed as dimensionless length strain, at which a constant-cutoff deck keeps its plane waves and stored orbitals; unset, 0, a negative value, or a value that does not parse sets CPMD up again for every new cell |
 | ~CPMDC_TIPRI_EVERY~ | ~src/cpmdc_orbital_limit.c~ on rank 0, then ~src/cpmd_embed_c_api.F90~ before ~tipri~ | a positive ~N~ prints CPMD's timing table to its output after every ~N~-th evaluation, with the evaluations after the first under ~embed_scf~; rank 0 reads the value and broadcasts it before that print; unset, 0, a negative value, or a value that does not parse prints none; a value longer than 16 characters fails the call before the evaluation, stores no energy, and leaves the warm basis as it was |
 | ~CPMDC_RECENTER~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation on an isolated deck | ~mass~ (default) or ~geometry~ moves the atoms rigidly so that that centre is the middle of the cell along every non-periodic lattice vector, and removes the net force; ~off~ or ~0~ keeps the caller's coordinates; ~MASS~, ~GEOMETRY~ and ~OFF~ are accepted too; any other value fails the call |
 | ~CPMDC_RECENTER_MARGIN~ | same place | least distance, Angstrom, between an atom and a face of the isolated cell after the move; a closer atom fails the call; default 0, a negative value turns the check off, a value that does not parse fails the call |
@@ -48,15 +48,15 @@ charges.
 On a reference build it selects the conducting-boundary Ewald field described in
 the C ABI reference, instead of refusing a periodic cell.
 Any other value, or an unset variable, keeps that refusal.
-A periodic deck on a call that passes no cell keeps the refusal as well, because
-the field has no lattice vectors.
+A periodic deck on a call that passes no cell keeps the refusal too, since the
+Ewald sum lacks lattice vectors.
 An OpenCPMD build ignores the variable.
 The reference stress snapshot stays invalid on a step that takes this field.
 
 ~CPMDC_RECENTER~ acts on an isolated deck (~SYMMETRY 0~, a Poisson solver,
 ~CLUSTER~, ~SURFACE~ or ~POLYMER~); a periodic deck is not moved.
 A slab (~SURFACE~) moves only along its normal and a wire (~POLYMER~) only
-across its axis.
+across its periodic direction.
 With ~mass~ or ~geometry~, energy, forces and ~sum_i x_i (x) f_i~ do not change
 when the caller translates every atom.
 Warm-start distances and stored orbitals use the moved coordinates; the caller's
@@ -123,8 +123,8 @@ the copy fails, ~cpmdc_last_error()~ names the variable, and the copies already
 stored stay where they are.
 Lowering the value does not discard copies already parked; the next new park
 fails until the count is within the new limit.
-An empty value, zero, a negative value, or any value that is not a positive
-integer fails the call and does not leave the table unbounded.
+An empty value, zero, a negative value, or any non-integer value fails the call
+and does not leave the table unbounded.
 Every calculator rank must use the same value.
 A rank that disagrees, or an MPI collective that fails, fails the call on every
 rank.
@@ -194,6 +194,6 @@ decide which ~libcpmdc~ a host loads.
 | ~CPMDC_GROMACS_PARAMS~ | ~libcpmdc_gromacs~ | ~CPMDParams~ message used when GROMACS generated ~md_cp2k.inp~ from an ~.mdp~ and ~.tpr~ without an explicit ~&CPMDC~ section; its functional, charge, and multiplicity must match the generated input |
 | ~CPMDC_LIBRARY~, ~RGPOT_CPMDC_ENGINE~, ~RGPOT_CPMD_ENGINE~ | ~rgpot~ ~CPMDPot~ and ~python/cpmdc~ | path of the ~libcpmdc.so~ to ~dlopen~, tried in that order after an explicit engine path |
 | ~CPMDC_PARAMS~ | ~examples/python/ase_energy.py~ | encoded ~CPMDParams~ the example reads; the [[file:../tutorials/ase-energy.org][ASE tutorial]] sets it |
-| ~CPMDC_SCHEMA~ | ~python/cpmdc~ ~find_schema~ | path of ~schema/Potentials.capnp~ for encoding ~CPMDParams~ text; a cell needs no schema, because the package encodes ~ForceInput~ itself |
+| ~CPMDC_SCHEMA~ | ~python/cpmdc~ ~find_schema~ | path of ~schema/Potentials.capnp~ for encoding ~CPMDParams~ text; a cell needs no schema, since the package encodes ~ForceInput~ itself |
 | ~RGPOT_PARAMS_PATH~ | eOn ~RgpotPot~ builds that read ~params_path~ | overrides ~[RgpotPot] params_path~ |
 | ~OMP_NUM_THREADS~ | OpenMP runtime | threads per rank inside CPMD when OpenCPMD was built with OpenMP |

@@ -2,7 +2,7 @@
 #+OPTIONS: toc:nil todo:nil num:nil author:nil
 
 Evidence only, not for upstream as is.
-The numbers below are measurements of OpenCPMD
+The following numbers measure OpenCPMD
 ~062582b7cfd832d36f88f504cd08e4ead42eb404~.
 They are not a statement about cpmdc.
 
@@ -63,7 +63,7 @@ OPENCPMD_WORK=opencpmd-work-fftw OPENCPMD_DEST=opencpmd-build-fftw \
 #+end_src
 
 The OpenCPMD tree must already be at ~062582b7cfd832d36f88f504cd08e4ead42eb404~
-in ~$OPENCPMD_SRC~ (default ~opencpmd-src~ next to this harness).
+in ~$OPENCPMD_SRC~ (default ~opencpmd-src~ next to this benchmark suite).
 ~patches/evidence.patch~ is the instrumentation.
 It is evidence only, not for upstream as is.
 Behavior is selected by ~src/evidence_flags.h~.
@@ -101,12 +101,12 @@ Pseudopotentials are under ~pp/~.
   order as an f64 residual and added back.
   A one-rank call therefore returns the input bits.
   Zeroing those residuals instead of summing them moved the Si8 energy by about
-  0.28 Ha at initialization, because values near 1e-30 were flushed to zero.
+  0.28 Ha at initialization as values near 1e-30 flushed to zero.
 - b_gorder: kinetic energy, when ~akin~ is below the existing threshold, sums per-G terms in a packed global G key order (~kin_energy_utils.mod.F90:64-110~).
   ~dotp~ / ~dotp_c~ (~dotp_utils.mod.F90:51~ and ~:96~) use a sequential sum
   instead of ~ddot~.
-  This is a local reassociation.
-  It does not by itself make two rank counts bitwise equal, because the orbital
+  That change is a local reassociation.
+  It does not by itself make two rank counts bitwise equal; the orbital
   coefficients still depend on the plane distribution.
 - d_omp: OpenMP ~REDUCTION~ loops in the density, energy, force, and stress
   files are replaced by chunks of 64, summed in chunk-index order.
@@ -173,7 +173,7 @@ Stock and ~full~ add ranks 8 at 1 thread, five repeats, both cells.
 Every run stopped at the step cap: Si8 at 20, water at 30.
 No run exited nonzero.
 
-Bitwise equality across the whole grid holds for unused fields that stay zero,
+Bitwise equality across the whole grid applies to unused fields that stay zero,
 for ~eself~ on both cells, and for ~esr~ on water.
 It does not hold for ~etot~, the SCF energy terms, the forces, or the stress, on
 stock or on any variant.
@@ -210,7 +210,7 @@ FFTW ESTIMATE at water 1x1 has median 0.3666 s, range 0.3516-0.3923 s, which
 does not overlap stock.
 Si8 steps are 0.0114 s at 1 rank and 0.0028 s at 8 ranks.
 Percent overheads there sit inside the repeat range, except as a median shift.
-Several 2-thread water cells are bimodal, with clusters near 0.08 s and 0.12 s
+Multiple 2-thread water cells are bimodal, with clusters near 0.08 s and 0.12 s
 in stock and in the variants.
 A median taken from five such samples can move by about half without a separate
 algorithm cost.
@@ -220,7 +220,7 @@ They are kept for the bitwise comparison and left out of the scaling reading.
 The gather path replaces one tree allreduce with a gather to rank 0, a sum in
 rank order, and a broadcast.
 That extra traffic grows with the reduced length and with the rank count.
-There is no Si64 point in this harness.
+This benchmark suite omits a Si64 point.
 The water 8-rank cell is where the median step of ~full~ already sits 6.8% above
 stock.
 
@@ -250,13 +250,13 @@ rank, repeats included.
 thread, repeats included.
 ~r8 with r1~ counts distinct hexes among rank 1 and rank 8 at 1 thread.
 It is ~na~ for variants that were not run at rank 8.
-One group on an axis means that axis does not change the bits.
+One group along a dimension means that dimension does not change the bits.
 Stock and ~full~ have 65 runs (13 cells) because they include that rank-8 slice.
 The other variants have 60 runs (12 cells).
 ~a_gather~ changes the MPI sum order only.
 ~d_omp~ and the serial ~iraymax~ change the thread order.
 ~b_gorder~ changes the local G sum order.
-~fftw~ changes the FFT backend, not the plane split.
+~fftw~ changes the FFT backend while leaving the plane split unchanged.
 ~a_exact~ is the int128 reduction plus the rank-ordered residual.
 The cost table is the median and the range of ~wall_step_s~, and the overhead
 against stock at the same cell.
@@ -6305,7 +6305,7 @@ The summed quantities do not.
   The distributed Lanczos start is compiled out under the switch.
 - ~0005~ makes the energy terms exact: kinetic energy, the eigenvalues, the
   local and nonlocal potentials, the Hartree pieces, and the XC integrals.
-  The cube-root Newton warm start is the closed form, because that start depends
+  The cube-root Newton warm start uses the closed form since that start depends
   on which points share a thread.
   GEMAX and the DIIS scale are an explicit modulus scan.
   OpenBLAS ~izamax~ and ~idamax~ miss the maximum for some lengths, and that
@@ -6456,7 +6456,7 @@ rank.
 
 Exact Si8 scales further than stock because the step is longer than the MPI
 latency.
-The absolute step is still several times the stock step.
+The absolute step is still a multiple of the stock step.
 Exact water stays above 0.86 at 8 ranks.
 
 ~inputs/si64.inp~ is a 2x2x2 cell of Si8, 64 atoms, 128 states, 25 Ry, ~MAXSTEP~

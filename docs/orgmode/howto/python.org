@@ -73,7 +73,7 @@ sources.
 ~dipole_to_e_angstrom~ apply them.
 ~Evaluation~ is the native result:
 ~energy_h~, ~forces_h_bohr~, optional ~stress_h_bohr3~, optional ~dipole_e_bohr~, and optional ~charges_e~.
-A session is not shared across threads, because the C library keeps the active
+A session is not shared across threads; the C library keeps the active
 calculator in process globals.
 The ~schema~ argument of ~Session~, ~Potential~, and ~CPMDCCalculator~ is
 deprecated and ignored, and passing it warns with ~DeprecationWarning~.
@@ -97,7 +97,7 @@ stored Hirshfeld charges for that step.
 It returns ~dipole=True~ only when the evaluator can produce a dipole: never for
 the reference evaluator, never for a library without
 ~cpmdc_session_last_dipole~, and for OpenCPMD until an evaluation comes back
-without one, because a deck without ~DIPOLE DYNAMICS~ or
+without one, since a deck without ~DIPOLE DYNAMICS~ or
 ~PROP / DIPOLE MOMENT BERRY~ produces none.
 It returns ~charges=True~ only when the evaluator can store charges: never for
 the reference evaluator, never for a library without
@@ -128,11 +128,11 @@ periodic cell, and in relaxations, and lists its properties, units, caching
 rules, working directory, and errors.
 
 * Measure the client overhead
-~bench/client_overhead.py~ times what one call costs on the Python side, with
+~bench/client_overhead.py~ times what one call costs in Python, with
 the SCF out of the measurement, for N atoms in a cubic cell.
-It builds a mock ~libcpmdc~ from ~bench/client_overhead_mock.c~ that does one
-pass over the positions and one over the forces, and, given a stub build, it
-also runs the reference evaluator.
+The script compiles a mock ~libcpmdc~ from ~bench/client_overhead_mock.c~ that
+does one pass over the positions and one over the forces, and, given a stub
+build, it also runs the reference evaluator.
 That evaluator takes at most 1365 atoms, so the 4096 atom rows are measured on
 the mock only.
 The ~floor~ row calls ~cpmdc_session_calculate_au~ through bare ~ctypes~, so a
@@ -156,5 +156,5 @@ call.
 A ring of four geometries is cycled, so the session never answers from its last
 geometry.
 The tables give the median over the runs, the quartiles, and the extremes.
-~bench/results/client_overhead.org~ holds the base and tip tables of the change
+~bench/results/client_overhead.org~ records the base and tip tables of the change
 that packs inputs with ~array~ and ~memoryview~.

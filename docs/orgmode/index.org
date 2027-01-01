@@ -174,8 +174,8 @@ composition requires a new session.
 
 * Questions and bug reports
 Ask questions and report bugs on the [[https://github.com/OmniPotentRPC/cpmdc/issues][GitHub issue tracker]].
-Check [[file:howto/troubleshooting.org][Troubleshooting]] first, because it
-lists known failures with their fixes.
+Check [[file:howto/troubleshooting.org][Troubleshooting]] first; it lists known
+failures with their fixes.
 Its last section lists what to put in a new report.
 
 * Build and Test
@@ -205,7 +205,7 @@ manual.
 is the opt-in distance constraint.
 A session does not call it.
 [[file:reference/langevin.org][The Langevin reference]] is the opt-in ionic
-Langevin step, not the generalized Langevin propagator.
+white-noise Langevin step.
 A session does not call it.
 [[file:reference/baoab.org][The BAOAB reference]] is the opt-in fixed-cell ionic
 step.
@@ -372,7 +372,7 @@ IBM Corp and the MPI für Festkörperforschung Stuttgart hold the copyright.
 
 An OpenCPMD archive build computes its energies and forces with OpenCPMD, so a
 paper that reports them cites OpenCPMD as well.
-OpenCPMD ships no citation file; name it with its repository, [[https://github.com/OpenCPMD/CPMD][github.com/OpenCPMD/CPMD]],
+OpenCPMD includes no citation file; name it with its repository, [[https://github.com/OpenCPMD/CPMD][github.com/OpenCPMD/CPMD]],
 and the version or commit that the archive was built from.
 
 * License

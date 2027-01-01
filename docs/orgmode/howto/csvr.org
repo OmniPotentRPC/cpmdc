@@ -11,7 +11,7 @@ Pass the kinetic energy of the thermostatted degrees, the degree count,
 Boltzmann's constant times the target temperature in that energy unit, the time
 step, and the time constant.
 Multiply each of those velocity components by the scale.
-Add ~work~ to a running sum if you want the effective energy.
+Add ~work~ to a running sum to track the effective energy.
 An infinite time constant returns a scale of 1 and a work of 0, which is an NVE
 step.
 The [[file:../reference/csvr.org][CSVR reference]] records the update and the

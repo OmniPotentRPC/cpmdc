@@ -60,9 +60,9 @@ lists what the wheel needs and how other platforms build from the sdist.
 ## Build and Test
 
 The default build does not require an OpenCPMD checkout.
-It builds the public C ABI, Cap'n Proto readers, CPMD deck renderer, feature
-table, shared library, and a deterministic reference evaluator used by the
-tests.
+That build compiles the public C ABI, Cap'n Proto readers, CPMD deck renderer,
+feature table, shared library, and a deterministic reference evaluator used by
+the tests.
 It does not run `cpmd.x`.
 `cpmdc_available()` on that library is 0.
 
@@ -381,8 +381,8 @@ pixi run -e docs docbld
 
 Ask questions and report bugs on the
 [GitHub issue tracker](https://github.com/OmniPotentRPC/cpmdc/issues).
-Check [troubleshooting](docs/orgmode/howto/troubleshooting.org) first, because
-it lists known failures with their fixes.
+Check [troubleshooting](docs/orgmode/howto/troubleshooting.org) first; it lists
+known failures with their fixes.
 Its last section lists what to put in a new report.
 
 ## Contributing
@@ -398,10 +398,10 @@ to run first and the files that each kind of change touches.
 ## Version
 
 This README describes cpmdc 0.11.0.
-`version.txt` holds the only hand-written copy of the version.
+`version.txt` stores the only hand-written copy of the version.
 The release hook updates the other copies, and CI fails when one differs.
 [`CHANGELOG.md`](CHANGELOG.md) lists the changes in each release, and
-`docs/newsfragments/` holds the entries for the next one.
+`docs/newsfragments/` stores the entries for the next one.
 
 ## Citation
 
@@ -430,7 +430,7 @@ IBM Corp and the MPI für Festkörperforschung Stuttgart hold the copyright.
 
 An OpenCPMD archive build computes its energies and forces with OpenCPMD, so a
 paper that reports them cites OpenCPMD as well.
-OpenCPMD ships no citation file; name it with its repository,
+OpenCPMD includes no citation file; name it with its repository,
 [github.com/OpenCPMD/CPMD](https://github.com/OpenCPMD/CPMD), and the version or
 commit that the archive was built from.
 
