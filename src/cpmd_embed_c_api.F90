@@ -4654,6 +4654,8 @@ CONTAINS
     IF (cold_setup_stopped()) RETURN
     CALL setsys
     IF (cold_setup_stopped()) RETURN
+    CALL refuse_unsupported_vdw
+    IF (cold_setup_stopped()) RETURN
     CALL New(bicanonicalCpmdConfig, bicanonicalCpmdInputConfig)
     IF (cold_setup_stopped()) RETURN
     CALL genxc
@@ -4740,6 +4742,32 @@ CONTAINS
            REAL(crge%nel - crge%charge, KIND=c_double), &
            REAL(crge%charge, KIND=c_double), multiplicity)
     END SUBROUTINE refuse_impossible_spin
+
+    ! rwfopt calls localize(tau0, c0, ..., crge%n) before updrho/updwf when
+    ! VDW WANNIER is active. Unitary localization across states with unequal or
+    ! zero occupations mixes occupied and empty orbitals in c0 before rnlfor
+    ! computes nonlocal pseudopotential forces, corrupting forces and treating
+    ! empty states as occupied Wannier centers. Refuse before SCF.
+    SUBROUTINE refuse_unsupported_vdw
+      USE cpmdc_embed_host_iface, ONLY: cpmdc_note_embed_failure
+      USE elct, ONLY: crge
+      USE vdwcmod, ONLY: vdwl
+      REAL(real64) :: filled
+      LOGICAL :: non_uniform
+      IF (.NOT. paral%io_parent) RETURN
+      IF (.NOT. vdwl%vdwd) RETURN
+      filled = 2.0_real64
+      IF (cntl%tlsd) filled = 1.0_real64
+      non_uniform = .FALSE.
+      IF (crge%n > 0 .AND. ALLOCATED(crge%f)) THEN
+        non_uniform = ANY(ABS(crge%f(1:crge%n, 1) - filled) > 1.0e-8_real64)
+      END IF
+      IF (cntl%tfint .OR. non_uniform) THEN
+        CALL cpmdc_note_embed_failure( &
+             'VDW WANNIER is not supported with FREE ENERGY FUNCTIONAL ' // &
+             'or partly filled/empty orbitals' // c_null_char)
+      END IF
+    END SUBROUTINE refuse_unsupported_vdw
 
     INTEGER FUNCTION close_cold_deck()
       USE, INTRINSIC :: iso_c_binding, ONLY: c_int

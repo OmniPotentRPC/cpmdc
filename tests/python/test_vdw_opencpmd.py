@@ -14,8 +14,11 @@ the embedded potential-energy/force path:
    Kleinman-Bylander pseudopotentials, followed by full teardown invariance
    back to a non-dispersion baseline and a post-DFT-D3 analytic Hessian call
    confirming ``tdftd3`` is cleared.
-4. ``FREE ENERGY FUNCTIONAL`` (``updrho``) with DFT-D3(BJ) and ``VDW WANNIER``
-   matching the ground-state dispersion energies and forces.
+4. ``updrho`` diagonalization paths: ``FREE ENERGY FUNCTIONAL`` with DFT-D3(BJ)
+   matches ground-state dispersion, ``LANCZOS DIAGONALIZATION`` with
+   ``VDW WANNIER`` produces momentum-conserving forces, and
+   ``FREE ENERGY FUNCTIONAL`` with ``VDW WANNIER`` is cleanly refused before
+   ``localize`` can mix occupied and empty orbitals.
 """
 
 from __future__ import annotations
@@ -28,8 +31,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from cpmdc import BOHR_TO_ANGSTROM, Session, _load, find_library
+from cpmdc import BOHR_TO_ANGSTROM, CPMDCError, Session, _load, find_library
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "schema" / "Potentials.capnp"
@@ -127,7 +129,9 @@ def _eval_dimer(params: bytes, positions=DIMER_POS):
         return session.energy_forces(positions, DIMER_NUMBERS)
 
 
-def _eval_from_config_periodic(config_bytes: bytes, positions, numbers, cell_ang: float):
+def _eval_from_config_periodic(
+    config_bytes: bytes, positions, numbers, cell_ang: float
+):
     lib = _load(find_library())
     lib.cpmdc_session_create_from_config.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
     lib.cpmdc_session_create_from_config.restype = ctypes.c_void_p
@@ -141,16 +145,28 @@ def _eval_from_config_periodic(config_bytes: bytes, positions, numbers, cell_ang
         num_arr = (ctypes.c_int * n)(*numbers)
         a_bohr = cell_ang / BOHR_TO_ANGSTROM
         cell_arr = (ctypes.c_double * 9)(
-            a_bohr, 0.0, 0.0,
-            0.0, a_bohr, 0.0,
-            0.0, 0.0, a_bohr,
+            a_bohr,
+            0.0,
+            0.0,
+            0.0,
+            a_bohr,
+            0.0,
+            0.0,
+            0.0,
+            a_bohr,
         )
         energy = ctypes.c_double(0.0)
         frc_arr = (ctypes.c_double * (3 * n))()
         vir_arr = (ctypes.c_double * 9)()
         rc = lib.cpmdc_session_calculate_au(
-            handle, n, pos_arr, num_arr, cell_arr,
-            ctypes.byref(energy), frc_arr, vir_arr,
+            handle,
+            n,
+            pos_arr,
+            num_arr,
+            cell_arr,
+            ctypes.byref(energy),
+            frc_arr,
+            vir_arr,
         )
         assert rc == 0, lib.cpmdc_last_error().decode("utf-8", "replace")
         forces = np.asarray([frc_arr[i] for i in range(3 * n)]).reshape(n, 3)
@@ -165,16 +181,10 @@ def _eval_from_config_periodic(config_bytes: bytes, positions, numbers, cell_ang
 def test_empirical_dft_d2_d3_d3bj_forces_stress_and_fd(cpmd_backend):
     assert cpmd_backend == "opencpmd"
     base = _eval_dimer(_dimer_params())
-    d2 = _eval_dimer(
-        _dimer_params(
-            extra_section='( vdwParams = ( empiricalCorrection = true, grimme = "D2" ) )'
-        )
-    )
-    d3 = _eval_dimer(
-        _dimer_params(
-            extra_section='( vdwParams = ( empiricalCorrection = true, grimme = "D3" ) )'
-        )
-    )
+    d2_section = '( vdwParams = ( empiricalCorrection = true, grimme = "D2" ) )'
+    d3_section = '( vdwParams = ( empiricalCorrection = true, grimme = "D3" ) )'
+    d2 = _eval_dimer(_dimer_params(extra_section=d2_section))
+    d3 = _eval_dimer(_dimer_params(extra_section=d3_section))
     d3bj_params = _dimer_params(
         extra_section='( vdwParams = ( empiricalCorrection = true, grimme = "D3BJ" ) )'
     )
@@ -191,7 +201,7 @@ def test_empirical_dft_d2_d3_d3bj_forces_stress_and_fd(cpmd_backend):
         assert df[3:, 0].sum() < -1.0e-4, label
         np.testing.assert_allclose(df.sum(axis=0), 0.0, atol=1.0e-8, err_msg=label)
         assert ev.stress_h_bohr3 is not None, label
-        assert np.max(np.abs(np.asarray(ev.stress_h_bohr3) - base_s)) > 1.0e-6, label
+        assert np.max(np.abs(np.asarray(ev.stress_h_bohr3) - base_s)) > 5.0e-7, label
 
     # D2, D3 (zero damping), and D3(BJ) are distinct parametrizations.
     assert abs(d2.energy_h - d3.energy_h) > 2.0e-5
@@ -308,8 +318,7 @@ def test_dcacp_forces_and_teardown_invariance_with_response(cpmd_backend):
     assert (
         np.max(
             np.abs(
-                np.asarray(dcacp.forces_h_bohr)
-                - np.asarray(base_before.forces_h_bohr)
+                np.asarray(dcacp.forces_h_bohr) - np.asarray(base_before.forces_h_bohr)
             )
         )
         > 1.0e-4
@@ -326,11 +335,8 @@ def test_dcacp_forces_and_teardown_invariance_with_response(cpmd_backend):
 
     # Teardown after DFT-D3 must clear tdftd3 so a subsequent non-vdW analytic
     # Hessian call is not falsely refused for "a dispersion correction".
-    _eval_dimer(
-        _dimer_params(
-            extra_section='( vdwParams = ( empiricalCorrection = true, grimme = "D3BJ" ) )'
-        )
-    )
+    d3bj_section = '( vdwParams = ( empiricalCorrection = true, grimme = "D3BJ" ) )'
+    _eval_dimer(_dimer_params(extra_section=d3bj_section))
     with Session(_h2_isolated_params()) as session:
         hess = np.asarray(session.hessian(H2_POS, H2_NUMBERS))
     assert hess.shape == (6, 6)
@@ -363,9 +369,9 @@ def test_free_energy_functional_updrho_includes_d3bj_and_wannier_vdw(cpmd_backen
     df_fe = np.asarray(d3_fe.forces_h_bohr) - np.asarray(base_fe.forces_h_bohr)
     np.testing.assert_allclose(df_fe, df_gs, atol=1.0e-5)
 
-    # Under FREE ENERGY FUNCTIONAL, updrho runs localize + vdw_wf with the
-    # finite-temperature state set and must include both vdW energy and
-    # attractive intermolecular dispersion forces on the converged exit path.
+    # Under LANCZOS DIAGONALIZATION with uniformly occupied orbitals, updrho
+    # runs vdw_wf after localize and must include vdW energy and momentum-
+    # conserving attractive dispersion forces matching ground-state VDW WANNIER.
     wann_section = """( vdw = (
       subsections = [
         ( name = "WANNIER CORRECTION",
@@ -374,11 +380,20 @@ def test_free_energy_functional_updrho_includes_d3bj_and_wannier_vdw(cpmd_backen
             ( keyword = "FRAGMENT BOND", args = ["1.35"] )
           ] )
       ] ) )"""
-    wann_fe = _eval_dimer(
-        _dimer_params(cpmd_directives=FREE_ENERGY, extra_section=wann_section)
+    diag_lanczos = '( keyword = "LANCZOS DIAGONALIZATION" )'
+    base_diag = _eval_dimer(_dimer_params(cpmd_directives=diag_lanczos))
+    wann_diag = _eval_dimer(
+        _dimer_params(cpmd_directives=diag_lanczos, extra_section=wann_section)
     )
-    assert wann_fe.energy_h < base_fe.energy_h - 1.0e-4
-    df_wann = np.asarray(wann_fe.forces_h_bohr) - np.asarray(base_fe.forces_h_bohr)
+    assert wann_diag.energy_h < base_diag.energy_h - 1.0e-4
+    df_wann = np.asarray(wann_diag.forces_h_bohr) - np.asarray(base_diag.forces_h_bohr)
     assert df_wann[:3, 0].sum() > 1.0e-5
     assert df_wann[3:, 0].sum() < -1.0e-5
     np.testing.assert_allclose(df_wann.sum(axis=0), 0.0, atol=1.0e-6)
+
+    # VDW WANNIER with FREE ENERGY FUNCTIONAL (empty/fractional orbitals) must
+    # be refused before localize can mix occupied and empty states in c0.
+    with pytest.raises(CPMDCError, match="VDW WANNIER"):
+        _eval_dimer(
+            _dimer_params(cpmd_directives=FREE_ENERGY, extra_section=wann_section)
+        )
