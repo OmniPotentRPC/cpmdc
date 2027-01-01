@@ -215,6 +215,7 @@ def _assert_periodic_sin_deck(deck: str) -> None:
     assert "*N_MT_BLYP.PSP KLEINMAN-BYLANDER" in upper
     assert "LMAX=P LOC=P" in upper
     assert "GC-CUTOFF" in upper
+    assert re.search(r"(?m)^\s*TESR\s*\n\s*1\b", upper), f"expected TESR 1:\n{deck}"
 
 
 def test_sin_periodic_deck_renders_orthorhombic_strasbourg_pp(

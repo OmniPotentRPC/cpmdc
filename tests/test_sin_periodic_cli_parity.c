@@ -143,8 +143,13 @@ static int run_once(const unsigned char *p, size_t ps, const unsigned char *fi,
     free(out);
     return -1;
   }
+  /* ForceInput sets energyUnit="hartree" and lengthUnit="angstrom", so
+   * PotentialResult.forces is in Hartree/Angstrom; convert to Hartree/Bohr to
+   * compare directly with cpmdc_session_calculate_forces and the golden file.
+   */
   for (int i = 0; i < NCOMP; ++i)
-    f_calc_out[i] = capn_to_f64(capn_get64(view.forces, i));
+    f_calc_out[i] =
+        capn_to_f64(capn_get64(view.forces, i)) * CPMDC_BOHR_TO_ANGSTROM;
   cpmdc_params_release(&arena);
   free(out);
 
@@ -266,6 +271,14 @@ int main(int argc, char **argv) {
     ok = 0;
   if (!check_forces("run2_sess", f_s2, ref_f))
     ok = 0;
+
+  for (int i = 0; i < NCOMP; ++i) {
+    if (fabs(f_c1[i] - f_s1[i]) > 1.0e-12 ||
+        fabs(f_c2[i] - f_s2[i]) > 1.0e-12) {
+      fprintf(stderr, "calc/sess force mismatch at component %d\n", i);
+      ok = 0;
+    }
+  }
 
   printf("PASS=%d\n", ok);
   free(p);
