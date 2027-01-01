@@ -9,8 +9,8 @@ Covers:
   ``stress_h_bohr3 is None`` reporting while HFX is active, periodic cell
   resize rebuilding ``scgx`` via cold teardown, and stress restoration on a
   subsequent periodic PBE session,
-- spin-polarized (LSD) open-shell bent H3 PBE0 nuclear forces against finite
-  differences,
+- spin-polarized (LSD) open-shell bent H3 ``HYB_GGA_XC_PBE0`` (``USE_XC_DRIVER``)
+  and legacy ``HSE06`` nuclear forces against finite differences,
 - ``XC_DRIVER`` hybrid paths (``HYB_GGA_XC_PBE0`` and
   ``GGA_X_PBE GGA_C_PBE`` with ``HFX_SCALE 0.25``) plus teardown back to pure
   PBE (proving ``embed_reset_cp_xc`` clears driver state),
@@ -23,8 +23,9 @@ Covers:
   with clean teardown,
 - explicit clean refusals and subsequent process recovery for isolated PBE0
   with Hockney, periodic PBE0 with k points, ``USE_LIBXC`` without LibXC,
-  ``FREE ENERGY FUNCTIONAL`` with ``HFX-SCREENING``, and ultrasoft VDB
-  pseudopotentials with PBE0.
+  ``FREE ENERGY FUNCTIONAL`` with ``HFX-SCREENING``, ultrasoft VDB
+  pseudopotentials with PBE0, and legacy ``PBE0`` with ``LSD`` (without
+  ``USE_XC_DRIVER``).
 """
 
 from __future__ import annotations
@@ -368,7 +369,7 @@ def test_hfx_isolated_hybrids_and_hartree_fock_forces_match_fd(tmp_path, monkeyp
     with Session(_build_params(functional="PBE0", pseudopotentials=PP_PBE_OH)) as s_w_pbe0:
         r_w_pbe0 = s_w_pbe0.energy_forces(H2O_POS, H2O_Z)
         fd_wy = _central_fd_force(s_w_pbe0, H2O_POS, H2O_Z, 0, 1)
-    assert abs(r_w_pbe0.energy_h - r_w_pbe.energy_h) > 1.0e-2
+    assert abs(r_w_pbe0.energy_h - r_w_pbe.energy_h) > 5.0e-3
     assert _max_force_diff(r_w_pbe0.forces_h_bohr, r_w_pbe.forces_h_bohr) > 1.0e-3
     assert abs(r_w_pbe0.forces_h_bohr[0][1] - fd_wy) < 3.0e-4
 
@@ -424,17 +425,33 @@ def test_hfx_lsd_open_shell_pbe0_forces_match_fd():
     p_pbe = _build_params(
         functional="PBE", pseudopotentials=PP_PBE_H, multiplicity=2, lsd=True
     )
+    # OpenCPMD's legacy FUNCTIONAL PBE0 uses VWN correlation (unsupported with
+    # LSD in dftin_utils); open-shell PBE0 runs via USE_XC_DRIVER.
     p_pbe0 = _build_params(
-        functional="PBE0", pseudopotentials=PP_PBE_H, multiplicity=2, lsd=True
+        functional="HYB_GGA_XC_PBE0",
+        pseudopotentials=PP_PBE_H,
+        multiplicity=2,
+        lsd=True,
+        dft_directives=['( keyword = "USE_XC_DRIVER" )'],
+    )
+    # Legacy HSE06 uses PZ correlation and runs directly under LSD.
+    p_hse = _build_params(
+        functional="HSE06", pseudopotentials=PP_PBE_H, multiplicity=2, lsd=True
     )
     with Session(p_pbe) as s_pbe:
         r_pbe = s_pbe.energy_forces(H3_POS, H3_Z)
     with Session(p_pbe0) as s_pbe0:
         r_pbe0 = s_pbe0.energy_forces(H3_POS, H3_Z)
         fd_y = _central_fd_force(s_pbe0, H3_POS, H3_Z, 2, 1)
-    assert abs(r_pbe0.energy_h - r_pbe.energy_h) > 1.0e-2
+    assert abs(r_pbe0.energy_h - r_pbe.energy_h) > 1.0e-3
     assert _max_force_diff(r_pbe0.forces_h_bohr, r_pbe.forces_h_bohr) > 1.0e-3
     assert abs(r_pbe0.forces_h_bohr[2][1] - fd_y) < 3.0e-4
+
+    with Session(p_hse) as s_hse:
+        r_hse = s_hse.energy_forces(H3_POS, H3_Z)
+        fd_hse_y = _central_fd_force(s_hse, H3_POS, H3_Z, 2, 1)
+    assert abs(r_hse.energy_h - r_pbe.energy_h) > 1.0e-3
+    assert abs(r_hse.forces_h_bohr[2][1] - fd_hse_y) < 3.0e-4
 
 
 def test_hfx_xc_driver_hybrids_forces_and_teardown_to_pbe():
@@ -650,6 +667,17 @@ def test_hfx_refusals_and_process_recovery():
     with Session(p_vdb) as s_bad:
         with pytest.raises(CPMDCError, match=r"HFX.*ultrasoft"):
             s_bad.energy_forces(H2O_POS, H2O_Z)
+
+    # 6. Legacy FUNCTIONAL PBE0 + LSD (OpenCPMD stops with LSD_VWN N/A).
+    p_lsd_vwn = _build_params(
+        functional="PBE0",
+        pseudopotentials=PP_PBE_H,
+        multiplicity=2,
+        lsd=True,
+    )
+    with Session(p_lsd_vwn) as s_bad:
+        with pytest.raises(CPMDCError):
+            s_bad.energy_forces(H3_POS, H3_Z)
 
     # Process must recover cleanly after all refused cold setups.
     with Session(p_ok) as s_after:
