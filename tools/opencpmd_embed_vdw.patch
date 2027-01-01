@@ -1,9 +1,8 @@
 diff --git a/src/dcacp_utils.mod.F90 b/src/dcacp_utils.mod.F90
-index 0000000..1111111 100644
+index 6b2a148..83f3d1c 100644
 --- a/src/dcacp_utils.mod.F90
 +++ b/src/dcacp_utils.mod.F90
-@@ -114,7 +114,8 @@ MODULE dcacp_utils
-   TYPE(dcacp_t), PUBLIC              :: dcacp
+@@ -115,6 +115,7 @@ MODULE dcacp_utils
    TYPE(dcacp_env_t), PUBLIC          :: dcacp_env
  
    PUBLIC  :: dcacp_init
@@ -11,9 +10,7 @@ index 0000000..1111111 100644
  
    PRIVATE :: dcacp_report
    PRIVATE :: bcast_dcacp_pre_init
-@@ -888,6 +889,13 @@ CONTAINS
-     CALL mp_bcast(wgh,SIZE(wgh),parai%io_source,parai%cp_grp)
- 
+@@ -890,4 +891,11 @@ CONTAINS
      ! ==--------------------------------------------------------------==
    END SUBROUTINE bcast_dcacp_post_init
    ! ==================================================================
@@ -26,11 +23,10 @@ index 0000000..1111111 100644
 +  ! ==================================================================
  END MODULE dcacp_utils
 diff --git a/src/embed_teardown.mod.F90 b/src/embed_teardown.mod.F90
-index 2f0ab5e..9b8c7d6 100644
+index 2f0ab5e..d344ec7 100644
 --- a/src/embed_teardown.mod.F90
 +++ b/src/embed_teardown.mod.F90
-@@ -65,7 +65,8 @@ CONTAINS
-     ipoolhfx = HUGE(0)
+@@ -66,6 +66,7 @@ CONTAINS
      scex_ID_scaled = 0
      biCanonicalEnsembleDo = .FALSE.
      tdftd3noc = .FALSE.
@@ -38,8 +34,7 @@ index 2f0ab5e..9b8c7d6 100644
      NULLIFY(cp_xc)
      embed_teardowns = embed_teardowns + 1
      ! ==--------------------------------------------------------------==
-@@ -1015,6 +1016,52 @@ CONTAINS
-     END BLOCK
+@@ -1016,5 +1017,51 @@ CONTAINS
      ! ==--------------------------------------------------------------==
    END SUBROUTINE free_module_arrays
    ! ==================================================================
@@ -92,10 +87,11 @@ index 2f0ab5e..9b8c7d6 100644
  
  END MODULE embed_teardown
 diff --git a/src/updrho_utils.mod.F90 b/src/updrho_utils.mod.F90
-index 2a11469..8f2d1a0 100644
+index 2a11469..d0d9bb9 100644
 --- a/src/updrho_utils.mod.F90
 +++ b/src/updrho_utils.mod.F90
-@@ -58,6 +58,7 @@ MODULE updrho_utils
+@@ -57,7 +57,8 @@ MODULE updrho_utils
+   USE mixing_g_utils,                  ONLY: give_scr_mixing,&
                                               mixing_g
    USE mixing_r_utils,                  ONLY: mixing_r
 -  USE mp_interface,                    ONLY: mp_max,&
@@ -104,19 +100,19 @@ index 2a11469..8f2d1a0 100644
                                               mp_sum
    USE norm,                            ONLY: cnorm,&
                                               gemax
-@@ -283,22 +284,33 @@ CONTAINS
-     vdwr%evdw=0._real_8
+@@ -284,6 +285,11 @@ CONTAINS
      CALL zeroing(vdwr%devdw)!,6)
      IF (vdwl%vdwc) CALL vdw(tau0,empvdwi%nvdw,idvdw,ivdw,jvdw,vdwst,vdwrm,vdwbe,&
           empvdwr%vdweps,empvdwr%s6grim,vdwi%nxvdw,vdwi%nyvdw,vdwi%nzvdw,vdwr%evdw,fion,vdwr%devdw)
 +    IF (vdwl%vdwc) THEN
 +       CALL mp_bcast(vdwr%evdw,parai%source,parai%allgrp)
++       CALL mp_bcast(vdwr%devdw,6,parai%source,parai%allgrp)
 +       IF (tfor) CALL mp_bcast(fion,3*maxsys%nax*maxsys%nsx,parai%source,parai%allgrp)
 +    ENDIF
      ! ==--------------------------------------------------------------==
      ! == Energy and force on the ions for Wannier-based van der Waals ==
      ! ==--------------------------------------------------------------==
-     IF (vdwl%vdwd) THEN
+@@ -291,14 +297,22 @@ CONTAINS
         vdwr%evdw=0._real_8
         CALL zeroing(vdwr%devdw)!,6)
         nwfc=nstate
@@ -124,6 +120,7 @@ index 2a11469..8f2d1a0 100644
 +       IF (tfor) THEN
 +          CALL vdw_wf(tau0,fion,nwfc)
 +          CALL mp_bcast(vdwr%evdw,parai%io_source,parai%cp_grp)
++          CALL mp_bcast(vdwr%devdw,6,parai%io_source,parai%cp_grp)
 +          CALL mp_bcast(fion,3*maxsys%nax*maxsys%nsx,parai%io_source,parai%cp_grp)
 +       ENDIF
      ENDIF
@@ -141,10 +138,10 @@ index 2a11469..8f2d1a0 100644
      IF (fint1%ttrot) THEN
         CALL epot(rhoe)
 diff --git a/src/vdw_utils.mod.F90 b/src/vdw_utils.mod.F90
-index db7c791..6e5a3b2 100644
+index db7c791..1d7c98a 100644
 --- a/src/vdw_utils.mod.F90
 +++ b/src/vdw_utils.mod.F90
-@@ -4,6 +4,7 @@ MODULE vdw_utils
+@@ -4,7 +4,8 @@ MODULE vdw_utils
    USE adat,                            ONLY: covrad
    USE cnst,                            ONLY: fbohr
    USE dftd3_driver,                    ONLY: dftd3
@@ -153,8 +150,8 @@ index db7c791..6e5a3b2 100644
 +                                             embed_write_files
    USE error_handling,                  ONLY: stopgm
    USE fileopen_utils,                  ONLY: fileclose,&
-@@ -1435,7 +1436,8 @@ CONTAINS
-     LOGICAL                                  :: erread
+                                              fileopen
+@@ -1436,6 +1437,7 @@ CONTAINS
  
  ! ==--------------------------------------------------------------==
  
@@ -163,7 +160,7 @@ index db7c791..6e5a3b2 100644
      IF (cntl%tpath.OR.tmw) THEN
         IF (cntl%tpath) THEN
 diff --git a/src/wannier_center_utils.mod.F90 b/src/wannier_center_utils.mod.F90
-index 0000000..1111111 100644
+index 7df7112..0218dea 100644
 --- a/src/wannier_center_utils.mod.F90
 +++ b/src/wannier_center_utils.mod.F90
 @@ -3,6 +3,8 @@ MODULE wannier_center_utils

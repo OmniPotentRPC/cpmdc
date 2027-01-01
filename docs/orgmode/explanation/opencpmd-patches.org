@@ -379,9 +379,9 @@ that model and ~&CPMD~ sets no explicit dispersion control.
    ~IONS+CENTERS.xyz~, ~WC_SPREAD~, ~WANNIER_CENTER~, and ~WC_QUAD~ from
    leaking into the host directory; ~wannier_center~ and ~wc_trajectory~ also
    reset their ~SAVE~ step counters on teardown.
-4. Free-energy SCF (~updrho~): ~updrho~ broadcasts ~vdwr%evdw~ and ~fion~ across
-   calculator ranks after ~vdw~ and ~vdw_wf~ and adds ~vdwr%evdw~ to
-   ~ener_com%etot~ when ~vdwl%vdwd~ is active at convergence.
+4. Free-energy SCF (~updrho~): ~updrho~ broadcasts ~vdwr%evdw~, ~vdwr%devdw~,
+   and ~fion~ across calculator ranks after ~vdw~ and ~vdw_wf~ and adds
+   ~vdwr%evdw~ to ~ener_com%etot~ when ~vdwl%vdwd~ is active at convergence.
 
 * Nuclear forces from repeated SCF calls
 A live OpenCPMD link evaluates each geometry with fixed nuclei
