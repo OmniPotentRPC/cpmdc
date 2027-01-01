@@ -27,10 +27,14 @@ def test_no_warm_nomore_iter_clamp() -> None:
     assert "phfac" in body
     assert "embed_set_warm_orbitals(.TRUE.)" in body
     assert "embed_set_warm_orbitals(.FALSE.)" not in body
-    assert body.count("CALL wfopts") == 2
-    assert body.count("CALL note_scf_steps(iteropt%nfi)") == 2
+    assert body.count("CALL wfopts") == 3
+    assert body.count("CALL note_scf_steps(iteropt%nfi)") == 3
+    assert body.count("CALL note_scf_recovery(") == 2
     assert "CPMDC_SCF_STEPS" in text
     assert "continuing with PCG MINIMIZE" in body
+    assert "retrying from fresh guess with" in body
+    assert "embed_set_skip_warm_once(.TRUE.)" in body
+    assert "warm_source >= 0" in body
     assert "cntl%pcgmin = .TRUE." in body
     assert "cpmdc_stop_code() == 0_c_int" in body
     assert "embed_reset_warm_orbitals" not in body
@@ -182,7 +186,7 @@ def test_cold_start_uses_pcg_minimize() -> None:
     assert "IF (cold_start) THEN" in post
     assert "ropt_mod%spcg = was_spcg" in post
     assert "CALL note_wf_optimiser" in post
-    assert body.count("CALL wfopts") == 2
+    assert body.count("CALL wfopts") == 3
     assert "FUNCTION wf_optimiser_label" in text
     assert "label = 'ODIIS'" in text
     assert "label = 'PCG MINIMIZE'" in text

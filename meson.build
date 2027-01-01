@@ -3610,6 +3610,30 @@ if get_option('with_tests')
       timeout: 900,
     )
 
+    water_recovery_params_bin = custom_target(
+      'water_recovery_params_bin',
+      input: 'tests/water_blyp_recovery_params.capnp.txt',
+      output: 'water_blyp_recovery_params.bin',
+      command: encode + ['CPMDParams', '@INPUT@', '@OUTPUT@'],
+    )
+    test(
+      'scf-recovery-ladder',
+      executable(
+        'test_scf_recovery_ladder',
+        'tests/test_scf_recovery_ladder.c',
+        dependencies: [cpmdc_embed_shell_dep, cmocka_dep, math_dep],
+        include_directories: [inc],
+        c_args: common_c_args,
+      ),
+      args: [
+        water_recovery_params_bin.full_path(),
+        water_maxiter2_params_bin.full_path(),
+      ],
+      depends: [water_recovery_params_bin, water_maxiter2_params_bin],
+      suite: ['e2e', 'cmocka'],
+      timeout: 900,
+    )
+
     h2_kpoints_bins = []
     foreach variant : [
       ['small', '4.0', '60'],

@@ -10,7 +10,7 @@
 | ~CPMDC_DECK_OUT~ | ~src/cpmdc.c~, each time a message is rendered | file that receives the rendered method deck; each write replaces the last |
 | ~CPMDC_STRESS~ | ~src/cpmd_embed_c_api.F90~, each evaluation, OpenCPMD or the reference evaluator | ~0~ skips the stress tensor on periodic cells; any other value, or unset, computes it |
 | ~CPMDC_CHARGE_SNAPSHOT~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | ~0~ skips the Hirshfeld charge snapshot; any other value, or unset, requests it. ~cpmd.x~ never requests it |
-| ~CPMDC_SCF_STEPS~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | ~1~ writes ~cpmdc_warm_start~, ~cpmdc_wfn_extrapolated K~, and ~cpmdc_scf_steps N~ to the error stream |
+| ~CPMDC_SCF_STEPS~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | ~1~ writes ~cpmdc_warm_start~, ~cpmdc_wfn_extrapolated K~, ~cpmdc_scf_steps N~, and ~cpmdc_scf_recovery R optimiser=NAME~ to the error stream |
 | ~CPMDC_WARM_RMSD~ | ~src/cpmd_embed_c_api.F90~, each OpenCPMD evaluation | largest root-mean-square distance per atom, Angstrom, at which stored orbitals start the SCF on a matching basis; default 0.15, a negative value takes them at any distance, and beyond the limit the SCF starts from the deck's guess without full setup |
 | ~CPMDC_CELL_IN_PLACE~ | ~src/cpmdc_orbital_limit.c~, before each OpenCPMD evaluation or orbital copy | calculator rank 0's largest principal strain from the cell CPMD was set up at, as a fraction of a length, at which a constant-cutoff deck keeps its plane waves and stored orbitals; unset, 0, a negative value, or a value that does not parse sets CPMD up again for every new cell |
 | ~CPMDC_TIPRI_EVERY~ | ~src/cpmdc_orbital_limit.c~ on rank 0, then ~src/cpmd_embed_c_api.F90~ before ~tipri~ | a positive ~N~ prints CPMD's timing table to its output after every ~N~-th evaluation, with the evaluations after the first under ~embed_scf~; rank 0 reads the value and broadcasts it before that print; unset, 0, a negative value, or a value that does not parse prints none; a value longer than 16 characters fails the call before the evaluation, stores no energy, and leaves the warm basis as it was |
@@ -86,6 +86,10 @@ accepted warm start.
 A call whose orbitals start from the ~EXTRAPOLATE WFN~ prediction writes
 ~cpmdc_wfn_extrapolated K~ before its ~cpmdc_scf_steps~ line, with ~K~ the
 number of earlier converged orbital sets that the prediction combined.
+When the SCF recovery ladder steps in, it also writes
+~cpmdc_scf_recovery R optimiser=NAME~ after that recovery pass's
+~cpmdc_scf_steps~ line, with ~R~ equal to ~1~ for the warm ODIIS-to-PCG
+continuation and ~2~ for the fresh-guess retry after an unconverged warm start.
 Each line is flushed as it is written, so a log file shows it while the host
 runs.
 

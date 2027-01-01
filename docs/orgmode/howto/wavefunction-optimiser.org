@@ -83,31 +83,48 @@ For water with BLYP at 50 Ry and orbital convergence 1e-5, the first call takes
 13 steps with DIIS and 14 with ~PCG MINIMIZE~, and each of the latter costs
 about two energy evaluations.
 
-* ODIIS continuation, and when to keep PCG
+* SCF recovery ladder, and when to keep PCG
 The first pass of a call is one ~wfopts~ with the optimiser chosen above.
-~cpmdc~ turns DIIS off and continues once with preconditioned ~PCG MINIMIZE~
-when that pass leaves the orbitals unconverged, DIIS is selected, and ~stopgm~
-has not fired.
-An ~ODIIS~ line selects DIIS.
-So does a wavefunction optimisation that names no wavefunction optimiser:
-OpenCPMD then uses preconditioned DIIS with 10 vectors.
-A ~PCG~ line, or electronic steepest descent (~TSDE~ or
-~STEEPEST DESCENT ELECTRONS~), with no ~ODIIS~ line, leaves DIIS unselected, so
-that pass does not continue.
-OpenCPMD has no line search for k points, so there the continuation is
-preconditioned ~PCG~ without ~MINIMIZE~.
-The continuation restores the previous converged orbitals when a converged copy
-is already stored.
-With no converged copy yet, it starts from the orbitals of the pass that just
-returned, instead of rebuilding the atomic guess.
-It runs once per call.
-If the continuation also fails to converge, the call fails.
+A three-rung recovery ladder guards warm evaluations against large geometry
+jumps and poisoned orbital histories without discarding parked orbital slots:
+
+- Rung 0 (distance gate): before the SCF starts, stored orbitals whose geometry
+  lies farther than ~CPMDC_WARM_RMSD~ from the requested coordinates are dropped
+  for that call so OpenCPMD builds the deck's fresh guess instead.
+- Rung 1 (warm continuation): ~cpmdc~ turns DIIS off and continues once with
+  preconditioned ~PCG MINIMIZE~ (or preconditioned ~PCG~ for k points, where
+  OpenCPMD has no line search) when the first pass leaves the orbitals
+  unconverged, DIIS is selected, and ~stopgm~ has not fired.
+  An ~ODIIS~ line selects DIIS, as does a wavefunction optimisation that names
+  no wavefunction optimiser (OpenCPMD's default preconditioned DIIS with 10
+  vectors).
+  A ~PCG~ line, or electronic steepest descent (~TSDE~ or
+  ~STEEPEST DESCENT ELECTRONS~), with no ~ODIIS~ line, leaves DIIS unselected,
+  so Rung 1 does not run.
+  Rung 1 restores the previous converged orbitals when a converged copy is
+  already stored; with no converged copy yet, it starts from the orbitals of the
+  pass that just returned instead of rebuilding the atomic guess.
+- Rung 2 (fresh-guess retry): if a call that started from stored orbitals still
+  fails to converge after Pass 1 and (when applicable) Rung 1, and ~stopgm~ has
+  not fired, ~cpmdc~ retries once from the deck's fresh guess without freeing
+  parked orbital slots.
+  Non-diagonalising decks run this retry with preconditioned ~PCG MINIMIZE~
+  (~PCG~ for k points), while diagonalising decks keep their own solver.
+  A converged retry replaces the active key's stored orbitals and resets its
+  extrapolation ring; an unconverged retry leaves the prior stored orbitals in
+  place (marked stale) so nearby geometries keep their warm history.
+  Calls that already started from a fresh guess (the first call of a setup or a
+  Rung 0 distance rejection) do not enter Rung 2.
+
+If all applicable rungs still fail to converge, the call fails.
+~CPMDC_SCF_STEPS=1~ logs ~cpmdc_scf_recovery 1~ or ~cpmdc_scf_recovery 2~ with
+the recovery optimiser name whenever Rung 1 or Rung 2 runs.
 ~cpmdc_session_last_wavefunction_optimiser~ reports the spelling that produced
 the call (~PCG MINIMIZE~, ~ODIIS~, ~PCG~, ~DIIS~, ~STEEPEST DESCENT~,
 ~LANCZOS DIAGONALIZATION~, ~DAVIDSON DIAGONALIZATION~, or ~DEFAULT~).
 
-Keep ~PCG MINIMIZE~ in the deck when that single continuation still fails, or
-when the first pass hits ~stopgm~ and the continuation is not attempted (see [[file:troubleshooting.org][troubleshooting]]).
+Keep ~PCG MINIMIZE~ in the deck when the recovery ladder still fails, or when
+the first pass hits ~stopgm~ and recovery is not attempted (see [[file:troubleshooting.org][troubleshooting]]).
 Two optimisers that reach the same electronic state agree within the orbital
 convergence, as in the table above.
 

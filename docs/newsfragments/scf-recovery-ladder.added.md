@@ -1,0 +1,1 @@
+Added Rung 2 (fresh-guess SCF retry from poisoned warm starts without freeing parked orbital slots or overwriting prior stored orbitals on failure) and `cpmdc_scf_recovery` diagnostics under `CPMDC_SCF_STEPS=1`, backed by `embed_set_skip_warm_once` in `opencpmd_embed_rwfopt.patch` and `opencpmd_embed_extrapolate.patch`.

@@ -10,7 +10,13 @@ how-to]] lists them and the order to apply them.
 
 * What the patches change
 The rwfopt patch publishes ~embed_set_warm_orbitals~, ~embed_set_need_forces~,
-~embed_reset_warm_orbitals~, and ~embed_set_write_files~.
+~embed_reset_warm_orbitals~, ~embed_set_write_files~, and
+~embed_set_skip_warm_once~.
+Setting ~embed_set_skip_warm_once(.TRUE.)~ lets one ~rwfopt~ call build the
+deck's fresh guess without freeing ~embed_c0_store~ or any parked orbital slots;
+~rwfopt~ clears the flag on return, replacing ~embed_c0_store~ and breaking the
+extrapolation ring on convergence while leaving the prior stored orbitals intact
+if the retry also fails to converge.
 Its geometry-aware selector is ~embed_choose_warm_start_metric_v2~.
 The bridge requires that exact versioned procedure in both the Fortran module
 interface and the archive object.

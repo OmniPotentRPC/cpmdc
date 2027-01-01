@@ -135,11 +135,15 @@ MODULE cpmd_embed_c_api
   PUBLIC :: cpmdc_embed_drop_stale_orbitals
   PUBLIC :: cpmdc_embed_copy_orbitals
   PUBLIC :: cpmdc_embed_last_warm_source
+  PUBLIC :: cpmdc_embed_last_recovery_rung
 
   LOGICAL, SAVE :: runtime_ready = .FALSE.
   LOGICAL, SAVE :: runtime_finalized = .FALSE.
   ! Where the last SCF started; see note_warm_start for the values.
   INTEGER, SAVE :: last_warm_source = -2
+  ! Recovery rung taken by the last SCF: 0 none, 1 ODIIS->PCG warm
+  ! continuation, 2 fresh-guess retry after an unconverged warm start.
+  INTEGER, SAVE :: last_recovery_rung = 0
   REAL(c_double), SAVE :: embed_cell_in_place_limit = 0.0_c_double
   ! OpenCPMD's tistart runs once per process: a second call prints
   ! CALLED ONCE and executes STOP, which exits the host with status 0.
@@ -680,6 +684,8 @@ CONTAINS
     image%warm_cell_set = 0_c_int
     image%warm_has_cell = 0_c_int
     image%warm_cell = 0.0_c_double
+    last_warm_source = -2
+    last_recovery_rung = 0
 #if defined(CPMDC_HAS_CPMD)
     CALL embed_reset_warm_orbitals()
     CALL clear_embed_basis_latch()
@@ -734,6 +740,8 @@ CONTAINS
     embed_deck_polarizability = .FALSE.
     cpmd_set_up = .FALSE.
     cpmd_setup_started = .FALSE.
+    last_warm_source = -2
+    last_recovery_rung = 0
 #endif
   END FUNCTION
 
@@ -959,6 +967,15 @@ CONTAINS
       BIND(C, NAME='cpmdc_embed_last_warm_source')
     INTEGER(c_int) :: source
     source = INT(last_warm_source, KIND=c_int)
+  END FUNCTION
+
+  ! Recovery rung taken by the last SCF of this process: 0 none, 1 warm
+  ! ODIIS->PCG continuation, 2 fresh-guess retry after an unconverged warm
+  ! start.
+  FUNCTION cpmdc_embed_last_recovery_rung() RESULT(rung) &
+      BIND(C, NAME='cpmdc_embed_last_recovery_rung')
+    INTEGER(c_int) :: rung
+    rung = INT(last_recovery_rung, KIND=c_int)
   END FUNCTION
 
   SUBROUTINE cpmdc_embed_finalize() BIND(C, NAME='cpmdc_embed_finalize')
@@ -3487,7 +3504,8 @@ CONTAINS
     USE wfopts_utils, ONLY: wfopts, embed_set_dipole_snapshot, &
         embed_set_charges_snapshot
     USE rwfopt_utils, ONLY: embed_set_warm_orbitals, embed_set_need_forces, &
-        embed_set_write_files, embed_choose_warm_start_metric_v2
+        embed_set_write_files, embed_set_skip_warm_once, &
+        embed_choose_warm_start_metric_v2
     USE phfac_utils, ONLY: phfac
     USE metr, ONLY: metr_com
     USE cnst, ONLY: fbohr
@@ -3520,6 +3538,8 @@ CONTAINS
     REAL(real64) :: external_ion_energy
     LOGICAL :: stress_computed, cold_start
     LOGICAL :: was_diis, was_pcg, was_pcgmin, was_prec, was_spcg
+    LOGICAL :: r1_diis, r1_pcg, r1_pcgmin, r1_prec, r1_spcg
+    LOGICAL :: r2_diis, r2_pcg, r2_pcgmin, r2_prec, r2_spcg
     LOGICAL :: want_polarizability, want_hessian
     CHARACTER(LEN=120) :: refusal
     CHARACTER(LEN=32) :: used_opt
@@ -3632,6 +3652,8 @@ CONTAINS
         warm_rmsd_limit(), warm_dist, warm_source, warm_donor, warm_geometry_distance)
     CALL note_warm_start(warm_source, warm_dist, warm_donor, .NOT. isos1%tclust)
     last_warm_source = warm_source
+    last_recovery_rung = 0
+    CALL embed_set_skip_warm_once(.FALSE.)
     inwfun_deck = cnti%inwfun
     ibench_deck = ibench(1)
     ! The cheap guess is for a process that already holds c0. A new
@@ -3686,18 +3708,19 @@ CONTAINS
     scf_minimizer = scf_minimizer_code()
     scf_steps = INT(iteropt%nfi, KIND=c_int)
     scf_gemax_final = REAL(scf_gemax, KIND=c_double)
-    ! ODIIS can exhaust MAXITER short of the orbital threshold. That pass
-    ! does not replace the stored c0. Continue once with PCG MINIMIZE from
-    ! the previous converged copy, which still counts as a warm start.
+    ! Rung 1: ODIIS can exhaust MAXITER short of the orbital threshold. That
+    ! pass does not replace the stored c0. Continue once with PCG MINIMIZE
+    ! from the previous converged copy, which still counts as a warm start.
     ! OpenCPMD has no line search for k points, so those continue with PCG.
     ! A stopgm in the first pass leaves the CPMD state undefined, so it
     ! does not start this continuation.
     IF (.NOT. ropt_mod%convwf .AND. cntl%diis .AND. .NOT. cntl%tdiag .AND. &
         cpmdc_stop_code() == 0_c_int) THEN
-      was_diis = cntl%diis
-      was_pcg = cntl%pcg
-      was_pcgmin = cntl%pcgmin
-      was_prec = cntl%prec
+      r1_diis = cntl%diis
+      r1_pcg = cntl%pcg
+      r1_pcgmin = cntl%pcgmin
+      r1_prec = cntl%prec
+      r1_spcg = ropt_mod%spcg
       cntl%diis = .FALSE.
       cntl%pcg = .TRUE.
       cntl%pcgmin = .NOT. tkpts%tkpnt
@@ -3717,15 +3740,73 @@ CONTAINS
       IF (ALLOCATED(taup)) DEALLOCATE(taup)
       CALL wfopts
       CALL note_scf_steps(iteropt%nfi)
+      CALL note_scf_recovery(1, used_opt)
+      last_recovery_rung = 1
       first_minimizer = scf_minimizer
       first_steps = scf_steps
       scf_minimizer = scf_minimizer_code()
       scf_steps = INT(iteropt%nfi, KIND=c_int)
       scf_gemax_final = REAL(scf_gemax, KIND=c_double)
-      cntl%diis = was_diis
-      cntl%pcg = was_pcg
-      cntl%pcgmin = was_pcgmin
-      cntl%prec = was_prec
+      cntl%diis = r1_diis
+      cntl%pcg = r1_pcg
+      cntl%pcgmin = r1_pcgmin
+      cntl%prec = r1_prec
+      ropt_mod%spcg = r1_spcg
+    END IF
+    ! Rung 2: a poisoned warm start (for example across a large geometry jump
+    ! with CPMDC_WARM_RMSD < 0, or across an electronic state crossing) can
+    ! exhaust both the warm pass and the Rung 1 continuation. Retry once from
+    ! the deck's fresh guess without freeing parked slots; if this pass also
+    ! fails, the previous stored orbitals remain intact. Cold starts
+    ! (warm_source < 0) already ran from the guess and do not enter Rung 2.
+    IF (.NOT. ropt_mod%convwf .AND. warm_source >= 0 .AND. &
+        cpmdc_stop_code() == 0_c_int) THEN
+      cnti%inwfun = inwfun_deck
+      IF (.NOT. cntl%tdiag) THEN
+        r2_diis = cntl%diis
+        r2_pcg = cntl%pcg
+        r2_pcgmin = cntl%pcgmin
+        r2_prec = cntl%prec
+        r2_spcg = ropt_mod%spcg
+        cntl%diis = .FALSE.
+        cntl%pcg = .TRUE.
+        cntl%pcgmin = .NOT. tkpts%tkpnt
+        cntl%prec = .TRUE.
+        ropt_mod%spcg = .TRUE.
+        IF (tkpts%tkpnt) THEN
+          used_opt = 'PCG'
+        ELSE
+          used_opt = 'PCG MINIMIZE'
+        END IF
+      ELSE
+        used_opt = wf_optimiser_label(image)
+      END IF
+      IF (paral%io_parent) WRITE(6, '(A,A)') &
+          ' cpmdc: warm start did not converge; retrying from fresh guess with ', &
+          TRIM(used_opt)
+      CALL embed_set_warm_orbitals(.TRUE.)
+      CALL embed_set_skip_warm_once(.TRUE.)
+      IF (ALLOCATED(fion)) DEALLOCATE(fion)
+      IF (ALLOCATED(taup)) DEALLOCATE(taup)
+      CALL wfopts
+      CALL embed_set_skip_warm_once(.FALSE.)
+      CALL note_scf_steps(iteropt%nfi)
+      CALL note_scf_recovery(2, used_opt)
+      last_recovery_rung = 2
+      IF (first_steps == 0_c_int) THEN
+        first_minimizer = scf_minimizer
+        first_steps = scf_steps
+      END IF
+      scf_minimizer = scf_minimizer_code()
+      scf_steps = INT(iteropt%nfi, KIND=c_int)
+      scf_gemax_final = REAL(scf_gemax, KIND=c_double)
+      IF (.NOT. cntl%tdiag) THEN
+        cntl%diis = r2_diis
+        cntl%pcg = r2_pcg
+        cntl%pcgmin = r2_pcgmin
+        cntl%prec = r2_prec
+        ropt_mod%spcg = r2_spcg
+      END IF
     END IF
     embed_want_polarizability = .FALSE.
     embed_want_hessian = .FALSE.
@@ -3885,6 +3966,25 @@ CONTAINS
     IF (embed_extrapolation_used() > 1) WRITE(error_unit, '(A,I0)') &
         'cpmdc_wfn_extrapolated ', embed_extrapolation_used()
     WRITE(error_unit, '(A,I0)') 'cpmdc_scf_steps ', nfi
+    FLUSH(error_unit)
+  END SUBROUTINE
+
+  ! CPMDC_SCF_STEPS=1 also reports when the SCF recovery ladder stepped in:
+  ! rung 1 (warm ODIIS -> PCG MINIMIZE / PCG continuation) or rung 2
+  ! (fresh-guess retry after an unconverged warm start).
+  SUBROUTINE note_scf_recovery(rung, opt_name)
+    USE ISO_FORTRAN_ENV, ONLY: error_unit
+    USE parac, ONLY: paral
+    INTEGER, INTENT(IN) :: rung
+    CHARACTER(LEN=*), INTENT(IN) :: opt_name
+    CHARACTER(LEN=8) :: v
+    INTEGER :: st
+    CALL GET_ENVIRONMENT_VARIABLE('CPMDC_SCF_STEPS', v, STATUS=st)
+    IF (st /= 0) RETURN
+    IF (TRIM(v) /= '1') RETURN
+    IF (.NOT. paral%io_parent) RETURN
+    WRITE(error_unit, '(A,I0,A,A)') 'cpmdc_scf_recovery ', rung, &
+        ' optimiser=', TRIM(opt_name)
     FLUSH(error_unit)
   END SUBROUTINE
 
