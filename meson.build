@@ -4108,6 +4108,40 @@ if get_option('with_tests')
     suite: ['params', 'capnp'],
     timeout: has_cpmd or has_sanitize ? 300 : 30,
   )
+  params_render_reject_exe = executable(
+    'test_params_render_reject',
+    'tests/test_params_render_reject.c',
+    dependencies: [cpmdc_embed_shell_dep],
+    include_directories: [inc] + cpmdc_params_includes,
+    c_args: common_c_args + capnp_generated_c_args,
+  )
+  test(
+    'params-bad-occupation-should-fail',
+    params_render_reject_exe,
+    args: ['--params', params_system_bad_occupation_bin],
+    depends: [params_system_bad_occupation_bin],
+    should_fail: true,
+    suite: ['params', 'negative'],
+    timeout: has_cpmd or has_sanitize ? 120 : 30,
+  )
+  test(
+    'params-atoms-extras-bad-index-should-fail',
+    params_render_reject_exe,
+    args: ['--atoms-extras', params_atoms_extras_bad_index_bin],
+    depends: [params_atoms_extras_bad_index_bin],
+    should_fail: true,
+    suite: ['params', 'negative'],
+    timeout: has_cpmd or has_sanitize ? 120 : 30,
+  )
+  test(
+    'config-overlay-reject-should-fail',
+    params_render_reject_exe,
+    args: ['--config', potential_config_common_cpmd_reject_bin],
+    depends: [potential_config_common_cpmd_reject_bin],
+    should_fail: true,
+    suite: ['params', 'negative'],
+    timeout: has_cpmd or has_sanitize ? 120 : 30,
+  )
   test(
     'oneshot-nonfinite',
     executable(
@@ -4384,3 +4418,32 @@ if get_option('with_pwscale')
     endif
   endif
 endif
+
+summary(
+  {
+    'with_cpmd': get_option('with_cpmd'),
+    'OpenCPMD linked': has_cpmd,
+    'cpmd_root': cpmd_root != '' ? cpmd_root : 'none',
+    'MPI (C)': mpi_c_dep.found(),
+    'Sanitizers': get_option('b_sanitize'),
+  },
+  section: 'Backend',
+  bool_yn: true,
+)
+summary(
+  {
+    'Tests': get_option('with_tests'),
+    'Python wheel': get_option('with_python'),
+    'readcon CON restart': get_option('with_readcon'),
+    'pwscale scaffold': get_option('with_pwscale'),
+    'pwscale CUDA': get_option('with_pwscale') and get_option(
+      'with_pwscale_cuda',
+    ),
+    'MDI engine': mdi_header_ok,
+    'LAMMPS plugin': not is_disabler(cpmdc_lammps_plugin),
+    'GROMACS shim': not is_disabler(cpmdc_gromacs_lib),
+    'i-PI C client': not is_disabler(cpmdc_ipi_exe),
+  },
+  section: 'Components',
+  bool_yn: true,
+)
