@@ -2136,7 +2136,7 @@ index 5a4a95b..1111111 100644
 
  CONTAINS
 
-@@ -706,5 +708,36 @@ CONTAINS
+@@ -706,7 +708,38 @@ CONTAINS
    END SUBROUTINE scex_undo_density_scaling
    ! ==================================================================
  
@@ -2173,6 +2173,8 @@ index 5a4a95b..1111111 100644
 +  ! ==================================================================
    ! ==--------------------------------------------------------------==
  END MODULE scex_utils
+ ! ================================================================== 
+ 
 diff --git a/src/setbasis_utils.mod.F90 b/src/setbasis_utils.mod.F90
 index 86d3045..a16a302 100644
 --- a/src/setbasis_utils.mod.F90
@@ -2472,7 +2474,7 @@ index 7df7112..1111111 100644
         IF (paral%io_parent) CALL dcopy(4*nstate,center,1,wcentx,1)
         CALL mp_bcast(wcentx,SIZE(wcentx),parai%io_source,parai%cp_grp)
      ENDIF
-@@ -201,10 +212,18 @@ CONTAINS
+@@ -201,12 +212,20 @@ CONTAINS
      CHARACTER(len=30)                        :: filen
      INTEGER                                  :: i, ia, ipx, is, j
      INTEGER, SAVE                            :: if1 = fo_verb, if2 = fo_verb
@@ -2491,3 +2493,5 @@ index 7df7112..1111111 100644
 +    ENDIF
 +    IF (.NOT. embed_write_files) RETURN
      IF (response1%tnmr) THEN
+        IF (.NOT. nmr_para%nmr_superparent) RETURN
+     ENDIF
