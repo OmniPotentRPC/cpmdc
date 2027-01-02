@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "cpmdc",
+      "type": "skill-md",
+      "description": "cpmdc is the C ABI layer for embedding OpenCPMD (https://github.com/OpenCPMD/CPMD) in OmniPotentRPC tools.",
+      "url": "https://cpmdc.rgoswami.me/.well-known/agent-skills/cpmdc/SKILL.md",
+      "digest": "sha256:07198f0ebaee8afce65e54f70b54b1b29b798c7c522378f06d421e93b356eabd"
+    }
+  ]
+}

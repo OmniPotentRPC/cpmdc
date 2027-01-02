@@ -26,6 +26,24 @@ article figure figcaption {
   margin: 0.75rem auto;
   line-height: 1.55;
 }
+/* A Mermaid diagram is as high as its drawing, and at most 32rem. */
+article pre.mermaid {
+  height: auto;
+}
+article pre.mermaid > svg {
+  height: auto;
+  max-height: 32rem;
+}
+/* A link to a declaration from doxyrest lights it up for two seconds. */
+.doxyrest-title-code-block:target > pre,
+.doxyrest-code-target:target + * {
+  animation: meerkat-target 2s;
+}
+@keyframes meerkat-target {
+  25% {
+    box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--sy-c-link) 45%, transparent);
+  }
+}
 /* Graphviz draws dark lines on a clear ground, which the dark theme turns round. */
 .dark .yue img.drawing {
   filter: invert(1) hue-rotate(180deg);
@@ -107,6 +125,17 @@ article figure figcaption {
 }
 /* A long menu scrolls, and a closed one takes no room. */
 @media (min-width: 768px) {
+  .sy-head-links {
+    overflow: visible;
+  }
+  .sy-head-links .link:nth-child(n + 4):nth-last-child(-n + 3) {
+    position: relative;
+  }
+  .sy-head-links .link:nth-child(n + 4):nth-last-child(-n + 3) > ul {
+    top: 100%;
+    inset-inline-end: 0;
+    width: max-content;
+  }
   .sy-head-links .link > ul {
     max-height: calc(100vh - var(--sy-s-navbar-height) - 1rem);
     overflow-y: auto;
@@ -121,7 +150,7 @@ article figure figcaption {
   }
 }
 /* On a tablet the menu gets a row of its own below the name and the search field. */
-@media (min-width: 768px) and (max-width: 1120px) {
+@media (min-width: 768px) and (max-width: 1200px) {
   :root {
     --sy-s-navbar-height: 96px;
     --sy-s-offset-top: 96px;
@@ -166,6 +195,14 @@ article figure figcaption {
   }
   .sy-head-links .link {
     height: 40px;
+  }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  nav.sy-head-links {
+    padding-inline: 0;
+  }
+  .sy-head-links .link > :is(a, button) {
+    padding-inline: 0.25rem;
   }
 }
 /* The links of the light theme stand out from the text as much as the text from the page. */
