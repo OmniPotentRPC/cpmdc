@@ -724,7 +724,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/tomli-2.5.0-pyh5ded981_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-      - pypi: git+https://github.com/TurtleTech-ehf/meerkat.git?tag=v0.10.1#35ad3c2105af23c9180aa40904c38bb6c639c4ac
+      - pypi: git+https://github.com/TurtleTech-ehf/meerkat.git?tag=v0.14.0#8d91bc81aa2082e0a3930a31a042a778ca4a7397
       - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/04/54/6f679c435d28e0a568d8e8a7c0a93a09010818634c3c3907fc98d8983770/roman_numerals-4.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0a/7b/18a8c0bcec9182c05a0b3ec2a776bba4ead82750a55ff798e8d406dae604/sphinxcontrib_htmlhelp-2.1.0-py3-none-any.whl
@@ -9341,16 +9341,16 @@ packages:
     - zstd >=1.6.0,<1.7.0a0
   size: 388749
   timestamp: 1795494333013
-- pypi: git+https://github.com/TurtleTech-ehf/meerkat.git?tag=v0.10.1#35ad3c2105af23c9180aa40904c38bb6c639c4ac
+- pypi: git+https://github.com/TurtleTech-ehf/meerkat.git?tag=v0.14.0#8d91bc81aa2082e0a3930a31a042a778ca4a7397
   name: meerkat-stats
-  version: 0.10.1
+  version: 0.14.0
   requires_dist:
   - myst-parser>=4 ; extra == 'site'
   - shibuya==2026.7.12 ; extra == 'site'
   - sphinx>=8.1 ; extra == 'site'
   - sphinx-copybutton>=0.5.2 ; extra == 'site'
   - sphinx-design>=0.6 ; extra == 'site'
-  - sphinx-sitemap>=2.9 ; extra == 'site'
+  - sphinx-sitemap>=2.9.1 ; extra == 'site'
   requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/01/f9/575c8d760eae1fc99651b7cc5efd96ad5379ca4d6b53750b0fb4fe983f34/imagesize-2.0.1-py3-none-any.whl
   name: imagesize
